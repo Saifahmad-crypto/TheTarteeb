@@ -30,7 +30,12 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
 
   return (
     <>
-      <li className="flex items-start gap-3 px-4 py-3">
+      <li
+        className={cn(
+          'flex items-start gap-3 px-4 py-3',
+          context === 'today' && 'border-l-2 !border-l-amber bg-field'
+        )}
+      >
         {actionable ? (
           <TickButton
             done={false}

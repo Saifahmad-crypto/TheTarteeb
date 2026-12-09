@@ -59,7 +59,7 @@ export function DonePage() {
           <section key={key}>
             <div className="mb-2 flex items-center justify-between gap-3">
               <SectionLabel>{dayHeading(key)}</SectionLabel>
-              <span className="text-[10px] tabular-nums text-muted/70">{items.length}</span>
+              <span className="text-[10px] tabular-nums text-muted">{items.length}</span>
             </div>
             <Card>
               <ul className="divide-y divide-line">
@@ -72,7 +72,7 @@ export function DonePage() {
                       <p className="truncate text-[14px] leading-snug text-muted line-through decoration-line">{item.title}</p>
                       <div className="mt-1 flex items-center gap-2.5">
                         <KindChip kind={item.kind} />
-                        <span className="text-[10px] tabular-nums text-muted/60">
+                        <span className="text-[10px] tabular-nums text-muted">
                           {item.completedAt ? timeOf(item.completedAt) : ''}
                         </span>
                       </div>

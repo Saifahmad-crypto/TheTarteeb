@@ -47,7 +47,7 @@ export function LearningPage() {
   return (
     <div className="space-y-5">
       {active ? (
-        <Card className="border-sage/40">
+        <Card className="rounded-[5px] border-sage/40">
           <div className="px-4 pt-4">
             <SectionLabel>Abhi chal raha</SectionLabel>
             <h2 className="mt-2 font-display text-[22px] leading-tight">{active.title}</h2>
@@ -67,7 +67,7 @@ export function LearningPage() {
           <div className="px-4 py-7 text-center">
             <BookOpen size={24} className="mx-auto text-line" />
             <p className="mt-2 text-sm text-muted">Abhi kuch nahi chal raha.</p>
-            <p className="mt-0.5 text-[11px] text-muted/70">Queue se ek chunno aur shuru karo.</p>
+            <p className="mt-0.5 text-[11px] text-muted">Queue se ek chunno aur shuru karo.</p>
           </div>
         </Card>
       )}
@@ -90,7 +90,7 @@ export function LearningPage() {
             <button
               type="submit"
               disabled={!title.trim() || adding}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-[2px] border border-amber bg-amber text-ink transition-opacity hover:bg-[#f7b877] focus-lamp disabled:opacity-40"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-[2px] border border-amber bg-amber text-ink transition-opacity hover:bg-amber-hover focus-lamp disabled:opacity-40"
               aria-label="Learning add karo"
             >
               <Plus size={16} weight="bold" />
@@ -100,7 +100,7 @@ export function LearningPage() {
           {queue.length === 0 ? (
             <div className="px-4 py-6 text-center">
               <p className="text-sm text-muted">{active ? 'Queue khali hai.' : 'Abhi queue khali hai.'}</p>
-              <p className="mt-0.5 text-[11px] text-muted/70">Jab seekhna ho, upar add kar do.</p>
+              <p className="mt-0.5 text-[11px] text-muted">Jab seekhna ho, upar add kar do.</p>
             </div>
           ) : (
             <ul className="divide-y divide-line">
@@ -111,7 +111,7 @@ export function LearningPage() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14px] leading-snug text-cream">{item.title}</p>
-                    <span className="mt-0.5 block text-[10px] uppercase tracking-[0.16em] text-muted/70">Queue</span>
+                    <span className="mt-0.5 block text-[10px] uppercase tracking-[0.16em] text-muted">Queue</span>
                   </div>
                   <button
                     type="button"

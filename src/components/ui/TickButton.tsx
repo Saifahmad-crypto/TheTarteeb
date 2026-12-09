@@ -47,8 +47,8 @@ export function TickButton({ done = false, onToggle, label = 'Ho gaya', classNam
       className={cn(
         'grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-colors focus-lamp disabled:opacity-40',
         checked
-          ? 'border-amber bg-amber text-ink'
-          : 'border-line text-line hover:border-amber/60 hover:text-amber/50',
+          ? 'border-sage bg-sage text-ink'
+          : 'border-field-line text-muted hover:border-amber/60 hover:text-amber',
         className
       )}
     >

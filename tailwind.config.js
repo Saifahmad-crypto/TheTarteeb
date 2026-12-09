@@ -4,23 +4,31 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#1A1410',
-        surface: '#241C16',
-        'surface-2': '#2C231C',
-        amber: '#F2A65A',
-        cream: '#F3E9DC',
-        muted: '#A89888',
-        sage: '#8FA88A',
-        line: '#3A2E24',
-        rust: '#C4694B'
+        // All colors are CSS variables so a dark theme can be added later
+        // with a `[data-theme='dark']` override — no component changes needed.
+        ink: 'rgb(var(--bg) / <alpha-value>)',
+        surface: 'rgb(var(--surface) / <alpha-value>)',
+        'surface-2': 'rgb(var(--surface-2) / <alpha-value>)',
+        field: 'rgb(var(--field) / <alpha-value>)',
+        'field-line': 'rgb(var(--field-line) / <alpha-value>)',
+        cream: 'rgb(var(--text) / <alpha-value>)',
+        muted: 'rgb(var(--muted) / <alpha-value>)',
+        amber: 'rgb(var(--amber) / <alpha-value>)',
+        'amber-hover': 'rgb(var(--amber-hover) / <alpha-value>)',
+        sage: 'rgb(var(--sage) / <alpha-value>)',
+        line: 'rgb(var(--line) / <alpha-value>)',
+        rust: 'rgb(var(--rust) / <alpha-value>)',
+        teal: 'rgb(var(--teal) / <alpha-value>)',
+        gold: 'rgb(var(--gold) / <alpha-value>)',
+        scrim: 'rgb(var(--scrim) / <alpha-value>)'
       },
       fontFamily: {
         display: ['Fraunces', 'Georgia', 'serif'],
         sans: ['"DM Sans"', 'system-ui', 'sans-serif']
       },
       boxShadow: {
-        lamp: '0 0 0 1px rgba(242,166,90,0.35), 0 8px 30px -12px rgba(242,166,90,0.35)',
-        paper: '0 1px 0 rgba(243,233,220,0.04) inset, 0 10px 30px -24px #000'
+        lamp: '0 0 0 1px rgb(var(--amber) / 0.45), 0 8px 26px -12px rgb(var(--amber) / 0.45)',
+        paper: '0 2px 10px rgb(var(--shadow) / 0.08), 0 1px 2px rgb(var(--shadow) / 0.06)'
       },
       keyframes: {
         tick: {

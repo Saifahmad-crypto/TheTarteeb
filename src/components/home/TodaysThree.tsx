@@ -62,7 +62,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
 
   return (
     <>
-      <Card>
+      <Card className="rounded-[6px]">
         <div className="flex items-start justify-between gap-4 px-4 pt-4">
           <div>
             <SectionLabel>Aaj ke 3</SectionLabel>
@@ -89,7 +89,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
                   <Plus size={15} />
                 </span>
                 <span className="text-sm text-muted">Ek chunno…</span>
-                <span className="ml-auto text-[10px] uppercase tracking-[0.16em] text-muted/60">later se</span>
+                <span className="ml-auto text-[10px] uppercase tracking-[0.16em] text-muted">later se</span>
               </button>
             </li>
           ))}
@@ -100,7 +100,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
           <button
             type="button"
             onClick={() => onNavigate('later')}
-            className="inline-flex items-center gap-1 text-[12px] text-amber transition-colors hover:text-[#f7b877] focus-lamp"
+            className="inline-flex items-center gap-1 text-[12px] text-amber transition-colors hover:text-amber-hover focus-lamp"
           >
             Sab dekho <ArrowRight size={12} />
           </button>
@@ -121,7 +121,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
         {candidates.length === 0 ? (
           <div className="border border-line px-4 py-6 text-center">
             <p className="text-sm text-muted">Baad me karne ke liye kuch nahi hai.</p>
-            <p className="mt-1 text-[11px] text-muted/70">Upar brain dump karo.</p>
+            <p className="mt-1 text-[11px] text-muted">Upar brain dump karo.</p>
           </div>
         ) : (
           <ul className="divide-y divide-line border border-line">

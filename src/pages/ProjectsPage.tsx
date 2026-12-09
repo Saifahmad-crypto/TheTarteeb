@@ -222,7 +222,7 @@ export function ProjectsPage() {
           <div className="px-4 py-10 text-center">
             <FolderSimple size={24} className="mx-auto text-line" />
             <p className="mt-2 text-sm text-muted">Abhi koi project nahi.</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted/70">
+            <p className="mt-1 text-[11px] leading-relaxed text-muted">
               Har project ka ek hi pinned next step. Bas wahi karo.
             </p>
             <Button size="sm" className="mt-4" onClick={() => setAddOpen(true)}>

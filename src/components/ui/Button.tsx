@@ -10,7 +10,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'border-amber bg-amber text-ink hover:bg-[#f7b877]',
+  primary: 'border-amber bg-amber text-ink hover:bg-amber-hover',
   ghost: 'border-line bg-transparent text-cream hover:border-amber/50 hover:text-amber',
   quiet: 'border-transparent bg-surface-2 text-muted hover:text-cream',
   danger: 'border-rust/40 bg-transparent text-rust hover:bg-rust/10'

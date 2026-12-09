@@ -48,7 +48,7 @@ export function HabitsCard() {
 
   return (
     <>
-      <Card className="flex h-full flex-col">
+      <Card className="flex h-full flex-col rounded-none">
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div>
             <SectionLabel>Habits aaj</SectionLabel>
@@ -68,7 +68,7 @@ export function HabitsCard() {
           <div className="px-4 py-8 text-center">
             <Flame size={22} className="mx-auto text-line" />
             <p className="mt-2 text-sm text-muted">Abhi koi habit nahi.</p>
-            <p className="mt-0.5 text-[11px] text-muted/70">Ek chhoti cheez se shuru karo.</p>
+            <p className="mt-0.5 text-[11px] text-muted">Ek chhoti cheez se shuru karo.</p>
           </div>
         ) : (
           <ul className="mt-3 divide-y divide-line border-t border-line">
@@ -102,14 +102,14 @@ export function HabitsCard() {
                           )
                         })}
                       </div>
-                      <span className="text-[10px] text-muted/70">7 din</span>
+                      <span className="text-[10px] text-muted">7 din</span>
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <span
                       className={cn(
                         'inline-flex items-center gap-1 text-[12px] tabular-nums',
-                        streak > 0 ? 'text-amber' : 'text-muted/70'
+                        streak > 0 ? 'text-amber' : 'text-muted'
                       )}
                       title="Streak"
                     >

@@ -101,4 +101,8 @@ One `items` table with a `kind` discriminator (`task | deadline | habit | lectur
 
 ## Design notes
 
-Warm dark study-room palette (`#1A1410` / `#241C16`), lamp amber `#F2A65A`, cream `#F3E9DC`, muted `#A89888`, sage `#8FA88A`. Fraunces headings, DM Sans body, 1px hairlines, paper texture, sharp-ish corners, soft lamp glow on focus, subtle tick animation. Teal/gold are reserved for the future namaz section.
+Warm light paper theme: background `#F6F0E4`, cards `#FFFBF2`, input fields `#FFFFFF`, text `#2B2118`, muted `#7A6A58`, burnt-amber accent `#C9741F` (hover `#B5651A`), sage success `#6F8F5E`. Fraunces headings, DM Sans body, 1px warm hairlines, soft `rgba(120,80,30,0.08)` shadows, faint paper grain, mixed card corners, teal/gold header rule. Teal `#0F3D3E` and gold `#C9A24B` remain reserved for the future namaz section.
+
+### Theme tokens
+
+Every color is a CSS variable in `src/index.css` (`--bg`, `--surface`, `--text`, `--amber`, …) and Tailwind maps to them via `rgb(var(--token) / <alpha-value>)`. A dark palette already lives under `[data-theme='dark']`; adding a toggle later only means setting that attribute on `<html>` (plus remembering the user's choice). No component color changes needed.

@@ -12,9 +12,8 @@ interface HeaderProps {
 
 export function Header({ page, onSettings }: HeaderProps) {
   return (
-    <header className="relative overflow-hidden border-b border-line">
-      <GeoPattern className="text-amber/[0.14]" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink via-ink/60 to-transparent" />
+    <header className="relative overflow-hidden bg-ink">
+      <GeoPattern className="text-teal/[0.08]" />
       <div className="relative mx-auto flex max-w-2xl items-center justify-between gap-4 px-5 pb-4 pt-[calc(env(safe-area-inset-top)+18px)]">
         <div className="min-w-0">
           {page === 'home' ? (
@@ -40,7 +39,7 @@ export function Header({ page, onSettings }: HeaderProps) {
           onClick={onSettings}
           aria-label="Settings"
           className={cn(
-            'grid h-10 w-10 shrink-0 place-items-center rounded-[2px] border transition-colors focus-lamp',
+            'grid h-10 w-10 shrink-0 place-items-center rounded-[2px] border bg-surface transition-colors focus-lamp',
             page === 'settings'
               ? 'border-amber/50 text-amber'
               : 'border-line text-muted hover:border-amber/40 hover:text-amber'
@@ -48,6 +47,12 @@ export function Header({ page, onSettings }: HeaderProps) {
         >
           <GearSix size={19} />
         </button>
+      </div>
+
+      {/* Thin teal rule with a short gold segment. */}
+      <div className="absolute inset-x-0 bottom-0 flex h-[2px]" aria-hidden="true">
+        <span className="h-full flex-1 bg-teal" />
+        <span className="h-full w-20 bg-gold sm:w-28" />
       </div>
     </header>
   )

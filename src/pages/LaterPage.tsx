@@ -47,7 +47,7 @@ export function LaterPage() {
           {tasks.length === 0 ? (
             <div className="px-4 py-8 text-center">
               <p className="text-sm text-muted">Inbox khali hai.</p>
-              <p className="mt-0.5 text-[11px] text-muted/70">Sukoon.</p>
+              <p className="mt-0.5 text-[11px] text-muted">Sukoon.</p>
             </div>
           ) : (
             <ul className="divide-y divide-line">

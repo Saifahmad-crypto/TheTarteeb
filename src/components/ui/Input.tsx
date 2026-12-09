@@ -3,7 +3,7 @@ import { cn } from '../../lib/cn'
 
 export function inputClass(className?: string): string {
   return cn(
-    'h-11 w-full rounded-[2px] border border-line bg-ink/40 px-3 text-[16px] text-cream placeholder:text-muted/70 focus-lamp sm:text-[15px]',
+    'h-11 w-full rounded-[2px] border border-field-line bg-field px-3 text-[16px] text-cream placeholder:text-muted focus-lamp sm:text-[15px]',
     className
   )
 }

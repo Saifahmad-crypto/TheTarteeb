@@ -153,7 +153,7 @@ export function SettingsPage() {
               ? 'Storage locked hai. Browser kam jagah par bhi ise delete nahi karega.'
               : 'Storage abhi locked nahi hai. Lock karne se data delete hone ka risk kam hota hai.'}
           </p>
-          <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted/80">
+          <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted">
             <HardDrives size={13} /> {formatBytes(info?.usage ?? null)} used
             <span className="text-line">·</span>
             <UploadSimple size={12} /> {busy === 'persist' ? 'lock ho raha…' : info?.persisted ? 'persisted' : 'best effort'}
@@ -184,7 +184,7 @@ export function SettingsPage() {
               <CloudArrowDown size={14} /> Install karo
             </Button>
           ) : (
-            <p className="text-[11px] text-muted/80">Browser menu → Add to Home screen.</p>
+            <p className="text-[11px] text-muted">Browser menu → Add to Home screen.</p>
           )}
         </div>
       </Card>
@@ -194,7 +194,7 @@ export function SettingsPage() {
           <SectionLabel>About</SectionLabel>
           <h2 className="mt-2 font-display text-[19px] leading-tight">Tarteeb</h2>
           <p className="mt-1 text-[12px] text-muted">tarteeb se sukoon</p>
-          <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted/70">
+          <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted">
             <Info size={13} /> Phase 1 · v1.0.0 · local-first
           </p>
         </div>

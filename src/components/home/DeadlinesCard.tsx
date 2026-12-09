@@ -50,7 +50,7 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
 
   return (
     <>
-      <Card className="flex h-full flex-col">
+      <Card className="flex h-full flex-col rounded-[2px]">
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div>
             <SectionLabel>Deadlines</SectionLabel>
@@ -70,7 +70,7 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
           <div className="px-4 py-8 text-center">
             <CalendarBlank size={22} className="mx-auto text-line" />
             <p className="mt-2 text-sm text-muted">Koi deadline nahi.</p>
-            <p className="mt-0.5 text-[11px] text-muted/70">Sukoon.</p>
+            <p className="mt-0.5 text-[11px] text-muted">Sukoon.</p>
           </div>
         ) : (
           <ul className="mt-3 divide-y divide-line border-t border-line">
@@ -95,7 +95,7 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
           <button
             type="button"
             onClick={() => onNavigate('later')}
-            className="inline-flex items-center gap-1 text-[12px] text-amber transition-colors hover:text-[#f7b877] focus-lamp"
+            className="inline-flex items-center gap-1 text-[12px] text-amber transition-colors hover:text-amber-hover focus-lamp"
           >
             Sab dekho <ArrowRight size={12} />
           </button>

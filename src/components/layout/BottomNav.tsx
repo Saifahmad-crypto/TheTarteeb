@@ -19,9 +19,9 @@ export function BottomNav({ page, onNavigate }: BottomNavProps) {
   return (
     <nav
       aria-label="Main navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[#1d1611]"
+      className="fixed bottom-0 left-1/2 z-40 w-full max-w-2xl -translate-x-1/2 border-t border-line bg-surface sm:border-x"
     >
-      <div className="mx-auto grid max-w-2xl grid-cols-5 pb-[env(safe-area-inset-bottom)]">
+      <div className="grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
         {TABS.map(({ key, label, Icon }) => {
           const active = page === key || (page === 'settings' && key === 'home')
           return (

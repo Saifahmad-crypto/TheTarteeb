@@ -31,10 +31,10 @@ export function Modal({ open, onClose, title, subtitle, children, className }: M
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" aria-label="Band karo" className="absolute inset-0 bg-ink/80" onClick={onClose} />
+      <button type="button" aria-label="Band karo" className="absolute inset-0 bg-scrim/40" onClick={onClose} />
       <div
         className={cn(
-          'relative z-10 max-h-[88dvh] w-full overflow-y-auto rounded-t-[6px] border border-line bg-surface shadow-2xl sm:max-w-md sm:rounded-[3px]',
+          'relative z-10 max-h-[88dvh] w-full overflow-y-auto rounded-t-[8px] border border-line bg-surface shadow-paper sm:max-w-md sm:rounded-[4px]',
           className
         )}
       >
