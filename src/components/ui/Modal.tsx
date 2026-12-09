@@ -1,0 +1,60 @@
+import { useEffect, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { X } from '@phosphor-icons/react'
+import { cn } from '../../lib/cn'
+
+interface ModalProps {
+  open: boolean
+  onClose: () => void
+  title: string
+  subtitle?: string
+  children: ReactNode
+  className?: string
+}
+
+export function Modal({ open, onClose, title, subtitle, children, className }: ModalProps) {
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = previous
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open, onClose])
+
+  if (!open) return null
+
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={title}>
+      <button type="button" aria-label="Band karo" className="absolute inset-0 bg-ink/80" onClick={onClose} />
+      <div
+        className={cn(
+          'relative z-10 max-h-[88dvh] w-full overflow-y-auto rounded-t-[6px] border border-line bg-surface shadow-2xl sm:max-w-md sm:rounded-[3px]',
+          className
+        )}
+      >
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-surface px-5 py-4">
+          <div className="min-w-0">
+            <h2 className="font-display text-xl leading-tight">{title}</h2>
+            {subtitle && <p className="mt-1 truncate text-xs text-muted">{subtitle}</p>}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Band karo"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-cream focus-lamp"
+          >
+            <X size={18} />
+          </button>
+        </div>
+        <div className="px-5 py-4 pb-[calc(env(safe-area-inset-bottom)+20px)] sm:pb-5">{children}</div>
+      </div>
+    </div>,
+    document.body
+  )
+}

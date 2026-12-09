@@ -1,0 +1,123 @@
+import { useState } from 'react'
+import { CalendarBlank, DotsThreeVertical, FolderSimple, X } from '@phosphor-icons/react'
+import type { Item } from '../../types'
+import { completeItem, isActionable, scheduleToday, unscheduleToday } from '../../db/actions'
+import { deadlineLabel, deadlineUrgency, todayKey } from '../../lib/dates'
+import { cn } from '../../lib/cn'
+import { KindChip } from '../ui/KindChip'
+import { TickButton } from '../ui/TickButton'
+import { TypeMenu } from './TypeMenu'
+
+const URGENCY_CLASS: Record<string, string> = {
+  late: 'text-rust',
+  soon: 'text-amber',
+  week: 'text-cream/80',
+  far: 'text-muted'
+}
+
+interface ItemRowProps {
+  item: Item
+  projects?: Item[]
+  context?: 'default' | 'later' | 'project' | 'today'
+  todayFull?: boolean
+}
+
+export function ItemRow({ item, projects = [], context = 'default', todayFull = false }: ItemRowProps) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const project = projects.find((candidate) => candidate.id === item.projectId)
+  const scheduledToday = item.scheduledFor === todayKey()
+  const actionable = isActionable(item)
+
+  return (
+    <>
+      <li className="flex items-start gap-3 px-4 py-3">
+        {actionable ? (
+          <TickButton
+            done={false}
+            label="Ho gaya"
+            onToggle={() => void completeItem(item)}
+            className="mt-0.5"
+          />
+        ) : (
+          <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-[1px] bg-line" aria-hidden="true" />
+        )}
+
+        <div className="min-w-0 flex-1">
+          <p className="text-[15px] leading-snug text-cream">{item.title}</p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              className="rounded-[2px] transition-colors hover:text-cream focus-lamp"
+              aria-label="Type ya project badlo"
+              title="Type ya project badlo"
+            >
+              <KindChip kind={item.kind} />
+            </button>
+
+            {item.kind === 'deadline' && item.dueDate && (
+              <span className={cn('inline-flex items-center gap-1 text-[11px]', URGENCY_CLASS[deadlineUrgency(item.dueDate)])}>
+                <CalendarBlank size={12} />
+                {deadlineLabel(item.dueDate)}
+              </span>
+            )}
+
+            {project && context !== 'project' && (
+              <span className="inline-flex max-w-[15rem] items-center gap-1 text-[11px] text-muted">
+                <FolderSimple size={12} className="shrink-0" />
+                <span className="truncate">{project.title}</span>
+              </span>
+            )}
+
+            {scheduledToday && (
+              <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-amber/90">
+                <span className="h-1.5 w-1.5 bg-amber" aria-hidden="true" /> Aaj ke 3
+              </span>
+            )}
+
+            {item.kind === 'learning' && (
+              <span className={cn('text-[10px] uppercase tracking-[0.14em]', item.learningStatus === 'active' ? 'text-sage' : 'text-muted')}>
+                {item.learningStatus === 'active' ? 'Chal raha' : 'Queue'}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1">
+          {context === 'later' && actionable && !scheduledToday && (
+            <button
+              type="button"
+              disabled={todayFull}
+              title={todayFull ? 'Aaj ke 3 bhar gaye' : 'Aaj ke 3 me daalo'}
+              onClick={() => void scheduleToday(item.id)}
+              className="h-8 rounded-[2px] border border-line px-2.5 text-[11px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-amber/50 hover:text-amber focus-lamp disabled:opacity-30"
+            >
+              Aaj
+            </button>
+          )}
+          {(context === 'later' || context === 'today') && scheduledToday && (
+            <button
+              type="button"
+              onClick={() => void unscheduleToday(item.id)}
+              title="Aaj ke 3 se nikaalo"
+              aria-label="Aaj ke 3 se nikaalo"
+              className="grid h-8 w-8 place-items-center rounded-full text-amber/80 transition-colors hover:bg-surface-2 hover:text-amber focus-lamp"
+            >
+              <X size={15} />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Options"
+            className="grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-cream focus-lamp"
+          >
+            <DotsThreeVertical size={18} weight="bold" />
+          </button>
+        </div>
+      </li>
+
+      <TypeMenu item={item} projects={projects} open={menuOpen} onClose={() => setMenuOpen(false)} />
+    </>
+  )
+}

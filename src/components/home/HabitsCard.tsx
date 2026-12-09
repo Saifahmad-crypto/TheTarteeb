@@ -1,0 +1,158 @@
+import { useMemo, useState, type FormEvent } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { DotsThreeVertical, Flame, Plus } from '@phosphor-icons/react'
+import { db } from '../../db/db'
+import { addItem, toggleHabit } from '../../db/actions'
+import type { Item } from '../../types'
+import { formatShort, lastNDays, streakFrom, todayKey } from '../../lib/dates'
+import { cn } from '../../lib/cn'
+import { Card, SectionLabel } from '../ui/Card'
+import { Input } from '../ui/Input'
+import { TickButton } from '../ui/TickButton'
+import { TypeMenu } from '../items/TypeMenu'
+
+export function HabitsCard() {
+  const today = todayKey()
+  const week = useMemo(() => lastNDays(7, today), [today])
+  const [adding, setAdding] = useState(false)
+  const [title, setTitle] = useState('')
+  const [menuHabit, setMenuHabit] = useState<Item | null>(null)
+
+  const habits = useLiveQuery(async () => {
+    const rows = await db.items.toArray()
+    return rows
+      .filter((item) => item.kind === 'habit' && !item.done)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+  }, []) ?? []
+
+  const logs = useLiveQuery(() => db.habitLogs.toArray(), []) ?? []
+
+  const datesByHabit = useMemo(() => {
+    const map = new Map<number, Set<string>>()
+    for (const log of logs) {
+      const set = map.get(log.habitId) ?? new Set<string>()
+      set.add(log.date)
+      map.set(log.habitId, set)
+    }
+    return map
+  }, [logs])
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    const clean = title.trim()
+    if (!clean) return
+    await addItem('habit', clean)
+    setTitle('')
+    setAdding(false)
+  }
+
+  return (
+    <>
+      <Card className="flex h-full flex-col">
+        <div className="flex items-start justify-between gap-3 px-4 pt-4">
+          <div>
+            <SectionLabel>Habits aaj</SectionLabel>
+            <h2 className="mt-2 font-display text-[19px] leading-tight">Chhoti cheezein, roz</h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAdding((value) => !value)}
+            aria-label="Habit add karo"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-amber/50 hover:text-amber focus-lamp"
+          >
+            <Plus size={15} weight="bold" />
+          </button>
+        </div>
+
+        {habits.length === 0 && !adding ? (
+          <div className="px-4 py-8 text-center">
+            <Flame size={22} className="mx-auto text-line" />
+            <p className="mt-2 text-sm text-muted">Abhi koi habit nahi.</p>
+            <p className="mt-0.5 text-[11px] text-muted/70">Ek chhoti cheez se shuru karo.</p>
+          </div>
+        ) : (
+          <ul className="mt-3 divide-y divide-line border-t border-line">
+            {habits.map((habit) => {
+              const dates = datesByHabit.get(habit.id) ?? new Set<string>()
+              const { streak } = streakFrom(dates, today)
+              const tickedToday = dates.has(today)
+              return (
+                <li key={habit.id} className="flex items-center gap-3 px-4 py-3">
+                  <TickButton
+                    done={tickedToday}
+                    label="Aaj tick karo"
+                    onToggle={() => void toggleHabit(habit.id, today)}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[14px] leading-snug text-cream">{habit.title}</p>
+                    <div className="mt-1.5 flex items-center gap-2">
+                      <div className="flex items-center gap-1">
+                        {week.map((day) => {
+                          const on = dates.has(day)
+                          return (
+                            <span
+                              key={day}
+                              title={`${formatShort(day)}${on ? ' · tick' : ''}`}
+                              className={cn(
+                                'h-[7px] w-[7px] rounded-[1px] transition-colors',
+                                on ? 'bg-sage' : 'bg-line/70',
+                                day === today && 'ring-1 ring-amber/50 ring-offset-1 ring-offset-surface'
+                              )}
+                            />
+                          )
+                        })}
+                      </div>
+                      <span className="text-[10px] text-muted/70">7 din</span>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span
+                      className={cn(
+                        'inline-flex items-center gap-1 text-[12px] tabular-nums',
+                        streak > 0 ? 'text-amber' : 'text-muted/70'
+                      )}
+                      title="Streak"
+                    >
+                      <Flame size={13} weight={streak > 0 ? 'fill' : 'regular'} />
+                      {streak}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setMenuHabit(habit)}
+                      aria-label="Habit options"
+                      className="grid h-7 w-7 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-cream focus-lamp"
+                    >
+                      <DotsThreeVertical size={16} weight="bold" />
+                    </button>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+
+        {adding && (
+          <form onSubmit={submit} className="flex items-center gap-2 border-t border-line px-4 py-3">
+            <Input
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="Nayi habit…"
+              autoFocus
+              maxLength={120}
+              className="h-10"
+            />
+            <button
+              type="submit"
+              disabled={!title.trim()}
+              className="h-10 shrink-0 rounded-[2px] border border-amber bg-amber px-3 text-[13px] font-medium text-ink focus-lamp disabled:opacity-40"
+            >
+              Add
+            </button>
+          </form>
+        )}
+      </Card>
+
+      <TypeMenu item={menuHabit} projects={[]} open={menuHabit != null} onClose={() => setMenuHabit(null)} />
+    </>
+  )
+}
