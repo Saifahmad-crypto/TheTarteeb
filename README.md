@@ -20,6 +20,32 @@ npm run build    # typecheck + production build
 npm run preview  # serve dist/
 ```
 
+## Deploy
+
+### GitHub
+
+```bash
+gh repo create TheTarteeb --private --source=. --remote=origin --push
+```
+
+Ya GitHub par empty repo banao, phir:
+
+```bash
+git remote add origin https://github.com/<user>/TheTarteeb.git
+git push -u origin main
+```
+
+### Vercel
+
+`vercel.json` already included (framework `vite`, output `dist`, SPA rewrite). Import the GitHub repo at [vercel.com/new](https://vercel.com/new) — no env vars needed. Or with CLI:
+
+```bash
+npx vercel login
+npx vercel --prod
+```
+
+PWA `start_url` `/` hai, is liye root domain par deploy karein (Vercel default). Data build-time par nahi, browser IndexedDB mein rehta hai.
+
 > **Note:** this environment blocks the unsigned native Rollup binary (Windows Application Control). `package.json` therefore has an `overrides` entry that swaps Rollup for `@rollup/wasm-node`. It is slower but fully portable. On an unrestricted machine you can remove the override and run a normal `npm install`.
 
 ## Phase 1 — what's in it
