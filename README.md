@@ -101,7 +101,7 @@ One `items` table with a `kind` discriminator (`task | deadline | habit | lectur
 
 ## Design notes
 
-Clean white editorial theme: background `#FFFFFF`, cards `#FFFFFF` with `#EAEAEA` borders and a very soft `0 1px 2px rgba(0,0,0,0.04)` shadow, subtle rows/hover `#F7F7F7`, text `#111111`, muted `#6B6B6B`, bold red accent `#E5232E` (hover `#C91C26`, soft tint `#FDECEE`), success `#1F9D55`, dividers `#EDEDED`. Fraunces bold headings, DM Sans body, red squares in section labels, mixed sharp/rounded corners, red 2px focus outlines. No patterns, teal/gold, gradients, glassmorphism, or paper grain.
+Clean white editorial theme: background `#FFFFFF`, cards `#FFFFFF` with `#EAEAEA` borders and a very soft `0 1px 2px rgba(0,0,0,0.04)` shadow, subtle rows/hover `#F7F7F7`, text `#111111`, muted `#6B6B6B`, bold red accent `#D62839` (hover `#B91F2F`, soft tint `#FDECEE`), success `#1F9D55`, dividers `#EDEDED`. Fraunces bold headings, DM Sans body, red squares in section labels, mixed sharp/rounded corners, red 2px focus outlines. No patterns, teal/gold, gradients, glassmorphism, or paper grain.
 
 ### Theme tokens
 
