@@ -47,7 +47,7 @@ export function Modal({ open, onClose, title, subtitle, children, className }: M
             type="button"
             onClick={onClose}
             aria-label="Band karo"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-cream focus-lamp"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-ring"
           >
             <X size={18} />
           </button>

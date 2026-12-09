@@ -31,11 +31,11 @@ export function BottomNav({ page, onNavigate }: BottomNavProps) {
               onClick={() => onNavigate(key)}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'relative flex h-[58px] flex-col items-center justify-center gap-1 transition-colors focus-lamp',
-                active ? 'text-amber' : 'text-muted hover:text-cream'
+                'relative flex h-[58px] flex-col items-center justify-center gap-1 transition-colors focus-ring',
+                active ? 'text-accent' : 'text-muted hover:text-ink'
               )}
             >
-              {active && <span className="absolute inset-x-0 top-0 mx-auto h-[2px] w-9 bg-amber" aria-hidden="true" />}
+              {active && <span className="absolute inset-x-0 top-0 mx-auto h-[2px] w-9 bg-accent" aria-hidden="true" />}
               <Icon size={21} weight={active ? 'fill' : 'regular'} />
               <span className="text-[10px] tracking-wide">{label}</span>
             </button>

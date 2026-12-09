@@ -58,7 +58,7 @@ export function HabitsCard() {
             type="button"
             onClick={() => setAdding((value) => !value)}
             aria-label="Habit add karo"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-amber/50 hover:text-amber focus-lamp"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/50 hover:text-accent focus-ring"
           >
             <Plus size={15} weight="bold" />
           </button>
@@ -81,10 +81,11 @@ export function HabitsCard() {
                   <TickButton
                     done={tickedToday}
                     label="Aaj tick karo"
+                    tone="success"
                     onToggle={() => void toggleHabit(habit.id, today)}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14px] leading-snug text-cream">{habit.title}</p>
+                    <p className="truncate text-[14px] leading-snug text-ink">{habit.title}</p>
                     <div className="mt-1.5 flex items-center gap-2">
                       <div className="flex items-center gap-1">
                         {week.map((day) => {
@@ -95,8 +96,8 @@ export function HabitsCard() {
                               title={`${formatShort(day)}${on ? ' · tick' : ''}`}
                               className={cn(
                                 'h-[7px] w-[7px] rounded-[1px] transition-colors',
-                                on ? 'bg-sage' : 'bg-line/70',
-                                day === today && 'ring-1 ring-amber/50 ring-offset-1 ring-offset-surface'
+                                on ? 'bg-success' : 'bg-line/70',
+                                day === today && 'ring-1 ring-accent/50 ring-offset-1 ring-offset-surface'
                               )}
                             />
                           )
@@ -109,7 +110,7 @@ export function HabitsCard() {
                     <span
                       className={cn(
                         'inline-flex items-center gap-1 text-[12px] tabular-nums',
-                        streak > 0 ? 'text-amber' : 'text-muted'
+                        streak > 0 ? 'text-accent' : 'text-muted'
                       )}
                       title="Streak"
                     >
@@ -120,7 +121,7 @@ export function HabitsCard() {
                       type="button"
                       onClick={() => setMenuHabit(habit)}
                       aria-label="Habit options"
-                      className="grid h-7 w-7 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-cream focus-lamp"
+                      className="grid h-7 w-7 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-ring"
                     >
                       <DotsThreeVertical size={16} weight="bold" />
                     </button>
@@ -144,7 +145,7 @@ export function HabitsCard() {
             <button
               type="submit"
               disabled={!title.trim()}
-              className="h-10 shrink-0 rounded-[2px] border border-amber bg-amber px-3 text-[13px] font-medium text-ink focus-lamp disabled:opacity-40"
+              className="h-10 shrink-0 rounded-[2px] border border-accent bg-accent px-3 text-[13px] font-medium text-white focus-ring disabled:opacity-40"
             >
               Add
             </button>

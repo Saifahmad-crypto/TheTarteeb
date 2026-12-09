@@ -9,9 +9,9 @@ import { TickButton } from '../ui/TickButton'
 import { TypeMenu } from './TypeMenu'
 
 const URGENCY_CLASS: Record<string, string> = {
-  late: 'text-rust',
-  soon: 'text-amber',
-  week: 'text-cream/80',
+  late: 'text-danger',
+  soon: 'text-accent',
+  week: 'text-ink/80',
   far: 'text-muted'
 }
 
@@ -33,7 +33,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
       <li
         className={cn(
           'flex items-start gap-3 px-4 py-3',
-          context === 'today' && 'border-l-2 !border-l-amber bg-field'
+          context === 'today' && 'border-l-2 !border-l-accent bg-field'
         )}
       >
         {actionable ? (
@@ -48,12 +48,12 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
         )}
 
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] leading-snug text-cream">{item.title}</p>
+          <p className="text-[15px] leading-snug text-ink">{item.title}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
-              className="rounded-[2px] transition-colors hover:text-cream focus-lamp"
+              className="rounded-[2px] transition-colors hover:text-ink focus-ring"
               aria-label="Type ya project badlo"
               title="Type ya project badlo"
             >
@@ -75,13 +75,13 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
             )}
 
             {scheduledToday && (
-              <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-amber/90">
-                <span className="h-1.5 w-1.5 bg-amber" aria-hidden="true" /> Aaj ke 3
+              <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-accent/90">
+                <span className="h-1.5 w-1.5 bg-accent" aria-hidden="true" /> Aaj ke 3
               </span>
             )}
 
             {item.kind === 'learning' && (
-              <span className={cn('text-[10px] uppercase tracking-[0.14em]', item.learningStatus === 'active' ? 'text-sage' : 'text-muted')}>
+              <span className={cn('text-[10px] uppercase tracking-[0.14em]', item.learningStatus === 'active' ? 'text-success' : 'text-muted')}>
                 {item.learningStatus === 'active' ? 'Chal raha' : 'Queue'}
               </span>
             )}
@@ -95,7 +95,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
               disabled={todayFull}
               title={todayFull ? 'Aaj ke 3 bhar gaye' : 'Aaj ke 3 me daalo'}
               onClick={() => void scheduleToday(item.id)}
-              className="h-8 rounded-[2px] border border-line px-2.5 text-[11px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-amber/50 hover:text-amber focus-lamp disabled:opacity-30"
+              className="h-8 rounded-[2px] border border-line px-2.5 text-[11px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-accent/50 hover:text-accent focus-ring disabled:opacity-30"
             >
               Aaj
             </button>
@@ -106,7 +106,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
               onClick={() => void unscheduleToday(item.id)}
               title="Aaj ke 3 se nikaalo"
               aria-label="Aaj ke 3 se nikaalo"
-              className="grid h-8 w-8 place-items-center rounded-full text-amber/80 transition-colors hover:bg-surface-2 hover:text-amber focus-lamp"
+              className="grid h-8 w-8 place-items-center rounded-full text-accent/80 transition-colors hover:bg-surface-2 hover:text-accent focus-ring"
             >
               <X size={15} />
             </button>
@@ -115,7 +115,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
             type="button"
             onClick={() => setMenuOpen(true)}
             aria-label="Options"
-            className="grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-cream focus-lamp"
+            className="grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-ring"
           >
             <DotsThreeVertical size={18} weight="bold" />
           </button>

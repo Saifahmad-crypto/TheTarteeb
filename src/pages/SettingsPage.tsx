@@ -24,7 +24,7 @@ import { LocalNote } from './HomePage'
 export function SettingsPage() {
   const [info, setInfo] = useState<StorageInfo | null>(null)
   const [busy, setBusy] = useState<'export' | 'import' | 'persist' | 'delete' | null>(null)
-  const [message, setMessage] = useState('')
+  const [message, setmessage] = useState('')
   const [pendingFile, setPendingFile] = useState<File | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -43,17 +43,17 @@ export function SettingsPage() {
     const ok = await requestPersistence()
     setInfo(await storageInfo())
     setBusy(null)
-    setMessage(ok ? 'Device storage lock ho gaya. Browser ise saaf nahi karega.' : 'Browser ne lock nahi diya. Data phir bhi isi device par hai.')
+    setmessage(ok ? 'Device storage lock ho gaya. Browser ise saaf nahi karega.' : 'Browser ne lock nahi diya. Data phir bhi isi device par hai.')
   }
 
   async function handleExport() {
     setBusy('export')
-    setMessage('')
+    setmessage('')
     try {
       const filename = await exportBackup()
-      setMessage(`Backup file ban gayi: ${filename}`)
+      setmessage(`Backup file ban gayi: ${filename}`)
     } catch {
-      setMessage('Backup nahi ban paya. Dobara koshish karo.')
+      setmessage('Backup nahi ban paya. Dobara koshish karo.')
     } finally {
       setBusy(null)
     }
@@ -64,9 +64,9 @@ export function SettingsPage() {
     setBusy('import')
     try {
       const result = await importBackup(pendingFile)
-      setMessage(`${result.items} items import ho gaye. Purana data replace ho gaya.`)
+      setmessage(`${result.items} items import ho gaye. Purana data replace ho gaya.`)
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Import fail ho gaya.')
+      setmessage(error instanceof Error ? error.message : 'Import fail ho gaya.')
     } finally {
       setBusy(null)
       setPendingFile(null)
@@ -78,7 +78,7 @@ export function SettingsPage() {
     await deleteAllData()
     setBusy(null)
     setConfirmDelete(false)
-    setMessage('Sab data delete ho gaya.')
+    setmessage('Sab data delete ho gaya.')
   }
 
   return (
@@ -94,23 +94,23 @@ export function SettingsPage() {
         </div>
         <div className="mt-4 grid grid-cols-3 divide-x divide-line border-t border-line text-center">
           <div className="px-2 py-3">
-            <p className="font-display text-lg text-cream">{itemCount}</p>
+            <p className="font-display text-lg text-ink">{itemCount}</p>
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Items</p>
           </div>
           <div className="px-2 py-3">
-            <p className="font-display text-lg text-cream">{tickCount}</p>
+            <p className="font-display text-lg text-ink">{tickCount}</p>
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Habit ticks</p>
           </div>
           <div className="px-2 py-3">
-            <p className="font-display text-lg text-cream">{lastBackup ? 'OK' : '—'}</p>
+            <p className="font-display text-lg text-ink">{lastBackup ? 'OK' : '—'}</p>
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Backup</p>
           </div>
         </div>
       </Card>
 
       {message && (
-        <div className="flex items-start gap-2 rounded-[2px] border border-sage/35 bg-sage/[0.07] px-3 py-2.5 text-[12px] text-cream">
-          <CheckCircle size={16} className="mt-0.5 shrink-0 text-sage" />
+        <div className="flex items-start gap-2 rounded-[2px] border border-success/35 bg-success/[0.07] px-3 py-2.5 text-[12px] text-ink">
+          <CheckCircle size={16} className="mt-0.5 shrink-0 text-success" />
           {message}
         </div>
       )}
@@ -176,7 +176,7 @@ export function SettingsPage() {
         </div>
         <div className="px-4 py-4">
           {isStandalone() ? (
-            <p className="flex items-center gap-1.5 text-[12px] text-sage">
+            <p className="flex items-center gap-1.5 text-[12px] text-success">
               <CheckCircle size={15} weight="fill" /> App install hai.
             </p>
           ) : canInstall ? (
@@ -203,9 +203,9 @@ export function SettingsPage() {
         </div>
       </Card>
 
-      <Card className="border-rust/25">
+      <Card className="border-danger/25">
         <div className="px-4 pt-4">
-          <h2 className="font-display text-[17px] text-cream">Sab kuch mitana?</h2>
+          <h2 className="font-display text-[17px] text-ink">Sab kuch mitana?</h2>
           <p className="mt-1 text-[11px] leading-relaxed text-muted">
             Saare items, habits aur logs delete ho jayenge. Pehle backup bana lo.
           </p>
@@ -224,7 +224,7 @@ export function SettingsPage() {
         title="Import karein?"
         body={
           <>
-            <span className="text-cream">{pendingFile?.name}</span> import hoga aur abhi ka saara data replace ho
+            <span className="text-ink">{pendingFile?.name}</span> import hoga aur abhi ka saara data replace ho
             jayega. Yeh undo nahi hota.
           </>
         }

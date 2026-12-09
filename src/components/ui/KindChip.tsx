@@ -2,12 +2,12 @@ import type { ItemKind } from '../../types'
 import { cn } from '../../lib/cn'
 
 export const KIND_META: Record<ItemKind, { label: string; dot: string }> = {
-  task: { label: 'Task', dot: 'bg-amber' },
-  deadline: { label: 'Deadline', dot: 'bg-rust' },
-  habit: { label: 'Habit', dot: 'bg-sage' },
-  lecture: { label: 'Lecture', dot: 'bg-cream' },
+  task: { label: 'Task', dot: 'bg-accent' },
+  deadline: { label: 'Deadline', dot: 'bg-danger' },
+  habit: { label: 'Habit', dot: 'bg-success' },
+  lecture: { label: 'Lecture', dot: 'bg-ink' },
   project: { label: 'Project', dot: 'bg-muted' },
-  learning: { label: 'Seekhna', dot: 'bg-sage' }
+  learning: { label: 'Seekhna', dot: 'bg-success' }
 }
 
 export function KindChip({ kind, className }: { kind: ItemKind; className?: string }) {

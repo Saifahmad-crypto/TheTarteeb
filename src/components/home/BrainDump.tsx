@@ -29,8 +29,8 @@ export function BrainDump({ autoFocus = false }: { autoFocus?: boolean }) {
 
   return (
     <form onSubmit={submit} className="space-y-2">
-      <div className="flex items-center gap-3 rounded-[2px] border border-field-line bg-field px-3.5 transition-shadow focus-within:border-amber/50 focus-within:shadow-lamp">
-        <PencilSimple size={18} className="shrink-0 text-amber/70" aria-hidden="true" />
+      <div className="field-shell flex items-center gap-3 rounded-[3px] border border-field-line bg-field px-4">
+        <PencilSimple size={18} className="shrink-0 text-muted" aria-hidden="true" />
         <input
           ref={inputRef}
           value={value}
@@ -39,13 +39,13 @@ export function BrainDump({ autoFocus = false }: { autoFocus?: boolean }) {
           enterKeyHint="done"
           placeholder="Dimaag me kya hai? Likh do…"
           aria-label="Brain dump"
-          className="h-14 min-w-0 flex-1 bg-transparent text-[16px] text-cream outline-none placeholder:text-muted"
+          className="h-14 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-muted"
         />
         <button
           type="submit"
           disabled={!value.trim() || adding}
           aria-label="Add karo"
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-[2px] bg-amber text-ink transition-opacity hover:bg-amber-hover focus-lamp disabled:opacity-30"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-[2px] bg-accent text-white transition-opacity hover:bg-accent-hover focus-ring disabled:opacity-30"
         >
           <ArrowElbowDownLeft size={18} weight="bold" />
         </button>

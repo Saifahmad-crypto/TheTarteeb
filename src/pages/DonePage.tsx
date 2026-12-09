@@ -65,7 +65,7 @@ export function DonePage() {
               <ul className="divide-y divide-line">
                 {items.map((item) => (
                   <li key={item.id} className="flex items-center gap-3 px-4 py-3">
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-sage/40 bg-sage/10 text-sage">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-success/40 bg-success/10 text-success">
                       <Check size={13} weight="bold" />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -82,7 +82,7 @@ export function DonePage() {
                       onClick={() => void reopenItem(item)}
                       aria-label="Wapas kholo"
                       title="Wapas kholo"
-                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-amber focus-lamp"
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-accent focus-ring"
                     >
                       <ArrowCounterClockwise size={16} />
                     </button>
@@ -91,7 +91,7 @@ export function DonePage() {
                       onClick={() => setToDelete(item)}
                       aria-label="Delete karo"
                       title="Delete karo"
-                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-rust focus-lamp"
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-danger focus-ring"
                     >
                       <Trash size={15} />
                     </button>

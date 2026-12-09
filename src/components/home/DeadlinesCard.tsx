@@ -13,9 +13,9 @@ import { Modal } from '../ui/Modal'
 import { TickButton } from '../ui/TickButton'
 
 const URGENCY_CLASS: Record<string, string> = {
-  late: 'text-rust',
-  soon: 'text-amber',
-  week: 'text-cream/80',
+  late: 'text-danger',
+  soon: 'text-accent',
+  week: 'text-ink/80',
   far: 'text-muted'
 }
 
@@ -60,7 +60,7 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
             type="button"
             onClick={() => setAddOpen(true)}
             aria-label="Deadline add karo"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-amber/50 hover:text-amber focus-lamp"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/50 hover:text-accent focus-ring"
           >
             <Plus size={15} weight="bold" />
           </button>
@@ -78,7 +78,7 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
               <li key={deadline.id} className="flex items-center gap-3 px-4 py-3">
                 <TickButton done={false} label="Ho gaya" onToggle={() => void completeItem(deadline)} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] leading-snug text-cream">{deadline.title}</p>
+                  <p className="truncate text-[14px] leading-snug text-ink">{deadline.title}</p>
                   <p className={cn('mt-0.5 text-[11px]', deadline.dueDate ? URGENCY_CLASS[deadlineUrgency(deadline.dueDate)] : 'text-muted')}>
                     {deadline.dueDate ? `${formatShort(deadline.dueDate)} · ${deadlineLabel(deadline.dueDate)}` : 'Date nahi'}
                   </p>
@@ -95,7 +95,7 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
           <button
             type="button"
             onClick={() => onNavigate('later')}
-            className="inline-flex items-center gap-1 text-[12px] text-amber transition-colors hover:text-amber-hover focus-lamp"
+            className="inline-flex items-center gap-1 text-[12px] text-ink transition-colors hover:text-accent focus-ring"
           >
             Sab dekho <ArrowRight size={12} />
           </button>

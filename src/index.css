@@ -20,52 +20,50 @@
 
 @layer base {
   /*
-   * Warm light theme (default).
+   * Clean white editorial theme (default).
    * Every color lives here as an RGB triplet so Tailwind opacity
-   * modifiers (bg-amber/20 etc.) keep working. To add a dark theme
+   * modifiers (bg-accent/20 etc.) keep working. To add a dark theme
    * later, override these variables under [data-theme='dark'] and
    * toggle that attribute on <html>.
    */
   :root {
     color-scheme: light;
 
-    --bg: 246 240 228; /* #F6F0E4 warm cream paper */
-    --surface: 255 251 242; /* #FFFBF2 cards */
-    --surface-2: 244 236 222; /* hover / quiet fills */
+    --bg: 255 255 255; /* #FFFFFF page */
+    --surface: 255 255 255; /* #FFFFFF cards */
+    --surface-2: 247 247 247; /* #F7F7F7 subtle rows/hover */
     --field: 255 255 255; /* #FFFFFF inputs */
-    --field-line: 220 203 174; /* #DCCBAE input border */
-    --text: 43 33 24; /* #2B2118 deep warm brown */
-    --muted: 122 106 88; /* #7A6A58 readable muted brown */
-    --amber: 201 116 31; /* #C9741F burnt amber accent */
-    --amber-hover: 181 101 26; /* #B5651A */
-    --sage: 111 143 94; /* #6F8F5E success / done */
-    --line: 227 214 191; /* #E3D6BF hairlines */
-    --rust: 176 71 43; /* warm danger */
-    --teal: 15 61 62; /* #0F3D3E reserved: namaz / header rule */
-    --gold: 201 162 75; /* #C9A24B reserved: namaz / header rule */
-    --scrim: 43 33 24;
-    --shadow: 120 80 30; /* warm shadow rgb */
+    --field-line: 234 234 234; /* #EAEAEA input border */
+    --text: 17 17 17; /* #111111 primary text */
+    --muted: 107 107 107; /* #6B6B6B muted text */
+    --accent: 229 35 46; /* #E5232E bold red */
+    --accent-hover: 201 28 38; /* #C91C26 */
+    --accent-soft: 253 236 238; /* #FDECEE selected/active tint */
+    --success: 31 157 85; /* #1F9D55 success / done */
+    --line: 237 237 237; /* #EDEDED dividers */
+    --danger: 201 28 38;
+    --scrim: 17 17 17;
+    --shadow: 0 0 0;
   }
 
   /* Ready for a later theme toggle — no component changes required. */
   [data-theme='dark'] {
     color-scheme: dark;
 
-    --bg: 26 20 16;
-    --surface: 36 28 22;
-    --surface-2: 44 35 28;
-    --field: 30 24 19;
-    --field-line: 58 46 36;
-    --text: 243 233 220;
-    --muted: 168 152 136;
-    --amber: 242 166 90;
-    --amber-hover: 247 184 119;
-    --sage: 143 168 138;
-    --line: 58 46 36;
-    --rust: 196 105 75;
-    --teal: 15 61 62;
-    --gold: 201 162 75;
-    --scrim: 10 8 6;
+    --bg: 10 10 10;
+    --surface: 18 18 18;
+    --surface-2: 26 26 26;
+    --field: 15 15 15;
+    --field-line: 48 48 48;
+    --text: 245 245 245;
+    --muted: 163 163 163;
+    --accent: 255 64 75;
+    --accent-hover: 235 48 58;
+    --accent-soft: 45 20 22;
+    --success: 55 190 115;
+    --line: 42 42 42;
+    --danger: 255 90 90;
+    --scrim: 0 0 0;
     --shadow: 0 0 0;
   }
 
@@ -76,24 +74,11 @@
   body {
     min-height: 100dvh;
     background-color: rgb(var(--bg));
-    @apply font-sans text-cream antialiased;
-  }
-
-  /* Paper grain across the whole app, kept very faint. */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    opacity: 0.04;
-    mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.6'/></svg>");
+    @apply font-sans text-ink antialiased;
   }
 
   #root {
     position: relative;
-    z-index: 1;
   }
 
   h1,
@@ -101,17 +86,16 @@
   h3 {
     @apply font-display;
     font-optical-sizing: auto;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.025em;
   }
 
   ::selection {
-    background: rgb(var(--amber));
+    background: rgb(var(--accent));
     color: rgb(var(--surface));
   }
 
   input[type='date']::-webkit-calendar-picker-indicator {
-    opacity: 0.55;
-    filter: sepia(0.5) saturate(1.6) hue-rotate(345deg);
+    opacity: 0.5;
   }
 
   button {
@@ -120,11 +104,21 @@
 }
 
 @layer components {
-  .focus-lamp {
-    @apply focus-visible:border-amber/60 focus-visible:shadow-lamp focus-visible:outline-none;
+  /* 2px red focus outline, no glow. */
+  .focus-ring:focus-visible {
+    border-color: rgb(var(--accent));
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
   }
 
-  /* Flat paper card — soft warm shadow, no gradients. */
+  /* Wrapper-style inputs (brain dump) get the same red outline. */
+  .field-shell:focus-within {
+    border-color: rgb(var(--accent));
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+
+  /* Flat white card — 1px border + very soft shadow, no gradients. */
   .paper {
     background-color: rgb(var(--surface));
   }

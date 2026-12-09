@@ -67,7 +67,7 @@ function ProjectCard({ project, tasks, projects }: { project: Item; tasks: Item[
               onClick={() => setConfirmDelete(true)}
               aria-label="Project delete karo"
               title="Project delete karo"
-              className="grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-rust focus-lamp"
+              className="grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-danger focus-ring"
             >
               <Trash size={16} />
             </button>
@@ -76,7 +76,7 @@ function ProjectCard({ project, tasks, projects }: { project: Item; tasks: Item[
 
         <div className="mt-3 border-t border-line px-4 py-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-amber/80">
+            <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-accent/80">
               <PushPin size={12} weight="fill" /> Next step
             </span>
             {!editing && (
@@ -86,7 +86,7 @@ function ProjectCard({ project, tasks, projects }: { project: Item; tasks: Item[
                   setStep(project.nextStep ?? '')
                   setEditing(true)
                 }}
-                className="inline-flex items-center gap-1 text-[11px] text-muted transition-colors hover:text-cream focus-lamp"
+                className="inline-flex items-center gap-1 text-[11px] text-muted transition-colors hover:text-ink focus-ring"
               >
                 <PencilSimple size={12} />
                 {project.nextStep ? 'Badlo' : 'Pin karo'}
@@ -113,7 +113,7 @@ function ProjectCard({ project, tasks, projects }: { project: Item; tasks: Item[
               </Button>
             </div>
           ) : project.nextStep ? (
-            <p className="mt-2 border-l-2 border-amber pl-3 text-[14px] leading-snug text-cream">{project.nextStep}</p>
+            <p className="mt-2 border-l-2 border-accent pl-3 text-[14px] leading-snug text-ink">{project.nextStep}</p>
           ) : (
             <p className="mt-2 text-[12px] text-muted">Abhi koi next step nahi. Ek chhota kadam pin karo.</p>
           )}
@@ -141,7 +141,7 @@ function ProjectCard({ project, tasks, projects }: { project: Item; tasks: Item[
             <button
               type="submit"
               disabled={!newTask.trim()}
-              className="h-10 shrink-0 rounded-[2px] border border-amber bg-amber px-3 text-[13px] font-medium text-ink focus-lamp disabled:opacity-40"
+              className="h-10 shrink-0 rounded-[2px] border border-accent bg-accent px-3 text-[13px] font-medium text-white focus-ring disabled:opacity-40"
             >
               Add
             </button>
@@ -150,7 +150,7 @@ function ProjectCard({ project, tasks, projects }: { project: Item; tasks: Item[
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="flex w-full items-center gap-2 border-t border-line px-4 py-3 text-[12px] text-muted transition-colors hover:text-amber focus-lamp"
+            className="flex w-full items-center gap-2 border-t border-line px-4 py-3 text-[12px] text-muted transition-colors hover:text-accent focus-ring"
           >
             <Plus size={14} /> Task add karo
           </button>

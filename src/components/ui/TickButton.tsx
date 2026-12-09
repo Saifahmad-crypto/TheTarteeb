@@ -8,10 +8,11 @@ interface TickButtonProps {
   label?: string
   className?: string
   disabled?: boolean
+  tone?: 'accent' | 'success'
 }
 
 /** Small circular tick with a soft "tick" pop before the item leaves the list. */
-export function TickButton({ done = false, onToggle, label = 'Ho gaya', className, disabled }: TickButtonProps) {
+export function TickButton({ done = false, onToggle, label = 'Ho gaya', className, disabled, tone = 'accent' }: TickButtonProps) {
   const [flash, setFlash] = useState(false)
   const timer = useRef<number | undefined>(undefined)
 
@@ -45,10 +46,14 @@ export function TickButton({ done = false, onToggle, label = 'Ho gaya', classNam
       aria-pressed={done}
       aria-label={done ? 'Wapas kholo' : label}
       className={cn(
-        'grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-colors focus-lamp disabled:opacity-40',
+        'grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-colors focus-ring disabled:opacity-40',
         checked
-          ? 'border-sage bg-sage text-ink'
-          : 'border-field-line text-muted hover:border-amber/60 hover:text-amber',
+          ? tone === 'success'
+            ? 'border-success bg-success text-white'
+            : 'border-accent bg-accent text-white'
+          : tone === 'success'
+            ? 'border-field-line text-muted hover:border-success/60 hover:text-success'
+            : 'border-field-line text-muted hover:border-accent/60 hover:text-accent',
         className
       )}
     >

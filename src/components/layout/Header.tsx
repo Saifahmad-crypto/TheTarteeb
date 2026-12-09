@@ -2,7 +2,6 @@ import { GearSix } from '@phosphor-icons/react'
 import type { Page } from '../../types'
 import { PAGE_TITLES } from '../../db/actions'
 import { formatHeaderDate } from '../../lib/dates'
-import { GeoPattern, Mark } from '../Pattern'
 import { cn } from '../../lib/cn'
 
 interface HeaderProps {
@@ -12,24 +11,20 @@ interface HeaderProps {
 
 export function Header({ page, onSettings }: HeaderProps) {
   return (
-    <header className="relative overflow-hidden bg-ink">
-      <GeoPattern className="text-teal/[0.08]" />
-      <div className="relative mx-auto flex max-w-2xl items-center justify-between gap-4 px-5 pb-4 pt-[calc(env(safe-area-inset-top)+18px)]">
+    <header className="border-b border-line bg-page">
+      <div className="mx-auto flex max-w-2xl items-end justify-between gap-4 px-5 pb-5 pt-[calc(env(safe-area-inset-top)+24px)]">
         <div className="min-w-0">
           {page === 'home' ? (
             <>
-              <div className="flex items-center gap-2.5">
-                <Mark className="h-5 w-5 text-amber" />
-                <h1 className="font-display text-[27px] leading-none">Tarteeb</h1>
-              </div>
-              <p className="mt-1.5 text-[12px] text-muted">
-                tarteeb se sukoon <span className="mx-1 text-line">·</span> {formatHeaderDate()}
+              <h1 className="font-display text-[38px] font-bold leading-none tracking-[-0.04em]">Tarteeb</h1>
+              <p className="mt-3 text-[13px] text-muted">
+                tarteeb se sukoon <span className="mx-1.5 text-line">/</span> {formatHeaderDate()}
               </p>
             </>
           ) : (
             <>
-              <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-amber/80">Tarteeb</p>
-              <h1 className="mt-0.5 font-display text-[23px] leading-tight">{PAGE_TITLES[page]}</h1>
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.26em] text-accent">Tarteeb</p>
+              <h1 className="font-display text-[32px] font-bold leading-none tracking-[-0.03em]">{PAGE_TITLES[page]}</h1>
             </>
           )}
         </div>
@@ -39,20 +34,14 @@ export function Header({ page, onSettings }: HeaderProps) {
           onClick={onSettings}
           aria-label="Settings"
           className={cn(
-            'grid h-10 w-10 shrink-0 place-items-center rounded-[2px] border bg-surface transition-colors focus-lamp',
+            'grid h-10 w-10 shrink-0 place-items-center rounded-[2px] border transition-colors focus-ring',
             page === 'settings'
-              ? 'border-amber/50 text-amber'
-              : 'border-line text-muted hover:border-amber/40 hover:text-amber'
+              ? 'border-accent bg-accent-soft text-accent'
+              : 'border-line text-muted hover:border-accent/40 hover:text-accent'
           )}
         >
           <GearSix size={19} />
         </button>
-      </div>
-
-      {/* Thin teal rule with a short gold segment. */}
-      <div className="absolute inset-x-0 bottom-0 flex h-[2px]" aria-hidden="true">
-        <span className="h-full flex-1 bg-teal" />
-        <span className="h-full w-20 bg-gold sm:w-28" />
       </div>
     </header>
   )

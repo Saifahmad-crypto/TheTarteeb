@@ -22,10 +22,10 @@ function BackupBanner() {
   if (!due) return null
 
   return (
-    <div className="flex items-center gap-3 rounded-[2px] border border-amber/35 bg-amber/[0.06] px-3.5 py-3">
-      <DownloadSimple size={18} className="shrink-0 text-amber" />
+    <div className="flex items-center gap-3 rounded-[2px] border border-accent/35 bg-accent/[0.06] px-3.5 py-3">
+      <DownloadSimple size={18} className="shrink-0 text-accent" />
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] text-cream">Backup ka waqt aa gaya</p>
+        <p className="text-[13px] text-ink">Backup ka waqt aa gaya</p>
         <p className="mt-0.5 text-[11px] text-muted">Do hafte ho gaye. Ek JSON file bana lo.</p>
       </div>
       <button
@@ -36,7 +36,7 @@ function BackupBanner() {
           await exportBackup()
           setBusy(false)
         }}
-        className="h-8 shrink-0 rounded-[2px] border border-amber/50 px-2.5 text-[11px] uppercase tracking-[0.12em] text-amber transition-colors hover:bg-amber/10 focus-lamp disabled:opacity-50"
+        className="h-8 shrink-0 rounded-[2px] border border-accent/50 px-2.5 text-[11px] uppercase tracking-[0.12em] text-accent transition-colors hover:bg-accent/10 focus-ring disabled:opacity-50"
       >
         {busy ? '…' : 'Export'}
       </button>
@@ -47,7 +47,7 @@ function BackupBanner() {
 export function LocalNote() {
   return (
     <div className="flex items-start gap-2.5 border-t border-line pt-4">
-      <LockSimple size={14} className="mt-0.5 shrink-0 text-sage" />
+      <LockSimple size={14} className="mt-0.5 shrink-0 text-success" />
       <p className="text-[11px] leading-relaxed text-muted">
         Data sirf is device me hai. Device badle to Export/Import karna.
       </p>

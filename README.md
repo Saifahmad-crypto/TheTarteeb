@@ -101,8 +101,8 @@ One `items` table with a `kind` discriminator (`task | deadline | habit | lectur
 
 ## Design notes
 
-Warm light paper theme: background `#F6F0E4`, cards `#FFFBF2`, input fields `#FFFFFF`, text `#2B2118`, muted `#7A6A58`, burnt-amber accent `#C9741F` (hover `#B5651A`), sage success `#6F8F5E`. Fraunces headings, DM Sans body, 1px warm hairlines, soft `rgba(120,80,30,0.08)` shadows, faint paper grain, mixed card corners, teal/gold header rule. Teal `#0F3D3E` and gold `#C9A24B` remain reserved for the future namaz section.
+Clean white editorial theme: background `#FFFFFF`, cards `#FFFFFF` with `#EAEAEA` borders and a very soft `0 1px 2px rgba(0,0,0,0.04)` shadow, subtle rows/hover `#F7F7F7`, text `#111111`, muted `#6B6B6B`, bold red accent `#E5232E` (hover `#C91C26`, soft tint `#FDECEE`), success `#1F9D55`, dividers `#EDEDED`. Fraunces bold headings, DM Sans body, red squares in section labels, mixed sharp/rounded corners, red 2px focus outlines. No patterns, teal/gold, gradients, glassmorphism, or paper grain.
 
 ### Theme tokens
 
-Every color is a CSS variable in `src/index.css` (`--bg`, `--surface`, `--text`, `--amber`, …) and Tailwind maps to them via `rgb(var(--token) / <alpha-value>)`. A dark palette already lives under `[data-theme='dark']`; adding a toggle later only means setting that attribute on `<html>` (plus remembering the user's choice). No component color changes needed.
+Every color is a CSS variable in `src/index.css` (`--bg`, `--surface`, `--text`, `--accent`, …) and Tailwind maps to them via `rgb(var(--token) / <alpha-value>)`. A dark palette already lives under `[data-theme='dark']`; adding a toggle later only means setting that attribute on `<html>` (plus remembering the user's choice). No component color changes needed.

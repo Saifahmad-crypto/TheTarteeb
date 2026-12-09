@@ -12,9 +12,9 @@ import { KindChip } from '../ui/KindChip'
 import { ItemRow } from '../items/ItemRow'
 
 const URGENCY_CLASS: Record<string, string> = {
-  late: 'text-rust',
-  soon: 'text-amber',
-  week: 'text-cream/80',
+  late: 'text-danger',
+  soon: 'text-accent',
+  week: 'text-ink/80',
   far: 'text-muted'
 }
 
@@ -68,7 +68,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
             <SectionLabel>Aaj ke 3</SectionLabel>
             <h2 className="mt-2 font-display text-[21px] leading-tight">Sirf teen. Baaki sab later.</h2>
           </div>
-          <span className="shrink-0 font-display text-[26px] leading-none text-amber">
+          <span className="shrink-0 font-display text-[26px] leading-none text-accent">
             {items.length}
             <span className="text-sm text-muted">/3</span>
           </span>
@@ -83,7 +83,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
               <button
                 type="button"
                 onClick={openPicker}
-                className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface-2/50 focus-lamp"
+                className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface-2/50 focus-ring"
               >
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-dashed border-line text-muted">
                   <Plus size={15} />
@@ -100,7 +100,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
           <button
             type="button"
             onClick={() => onNavigate('later')}
-            className="inline-flex items-center gap-1 text-[12px] text-amber transition-colors hover:text-amber-hover focus-lamp"
+            className="inline-flex items-center gap-1 text-[12px] text-ink transition-colors hover:text-accent focus-ring"
           >
             Sab dekho <ArrowRight size={12} />
           </button>
@@ -114,7 +114,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
         subtitle={`${items.length} / 3 chune hue — sirf teen`}
       >
         {fullNotice && (
-          <p className="mb-3 border border-rust/40 bg-rust/10 px-3 py-2 text-xs text-rust">
+          <p className="mb-3 border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger">
             Aaj ke 3 bhar gaye. Pehle koi ek hatao.
           </p>
         )}
@@ -131,13 +131,13 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
                   type="button"
                   disabled={items.length >= 3}
                   onClick={() => void pick(item)}
-                  className="flex w-full items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-surface-2 focus-lamp disabled:opacity-40"
+                  className="flex w-full items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-surface-2 focus-ring disabled:opacity-40"
                 >
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line text-amber">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line text-accent">
                     <Plus size={13} weight="bold" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm text-cream">{item.title}</span>
+                    <span className="block truncate text-sm text-ink">{item.title}</span>
                     <span className="mt-1 flex flex-wrap items-center gap-2">
                       <KindChip kind={item.kind} />
                       {item.kind === 'deadline' && item.dueDate && (
@@ -153,7 +153,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
           </ul>
         )}
         {items.length >= 3 && (
-          <p className="mt-3 flex items-center gap-1.5 text-[11px] text-sage">
+          <p className="mt-3 flex items-center gap-1.5 text-[11px] text-success">
             <Check size={13} weight="bold" /> Teen ho gaye. Ab bas kaam.
           </p>
         )}

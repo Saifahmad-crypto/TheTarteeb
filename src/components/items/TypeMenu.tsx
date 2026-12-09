@@ -104,13 +104,13 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                 disabled={busy}
                 onClick={() => moveTo(kind)}
                 className={cn(
-                  'flex items-center gap-2.5 rounded-[2px] border px-3 py-2.5 text-left text-sm transition-colors focus-lamp disabled:opacity-50',
+                  'flex items-center gap-2.5 rounded-[2px] border px-3 py-2.5 text-left text-sm transition-colors focus-ring disabled:opacity-50',
                   item.kind === kind
-                    ? 'border-amber/50 bg-amber/5 text-cream'
-                    : 'border-line text-cream/90 hover:border-amber/40 hover:bg-surface-2'
+                    ? 'border-accent/40 bg-accent-soft text-ink'
+                    : 'border-line text-ink/90 hover:border-accent/40 hover:bg-surface-2'
                 )}
               >
-                <Icon size={18} className={item.kind === kind ? 'text-amber' : 'text-muted'} />
+                <Icon size={18} className={item.kind === kind ? 'text-accent' : 'text-muted'} />
                 {KIND_META[kind].label}
               </button>
             ))}
@@ -129,8 +129,8 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                         disabled={busy}
                         onClick={() => moveToProject(project.id)}
                         className={cn(
-                          'flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm transition-colors hover:bg-surface-2 focus-lamp disabled:opacity-50',
-                          item.projectId === project.id ? 'text-amber' : 'text-cream/90'
+                          'flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm transition-colors hover:bg-surface-2 focus-ring disabled:opacity-50',
+                          item.projectId === project.id ? 'text-accent' : 'text-ink/90'
                         )}
                       >
                         <span className="flex min-w-0 items-center gap-2">
@@ -148,7 +148,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                   type="button"
                   disabled={busy}
                   onClick={() => moveToProject(null)}
-                  className="mt-2 text-xs text-muted underline decoration-line underline-offset-4 hover:text-cream"
+                  className="mt-2 text-xs text-muted underline decoration-line underline-offset-4 hover:text-ink"
                 >
                   Project se hatao
                 </button>
@@ -159,7 +159,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
           <button
             type="button"
             onClick={() => setStep('delete')}
-            className="flex w-full items-center gap-2 border-t border-line pt-3 text-sm text-rust/90 hover:text-rust"
+            className="flex w-full items-center gap-2 border-t border-line pt-3 text-sm text-danger/90 hover:text-danger"
           >
             <Trash size={16} /> Delete karo
           </button>

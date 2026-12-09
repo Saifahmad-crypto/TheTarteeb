@@ -47,7 +47,7 @@ export function LearningPage() {
   return (
     <div className="space-y-5">
       {active ? (
-        <Card className="rounded-[5px] border-sage/40">
+        <Card className="rounded-[5px] border-success/40">
           <div className="px-4 pt-4">
             <SectionLabel>Abhi chal raha</SectionLabel>
             <h2 className="mt-2 font-display text-[22px] leading-tight">{active.title}</h2>
@@ -90,7 +90,7 @@ export function LearningPage() {
             <button
               type="submit"
               disabled={!title.trim() || adding}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-[2px] border border-amber bg-amber text-ink transition-opacity hover:bg-amber-hover focus-lamp disabled:opacity-40"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-[2px] border border-accent bg-accent text-white transition-opacity hover:bg-accent-hover focus-ring disabled:opacity-40"
               aria-label="Learning add karo"
             >
               <Plus size={16} weight="bold" />
@@ -110,13 +110,13 @@ export function LearningPage() {
                     <BookOpen size={15} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14px] leading-snug text-cream">{item.title}</p>
+                    <p className="truncate text-[14px] leading-snug text-ink">{item.title}</p>
                     <span className="mt-0.5 block text-[10px] uppercase tracking-[0.16em] text-muted">Queue</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => void setLearningActive(item.id)}
-                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[2px] border border-line px-2.5 text-[11px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-sage/60 hover:text-sage focus-lamp"
+                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[2px] border border-line px-2.5 text-[11px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-success/60 hover:text-success focus-ring"
                   >
                     <Play size={11} weight="fill" /> Shuru
                   </button>
@@ -124,7 +124,7 @@ export function LearningPage() {
                     type="button"
                     onClick={() => setToDelete(item)}
                     aria-label="Delete karo"
-                    className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-rust focus-lamp"
+                    className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-danger focus-ring"
                   >
                     <Trash size={15} />
                   </button>
