@@ -21,6 +21,8 @@ export interface Item {
   watched: boolean
   /** Learning queue only */
   learningStatus: LearningStatus | null
+  /** Projects only — paused projects stay safe but leave the active list */
+  paused: boolean
   createdAt: string
   updatedAt: string
 }
@@ -39,4 +41,41 @@ export interface Meta {
   value: string
 }
 
-export type Page = 'home' | 'later' | 'projects' | 'learning' | 'done' | 'settings'
+export type SessionType = 'focus' | 'break'
+
+export interface Session {
+  id?: number
+  category: string
+  linkedTaskId: number | null
+  /** Project the session belongs to (from linked task or direct link) */
+  projectId: number | null
+  /** ISO timestamp */
+  startedAt: string
+  /** ISO timestamp */
+  endedAt: string | null
+  durationMinutes: number
+  type: SessionType
+  completed: boolean
+}
+
+export interface Settings {
+  focusMinutes: number
+  shortBreakMinutes: number
+  longBreakMinutes: number
+  /** Long break after this many focus sessions */
+  longBreakEvery: number
+  sound: boolean
+  vibration: boolean
+  /** 0 = Sunday, 1 = Monday */
+  weekStartsOn: number
+  categories: string[]
+}
+
+export interface WeeklyFocus {
+  /** YYYY-MM-DD (week start) */
+  weekStart: string
+  projectId: number | null
+  setAt: string
+}
+
+export type Page = 'home' | 'focus' | 'week' | 'later' | 'projects' | 'learning' | 'done' | 'settings'

@@ -1,0 +1,58 @@
+import type { Settings } from '../types'
+
+export const SETTINGS_KEY = 'settings'
+
+export const DEFAULT_CATEGORIES = ['Study', 'Guitar', 'Web', 'Skills']
+
+export const DEFAULT_SETTINGS: Settings = {
+  focusMinutes: 25,
+  shortBreakMinutes: 5,
+  longBreakMinutes: 15,
+  longBreakEvery: 4,
+  sound: true,
+  vibration: true,
+  weekStartsOn: 1,
+  categories: DEFAULT_CATEGORIES
+}
+
+function clampInt(value: unknown, fallback: number, min: number, max: number): number {
+  const n = typeof value === 'number' ? value : Number(value)
+  if (!Number.isFinite(n)) return fallback
+  return Math.min(max, Math.max(min, Math.round(n)))
+}
+
+function asBoolean(value: unknown, fallback: boolean): boolean {
+  return typeof value === 'boolean' ? value : fallback
+}
+
+/** Never trust imported JSON — normalize every field. */
+export function normalizeSettings(raw: unknown): Settings {
+  const input = (raw && typeof raw === 'object' ? raw : {}) as Partial<Settings>
+  const categories = Array.isArray(input.categories)
+    ? input.categories
+        .filter((category): category is string => typeof category === 'string')
+        .map((category) => category.trim())
+        .filter(Boolean)
+    : []
+  const unique = [...new Set(categories)].slice(0, 30)
+
+  return {
+    focusMinutes: clampInt(input.focusMinutes, DEFAULT_SETTINGS.focusMinutes, 1, 180),
+    shortBreakMinutes: clampInt(input.shortBreakMinutes, DEFAULT_SETTINGS.shortBreakMinutes, 1, 60),
+    longBreakMinutes: clampInt(input.longBreakMinutes, DEFAULT_SETTINGS.longBreakMinutes, 1, 120),
+    longBreakEvery: clampInt(input.longBreakEvery, DEFAULT_SETTINGS.longBreakEvery, 1, 12),
+    sound: asBoolean(input.sound, DEFAULT_SETTINGS.sound),
+    vibration: asBoolean(input.vibration, DEFAULT_SETTINGS.vibration),
+    weekStartsOn: input.weekStartsOn === 0 ? 0 : 1,
+    categories: unique.length > 0 ? unique : DEFAULT_CATEGORIES
+  }
+}
+
+export function parseSettings(value: string | null | undefined): Settings {
+  if (!value) return DEFAULT_SETTINGS
+  try {
+    return normalizeSettings(JSON.parse(value))
+  } catch {
+    return DEFAULT_SETTINGS
+  }
+}

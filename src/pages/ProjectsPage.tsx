@@ -1,9 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { FolderSimple, PencilSimple, Plus, PushPin, Trash } from '@phosphor-icons/react'
+import { CaretDown, FolderSimple, Pause, PencilSimple, Play, Plus, PushPin, Trash } from '@phosphor-icons/react'
 import { db } from '../db/db'
-import { addItem, completeItem, deleteProject, setNextStep } from '../db/actions'
+import { addItem, completeItem, deleteProject, getMeta, setNextStep, updateItem } from '../db/actions'
 import type { Item } from '../types'
+import { useSettings } from '../hooks/useSettings'
+import { startOfWeek } from '../lib/stats'
+import { todayKey } from '../lib/dates'
+import { parseWeeklyFocus } from '../lib/weeklyFocus'
+import { cn } from '../lib/cn'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
@@ -13,7 +18,19 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { ItemRow } from '../components/items/ItemRow'
 import { LocalNote } from './HomePage'
 
-function ProjectCard({ project, tasks, projects }: { project: Item; tasks: Item[]; projects: Item[] }) {
+function ProjectCard({
+  project,
+  tasks,
+  projects,
+  highlighted = false,
+  badge
+}: {
+  project: Item
+  tasks: Item[]
+  projects: Item[]
+  highlighted?: boolean
+  badge?: string
+}) {
   const [editing, setEditing] = useState(false)
   const [step, setStep] = useState(project.nextStep ?? '')
   const [saving, setSaving] = useState(false)
@@ -51,10 +68,17 @@ function ProjectCard({ project, tasks, projects }: { project: Item; tasks: Item[
 
   return (
     <>
-      <Card>
+      <Card className={cn(highlighted && 'rounded-[6px] border-accent/40')}>
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div className="min-w-0">
-            <SectionLabel>Project</SectionLabel>
+            <div className="flex flex-wrap items-center gap-2">
+              <SectionLabel>Project</SectionLabel>
+              {badge && (
+                <span className="rounded-[1px] bg-accent-soft px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-accent">
+                  {badge}
+                </span>
+              )}
+            </div>
             <h2 className="mt-1.5 font-display text-[19px] leading-tight">{project.title}</h2>
             <p className="mt-1 text-[11px] text-muted">
               {tasks.length === 0 ? 'Koi open task nahi' : `${tasks.length} open task`}
@@ -181,6 +205,7 @@ export function ProjectsPage() {
   const [title, setTitle] = useState('')
   const [step, setStep] = useState('')
   const [saving, setSaving] = useState(false)
+  const { settings } = useSettings()
 
   const projects = useLiveQuery(async () => {
     const rows = await db.items.toArray()
@@ -196,12 +221,19 @@ export function ProjectsPage() {
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
   }, []) ?? []
 
+  const focusRaw = useLiveQuery(() => getMeta('weeklyFocus'), [])
+  const weekStart = startOfWeek(todayKey(), settings.weekStartsOn)
+  const focus = parseWeeklyFocus(focusRaw)
+  const focusId = focus?.weekStart === weekStart ? focus.projectId : null
+  const activeProjects = projects.filter((project) => project.id === focusId || !project.paused)
+  const pausedProjects = projects.filter((project) => project.id !== focusId && project.paused)
+
   async function submit(event: FormEvent) {
     event.preventDefault()
     const clean = title.trim()
     if (!clean) return
     setSaving(true)
-    await addItem('project', clean, { nextStep: step.trim() || null })
+    await addItem('project', clean, { nextStep: step.trim() || null, paused: focusId != null })
     setTitle('')
     setStep('')
     setSaving(false)
@@ -231,14 +263,52 @@ export function ProjectsPage() {
           </div>
         </Card>
       ) : (
-        projects.map((project) => (
-          <ProjectCard
-            key={project.id}
-            project={project}
-            projects={projects}
-            tasks={tasks.filter((task) => task.projectId === project.id)}
-          />
-        ))
+        <>
+          {activeProjects.map((project) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              projects={projects}
+              highlighted={project.id === focusId}
+              badge={project.id === focusId ? 'Is hafte ka focus' : undefined}
+              tasks={tasks.filter((task) => task.projectId === project.id)}
+            />
+          ))}
+
+          {activeProjects.length === 0 && (
+            <p className="px-1 text-[11px] text-muted">Saare projects paused hain. Neeche se unpause karo.</p>
+          )}
+
+          {pausedProjects.length > 0 && (
+            <details className="group rounded-[3px] border border-line bg-surface">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 focus-ring">
+                <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+                  <Pause size={12} /> Paused ({pausedProjects.length})
+                </span>
+                <CaretDown size={14} className="text-muted transition-transform group-open:rotate-180" />
+              </summary>
+              <ul className="divide-y divide-line border-t border-line">
+                {pausedProjects.map((project) => (
+                  <li key={project.id} className="flex items-center gap-3 px-4 py-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13px] text-ink">{project.title}</p>
+                      <p className="mt-0.5 truncate text-[11px] text-muted">
+                        {project.nextStep ?? 'Next step pin nahi hai'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void updateItem(project.id, { paused: false })}
+                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[2px] border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring"
+                    >
+                      <Play size={11} /> Unpause
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </>
       )}
 
       <LocalNote />

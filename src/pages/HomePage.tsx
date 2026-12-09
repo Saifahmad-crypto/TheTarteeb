@@ -1,14 +1,22 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { DownloadSimple, LockSimple } from '@phosphor-icons/react'
 import { db } from '../db/db'
 import { getMeta } from '../db/actions'
 import { exportBackup } from '../lib/backup'
+import { parseWeeklyFocus } from '../lib/weeklyFocus'
+import { startOfWeek } from '../lib/stats'
+import { todayKey } from '../lib/dates'
+import { useSettings } from '../hooks/useSettings'
 import type { Page } from '../types'
 import { BrainDump } from '../components/home/BrainDump'
 import { TodaysThree } from '../components/home/TodaysThree'
 import { DeadlinesCard } from '../components/home/DeadlinesCard'
 import { HabitsCard } from '../components/home/HabitsCard'
+import { FocusShortcut } from '../components/home/FocusShortcut'
+import { WeeklyFocusCard } from '../components/home/WeeklyFocusCard'
+import { WeeklyFocusPicker } from '../components/home/WeeklyFocusPicker'
+import { WeeklySummaryBanner } from '../components/home/WeeklySummaryBanner'
 
 const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000
 
@@ -56,9 +64,27 @@ export function LocalNote() {
 }
 
 export function HomePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
+  const { settings } = useSettings()
+  const weekStart = startOfWeek(todayKey(), settings.weekStartsOn)
+  const focusRaw = useLiveQuery(() => getMeta('weeklyFocus'), [])
+  const skippedWeek = useLiveQuery(() => getMeta('weeklyFocusSkipped'), [])
+  const [pickerOpen, setPickerOpen] = useState(false)
+
+  // Every Monday (first open of the week) ask which project gets this week.
+  useEffect(() => {
+    if (focusRaw === undefined || skippedWeek === undefined) return
+    if (new Date().getDay() !== 1) return
+    if (parseWeeklyFocus(focusRaw)?.weekStart === weekStart) return
+    if (skippedWeek === weekStart) return
+    setPickerOpen(true)
+  }, [focusRaw, skippedWeek, weekStart])
+
   return (
     <div className="space-y-4">
+      <WeeklyFocusCard onNavigate={onNavigate} onPick={() => setPickerOpen(true)} />
+      <WeeklySummaryBanner onNavigate={onNavigate} />
       <BackupBanner />
+      <FocusShortcut onNavigate={onNavigate} />
       <BrainDump />
       <TodaysThree onNavigate={onNavigate} />
       <div className="grid gap-4 sm:grid-cols-2">
@@ -66,6 +92,12 @@ export function HomePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
         <HabitsCard />
       </div>
       <LocalNote />
+
+      <WeeklyFocusPicker
+        open={pickerOpen}
+        weekStart={weekStart}
+        onClose={() => setPickerOpen(false)}
+      />
     </div>
   )
 }

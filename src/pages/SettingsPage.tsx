@@ -19,18 +19,20 @@ import { useInstallPrompt } from '../hooks/useInstallPrompt'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
+import { FocusSettings } from '../components/settings/FocusSettings'
 import { LocalNote } from './HomePage'
 
 export function SettingsPage() {
   const [info, setInfo] = useState<StorageInfo | null>(null)
   const [busy, setBusy] = useState<'export' | 'import' | 'persist' | 'delete' | null>(null)
-  const [message, setmessage] = useState('')
+  const [message, setMessage] = useState('')
   const [pendingFile, setPendingFile] = useState<File | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
   const itemCount = useLiveQuery(() => db.items.count(), []) ?? 0
   const tickCount = useLiveQuery(() => db.habitLogs.count(), []) ?? 0
+  const sessionCount = useLiveQuery(() => db.sessions.count(), []) ?? 0
   const lastBackup = useLiveQuery(() => getMeta('lastBackupAt'), [])
   const { canInstall, install } = useInstallPrompt()
 
@@ -43,17 +45,17 @@ export function SettingsPage() {
     const ok = await requestPersistence()
     setInfo(await storageInfo())
     setBusy(null)
-    setmessage(ok ? 'Device storage lock ho gaya. Browser ise saaf nahi karega.' : 'Browser ne lock nahi diya. Data phir bhi isi device par hai.')
+    setMessage(ok ? 'Device storage lock ho gaya. Browser ise saaf nahi karega.' : 'Browser ne lock nahi diya. Data phir bhi isi device par hai.')
   }
 
   async function handleExport() {
     setBusy('export')
-    setmessage('')
+    setMessage('')
     try {
       const filename = await exportBackup()
-      setmessage(`Backup file ban gayi: ${filename}`)
+      setMessage(`Backup file ban gayi: ${filename}`)
     } catch {
-      setmessage('Backup nahi ban paya. Dobara koshish karo.')
+      setMessage('Backup nahi ban paya. Dobara koshish karo.')
     } finally {
       setBusy(null)
     }
@@ -64,9 +66,11 @@ export function SettingsPage() {
     setBusy('import')
     try {
       const result = await importBackup(pendingFile)
-      setmessage(`${result.items} items import ho gaye. Purana data replace ho gaya.`)
+      setMessage(
+        `${result.items} items aur ${result.sessions} focus sessions import ho gaye. Purana data replace ho gaya.`
+      )
     } catch (error) {
-      setmessage(error instanceof Error ? error.message : 'Import fail ho gaya.')
+      setMessage(error instanceof Error ? error.message : 'Import fail ho gaya.')
     } finally {
       setBusy(null)
       setPendingFile(null)
@@ -78,7 +82,7 @@ export function SettingsPage() {
     await deleteAllData()
     setBusy(null)
     setConfirmDelete(false)
-    setmessage('Sab data delete ho gaya.')
+    setMessage('Sab data delete ho gaya.')
   }
 
   return (
@@ -92,14 +96,18 @@ export function SettingsPage() {
             hai. Device badle to Export/Import karna.
           </p>
         </div>
-        <div className="mt-4 grid grid-cols-3 divide-x divide-line border-t border-line text-center">
+        <div className="mt-4 grid grid-cols-4 divide-x divide-line border-t border-line text-center">
           <div className="px-2 py-3">
             <p className="font-display text-lg text-ink">{itemCount}</p>
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Items</p>
           </div>
           <div className="px-2 py-3">
             <p className="font-display text-lg text-ink">{tickCount}</p>
-            <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Habit ticks</p>
+            <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Ticks</p>
+          </div>
+          <div className="px-2 py-3">
+            <p className="font-display text-lg text-ink">{sessionCount}</p>
+            <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Sessions</p>
           </div>
           <div className="px-2 py-3">
             <p className="font-display text-lg text-ink">{lastBackup ? 'OK' : '—'}</p>
@@ -143,6 +151,8 @@ export function SettingsPage() {
           />
         </div>
       </Card>
+
+      <FocusSettings />
 
       <Card>
         <div className="px-4 pt-4">
@@ -195,7 +205,7 @@ export function SettingsPage() {
           <h2 className="mt-2 font-display text-[19px] leading-tight">Tarteeb</h2>
           <p className="mt-1 text-[12px] text-muted">tarteeb se sukoon</p>
           <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted">
-            <Info size={13} /> Phase 1 · v1.0.0 · local-first
+            <Info size={13} /> Phase 2 · v2.0.0 · local-first
           </p>
         </div>
         <div className="px-4 py-4">
@@ -207,7 +217,7 @@ export function SettingsPage() {
         <div className="px-4 pt-4">
           <h2 className="font-display text-[17px] text-ink">Sab kuch mitana?</h2>
           <p className="mt-1 text-[11px] leading-relaxed text-muted">
-            Saare items, habits aur logs delete ho jayenge. Pehle backup bana lo.
+            Saare items, habits, logs aur focus sessions delete ho jayenge. Pehle backup bana lo.
           </p>
         </div>
         <div className="px-4 py-4">
@@ -238,7 +248,7 @@ export function SettingsPage() {
         onClose={() => setConfirmDelete(false)}
         onConfirm={() => void handleDeleteAll()}
         title="Sab data delete?"
-        body="Saare items, habits aur done log hamesha ke liye chale jayenge. Backup ke bina wapas nahi aayenge."
+        body="Saare items, habits, focus sessions aur done log hamesha ke liye chale jayenge. Backup ke bina wapas nahi aayenge."
         confirmLabel="Haan, sab delete"
         tone="danger"
         busy={busy === 'delete'}

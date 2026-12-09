@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowCounterClockwise, Check, Trash } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, ChartBar, Check, Trash } from '@phosphor-icons/react'
 import { db } from '../db/db'
 import { deleteItem, reopenItem } from '../db/actions'
-import type { Item } from '../types'
+import type { Item, Page } from '../types'
 import { dayHeading, isoToDateKey, timeOf } from '../lib/dates'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { KindChip } from '../components/ui/KindChip'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { LocalNote } from './HomePage'
 
-export function DonePage() {
+export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
   const [toDelete, setToDelete] = useState<Item | null>(null)
   const [deleting, setDeleting] = useState(false)
 
@@ -42,7 +42,16 @@ export function DonePage() {
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
         <SectionLabel>Timeline</SectionLabel>
-        <span className="text-[11px] tabular-nums text-muted">{done.length} done</span>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => onNavigate('week')}
+            className="inline-flex items-center gap-1 text-[11px] text-ink transition-colors hover:text-accent focus-ring"
+          >
+            <ChartBar size={12} /> Hafta
+          </button>
+          <span className="text-[11px] tabular-nums text-muted">{done.length} done</span>
+        </div>
       </div>
 
       {done.length === 0 ? (

@@ -32,6 +32,7 @@ export function emptyItem(kind: ItemKind, title: string): NewItem {
     nextStep: null,
     watched: false,
     learningStatus: kind === 'learning' ? 'queued' : null,
+    paused: false,
     createdAt: now,
     updatedAt: now
   }
@@ -174,15 +175,18 @@ export async function markBackupDone(): Promise<void> {
 }
 
 export async function deleteAllData(): Promise<void> {
-  await db.transaction('rw', db.items, db.habitLogs, db.meta, async () => {
+  await db.transaction('rw', db.items, db.habitLogs, db.meta, db.sessions, async () => {
     await db.items.clear()
     await db.habitLogs.clear()
     await db.meta.clear()
+    await db.sessions.clear()
   })
 }
 
 export const PAGE_TITLES: Record<Page, string> = {
   home: 'Tarteeb',
+  focus: 'Focus',
+  week: 'Hafta',
   later: 'Baad me',
   projects: 'Projects',
   learning: 'Seekhna',

@@ -2,16 +2,19 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Page } from './types'
 import { ensureFirstUse } from './db/actions'
 import { requestPersistence } from './lib/storage'
+import { TimerProvider } from './hooks/useTimer'
 import { Header } from './components/layout/Header'
 import { BottomNav } from './components/layout/BottomNav'
 import { HomePage } from './pages/HomePage'
+import { FocusPage } from './pages/FocusPage'
+import { WeekPage } from './pages/WeekPage'
 import { LaterPage } from './pages/LaterPage'
 import { ProjectsPage } from './pages/ProjectsPage'
 import { LearningPage } from './pages/LearningPage'
 import { DonePage } from './pages/DonePage'
 import { SettingsPage } from './pages/SettingsPage'
 
-const PAGES: Page[] = ['home', 'later', 'projects', 'learning', 'done', 'settings']
+const PAGES: Page[] = ['home', 'focus', 'week', 'later', 'projects', 'learning', 'done', 'settings']
 
 function readPage(): Page {
   const hash = window.location.hash.replace(/^#\/?/, '')
@@ -42,17 +45,21 @@ export default function App() {
   }, [])
 
   return (
-    <div className="min-h-dvh">
-      <Header page={page} onSettings={() => navigate('settings')} />
-      <main key={page} className="mx-auto w-full max-w-2xl animate-rise px-4 pb-28 pt-5">
-        {page === 'home' && <HomePage onNavigate={navigate} />}
-        {page === 'later' && <LaterPage />}
-        {page === 'projects' && <ProjectsPage />}
-        {page === 'learning' && <LearningPage />}
-        {page === 'done' && <DonePage />}
-        {page === 'settings' && <SettingsPage />}
-      </main>
-      <BottomNav page={page} onNavigate={navigate} />
-    </div>
+    <TimerProvider>
+      <div className="min-h-dvh">
+        <Header page={page} onSettings={() => navigate('settings')} />
+        <main key={page} className="mx-auto w-full max-w-2xl animate-rise px-4 pb-28 pt-5">
+          {page === 'home' && <HomePage onNavigate={navigate} />}
+          {page === 'focus' && <FocusPage />}
+          {page === 'week' && <WeekPage />}
+          {page === 'later' && <LaterPage />}
+          {page === 'projects' && <ProjectsPage />}
+          {page === 'learning' && <LearningPage />}
+          {page === 'done' && <DonePage onNavigate={navigate} />}
+          {page === 'settings' && <SettingsPage />}
+        </main>
+        <BottomNav page={page} onNavigate={navigate} />
+      </div>
+    </TimerProvider>
   )
 }

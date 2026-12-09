@@ -1,33 +1,65 @@
 import { db } from '../db/db'
-import type { HabitLog, Item, ItemKind, LearningStatus, Meta } from '../types'
+import type {
+  HabitLog,
+  Item,
+  ItemKind,
+  LearningStatus,
+  Meta,
+  Session,
+  Settings,
+  WeeklyFocus
+} from '../types'
 import { todayKey } from '../lib/dates'
 import { setMeta } from '../db/actions'
+import { DEFAULT_SETTINGS, normalizeSettings } from '../lib/settings'
+import { parseWeeklyFocus } from '../lib/weeklyFocus'
 
 const KINDS: ItemKind[] = ['task', 'deadline', 'habit', 'lecture', 'project', 'learning']
 const STATUSES: LearningStatus[] = ['queued', 'active', 'done']
+const SESSION_TYPES: Session['type'][] = ['focus', 'break']
 
 export interface BackupFile {
   app: 'tarteeb'
-  version: 1
+  version: 2
   exportedAt: string
   items: Item[]
   habitLogs: HabitLog[]
   meta: Meta[]
+  sessions: Session[]
+  settings: Settings
+  weeklyFocus: WeeklyFocus | null
 }
 
 export async function exportBackup(): Promise<string> {
-  const [items, habitLogs, meta] = await Promise.all([
+  const [items, habitLogs, meta, sessions] = await Promise.all([
     db.items.toArray(),
     db.habitLogs.toArray(),
-    db.meta.toArray()
+    db.meta.toArray(),
+    db.sessions.toArray()
   ])
+  const settings = normalizeSettings(
+    (() => {
+      const row = meta.find((entry) => entry.key === 'settings')
+      if (!row) return DEFAULT_SETTINGS
+      try {
+        return JSON.parse(row.value)
+      } catch {
+        return DEFAULT_SETTINGS
+      }
+    })()
+  )
+  const weeklyFocus = parseWeeklyFocus(meta.find((entry) => entry.key === 'weeklyFocus')?.value ?? null)
+
   const payload: BackupFile = {
     app: 'tarteeb',
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     items,
     habitLogs,
-    meta
+    meta,
+    sessions,
+    settings,
+    weeklyFocus
   }
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
@@ -69,14 +101,39 @@ function normalizeItem(raw: Partial<Item>): Item | null {
     nextStep: raw.nextStep ? asString(raw.nextStep) : null,
     watched: Boolean(raw.watched),
     learningStatus: status,
+    paused: Boolean(raw.paused),
     createdAt: asString(raw.createdAt, new Date().toISOString()),
     updatedAt: asString(raw.updatedAt, new Date().toISOString())
+  }
+}
+
+function normalizeSession(raw: Partial<Session>, itemIds: Set<number>, projectIds: Set<number>): Session | null {
+  if (!raw || typeof raw.startedAt !== 'string') return null
+  const started = new Date(raw.startedAt)
+  if (Number.isNaN(started.getTime())) return null
+  const duration = Number(raw.durationMinutes)
+  if (!Number.isFinite(duration) || duration < 0) return null
+  const type = SESSION_TYPES.includes(raw.type as Session['type']) ? (raw.type as Session['type']) : 'focus'
+  const linkedTaskId = raw.linkedTaskId == null ? null : Number(raw.linkedTaskId)
+  const projectId = raw.projectId == null ? null : Number(raw.projectId)
+  const id = raw.id == null ? undefined : Number(raw.id)
+  return {
+    ...(id != null && Number.isFinite(id) ? { id } : {}),
+    category: asString(raw.category, 'Study').slice(0, 80) || 'Study',
+    linkedTaskId: linkedTaskId != null && itemIds.has(linkedTaskId) ? linkedTaskId : null,
+    projectId: projectId != null && projectIds.has(projectId) ? projectId : null,
+    startedAt: started.toISOString(),
+    endedAt: raw.endedAt ? asString(raw.endedAt) : null,
+    durationMinutes: Math.min(24 * 60, Math.round(duration)),
+    type,
+    completed: Boolean(raw.completed)
   }
 }
 
 export interface ImportResult {
   items: number
   habitLogs: number
+  sessions: number
 }
 
 export async function importBackup(file: File): Promise<ImportResult> {
@@ -95,6 +152,7 @@ export async function importBackup(file: File): Promise<ImportResult> {
     .filter((item): item is Item => item != null && Number.isFinite(item.id))
 
   const ids = new Set(items.map((item) => item.id))
+  const projectIds = new Set(items.filter((item) => item.kind === 'project').map((item) => item.id))
   const habitLogs = parsed.habitLogs
     .filter(
       (log) =>
@@ -105,6 +163,10 @@ export async function importBackup(file: File): Promise<ImportResult> {
     )
     .map<HabitLog>((log) => ({ id: log.id, habitId: Number(log.habitId), date: log.date }))
 
+  const sessions = (Array.isArray(parsed.sessions) ? parsed.sessions : [])
+    .map((session) => normalizeSession(session, ids, projectIds))
+    .filter((session): session is Session => session != null)
+
   // Guard: projects referenced by tasks may have been archived out of the file.
   for (const item of items) {
     if (item.projectId != null && !ids.has(item.projectId)) item.projectId = null
@@ -112,14 +174,46 @@ export async function importBackup(file: File): Promise<ImportResult> {
 
   if (items.length === 0) throw new Error('Backup me koi item nahi mila.')
 
-  await db.transaction('rw', db.items, db.habitLogs, db.meta, async () => {
+  const settings = parsed.settings == null ? DEFAULT_SETTINGS : normalizeSettings(parsed.settings)
+  const metaArray = (Array.isArray(parsed.meta) ? parsed.meta : []).filter(
+    (entry): entry is Meta => !!entry && typeof entry.key === 'string' && typeof entry.value === 'string'
+  )
+  const weeklyFocus =
+    parsed.weeklyFocus == null
+      ? parseWeeklyFocus(metaArray.find((entry) => entry.key === 'weeklyFocus')?.value ?? null)
+      : parseWeeklyFocus(JSON.stringify(parsed.weeklyFocus))
+  if (weeklyFocus?.projectId != null && !projectIds.has(weeklyFocus.projectId)) {
+    weeklyFocus.projectId = null
+  }
+
+  const metaRows = metaArray.filter(
+    (entry) =>
+      entry &&
+      typeof entry.key === 'string' &&
+      entry.key !== 'settings' &&
+      entry.key !== 'weeklyFocus' &&
+      entry.key !== 'weeklyFocusSkipped'
+  )
+  const skippedWeek = metaArray.find((entry) => entry.key === 'weeklyFocusSkipped')?.value
+
+  await db.transaction('rw', db.items, db.habitLogs, db.meta, db.sessions, async () => {
     await db.items.clear()
     await db.habitLogs.clear()
+    await db.sessions.clear()
     await db.items.bulkAdd(items)
     if (habitLogs.length > 0) await db.habitLogs.bulkAdd(habitLogs)
+    if (sessions.length > 0) await db.sessions.bulkAdd(sessions)
+    for (const row of metaRows) await db.meta.put(row)
+    await db.meta.put({ key: 'settings', value: JSON.stringify(settings) })
+    if (weeklyFocus?.projectId != null) {
+      await db.meta.put({ key: 'weeklyFocus', value: JSON.stringify(weeklyFocus) })
+    }
+    if (typeof skippedWeek === 'string') {
+      await db.meta.put({ key: 'weeklyFocusSkipped', value: skippedWeek })
+    }
     await db.meta.put({ key: 'lastImportAt', value: new Date().toISOString() })
     await db.meta.put({ key: 'lastBackupAt', value: parsed.exportedAt ?? new Date().toISOString() })
   })
 
-  return { items: items.length, habitLogs: habitLogs.length }
+  return { items: items.length, habitLogs: habitLogs.length, sessions: sessions.length }
 }
