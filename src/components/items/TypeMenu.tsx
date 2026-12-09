@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import {
+  Bell,
   Books,
   CalendarBlank,
   CheckSquare,
+  DownloadSimple,
   FolderSimple,
   PlayCircle,
   Repeat,
@@ -10,12 +12,14 @@ import {
 } from '@phosphor-icons/react'
 import type { Item, ItemKind } from '../../types'
 import { addDays, todayKey } from '../../lib/dates'
-import { assignToProject, deleteItem, setItemKind } from '../../db/actions'
+import { assignToProject, deleteItem, setItemKind, updateItem } from '../../db/actions'
 import { KIND_META } from '../ui/KindChip'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
-import { Input } from '../ui/Input'
+import { Input, inputClass } from '../ui/Input'
 import { cn } from '../../lib/cn'
+import { buildIcs, downloadIcs } from '../../features/reminders/ics'
+import { icsEventForReminder } from '../../features/reminders/reminders'
 
 const TYPE_OPTIONS: Array<{ kind: ItemKind; Icon: typeof CheckSquare }> = [
   { kind: 'task', Icon: CheckSquare },
@@ -26,6 +30,36 @@ const TYPE_OPTIONS: Array<{ kind: ItemKind; Icon: typeof CheckSquare }> = [
   { kind: 'learning', Icon: Books }
 ]
 
+function toLocalInput(iso: string | null): string {
+  if (!iso) return ''
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(
+    date.getMinutes()
+  )}`
+}
+
+function defaultReminderInput(item: Item): string {
+  if (item.dueDate) return `${item.dueDate}T09:00`
+  const date = new Date()
+  date.setMinutes(0, 0, 0)
+  date.setHours(date.getHours() + 1)
+  return toLocalInput(date.toISOString())
+}
+
+function needsNotificationIntro(): boolean {
+  try {
+    return (
+      typeof Notification !== 'undefined' &&
+      Notification.permission === 'default' &&
+      !localStorage.getItem('tarteeb.notifAsked')
+    )
+  } catch {
+    return false
+  }
+}
+
 interface TypeMenuProps {
   item: Item | null
   projects: Item[]
@@ -33,19 +67,28 @@ interface TypeMenuProps {
   onClose: () => void
 }
 
-type Step = 'types' | 'deadline' | 'delete'
+type Step = 'types' | 'deadline' | 'reminder' | 'delete'
 
 export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
   const [step, setStep] = useState<Step>('types')
   const [due, setDue] = useState(addDays(todayKey(), 3))
   const [busy, setBusy] = useState(false)
+  const [reminderAt, setReminderAt] = useState('')
+  const [reminderTime, setReminderTime] = useState('08:00')
+  const [showNotifHelp, setShowNotifHelp] = useState(false)
 
   useEffect(() => {
-    if (open) {
+    if (open && item) {
       setStep('types')
       setDue(addDays(todayKey(), 3))
       setBusy(false)
+      setReminderAt(item.reminderAt ? toLocalInput(item.reminderAt) : defaultReminderInput(item))
+      setReminderTime(item.reminderTime ?? '08:00')
+      setShowNotifHelp(false)
     }
+    // Only reset when the sheet opens; DB updates while it is open should not
+    // wipe an in-progress edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
   if (!item) return null
@@ -90,10 +133,73 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
     onClose()
   }
 
+  async function saveReminder() {
+    if (!item) return
+    setBusy(true)
+    if (item.kind === 'habit') {
+      await updateItem(item.id, { reminderTime: reminderTime || null, reminderAt: null })
+    } else {
+      const iso = reminderAt ? new Date(reminderAt).toISOString() : null
+      await updateItem(item.id, { reminderAt: iso, reminderTime: null })
+    }
+    setBusy(false)
+    if (needsNotificationIntro()) {
+      setShowNotifHelp(true)
+      return
+    }
+    onClose()
+  }
+
+  async function clearReminder() {
+    if (!item) return
+    setBusy(true)
+    await updateItem(item.id, { reminderAt: null, reminderTime: null })
+    setBusy(false)
+    onClose()
+  }
+
+  function addToCalendar() {
+    if (!item) return
+    const preview: Item =
+      item.kind === 'habit'
+        ? { ...item, reminderTime }
+        : { ...item, reminderAt: reminderAt ? new Date(reminderAt).toISOString() : null }
+    const event = icsEventForReminder(preview, 10)
+    if (!event) return
+    downloadIcs(`tarteeb-${item.kind}-${item.id}.ics`, buildIcs([event], 'Tarteeb reminder'))
+    onClose()
+  }
+
+  function finishNotificationIntro(allow: boolean) {
+    try {
+      localStorage.setItem('tarteeb.notifAsked', '1')
+      if (allow && typeof Notification !== 'undefined') {
+        void Notification.requestPermission().catch(() => undefined)
+      }
+    } catch {
+      // storage/permission API optional
+    }
+    onClose()
+  }
+
   const projectList = projects.filter((project) => !project.done)
+  const hasReminder = item.reminderAt != null || item.reminderTime != null
 
   return (
-    <Modal open={open} onClose={onClose} title={step === 'delete' ? 'Pakka delete?' : 'Isko kya banana hai?'} subtitle={step === 'delete' ? undefined : item.title}>
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={
+        step === 'delete'
+          ? 'Pakka delete?'
+          : step === 'reminder'
+            ? item.kind === 'habit'
+              ? 'Roz ka reminder'
+              : 'Remind me'
+            : 'Isko kya banana hai?'
+      }
+      subtitle={step === 'delete' ? undefined : item.title}
+    >
       {step === 'types' && (
         <div className="space-y-5">
           <div className="grid grid-cols-2 gap-2">
@@ -114,6 +220,42 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                 {KIND_META[kind].label}
               </button>
             ))}
+          </div>
+
+          <div>
+            <p className="mb-2 text-[10px] uppercase tracking-[0.2em] text-muted">Reminder</p>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setStep('reminder')}
+              className="flex w-full items-center gap-3 border border-line px-3 py-2.5 text-left text-sm text-ink/90 transition-colors hover:border-accent/40 hover:bg-surface-2 focus-ring disabled:opacity-50"
+            >
+              <Bell size={16} className={hasReminder ? 'text-accent' : 'text-muted'} />
+              <span className="min-w-0 flex-1">
+                {item.kind === 'habit'
+                  ? item.reminderTime
+                    ? `Roz ${item.reminderTime}`
+                    : 'Roz ka reminder set karo'
+                  : item.reminderAt
+                    ? `Reminder: ${new Date(item.reminderAt).toLocaleString('en-GB', {
+                        day: 'numeric',
+                        month: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      })}`
+                    : 'Remind me'}
+              </span>
+              {hasReminder && <span className="text-[10px] uppercase tracking-wider text-accent">on</span>}
+            </button>
+            {hasReminder && (
+              <button
+                type="button"
+                onClick={addToCalendar}
+                className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-muted transition-colors hover:text-accent focus-ring"
+              >
+                <DownloadSimple size={12} /> Add to calendar (.ics)
+              </button>
+            )}
           </div>
 
           {(projectList.length > 0 || item.projectId != null) && (
@@ -177,6 +319,97 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
             <Button className="flex-1" onClick={makeDeadline} disabled={busy || !due}>
               {busy ? 'Ruko…' : 'Deadline banao'}
             </Button>
+          </div>
+        </div>
+      )}
+
+      {step === 'reminder' && !showNotifHelp && (
+        <div className="space-y-4">
+          {item.kind === 'habit' ? (
+            <label className="block">
+              <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">
+                Roz kis waqt
+              </span>
+              <input
+                type="time"
+                value={reminderTime}
+                onChange={(event) => setReminderTime(event.target.value)}
+                className={inputClass('h-11')}
+                aria-label="Daily habit reminder time"
+              />
+            </label>
+          ) : (
+            <label className="block">
+              <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">
+                Kab yaad dilana
+              </span>
+              <input
+                type="datetime-local"
+                value={reminderAt}
+                onChange={(event) => setReminderAt(event.target.value)}
+                className={inputClass('h-11')}
+                aria-label="Reminder date and time"
+              />
+            </label>
+          )}
+
+          <p className="text-[11px] leading-relaxed text-muted">
+            Reminder tabhi aayega jab app khuli ho. Phone band ho to calendar file (.ics) reliable hai.
+          </p>
+
+          <div className="flex flex-wrap gap-2">
+            <Button
+              className="flex-1"
+              onClick={() => void saveReminder()}
+              disabled={busy || (item.kind === 'habit' ? !reminderTime : !reminderAt)}
+            >
+              {busy ? 'Save ho raha…' : 'Reminder save karo'}
+            </Button>
+            {item.kind !== 'habit' && (
+              <Button variant="ghost" onClick={addToCalendar} disabled={!reminderAt}>
+                <DownloadSimple size={14} /> .ics
+              </Button>
+            )}
+            {item.kind === 'habit' && (
+              <Button variant="ghost" onClick={addToCalendar} disabled={!reminderTime}>
+                <DownloadSimple size={14} /> .ics
+              </Button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setStep('types')}
+              className="text-[12px] text-muted underline decoration-line underline-offset-4 hover:text-ink focus-ring"
+            >
+              Wapas
+            </button>
+            {hasReminder && (
+              <button
+                type="button"
+                onClick={() => void clearReminder()}
+                className="text-[12px] text-muted transition-colors hover:text-danger focus-ring"
+              >
+                Reminder hatao
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {step === 'reminder' && showNotifHelp && (
+        <div className="space-y-4">
+          <p className="text-sm leading-relaxed text-ink">Reminder save ho gaya.</p>
+          <p className="text-[12px] leading-relaxed text-muted">
+            App khuli ho to reminder screen par dikhega. Agar system notification bhi chahiye to permission do.
+            App band ho to notification nahi aayega — phone calendar ke liye .ics use karo.
+          </p>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button variant="ghost" onClick={() => finishNotificationIntro(false)}>
+              Sirf in-app
+            </Button>
+            <Button onClick={() => finishNotificationIntro(true)}>Allow notifications</Button>
           </div>
         </div>
       )}

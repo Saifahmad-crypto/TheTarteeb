@@ -21,6 +21,7 @@ import {
 } from '../lib/stats'
 import { cn } from '../lib/cn'
 import { Card, SectionLabel } from '../components/ui/Card'
+import { NamazWeekSection } from '../features/namaz/NamazWeekSection'
 import { LocalNote } from './HomePage'
 
 export function WeekPage() {
@@ -269,6 +270,8 @@ export function WeekPage() {
           </div>
         )}
       </Card>
+
+      <NamazWeekSection days={stats.range.days} today={todayKey()} />
 
       <Card>
         <div className="px-4 pt-4">

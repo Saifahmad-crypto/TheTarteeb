@@ -1,0 +1,375 @@
+import { useEffect, useState } from 'react'
+import { Crosshair, MapPin, Minus, Plus } from '@phosphor-icons/react'
+import type { CalculationMethodKey, NamazMadhab, NamazSettings, PrayerAdjustments } from '../../types'
+import { useSettings } from '../../hooks/useSettings'
+import { CALCULATION_METHODS, browserTimezone } from '../../lib/settings'
+import { todayKey } from '../../lib/dates'
+import { CITIES, TIMEZONES, findCity } from './cities'
+import { PRAYERS, PRAYER_LABELS } from './prayer'
+import { downloadPrayerIcs } from './prayerIcs'
+import { Card, SectionLabel } from '../../components/ui/Card'
+import { Button } from '../../components/ui/Button'
+import { Input, inputClass } from '../../components/ui/Input'
+import { Toggle } from '../../components/ui/Toggle'
+
+function AdjustRow({
+  prayer,
+  value,
+  onChange
+}: {
+  prayer: keyof PrayerAdjustments
+  value: number
+  onChange: (value: number) => void
+}) {
+  return (
+    <li className="flex items-center justify-between gap-3 px-4 py-2.5">
+      <span className="text-[13px] text-ink">{PRAYER_LABELS[prayer]}</span>
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => onChange(Math.max(-15, value - 1))}
+          disabled={value <= -15}
+          aria-label={`${PRAYER_LABELS[prayer]} adjustment kam karo`}
+          className="grid h-8 w-8 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring disabled:opacity-30"
+        >
+          <Minus size={13} />
+        </button>
+        <span className="w-12 text-center text-[13px] tabular-nums text-ink">
+          {value > 0 ? `+${value}` : value} min
+        </span>
+        <button
+          type="button"
+          onClick={() => onChange(Math.min(15, value + 1))}
+          disabled={value >= 15}
+          aria-label={`${PRAYER_LABELS[prayer]} adjustment zyada karo`}
+          className="grid h-8 w-8 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring disabled:opacity-30"
+        >
+          <Plus size={13} />
+        </button>
+      </div>
+    </li>
+  )
+}
+
+export function NamazSettingsCard() {
+  const { settings, updateSettings } = useSettings()
+  const namaz = settings.namaz
+  const [geoTarget, setGeoTarget] = useState('')
+  const [geoBusy, setGeoBusy] = useState(false)
+  const [manualLat, setManualLat] = useState(String(namaz.latitude))
+  const [manualLng, setManualLng] = useState(String(namaz.longitude))
+
+  // Keep the manual fields in sync when saved settings arrive or change.
+  useEffect(() => {
+    setManualLat(String(namaz.latitude))
+    setManualLng(String(namaz.longitude))
+  }, [namaz.latitude, namaz.longitude])
+
+  function patch(next: Partial<NamazSettings>) {
+    void updateSettings({ namaz: { ...namaz, ...next } })
+  }
+
+  function pickCity(cityId: string) {
+    const city = findCity(cityId)
+    if (!city) return
+    setManualLat(String(city.latitude))
+    setManualLng(String(city.longitude))
+    patch({
+      locationMode: 'city',
+      cityId: city.id,
+      locationLabel: `${city.name}, ${city.state}`,
+      latitude: city.latitude,
+      longitude: city.longitude,
+      timezone: city.timezone
+    })
+  }
+
+  function useGeolocation() {
+    if (!('geolocation' in navigator)) {
+      setGeoTarget('Is browser me location support nahi hai. City chunno.')
+      return
+    }
+    setGeoBusy(true)
+    setGeoTarget('Location le rahe hain…')
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const latitude = Number(position.coords.latitude.toFixed(4))
+        const longitude = Number(position.coords.longitude.toFixed(4))
+        setManualLat(String(latitude))
+        setManualLng(String(longitude))
+        patch({
+          locationMode: 'geolocation',
+          locationLabel: 'Meri location',
+          latitude,
+          longitude,
+          timezone: browserTimezone()
+        })
+        setGeoBusy(false)
+        setGeoTarget('Location is device par hi set hui — kahin bheji nahi gayi.')
+      },
+      () => {
+        setGeoBusy(false)
+        setGeoTarget('Location nahi mili. City chunno ya lat/long daalo.')
+      },
+      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 10 * 60_000 }
+    )
+  }
+
+  function saveManual() {
+    const latitude = Number(manualLat)
+    const longitude = Number(manualLng)
+    if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
+      setGeoTarget('Latitude -90 se 90 ke beech hona chahiye.')
+      return
+    }
+    if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+      setGeoTarget('Longitude -180 se 180 ke beech hona chahiye.')
+      return
+    }
+    patch({
+      locationMode: 'manual',
+      locationLabel: 'Manual location',
+      latitude,
+      longitude
+    })
+    setGeoTarget('Manual coordinates save ho gaye.')
+  }
+
+  const timezones = TIMEZONES.includes(namaz.timezone)
+    ? TIMEZONES
+    : [namaz.timezone, ...TIMEZONES]
+
+  return (
+    <>
+      <Card>
+        <div className="px-4 pt-4">
+          <SectionLabel>Namaz</SectionLabel>
+          <h2 className="mt-2 font-display text-[19px] leading-tight">Namaz ka waqt aur jagah</h2>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+            Waqt adhan library se offline nikalta hai. Location kabhi kisi server par nahi jati.
+          </p>
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-2 px-4">
+          <button
+            type="button"
+            onClick={useGeolocation}
+            disabled={geoBusy}
+            className="inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring disabled:opacity-50"
+          >
+            <Crosshair size={12} /> Meri location
+          </button>
+          <button
+            type="button"
+            onClick={() => patch({ locationMode: 'city' })}
+            className={
+              namaz.locationMode === 'city'
+                ? 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-accent bg-accent-soft px-2.5 text-[11px] text-accent focus-ring'
+                : 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring'
+            }
+          >
+            <MapPin size={12} /> City
+          </button>
+          <button
+            type="button"
+            onClick={() => patch({ locationMode: 'manual' })}
+            className={
+              namaz.locationMode === 'manual'
+                ? 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-accent bg-accent-soft px-2.5 text-[11px] text-accent focus-ring'
+                : 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring'
+            }
+          >
+            Lat / long
+          </button>
+        </div>
+
+        <p className="mt-2 px-4 text-[11px] text-muted">
+          Abhi: <span className="text-ink">{namaz.locationLabel}</span> · {namaz.timezone}
+        </p>
+        {geoTarget && <p className="mt-1 px-4 text-[11px] leading-relaxed text-muted">{geoTarget}</p>}
+
+        <div className="mt-3 space-y-3 border-t border-line px-4 py-4">
+          <label className="block">
+            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">City</span>
+            <select
+              value={namaz.cityId}
+              onChange={(event) => pickCity(event.target.value)}
+              className={inputClass('h-10')}
+              aria-label="Namaz city"
+            >
+              {CITIES.map((city) => (
+                <option key={city.id} value={city.id}>
+                  {city.name}, {city.state}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <div className="grid grid-cols-2 gap-2">
+            <label className="block">
+              <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">Latitude</span>
+              <Input
+                inputMode="decimal"
+                value={manualLat}
+                onChange={(event) => setManualLat(event.target.value)}
+                aria-label="Latitude"
+                className="h-10 tabular-nums"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">Longitude</span>
+              <Input
+                inputMode="decimal"
+                value={manualLng}
+                onChange={(event) => setManualLng(event.target.value)}
+                aria-label="Longitude"
+                className="h-10 tabular-nums"
+              />
+            </label>
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <label className="block flex-1">
+              <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">Timezone</span>
+              <select
+                value={namaz.timezone}
+                onChange={(event) => patch({ timezone: event.target.value })}
+                className={inputClass('h-10')}
+                aria-label="Namaz timezone"
+              >
+                {timezones.map((zone) => (
+                  <option key={zone} value={zone}>
+                    {zone}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Button variant="ghost" size="sm" onClick={saveManual}>
+              Manual save
+            </Button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 border-t border-line px-4 py-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">Method</span>
+            <select
+              value={namaz.method}
+              onChange={(event) => patch({ method: event.target.value as CalculationMethodKey })}
+              className={inputClass('h-10')}
+              aria-label="Prayer calculation method"
+            >
+              {CALCULATION_METHODS.map((method) => (
+                <option key={method.key} value={method.key}>
+                  {method.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">Asr</span>
+            <select
+              value={namaz.madhab}
+              onChange={(event) => patch({ madhab: event.target.value as NamazMadhab })}
+              className={inputClass('h-10')}
+              aria-label="Asr juristic method"
+            >
+              <option value="hanafi">Hanafi</option>
+              <option value="shafi">Shafi</option>
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">Time format</span>
+            <select
+              value={namaz.timeFormat}
+              onChange={(event) => patch({ timeFormat: event.target.value === '24h' ? '24h' : '12h' })}
+              className={inputClass('h-10')}
+              aria-label="Time format"
+            >
+              <option value="12h">12 hour</option>
+              <option value="24h">24 hour</option>
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">
+              .ics reminder (min pehle)
+            </span>
+            <Input
+              type="number"
+              min={0}
+              max={120}
+              value={namaz.icsReminderMinutes}
+              onChange={(event) => {
+                const value = Number(event.target.value)
+                patch({ icsReminderMinutes: Number.isFinite(value) ? Math.min(120, Math.max(0, value)) : 0 })
+              }}
+              aria-label="ICS reminder minutes"
+              className="h-10 tabular-nums"
+            />
+          </label>
+        </div>
+
+        <div className="border-t border-line">
+          <p className="px-4 pt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
+            Masjid timetable se adjust (−15 se +15)
+          </p>
+          <ul className="mt-1 divide-y divide-line">
+            {PRAYERS.map((prayer) => (
+              <AdjustRow
+                key={prayer}
+                prayer={prayer}
+                value={namaz.adjustments[prayer]}
+                onChange={(value) =>
+                  patch({ adjustments: { ...namaz.adjustments, [prayer]: value } })
+                }
+              />
+            ))}
+          </ul>
+          <p className="px-4 pb-3 pt-2 text-[11px] leading-relaxed text-muted">
+            Apni local masjid ki timetable se match kar lena.
+          </p>
+        </div>
+
+        <div className="divide-y divide-line border-t border-line">
+          <Toggle
+            label="Sunnah / Nafl aur Quran"
+            description="Tahajjud, Duha, Witr aur “Quran padha” ke extra ticks."
+            checked={namaz.showExtras}
+            onChange={(value) => patch({ showExtras: value })}
+          />
+          <Toggle
+            label="Namaz par Pomodoro pause"
+            description="Focus session chal raha ho aur namaz ka waqt aaye to khud pause ho jaye."
+            checked={namaz.autoPauseFocus}
+            onChange={(value) => patch({ autoPauseFocus: value })}
+          />
+          <Toggle
+            label="Hafta summary me namaz"
+            description="Chhote Hinglish summary me namaz ki line bhi aaye."
+            checked={namaz.includeInSummary}
+            onChange={(value) => patch({ includeInSummary: value })}
+          />
+        </div>
+      </Card>
+
+      <Card>
+        <div className="px-4 py-4">
+          <SectionLabel>Calendar</SectionLabel>
+          <h2 className="mt-2 font-display text-[19px] leading-tight">Phone calendar par namaz</h2>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+            App band ho to notification nahi aayega. Phone ke alarm/calendar ke liye .ics download karo — usme
+            reminder alarm hota hai.
+          </p>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="mt-3"
+            onClick={() => downloadPrayerIcs(namaz, todayKey(), 30)}
+          >
+            Download prayer times (.ics) · 30 din
+          </Button>
+        </div>
+      </Card>
+    </>
+  )
+}

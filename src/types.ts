@@ -23,6 +23,10 @@ export interface Item {
   learningStatus: LearningStatus | null
   /** Projects only — paused projects stay safe but leave the active list */
   paused: boolean
+  /** One-off reminder, ISO timestamp (tasks, deadlines, lectures, habits) */
+  reminderAt: string | null
+  /** Daily reminder time for habits, HH:MM (24h) */
+  reminderTime: string | null
   createdAt: string
   updatedAt: string
 }
@@ -58,6 +62,65 @@ export interface Session {
   completed: boolean
 }
 
+export type PrayerKey = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha'
+export type NamazExtraKey = 'tahajjud' | 'duha' | 'witr' | 'quran'
+export type NamazKey = PrayerKey | NamazExtraKey
+export type NamazStatus = 'ontime' | 'jamaat' | 'qaza' | 'done'
+
+/** Prayer marks are keyed by `date:prayer` so a day can be edited safely. */
+export interface NamazLog {
+  id: string
+  /** YYYY-MM-DD of the prayer day */
+  date: string
+  prayer: NamazKey
+  status: NamazStatus
+  markedAt: string
+}
+
+export type NamazLocationMode = 'city' | 'manual' | 'geolocation'
+export type NamazMadhab = 'hanafi' | 'shafi'
+export type NamazTimeFormat = '12h' | '24h'
+export type CalculationMethodKey =
+  | 'Karachi'
+  | 'MuslimWorldLeague'
+  | 'UmmAlQura'
+  | 'Egyptian'
+  | 'NorthAmerica'
+  | 'Dubai'
+  | 'Qatar'
+  | 'Kuwait'
+  | 'Singapore'
+  | 'Turkey'
+  | 'Tehran'
+  | 'MoonsightingCommittee'
+
+export interface PrayerAdjustments {
+  fajr: number
+  dhuhr: number
+  asr: number
+  maghrib: number
+  isha: number
+}
+
+export interface NamazSettings {
+  locationMode: NamazLocationMode
+  cityId: string
+  locationLabel: string
+  latitude: number
+  longitude: number
+  /** IANA timezone used to display prayer times */
+  timezone: string
+  method: CalculationMethodKey
+  madhab: NamazMadhab
+  adjustments: PrayerAdjustments
+  timeFormat: NamazTimeFormat
+  showExtras: boolean
+  autoPauseFocus: boolean
+  includeInSummary: boolean
+  /** ICS VALARM minutes before prayer */
+  icsReminderMinutes: number
+}
+
 export interface Settings {
   focusMinutes: number
   shortBreakMinutes: number
@@ -69,6 +132,7 @@ export interface Settings {
   /** 0 = Sunday, 1 = Monday */
   weekStartsOn: number
   categories: string[]
+  namaz: NamazSettings
 }
 
 export interface WeeklyFocus {
@@ -78,4 +142,34 @@ export interface WeeklyFocus {
   setAt: string
 }
 
-export type Page = 'home' | 'focus' | 'week' | 'later' | 'projects' | 'learning' | 'done' | 'settings'
+export type AccountStatus = 'available' | 'limit' | 'resetting'
+
+/** Tool/account metadata only. Never store passwords, API keys or tokens. */
+export interface Account {
+  id: number
+  tool: string
+  label: string
+  identifier: string
+  plan: string
+  status: AccountStatus
+  /** ISO timestamp when the limit resets */
+  resetAt: string | null
+  /** YYYY-MM-DD (approximate) */
+  lastUsedAt: string | null
+  notes: string
+  hideEmail: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export type Page =
+  | 'home'
+  | 'focus'
+  | 'week'
+  | 'later'
+  | 'projects'
+  | 'learning'
+  | 'done'
+  | 'settings'
+  | 'namaz'
+  | 'accounts'

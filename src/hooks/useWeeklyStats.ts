@@ -4,6 +4,7 @@ import { getMeta } from '../db/actions'
 import type { Item, Settings } from '../types'
 import { addDays, todayKey } from '../lib/dates'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
+import { namazWeekStats } from '../features/namaz/stats'
 import {
   bestDayIndex,
   buildWeekSummary,
@@ -45,11 +46,12 @@ export interface WeeklyStats {
 
 export function useWeeklyStats(weekStart: string, settings: Settings): WeeklyStats | undefined {
   return useLiveQuery(async () => {
-    const [sessions, items, habitLogs, focusRaw] = await Promise.all([
+    const [sessions, items, habitLogs, focusRaw, namazLogs] = await Promise.all([
       db.sessions.toArray(),
       db.items.toArray(),
       db.habitLogs.toArray(),
-      getMeta('weeklyFocus')
+      getMeta('weeklyFocus'),
+      db.namazLogs.toArray()
     ])
 
     const range = weekRangeFor(weekStart, settings.weekStartsOn)
@@ -100,6 +102,7 @@ export function useWeeklyStats(weekStart: string, settings: Settings): WeeklySta
         : null
     const split = focusProjectSplit(focusSessions, focusProject?.id ?? null)
 
+    const namaz = namazWeekStats(namazLogs, range.days, today)
     const summary = buildWeekSummary({
       focusMinutes: comparison.current,
       doneCount,
@@ -107,7 +110,10 @@ export function useWeeklyStats(weekStart: string, settings: Settings): WeeklySta
       bestDayLabel: bestIndex == null ? null : weekdayLong(range.days[bestIndex]),
       focusProjectTitle: focusProject?.title ?? null,
       focusProjectMinutes: split.focus,
-      stuck
+      stuck,
+      namaz: settings.namaz.includeInSummary
+        ? { marked: namaz.marked, total: namaz.total, streak: namaz.streak }
+        : undefined
     })
 
     return {
@@ -134,7 +140,7 @@ export function useWeeklyStats(weekStart: string, settings: Settings): WeeklySta
       focusSplit: split,
       summary
     }
-  }, [weekStart, settings.weekStartsOn, settings.categories])
+  }, [weekStart, settings.weekStartsOn, settings.categories, settings.namaz.includeInSummary])
 }
 
 /** Convenience: the Monday (or configured week start) of the current week. */

@@ -1,4 +1,4 @@
-import { GearSix } from '@phosphor-icons/react'
+import { DotsThreeOutline } from '@phosphor-icons/react'
 import type { Page } from '../../types'
 import { PAGE_TITLES } from '../../db/actions'
 import { formatHeaderDate } from '../../lib/dates'
@@ -6,10 +6,12 @@ import { cn } from '../../lib/cn'
 
 interface HeaderProps {
   page: Page
-  onSettings: () => void
+  onMore: () => void
 }
 
-export function Header({ page, onSettings }: HeaderProps) {
+const MORE_PAGES: Page[] = ['focus', 'week', 'namaz', 'accounts', 'settings']
+
+export function Header({ page, onMore }: HeaderProps) {
   return (
     <header className="border-b border-line bg-page">
       <div className="mx-auto flex max-w-2xl items-end justify-between gap-4 px-5 pb-5 pt-[calc(env(safe-area-inset-top)+24px)]">
@@ -31,16 +33,17 @@ export function Header({ page, onSettings }: HeaderProps) {
 
         <button
           type="button"
-          onClick={onSettings}
-          aria-label="Settings"
+          onClick={onMore}
+          aria-label="More pages"
+          aria-haspopup="dialog"
           className={cn(
             'grid h-10 w-10 shrink-0 place-items-center rounded-[2px] border transition-colors focus-ring',
-            page === 'settings'
+            MORE_PAGES.includes(page)
               ? 'border-accent bg-accent-soft text-accent'
               : 'border-line text-muted hover:border-accent/40 hover:text-accent'
           )}
         >
-          <GearSix size={19} />
+          <DotsThreeOutline size={19} weight="fill" />
         </button>
       </div>
     </header>

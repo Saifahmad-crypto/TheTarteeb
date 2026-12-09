@@ -17,6 +17,8 @@ import { FocusShortcut } from '../components/home/FocusShortcut'
 import { WeeklyFocusCard } from '../components/home/WeeklyFocusCard'
 import { WeeklyFocusPicker } from '../components/home/WeeklyFocusPicker'
 import { WeeklySummaryBanner } from '../components/home/WeeklySummaryBanner'
+import { NamazAajCard } from '../features/namaz/NamazAajCard'
+import { RemindersBanner } from '../features/reminders/RemindersBanner'
 
 const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000
 
@@ -83,8 +85,10 @@ export function HomePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
     <div className="space-y-4">
       <WeeklyFocusCard onNavigate={onNavigate} onPick={() => setPickerOpen(true)} />
       <WeeklySummaryBanner onNavigate={onNavigate} />
+      <RemindersBanner />
       <BackupBanner />
       <FocusShortcut onNavigate={onNavigate} />
+      <NamazAajCard onNavigate={onNavigate} />
       <BrainDump />
       <TodaysThree onNavigate={onNavigate} />
       <div className="grid gap-4 sm:grid-cols-2">

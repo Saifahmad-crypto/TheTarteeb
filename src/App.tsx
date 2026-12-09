@@ -5,6 +5,9 @@ import { requestPersistence } from './lib/storage'
 import { TimerProvider } from './hooks/useTimer'
 import { Header } from './components/layout/Header'
 import { BottomNav } from './components/layout/BottomNav'
+import { MoreSheet } from './components/layout/MoreSheet'
+import { ReminderToaster } from './features/reminders/ReminderToaster'
+import { NamazPauseBanner } from './features/namaz/NamazPauseBanner'
 import { HomePage } from './pages/HomePage'
 import { FocusPage } from './pages/FocusPage'
 import { WeekPage } from './pages/WeekPage'
@@ -13,8 +16,21 @@ import { ProjectsPage } from './pages/ProjectsPage'
 import { LearningPage } from './pages/LearningPage'
 import { DonePage } from './pages/DonePage'
 import { SettingsPage } from './pages/SettingsPage'
+import { NamazPage } from './features/namaz/NamazPage'
+import { AccountsPage } from './features/accounts/AccountsPage'
 
-const PAGES: Page[] = ['home', 'focus', 'week', 'later', 'projects', 'learning', 'done', 'settings']
+const PAGES: Page[] = [
+  'home',
+  'focus',
+  'week',
+  'later',
+  'projects',
+  'learning',
+  'done',
+  'settings',
+  'namaz',
+  'accounts'
+]
 
 function readPage(): Page {
   const hash = window.location.hash.replace(/^#\/?/, '')
@@ -23,6 +39,7 @@ function readPage(): Page {
 
 export default function App() {
   const [page, setPage] = useState<Page>(readPage)
+  const [moreOpen, setMoreOpen] = useState(false)
 
   const navigate = useCallback((next: Page) => {
     window.location.hash = next === 'home' ? '/' : `/${next}`
@@ -47,7 +64,8 @@ export default function App() {
   return (
     <TimerProvider>
       <div className="min-h-dvh">
-        <Header page={page} onSettings={() => navigate('settings')} />
+        <Header page={page} onMore={() => setMoreOpen(true)} />
+        <NamazPauseBanner />
         <main key={page} className="mx-auto w-full max-w-2xl animate-rise px-4 pb-28 pt-5">
           {page === 'home' && <HomePage onNavigate={navigate} />}
           {page === 'focus' && <FocusPage />}
@@ -57,8 +75,12 @@ export default function App() {
           {page === 'learning' && <LearningPage />}
           {page === 'done' && <DonePage onNavigate={navigate} />}
           {page === 'settings' && <SettingsPage />}
+          {page === 'namaz' && <NamazPage onNavigate={navigate} />}
+          {page === 'accounts' && <AccountsPage />}
         </main>
+        <ReminderToaster />
         <BottomNav page={page} onNavigate={navigate} />
+        <MoreSheet open={moreOpen} page={page} onClose={() => setMoreOpen(false)} onNavigate={navigate} />
       </div>
     </TimerProvider>
   )

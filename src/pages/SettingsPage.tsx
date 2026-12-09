@@ -20,6 +20,8 @@ import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { FocusSettings } from '../components/settings/FocusSettings'
+import { NamazSettingsCard } from '../features/namaz/NamazSettingsCard'
+import { RemindersSettingsCard } from '../features/reminders/RemindersSettingsCard'
 import { LocalNote } from './HomePage'
 
 export function SettingsPage() {
@@ -33,6 +35,8 @@ export function SettingsPage() {
   const itemCount = useLiveQuery(() => db.items.count(), []) ?? 0
   const tickCount = useLiveQuery(() => db.habitLogs.count(), []) ?? 0
   const sessionCount = useLiveQuery(() => db.sessions.count(), []) ?? 0
+  const namazCount = useLiveQuery(() => db.namazLogs.count(), []) ?? 0
+  const accountCount = useLiveQuery(() => db.accounts.count(), []) ?? 0
   const lastBackup = useLiveQuery(() => getMeta('lastBackupAt'), [])
   const { canInstall, install } = useInstallPrompt()
 
@@ -67,7 +71,7 @@ export function SettingsPage() {
     try {
       const result = await importBackup(pendingFile)
       setMessage(
-        `${result.items} items aur ${result.sessions} focus sessions import ho gaye. Purana data replace ho gaya.`
+        `${result.items} items, ${result.sessions} focus sessions, ${result.namazLogs} namaz marks aur ${result.accounts} accounts import ho gaye. Purana data replace ho gaya.`
       )
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Import fail ho gaya.')
@@ -96,7 +100,7 @@ export function SettingsPage() {
             hai. Device badle to Export/Import karna.
           </p>
         </div>
-        <div className="mt-4 grid grid-cols-4 divide-x divide-line border-t border-line text-center">
+        <div className="mt-4 grid grid-cols-3 divide-x divide-y divide-line border-t border-line text-center">
           <div className="px-2 py-3">
             <p className="font-display text-lg text-ink">{itemCount}</p>
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Items</p>
@@ -108,6 +112,14 @@ export function SettingsPage() {
           <div className="px-2 py-3">
             <p className="font-display text-lg text-ink">{sessionCount}</p>
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Sessions</p>
+          </div>
+          <div className="px-2 py-3">
+            <p className="font-display text-lg text-ink">{namazCount}</p>
+            <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Namaz</p>
+          </div>
+          <div className="px-2 py-3">
+            <p className="font-display text-lg text-ink">{accountCount}</p>
+            <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Accounts</p>
           </div>
           <div className="px-2 py-3">
             <p className="font-display text-lg text-ink">{lastBackup ? 'OK' : '—'}</p>
@@ -129,6 +141,9 @@ export function SettingsPage() {
           <h2 className="mt-2 font-display text-[19px] leading-tight">JSON file, aapke paas</h2>
           <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
             {relativeBackupLabel(lastBackup ?? null)}. Reminder har 2 hafte me aata hai.
+          </p>
+          <p className="mt-2 text-[11px] leading-relaxed text-muted">
+            Backup me namaz marks, accounts ke emails aur notes bhi honge. File ko safe jagah rakho.
           </p>
         </div>
         <div className="flex flex-col gap-2 px-4 py-4 sm:flex-row">
@@ -153,6 +168,10 @@ export function SettingsPage() {
       </Card>
 
       <FocusSettings />
+
+      <NamazSettingsCard />
+
+      <RemindersSettingsCard />
 
       <Card>
         <div className="px-4 pt-4">
@@ -205,7 +224,7 @@ export function SettingsPage() {
           <h2 className="mt-2 font-display text-[19px] leading-tight">Tarteeb</h2>
           <p className="mt-1 text-[12px] text-muted">tarteeb se sukoon</p>
           <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted">
-            <Info size={13} /> Phase 2 · v2.0.0 · local-first
+            <Info size={13} /> Phase 3 · v3.0.0 · local-first
           </p>
         </div>
         <div className="px-4 py-4">
@@ -217,7 +236,8 @@ export function SettingsPage() {
         <div className="px-4 pt-4">
           <h2 className="font-display text-[17px] text-ink">Sab kuch mitana?</h2>
           <p className="mt-1 text-[11px] leading-relaxed text-muted">
-            Saare items, habits, logs aur focus sessions delete ho jayenge. Pehle backup bana lo.
+            Saare items, habits, logs, focus sessions, namaz marks aur accounts delete ho jayenge. Pehle backup
+            bana lo.
           </p>
         </div>
         <div className="px-4 py-4">
@@ -248,7 +268,7 @@ export function SettingsPage() {
         onClose={() => setConfirmDelete(false)}
         onConfirm={() => void handleDeleteAll()}
         title="Sab data delete?"
-        body="Saare items, habits, focus sessions aur done log hamesha ke liye chale jayenge. Backup ke bina wapas nahi aayenge."
+        body="Saare items, habits, focus sessions, namaz marks, accounts aur done log hamesha ke liye chale jayenge. Backup ke bina wapas nahi aayenge."
         confirmLabel="Haan, sab delete"
         tone="danger"
         busy={busy === 'delete'}

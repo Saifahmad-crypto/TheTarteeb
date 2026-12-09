@@ -209,15 +209,22 @@ export interface SummaryInput {
   focusProjectTitle: string | null
   focusProjectMinutes: number
   stuck: StuckProject[]
+  /** Only passed when the user enabled namaz in the summary. */
+  namaz?: { marked: number; total: number; streak: number }
 }
 
 /** Plain rules-based Hinglish summary — no AI, no network. */
 export function buildWeekSummary(input: SummaryInput): string {
-  if (input.focusMinutes === 0 && input.doneCount === 0) {
+  if (input.focusMinutes === 0 && input.doneCount === 0 && (input.namaz?.marked ?? 0) === 0) {
     return 'Is hafte abhi koi focus ya done kaam nahi. Ek chhota session shuru karo.'
   }
 
-  const parts: string[] = [`Is hafte ${formatMinutes(input.focusMinutes)} focus kiya.`]
+  const parts: string[] = []
+  if (input.focusMinutes > 0) {
+    parts.push(`Is hafte ${formatMinutes(input.focusMinutes)} focus kiya.`)
+  } else {
+    parts.push('Is hafte abhi focus start nahi hua.')
+  }
   const top = [...input.categories].sort((a, b) => b.minutes - a.minutes)[0]
   if (top && top.minutes > 0) {
     parts.push(`Sabse zyada ${top.category} (${formatMinutes(top.minutes)}).`)
@@ -227,6 +234,10 @@ export function buildWeekSummary(input: SummaryInput): string {
     parts.push(`${input.focusProjectTitle} par ${formatMinutes(input.focusProjectMinutes)} gaya.`)
   }
   if (input.doneCount > 0) parts.push(`${input.doneCount} kaam done hue.`)
+  if (input.namaz && input.namaz.marked > 0) {
+    const { marked, total, streak } = input.namaz
+    parts.push(`Namaz ${marked}/${total} mark hui${streak > 0 ? `, ${streak} din ka streak` : ''}.`)
+  }
   if (input.stuck.length > 0) {
     const first = input.stuck[0]
     parts.push(`${first.title} ${first.days} din se atki hui hai.`)

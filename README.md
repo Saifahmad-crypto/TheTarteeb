@@ -17,7 +17,7 @@
 npm install
 npm run dev      # http://localhost:5173
 npm run build    # typecheck + production build
-npm run test     # pure stats unit tests (Vitest)
+npm run test     # pure unit tests: stats, prayer wrapper, ICS, accounts (Vitest)
 npm run preview  # serve dist/
 ```
 
@@ -74,9 +74,21 @@ PWA `start_url` `/` hai, is liye root domain par deploy karein (Vercel default).
 - **Backup v2** — JSON now includes `sessions`, `settings`, and `weeklyFocus`; old v1 backups still import.
 - **Settings** — Pomodoro durations, long-break interval, sound, vibration, week start, add/rename/delete focus categories.
 
+## Phase 3 — namaz, accounts, reminders
+
+- **Namaz tracker** — Fajr/Dhuhr/Asr/Maghrib/Isha with offline `adhan` calculations (no network, location never leaves the device). Location by small city list, device geolocation, or manual lat/lng + timezone. Karachi method + Hanafi Asr by default, per-prayer ±15 min masjid adjustment, 12h/24h, Umm al-Qura Hijri date with fallback.
+- **One-tap marks** — On time / Jamaat / Qaza chooser, current prayer highlighted, “Next: Asr in 1h 24m”, sunrise + Fajr-ends hint, previous day’s Isha markable before Fajr, 30-day history editing, calm grey qaza counter, optional Tahajjud/Duha/Witr/Quran ticks.
+- **Namaz stats** — weekly x/35, per-prayer counts, most-missed prayer, on-time/jamaat/qaza totals, all-five streak; also shown on Hafta and optionally in the Hinglish summary.
+- **Pomodoro integration** — optional auto-pause when a prayer starts, with a calm “Namaz ka waqt ho gaya. Session paused.” card and Resume. Honest copy: closed-app notifications are not possible.
+- **Prayer calendar** — 30-day `.ics` with configurable VALARM (default 10 min), UTC timestamps, CRLF, unique UIDs per prayer/day.
+- **Accounts** — per-tool account metadata (tool, label, email/username, plan, status Available/Limit/Resetting, reset time, last used, notes). Available first, soonest reset next, live “resets in 3h 20m”, masked emails with tap-to-reveal. Passwords/API keys are blocked by a secret detector and never stored.
+- **Reminders** — optional date-time reminder on tasks/deadlines/lectures, daily time on habits. In-app checker every 30s (+ on tab focus), toast + system notification when permitted, dismissible home card with overdue and today, and per-reminder `.ics` (habits use `RRULE:FREQ=DAILY`). Settings explains the open-app limitation and shows the iOS install hint only where relevant.
+- **Navigation** — bottom bar stays at five daily tabs (Ghar, Later, Projects, Seekhna, Done); Focus, Hafta, Namaz, Accounts and Settings live in the header More sheet, with a Namaz shortcut card on home.
+- **Backup v3** — exports `namazLogs`, `accounts`, and namaz/reminder settings; v1 and v2 backups still import.
+
 ### Not built (on purpose)
 
-Namaz tracker · AI accounts list · desk illustration · reminders/.ics.
+Desk illustration · syncing · Web Push · backend/login · any analytics.
 
 ## Structure
 
@@ -85,39 +97,43 @@ src/
   App.tsx                 hash routing + TimerProvider shell
   types.ts                Item / HabitLog / Meta / Session / Settings / Page
   db/
-    db.ts                 Dexie v2 schema (items, habitLogs, meta, sessions)
+    db.ts                 Dexie v3 schema (items, habitLogs, meta, sessions, namazLogs, accounts)
     actions.ts            planner mutations + meta
     sessions.ts           focus/break session reads/writes
   lib/
     dates.ts              local-day helpers, deadlines, streaks
     stats.ts              pure weekly stats (unit tested)
-    settings.ts           Pomodoro/category defaults + validation
+    settings.ts           Pomodoro/namaz defaults + validation
     weeklyFocus.ts        weekly project + auto-pause
-    backup.ts             v2 export / v1+v2 import
+    backup.ts             v3 export / v1+v2+v3 import
     feedback.ts           chime, vibration, notifications
     storage.ts            persist + storage estimate
     cn.ts
   hooks/
-    useTimer.tsx          timestamp-based timer, recovery, wake lock, title
+    useTimer.tsx          timestamp-based timer, recovery, wake lock, title, prayer pause
     useWeeklyStats.ts     weekly aggregation hook
     useSettings.ts
     useInstallPrompt.ts
+  features/
+    namaz/                cities, prayer wrapper, stats, DB hooks, page, settings, .ics
+    accounts/             secret guard, sorting/masking, DB hook, page/form
+    reminders/            ICS builder, due logic, global checker, banner/toaster, settings
   components/
-    layout/               Header, BottomNav
-    ui/                   Card, Button, Input, Modal, ConfirmDialog, TickButton, KindChip
+    layout/               Header, MoreSheet, BottomNav
+    ui/                   Card, Button, Input, Modal, ConfirmDialog, TickButton, KindChip, Toggle
     home/                 BrainDump, TodaysThree, DeadlinesCard, HabitsCard, FocusShortcut, WeeklyFocus…
     focus/                TimerRing
     settings/             FocusSettings
-    items/                ItemRow, TypeMenu
+    items/                ItemRow, TypeMenu (with reminder editor)
   pages/                  Home, Focus, Week, Later, Projects, Learning, Done, Settings
 public/
   fonts/                  Fraunces + DM Sans woff2
   icons/                  PWA icons
 ```
 
-## Data model (v2)
+## Data model (v3)
 
-One `items` table with a `kind` discriminator (`task | deadline | habit | lecture | project | learning`) plus optional fields (`dueDate`, `projectId`, `nextStep`, `learningStatus`, `watched`, `scheduledFor`, `paused`). Separate `habitLogs` for daily ticks, `sessions` for focus/break history, and a key/value `meta` table (settings, weekly focus, backup timestamps). The Dexie upgrade from v1 to v2 adds `sessions` and fills `paused: false` without touching existing rows. Old v1 backups still import.
+One `items` table with a `kind` discriminator (`task | deadline | habit | lecture | project | learning`) plus optional fields (`dueDate`, `projectId`, `nextStep`, `learningStatus`, `watched`, `scheduledFor`, `paused`, `reminderAt`, `reminderTime`). Separate `habitLogs` for daily ticks, `sessions` for focus/break history, `namazLogs` keyed by `YYYY-MM-DD:prayer`, `accounts` for AI tool metadata, and a key/value `meta` table (settings, weekly focus, backup timestamps). The v1→v2 upgrade adds `sessions` and fills `paused: false`; the v2→v3 upgrade adds `namazLogs`/`accounts` and fills `reminderAt`/`reminderTime` without touching existing rows. Old v1 and v2 backups still import.
 
 ## Design notes
 

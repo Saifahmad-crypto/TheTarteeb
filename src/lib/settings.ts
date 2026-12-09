@@ -1,8 +1,58 @@
-import type { Settings } from '../types'
+import type {
+  CalculationMethodKey,
+  NamazSettings,
+  PrayerAdjustments,
+  Settings
+} from '../types'
+import { CITIES, DEFAULT_CITY_ID, findCity } from '../features/namaz/cities'
 
 export const SETTINGS_KEY = 'settings'
 
 export const DEFAULT_CATEGORIES = ['Study', 'Guitar', 'Web', 'Skills']
+
+export const CALCULATION_METHODS: Array<{ key: CalculationMethodKey; label: string }> = [
+  { key: 'Karachi', label: 'Karachi (Univ. of Islamic Sciences)' },
+  { key: 'MuslimWorldLeague', label: 'Muslim World League' },
+  { key: 'UmmAlQura', label: 'Umm al-Qura, Makkah' },
+  { key: 'Egyptian', label: 'Egyptian General Authority' },
+  { key: 'NorthAmerica', label: 'ISNA (North America)' },
+  { key: 'Dubai', label: 'Dubai' },
+  { key: 'Qatar', label: 'Qatar' },
+  { key: 'Kuwait', label: 'Kuwait' },
+  { key: 'Singapore', label: 'Singapore' },
+  { key: 'Turkey', label: 'Turkey (Diyanet)' },
+  { key: 'Tehran', label: 'Tehran' },
+  { key: 'MoonsightingCommittee', label: 'Moonsighting Committee' }
+]
+
+const METHOD_KEYS = CALCULATION_METHODS.map((method) => method.key)
+
+export function browserTimezone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata'
+  } catch {
+    return 'Asia/Kolkata'
+  }
+}
+
+const defaultCity = findCity(DEFAULT_CITY_ID) ?? CITIES[0]
+
+export const DEFAULT_NAMAZ_SETTINGS: NamazSettings = {
+  locationMode: 'city',
+  cityId: defaultCity.id,
+  locationLabel: `${defaultCity.name}, ${defaultCity.state}`,
+  latitude: defaultCity.latitude,
+  longitude: defaultCity.longitude,
+  timezone: browserTimezone(),
+  method: 'Karachi',
+  madhab: 'hanafi',
+  adjustments: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
+  timeFormat: '12h',
+  showExtras: false,
+  autoPauseFocus: false,
+  includeInSummary: false,
+  icsReminderMinutes: 10
+}
 
 export const DEFAULT_SETTINGS: Settings = {
   focusMinutes: 25,
@@ -12,7 +62,8 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   vibration: true,
   weekStartsOn: 1,
-  categories: DEFAULT_CATEGORIES
+  categories: DEFAULT_CATEGORIES,
+  namaz: DEFAULT_NAMAZ_SETTINGS
 }
 
 function clampInt(value: unknown, fallback: number, min: number, max: number): number {
@@ -21,11 +72,70 @@ function clampInt(value: unknown, fallback: number, min: number, max: number): n
   return Math.min(max, Math.max(min, Math.round(n)))
 }
 
+function clampNumber(value: unknown, fallback: number, min: number, max: number): number {
+  const n = typeof value === 'number' ? value : Number(value)
+  if (!Number.isFinite(n)) return fallback
+  return Math.min(max, Math.max(min, n))
+}
+
 function asBoolean(value: unknown, fallback: boolean): boolean {
   return typeof value === 'boolean' ? value : fallback
 }
 
+export function isTimezone(value: unknown): value is string {
+  if (typeof value !== 'string' || !value.trim()) return false
+  try {
+    new Intl.DateTimeFormat('en-GB', { timeZone: value }).format(new Date())
+    return true
+  } catch {
+    return false
+  }
+}
+
+function normalizeAdjustments(raw: unknown): PrayerAdjustments {
+  const input = (raw && typeof raw === 'object' ? raw : {}) as Partial<PrayerAdjustments>
+  return {
+    fajr: clampInt(input.fajr, 0, -15, 15),
+    dhuhr: clampInt(input.dhuhr, 0, -15, 15),
+    asr: clampInt(input.asr, 0, -15, 15),
+    maghrib: clampInt(input.maghrib, 0, -15, 15),
+    isha: clampInt(input.isha, 0, -15, 15)
+  }
+}
+
 /** Never trust imported JSON — normalize every field. */
+export function normalizeNamazSettings(raw: unknown): NamazSettings {
+  const input = (raw && typeof raw === 'object' ? raw : {}) as Partial<NamazSettings>
+  const locationMode =
+    input.locationMode === 'manual' || input.locationMode === 'geolocation' || input.locationMode === 'city'
+      ? input.locationMode
+      : DEFAULT_NAMAZ_SETTINGS.locationMode
+  const city = findCity(String(input.cityId ?? '')) ?? defaultCity
+  const method = METHOD_KEYS.includes(input.method as CalculationMethodKey)
+    ? (input.method as CalculationMethodKey)
+    : DEFAULT_NAMAZ_SETTINGS.method
+
+  return {
+    locationMode,
+    cityId: city.id,
+    locationLabel:
+      typeof input.locationLabel === 'string' && input.locationLabel.trim()
+        ? input.locationLabel.trim().slice(0, 80)
+        : `${city.name}, ${city.state}`,
+    latitude: clampNumber(input.latitude, city.latitude, -90, 90),
+    longitude: clampNumber(input.longitude, city.longitude, -180, 180),
+    timezone: isTimezone(input.timezone) ? (input.timezone as string) : browserTimezone(),
+    method,
+    madhab: input.madhab === 'shafi' ? 'shafi' : 'hanafi',
+    adjustments: normalizeAdjustments(input.adjustments),
+    timeFormat: input.timeFormat === '24h' ? '24h' : '12h',
+    showExtras: asBoolean(input.showExtras, DEFAULT_NAMAZ_SETTINGS.showExtras),
+    autoPauseFocus: asBoolean(input.autoPauseFocus, DEFAULT_NAMAZ_SETTINGS.autoPauseFocus),
+    includeInSummary: asBoolean(input.includeInSummary, DEFAULT_NAMAZ_SETTINGS.includeInSummary),
+    icsReminderMinutes: clampInt(input.icsReminderMinutes, 10, 0, 120)
+  }
+}
+
 export function normalizeSettings(raw: unknown): Settings {
   const input = (raw && typeof raw === 'object' ? raw : {}) as Partial<Settings>
   const categories = Array.isArray(input.categories)
@@ -44,7 +154,8 @@ export function normalizeSettings(raw: unknown): Settings {
     sound: asBoolean(input.sound, DEFAULT_SETTINGS.sound),
     vibration: asBoolean(input.vibration, DEFAULT_SETTINGS.vibration),
     weekStartsOn: input.weekStartsOn === 0 ? 0 : 1,
-    categories: unique.length > 0 ? unique : DEFAULT_CATEGORIES
+    categories: unique.length > 0 ? unique : DEFAULT_CATEGORIES,
+    namaz: normalizeNamazSettings(input.namaz)
   }
 }
 

@@ -44,6 +44,8 @@ function item(overrides: Partial<Item> = {}): Item {
     watched: false,
     learningStatus: null,
     paused: false,
+    reminderAt: null,
+    reminderTime: null,
     createdAt: new Date(2026, 11, 1, 9, 0, 0).toISOString(),
     updatedAt: new Date(2026, 11, 1, 9, 0, 0).toISOString(),
     ...overrides
@@ -209,5 +211,24 @@ describe('formatting + summary', () => {
         stuck: []
       })
     ).toContain('koi focus ya done kaam nahi')
+  })
+
+  it('adds the namaz line only when the caller passes it', () => {
+    const base = {
+      focusMinutes: 60,
+      doneCount: 1,
+      categories: [],
+      bestDayLabel: null,
+      focusProjectTitle: null,
+      focusProjectMinutes: 0,
+      stuck: []
+    }
+    expect(buildWeekSummary(base)).not.toContain('Namaz')
+
+    const withNamaz = buildWeekSummary({
+      ...base,
+      namaz: { marked: 28, total: 35, streak: 4 }
+    })
+    expect(withNamaz).toContain('Namaz 28/35 mark hui, 4 din ka streak.')
   })
 })

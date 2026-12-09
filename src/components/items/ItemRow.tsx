@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { CalendarBlank, DotsThreeVertical, FolderSimple, X } from '@phosphor-icons/react'
+import { Bell, CalendarBlank, DotsThreeVertical, FolderSimple, X } from '@phosphor-icons/react'
 import type { Item } from '../../types'
 import { completeItem, isActionable, scheduleToday, unscheduleToday } from '../../db/actions'
 import { deadlineLabel, deadlineUrgency, todayKey } from '../../lib/dates'
+import { formatReminderWhen } from '../../features/reminders/reminders'
 import { cn } from '../../lib/cn'
 import { KindChip } from '../ui/KindChip'
 import { TickButton } from '../ui/TickButton'
@@ -64,6 +65,19 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
               <span className={cn('inline-flex items-center gap-1 text-[11px]', URGENCY_CLASS[deadlineUrgency(item.dueDate)])}>
                 <CalendarBlank size={12} />
                 {deadlineLabel(item.dueDate)}
+              </span>
+            )}
+
+            {item.reminderTime && (
+              <span className="inline-flex items-center gap-1 text-[11px] text-muted">
+                <Bell size={12} />
+                Roz {item.reminderTime}
+              </span>
+            )}
+            {item.reminderAt && (
+              <span className="inline-flex items-center gap-1 text-[11px] text-muted">
+                <Bell size={12} />
+                {formatReminderWhen(new Date(item.reminderAt))}
               </span>
             )}
 

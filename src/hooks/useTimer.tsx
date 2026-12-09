@@ -12,6 +12,7 @@ import type { Settings } from '../types'
 import { addSession } from '../db/sessions'
 import { maybeAskNotificationPermission, notify, playChime, vibrate } from '../lib/feedback'
 import { useSettings } from './useSettings'
+import { useNamazDay } from '../features/namaz/useNamazDay'
 
 export const APP_TITLE = 'Tarteeb — Tarteeb se sukoon'
 
@@ -52,6 +53,12 @@ export interface CompletionInfo {
 
 export interface SavePrompt {
   minutes: number
+}
+
+export interface PrayerPause {
+  key: string
+  label: string
+  at: Date
 }
 
 export function durationMsFor(phase: TimerPhase, settings: Settings): number {
@@ -124,6 +131,9 @@ interface TimerContextValue {
   settings: Settings
   completion: CompletionInfo | null
   savePrompt: SavePrompt | null
+  prayerPause: PrayerPause | null
+  resumeFromPrayer: () => void
+  dismissPrayerPause: () => void
   start: (options?: StartOptions) => void
   pause: () => void
   resume: () => void
@@ -150,6 +160,11 @@ export function TimerProvider({ children }: { children: ReactNode }) {
   const [savePrompt, setSavePrompt] = useState<SavePrompt | null>(null)
   const savePromptRef = useRef(savePrompt)
   savePromptRef.current = savePrompt
+
+  const [prayerPause, setPrayerPause] = useState<PrayerPause | null>(null)
+  const namazDay = useNamazDay()
+  const lastPrayerCheckRef = useRef(Date.now())
+  const handledPrayerRef = useRef<string | null>(null)
 
   const finishingRef = useRef(false)
   const wakeRef = useRef<WakeLockSentinel | null>(null)
@@ -259,6 +274,36 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     const id = window.setInterval(tick, 500)
     return () => window.clearInterval(id)
   }, [state.status, state.endAt, finish])
+
+  // Auto-pause a running focus session exactly when a prayer starts.
+  useEffect(() => {
+    const nowMs = namazDay.now.getTime()
+    const previous = lastPrayerCheckRef.current
+    lastPrayerCheckRef.current = nowMs
+    if (!settingsRef.current.namaz.autoPauseFocus) return
+    const current = stateRef.current
+    if (current.status !== 'running' || current.phase !== 'focus') return
+
+    const slot = namazDay.today.slots.find(
+      (entry) => entry.time.getTime() > previous && entry.time.getTime() <= nowMs
+    )
+    if (!slot) return
+    const key = `${namazDay.dayKey}:${slot.key}`
+    if (handledPrayerRef.current === key) return
+    handledPrayerRef.current = key
+
+    setState((value) =>
+      value.status === 'running' && value.phase === 'focus'
+        ? {
+            ...value,
+            status: 'paused',
+            remainingMs: Math.max(0, (value.endAt ?? Date.now()) - Date.now()),
+            endAt: null
+          }
+        : value
+    )
+    setPrayerPause({ key, label: slot.label, at: slot.time })
+  }, [namazDay.now, namazDay.dayKey, namazDay.today])
 
   // Idle timers follow changed durations from settings.
   useEffect(() => {
@@ -434,12 +479,24 @@ export function TimerProvider({ children }: { children: ReactNode }) {
 
   const dismissCompletion = useCallback(() => setCompletion(null), [])
 
+  const resumeFromPrayer = useCallback(() => {
+    setPrayerPause(null)
+    resume()
+  }, [resume])
+
+  const dismissPrayerPause = useCallback(() => {
+    setPrayerPause(null)
+  }, [])
+
   const value = useMemo<TimerContextValue>(
     () => ({
       state,
       settings,
       completion,
       savePrompt,
+      prayerPause,
+      resumeFromPrayer,
+      dismissPrayerPause,
       start,
       pause,
       resume,
@@ -455,6 +512,9 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       settings,
       completion,
       savePrompt,
+      prayerPause,
+      resumeFromPrayer,
+      dismissPrayerPause,
       start,
       pause,
       resume,

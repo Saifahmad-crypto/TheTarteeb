@@ -1,10 +1,15 @@
 import { db } from '../db/db'
 import type {
+  Account,
+  AccountStatus,
   HabitLog,
   Item,
   ItemKind,
   LearningStatus,
   Meta,
+  NamazKey,
+  NamazLog,
+  NamazStatus,
   Session,
   Settings,
   WeeklyFocus
@@ -17,10 +22,13 @@ import { parseWeeklyFocus } from '../lib/weeklyFocus'
 const KINDS: ItemKind[] = ['task', 'deadline', 'habit', 'lecture', 'project', 'learning']
 const STATUSES: LearningStatus[] = ['queued', 'active', 'done']
 const SESSION_TYPES: Session['type'][] = ['focus', 'break']
+const NAMAZ_KEYS: NamazKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'tahajjud', 'duha', 'witr', 'quran']
+const NAMAZ_STATUSES: NamazStatus[] = ['ontime', 'jamaat', 'qaza', 'done']
+const ACCOUNT_STATUSES: AccountStatus[] = ['available', 'limit', 'resetting']
 
 export interface BackupFile {
   app: 'tarteeb'
-  version: 2
+  version: 3
   exportedAt: string
   items: Item[]
   habitLogs: HabitLog[]
@@ -28,14 +36,18 @@ export interface BackupFile {
   sessions: Session[]
   settings: Settings
   weeklyFocus: WeeklyFocus | null
+  namazLogs: NamazLog[]
+  accounts: Account[]
 }
 
 export async function exportBackup(): Promise<string> {
-  const [items, habitLogs, meta, sessions] = await Promise.all([
+  const [items, habitLogs, meta, sessions, namazLogs, accounts] = await Promise.all([
     db.items.toArray(),
     db.habitLogs.toArray(),
     db.meta.toArray(),
-    db.sessions.toArray()
+    db.sessions.toArray(),
+    db.namazLogs.toArray(),
+    db.accounts.toArray()
   ])
   const settings = normalizeSettings(
     (() => {
@@ -52,14 +64,16 @@ export async function exportBackup(): Promise<string> {
 
   const payload: BackupFile = {
     app: 'tarteeb',
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     items,
     habitLogs,
     meta,
     sessions,
     settings,
-    weeklyFocus
+    weeklyFocus,
+    namazLogs,
+    accounts
   }
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
@@ -78,6 +92,12 @@ export async function exportBackup(): Promise<string> {
 
 function asString(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value : fallback
+}
+
+function nullableIso(value: unknown): string | null {
+  if (typeof value !== 'string' || !value.trim()) return null
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? null : date.toISOString()
 }
 
 function normalizeItem(raw: Partial<Item>): Item | null {
@@ -102,6 +122,8 @@ function normalizeItem(raw: Partial<Item>): Item | null {
     watched: Boolean(raw.watched),
     learningStatus: status,
     paused: Boolean(raw.paused),
+    reminderAt: nullableIso(raw.reminderAt),
+    reminderTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(raw.reminderTime)) ? String(raw.reminderTime) : null,
     createdAt: asString(raw.createdAt, new Date().toISOString()),
     updatedAt: asString(raw.updatedAt, new Date().toISOString())
   }
@@ -130,10 +152,49 @@ function normalizeSession(raw: Partial<Session>, itemIds: Set<number>, projectId
   }
 }
 
+function normalizeNamazLog(raw: Partial<NamazLog>): NamazLog | null {
+  if (!raw || typeof raw.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date)) return null
+  if (!NAMAZ_KEYS.includes(raw.prayer as NamazKey)) return null
+  const status = NAMAZ_STATUSES.includes(raw.status as NamazStatus) ? (raw.status as NamazStatus) : 'ontime'
+  return {
+    id: `${raw.date}:${raw.prayer}`,
+    date: raw.date,
+    prayer: raw.prayer as NamazKey,
+    status,
+    markedAt: nullableIso(raw.markedAt) ?? new Date().toISOString()
+  }
+}
+
+function normalizeAccount(raw: Partial<Account>): Account | null {
+  if (!raw || typeof raw.tool !== 'string' || !raw.tool.trim()) return null
+  const status = ACCOUNT_STATUSES.includes(raw.status as AccountStatus)
+    ? (raw.status as AccountStatus)
+    : 'available'
+  const now = new Date().toISOString()
+  return {
+    id: Number(raw.id),
+    tool: raw.tool.trim().slice(0, 80),
+    label: asString(raw.label).trim().slice(0, 80),
+    identifier: asString(raw.identifier).trim().slice(0, 160),
+    plan: asString(raw.plan).trim().slice(0, 80),
+    status,
+    resetAt: nullableIso(raw.resetAt),
+    lastUsedAt: typeof raw.lastUsedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.lastUsedAt)
+      ? raw.lastUsedAt
+      : null,
+    notes: asString(raw.notes).slice(0, 1000),
+    hideEmail: raw.hideEmail !== false,
+    createdAt: asString(raw.createdAt, now),
+    updatedAt: asString(raw.updatedAt, now)
+  }
+}
+
 export interface ImportResult {
   items: number
   habitLogs: number
   sessions: number
+  namazLogs: number
+  accounts: number
 }
 
 export async function importBackup(file: File): Promise<ImportResult> {
@@ -167,6 +228,15 @@ export async function importBackup(file: File): Promise<ImportResult> {
     .map((session) => normalizeSession(session, ids, projectIds))
     .filter((session): session is Session => session != null)
 
+  // v1/v2 backups have no namaz/account data — normalize to empty arrays.
+  const namazLogs = (Array.isArray(parsed.namazLogs) ? parsed.namazLogs : [])
+    .map((log) => normalizeNamazLog(log))
+    .filter((log): log is NamazLog => log != null)
+
+  const accounts = (Array.isArray(parsed.accounts) ? parsed.accounts : [])
+    .map((account) => normalizeAccount(account))
+    .filter((account): account is Account => account != null && Number.isFinite(account.id))
+
   // Guard: projects referenced by tasks may have been archived out of the file.
   for (const item of items) {
     if (item.projectId != null && !ids.has(item.projectId)) item.projectId = null
@@ -196,13 +266,17 @@ export async function importBackup(file: File): Promise<ImportResult> {
   )
   const skippedWeek = metaArray.find((entry) => entry.key === 'weeklyFocusSkipped')?.value
 
-  await db.transaction('rw', db.items, db.habitLogs, db.meta, db.sessions, async () => {
+  await db.transaction('rw', [db.items, db.habitLogs, db.meta, db.sessions, db.namazLogs, db.accounts], async () => {
     await db.items.clear()
     await db.habitLogs.clear()
     await db.sessions.clear()
+    await db.namazLogs.clear()
+    await db.accounts.clear()
     await db.items.bulkAdd(items)
     if (habitLogs.length > 0) await db.habitLogs.bulkAdd(habitLogs)
     if (sessions.length > 0) await db.sessions.bulkAdd(sessions)
+    if (namazLogs.length > 0) await db.namazLogs.bulkPut(namazLogs)
+    if (accounts.length > 0) await db.accounts.bulkAdd(accounts)
     for (const row of metaRows) await db.meta.put(row)
     await db.meta.put({ key: 'settings', value: JSON.stringify(settings) })
     if (weeklyFocus?.projectId != null) {
@@ -215,5 +289,11 @@ export async function importBackup(file: File): Promise<ImportResult> {
     await db.meta.put({ key: 'lastBackupAt', value: parsed.exportedAt ?? new Date().toISOString() })
   })
 
-  return { items: items.length, habitLogs: habitLogs.length, sessions: sessions.length }
+  return {
+    items: items.length,
+    habitLogs: habitLogs.length,
+    sessions: sessions.length,
+    namazLogs: namazLogs.length,
+    accounts: accounts.length
+  }
 }

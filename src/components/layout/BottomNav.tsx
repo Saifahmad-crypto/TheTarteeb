@@ -1,10 +1,9 @@
-import { Books, ClockCounterClockwise, FolderSimple, House, Stack, Timer } from '@phosphor-icons/react'
+import { Books, ClockCounterClockwise, FolderSimple, House, Stack } from '@phosphor-icons/react'
 import type { Page } from '../../types'
 import { cn } from '../../lib/cn'
 
 const TABS = [
   { key: 'home', label: 'Ghar', Icon: House },
-  { key: 'focus', label: 'Focus', Icon: Timer },
   { key: 'later', label: 'Later', Icon: Stack },
   { key: 'projects', label: 'Projects', Icon: FolderSimple },
   { key: 'learning', label: 'Seekhna', Icon: Books },
@@ -22,9 +21,9 @@ export function BottomNav({ page, onNavigate }: BottomNavProps) {
       aria-label="Main navigation"
       className="fixed bottom-0 left-1/2 z-40 w-full max-w-2xl -translate-x-1/2 border-t border-line bg-surface sm:border-x"
     >
-      <div className="grid grid-cols-6 pb-[env(safe-area-inset-bottom)]">
+      <div className="grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
         {TABS.map(({ key, label, Icon }) => {
-          const active = page === key || (page === 'settings' && key === 'home') || (page === 'week' && key === 'done')
+          const active = page === key || (page === 'week' && key === 'done')
           return (
             <button
               key={key}

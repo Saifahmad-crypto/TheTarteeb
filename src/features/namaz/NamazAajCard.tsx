@@ -1,0 +1,65 @@
+import { useMemo } from 'react'
+import { ArrowRight, MapPin, MoonStars } from '@phosphor-icons/react'
+import { useSettings } from '../../hooks/useSettings'
+import type { Page } from '../../types'
+import { Card, SectionLabel } from '../../components/ui/Card'
+import { useNamazAllLogs } from '../../features/namaz/useNamazLogs'
+import { useNamazDay } from '../../features/namaz/useNamazDay'
+import { countdownLabel, formatPrayerTime } from '../../features/namaz/prayer'
+import { markedPrayersForDay } from '../../features/namaz/stats'
+import { prayerStatusClass } from '../../features/namaz/PrayerRow'
+
+export function NamazAajCard({ onNavigate }: { onNavigate: (page: Page) => void }) {
+  const { settings } = useSettings()
+  const day = useNamazDay()
+  const logs = useNamazAllLogs()
+  const marks = useMemo(() => markedPrayersForDay(logs ?? [], day.dayKey), [logs, day.dayKey])
+  const marked = day.today.slots.filter((slot) => marks.has(slot.key)).length
+
+  return (
+    <Card className="rounded-[3px]">
+      <button
+        type="button"
+        onClick={() => onNavigate('namaz')}
+        className="flex w-full items-center gap-3 px-4 py-3 text-left focus-ring"
+        aria-label="Namaz kholo"
+      >
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-accent">
+          <MoonStars size={18} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <SectionLabel>Namaz aaj</SectionLabel>
+          {day.next ? (
+            <p className="mt-1 text-[13px] text-ink">
+              {day.next.slot.label}{' '}
+              <span className="text-muted">· {formatPrayerTime(day.next.at, settings.namaz)}</span>
+              <span className="ml-1.5 text-accent">in {countdownLabel(day.next.inMs)}</span>
+            </p>
+          ) : (
+            <p className="mt-1 text-[13px] text-muted">Aaj ka waqt</p>
+          )}
+          <div className="mt-2 flex items-center gap-1.5">
+            {day.today.slots.map((slot) => (
+              <span
+                key={slot.key}
+                title={`${slot.label}: ${marks.has(slot.key) ? 'mark' : 'baaki'}`}
+                className={`h-[7px] w-[7px] rounded-[1px] ${prayerStatusClass(marks.get(slot.key)?.status ?? null)}`}
+              />
+            ))}
+            <span className="ml-1 text-[10px] tabular-nums text-muted">{marked}/5</span>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <span className="hidden text-[10px] uppercase tracking-[0.14em] text-muted sm:inline">
+            {settings.namaz.locationLabel.split(',')[0]}
+          </span>
+          <ArrowRight size={13} className="text-muted" />
+        </div>
+      </button>
+      <div className="flex items-center gap-1.5 border-t border-line px-4 py-2 text-[10px] text-muted">
+        <MapPin size={10} /> {settings.namaz.locationLabel}
+        {!day.next && <span className="ml-auto">Waqt check karo</span>}
+      </div>
+    </Card>
+  )
+}
