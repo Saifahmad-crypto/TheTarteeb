@@ -1,24 +1,36 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import type { Page } from './types'
 import { isPage } from './lib/routes'
 import { ensureFirstUse } from './db/actions'
+import { checkDatabase, type DatabaseHealth } from './db/health'
 import { requestPersistence } from './lib/storage'
 import { TimerProvider } from './hooks/useTimer'
 import { Header } from './components/layout/Header'
 import { BottomNav } from './components/layout/BottomNav'
 import { MoreSheet } from './components/layout/MoreSheet'
+import { DbWarning } from './components/DbWarning'
+import { Onboarding } from './components/Onboarding'
+import { UpdatePrompt } from './components/UpdatePrompt'
 import { ReminderToaster } from './features/reminders/ReminderToaster'
 import { NamazPauseBanner } from './features/namaz/NamazPauseBanner'
 import { HomePage } from './pages/HomePage'
-import { FocusPage } from './pages/FocusPage'
-import { WeekPage } from './pages/WeekPage'
-import { LaterPage } from './pages/LaterPage'
-import { ProjectsPage } from './pages/ProjectsPage'
-import { LearningPage } from './pages/LearningPage'
-import { DonePage } from './pages/DonePage'
-import { SettingsPage } from './pages/SettingsPage'
-import { NamazPage } from './features/namaz/NamazPage'
-import { AccountsPage } from './features/accounts/AccountsPage'
+
+// Route-level code splitting keeps the first paint small. Home stays eager
+// because it is the landing screen; Week also carries the chart code.
+const FocusPage = lazy(() => import('./pages/FocusPage').then((module) => ({ default: module.FocusPage })))
+const WeekPage = lazy(() => import('./pages/WeekPage').then((module) => ({ default: module.WeekPage })))
+const LaterPage = lazy(() => import('./pages/LaterPage').then((module) => ({ default: module.LaterPage })))
+const ProjectsPage = lazy(() => import('./pages/ProjectsPage').then((module) => ({ default: module.ProjectsPage })))
+const LearningPage = lazy(() => import('./pages/LearningPage').then((module) => ({ default: module.LearningPage })))
+const DonePage = lazy(() => import('./pages/DonePage').then((module) => ({ default: module.DonePage })))
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((module) => ({ default: module.SettingsPage })))
+const AboutPage = lazy(() => import('./pages/AboutPage').then((module) => ({ default: module.AboutPage })))
+const NamazPage = lazy(() =>
+  import('./features/namaz/NamazPage').then((module) => ({ default: module.NamazPage }))
+)
+const AccountsPage = lazy(() =>
+  import('./features/accounts/AccountsPage').then((module) => ({ default: module.AccountsPage }))
+)
 
 interface AppRoute {
   page: Page
@@ -32,10 +44,28 @@ function readRoute(): AppRoute {
   return { page: isPage(path) ? path : 'home', category }
 }
 
+function RouteFallback() {
+  return (
+    <div className="min-h-[45vh] animate-pulse" aria-busy="true" aria-label="Page load ho raha hai">
+      <div className="h-24 rounded-[3px] border border-line bg-surface-2/60" />
+    </div>
+  )
+}
+
 export default function App() {
   const [route, setRoute] = useState<AppRoute>(readRoute)
   const [moreOpen, setMoreOpen] = useState(false)
+  const [database, setDatabase] = useState<DatabaseHealth | null>(null)
+  const [introDone, setIntroDone] = useState(() => {
+    try {
+      return localStorage.getItem('tarteeb.onboardingDone') === '1'
+    } catch {
+      return false
+    }
+  })
   const page = route.page
+
+  const finishIntro = useCallback(() => setIntroDone(true), [])
 
   const navigate = useCallback((next: Page, options?: { category?: string }) => {
     const query = options?.category ? `?c=${encodeURIComponent(options.category)}` : ''
@@ -55,13 +85,20 @@ export default function App() {
 
   useEffect(() => {
     void requestPersistence()
-    void ensureFirstUse()
+    void checkDatabase().then(setDatabase)
+    void ensureFirstUse().catch(() => {
+      setDatabase({
+        available: false,
+        message: 'Data save nahi ho raha. IndexedDB available nahi hai. Private mode band karke dobara kholo.'
+      })
+    })
   }, [])
 
   return (
     <TimerProvider>
       <div className="min-h-dvh">
         <Header page={page} onMore={() => setMoreOpen(true)} />
+        {database && !database.available && <DbWarning message={database.message} />}
         <NamazPauseBanner />
         <main
           key={page}
@@ -69,20 +106,31 @@ export default function App() {
             page === 'home' ? 'min-[900px]:max-w-[1060px]' : ''
           }`}
         >
-          {page === 'home' && <HomePage onNavigate={navigate} />}
-          {page === 'focus' && <FocusPage presetCategory={route.category} />}
-          {page === 'week' && <WeekPage />}
-          {page === 'later' && <LaterPage />}
-          {page === 'projects' && <ProjectsPage />}
-          {page === 'learning' && <LearningPage />}
-          {page === 'done' && <DonePage onNavigate={navigate} />}
-          {page === 'settings' && <SettingsPage />}
-          {page === 'namaz' && <NamazPage onNavigate={navigate} />}
-          {page === 'accounts' && <AccountsPage />}
+          <Suspense fallback={<RouteFallback />}>
+            {!introDone ? (
+              <div className="min-h-[55vh]" aria-hidden="true" />
+            ) : (
+              <>
+                {page === 'home' && <HomePage onNavigate={navigate} />}
+                {page === 'focus' && <FocusPage presetCategory={route.category} />}
+                {page === 'week' && <WeekPage />}
+                {page === 'later' && <LaterPage />}
+                {page === 'projects' && <ProjectsPage />}
+                {page === 'learning' && <LearningPage />}
+                {page === 'done' && <DonePage onNavigate={navigate} />}
+                {page === 'settings' && <SettingsPage />}
+                {page === 'about' && <AboutPage />}
+                {page === 'namaz' && <NamazPage onNavigate={navigate} />}
+                {page === 'accounts' && <AccountsPage />}
+              </>
+            )}
+          </Suspense>
         </main>
         <ReminderToaster />
+        <UpdatePrompt />
         <BottomNav page={page} onNavigate={navigate} />
         <MoreSheet open={moreOpen} page={page} onClose={() => setMoreOpen(false)} onNavigate={navigate} />
+        <Onboarding onDone={finishIntro} />
       </div>
     </TimerProvider>
   )

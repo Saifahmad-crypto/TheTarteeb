@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Tarteeb has no private or server-side content. The app shell is public,
+# all user data stays in the browser's IndexedDB.

@@ -101,6 +101,27 @@
   button {
     cursor: pointer;
   }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [role='button']:focus-visible,
+  [role='link']:focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+}
+
+/* Coarse pointers need at least a 44px touch target. */
+@media (pointer: coarse) {
+  a,
+  button,
+  [role='button'] {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
 
 @layer components {

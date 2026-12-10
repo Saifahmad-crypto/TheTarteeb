@@ -25,7 +25,8 @@ export function HabitsCard() {
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
   }, []) ?? []
 
-  const logs = useLiveQuery(() => db.habitLogs.toArray(), []) ?? []
+  const logsQuery = useLiveQuery(() => db.habitLogs.toArray(), [])
+  const logs = useMemo(() => logsQuery ?? [], [logsQuery])
 
   const datesByHabit = useMemo(() => {
     const map = new Map<number, Set<string>>()

@@ -19,17 +19,17 @@ import { setMeta } from '../db/actions'
 import { DEFAULT_SETTINGS, normalizeSettings } from '../lib/settings'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
 
+const SCHEMA_VERSION = 5
 const KINDS: ItemKind[] = ['task', 'deadline', 'habit', 'lecture', 'project', 'learning']
 const STATUSES: LearningStatus[] = ['queued', 'active', 'done']
 const SESSION_TYPES: Session['type'][] = ['focus', 'break']
 const NAMAZ_KEYS: NamazKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'tahajjud', 'duha', 'witr', 'quran']
 const NAMAZ_STATUSES: NamazStatus[] = ['ontime', 'jamaat', 'qaza', 'done']
 const ACCOUNT_STATUSES: AccountStatus[] = ['available', 'limit', 'resetting']
+const SNAPSHOT_KEY = 'importUndo'
+const SNAPSHOT_AT_KEY = 'importUndoAt'
 
-export interface BackupFile {
-  app: 'tarteeb'
-  version: 3
-  exportedAt: string
+export interface BackupData {
   items: Item[]
   habitLogs: HabitLog[]
   meta: Meta[]
@@ -40,7 +40,43 @@ export interface BackupFile {
   accounts: Account[]
 }
 
-export async function exportBackup(): Promise<string> {
+export interface BackupFile {
+  app: 'tarteeb'
+  schemaVersion: number
+  exportedAt: string
+  data: BackupData
+}
+
+export interface BackupCounts {
+  items: number
+  tasks: number
+  habitLogs: number
+  sessions: number
+  namazLogs: number
+  accounts: number
+}
+
+export interface BackupPreview extends BackupCounts {
+  file: File
+  fileName: string
+  exportedAt: string
+  schemaVersion: number
+  legacy: boolean
+}
+
+interface ParsedBackup {
+  data: BackupData
+  counts: BackupCounts
+  exportedAt: string
+  schemaVersion: number
+  legacy: boolean
+}
+
+function filterSnapshotMeta(rows: Meta[]): Meta[] {
+  return rows.filter((entry) => entry.key !== SNAPSHOT_KEY && entry.key !== SNAPSHOT_AT_KEY)
+}
+
+async function collectData(): Promise<BackupData> {
   const [items, habitLogs, meta, sessions, namazLogs, accounts] = await Promise.all([
     db.items.toArray(),
     db.habitLogs.toArray(),
@@ -62,18 +98,25 @@ export async function exportBackup(): Promise<string> {
   )
   const weeklyFocus = parseWeeklyFocus(meta.find((entry) => entry.key === 'weeklyFocus')?.value ?? null)
 
-  const payload: BackupFile = {
-    app: 'tarteeb',
-    version: 3,
-    exportedAt: new Date().toISOString(),
+  return {
     items,
     habitLogs,
-    meta,
+    meta: filterSnapshotMeta(meta),
     sessions,
     settings,
     weeklyFocus,
     namazLogs,
     accounts
+  }
+}
+
+export async function exportBackup(): Promise<string> {
+  const data = await collectData()
+  const payload: BackupFile = {
+    app: 'tarteeb',
+    schemaVersion: SCHEMA_VERSION,
+    exportedAt: new Date().toISOString(),
+    data
   }
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
@@ -189,32 +232,30 @@ function normalizeAccount(raw: Partial<Account>): Account | null {
   }
 }
 
-export interface ImportResult {
-  items: number
-  habitLogs: number
-  sessions: number
-  namazLogs: number
-  accounts: number
-}
+function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): ParsedBackup {
+  if (!raw || typeof raw !== 'object') throw new Error('File khaali ya kharab hai.')
+  const root = raw as Record<string, unknown>
+  if (root.app !== 'tarteeb') throw new Error('Ye Tarteeb ka backup nahi lagta. File badal nahi.')
 
-export async function importBackup(file: File): Promise<ImportResult> {
-  let parsed: Partial<BackupFile>
-  try {
-    parsed = JSON.parse(await file.text()) as Partial<BackupFile>
-  } catch {
-    throw new Error('File JSON nahi hai. Sahi backup file chunno.')
-  }
-  if (parsed?.app !== 'tarteeb' || !Array.isArray(parsed.items) || !Array.isArray(parsed.habitLogs)) {
-    throw new Error('Ye Tarteeb ka backup nahi lagta.')
+  const nested = root.data && typeof root.data === 'object' ? (root.data as Record<string, unknown>) : null
+  const legacy = nested == null
+  const schemaVersion = Number(nested ? root.schemaVersion ?? root.version : root.version ?? 1)
+  if (!Number.isInteger(schemaVersion) || schemaVersion < 1 || schemaVersion > SCHEMA_VERSION) {
+    throw new Error('Backup ka version samajh nahi aaya. File badal nahi.')
   }
 
-  const items = parsed.items
-    .map((item) => normalizeItem(item))
+  const source = (nested ?? root) as Partial<BackupData>
+  if (!Array.isArray(source.items) || !Array.isArray(source.habitLogs)) {
+    throw new Error('Backup adhura hai — items ya habit logs missing hain.')
+  }
+
+  const items = source.items
+    .map((item) => normalizeItem(item as Partial<Item>))
     .filter((item): item is Item => item != null && Number.isFinite(item.id))
 
   const ids = new Set(items.map((item) => item.id))
   const projectIds = new Set(items.filter((item) => item.kind === 'project').map((item) => item.id))
-  const habitLogs = parsed.habitLogs
+  const habitLogs = source.habitLogs
     .filter(
       (log) =>
         log &&
@@ -224,17 +265,17 @@ export async function importBackup(file: File): Promise<ImportResult> {
     )
     .map<HabitLog>((log) => ({ id: log.id, habitId: Number(log.habitId), date: log.date }))
 
-  const sessions = (Array.isArray(parsed.sessions) ? parsed.sessions : [])
-    .map((session) => normalizeSession(session, ids, projectIds))
+  const sessions = (Array.isArray(source.sessions) ? source.sessions : [])
+    .map((session) => normalizeSession(session as Partial<Session>, ids, projectIds))
     .filter((session): session is Session => session != null)
 
   // v1/v2 backups have no namaz/account data — normalize to empty arrays.
-  const namazLogs = (Array.isArray(parsed.namazLogs) ? parsed.namazLogs : [])
-    .map((log) => normalizeNamazLog(log))
+  const namazLogs = (Array.isArray(source.namazLogs) ? source.namazLogs : [])
+    .map((log) => normalizeNamazLog(log as Partial<NamazLog>))
     .filter((log): log is NamazLog => log != null)
 
-  const accounts = (Array.isArray(parsed.accounts) ? parsed.accounts : [])
-    .map((account) => normalizeAccount(account))
+  const accounts = (Array.isArray(source.accounts) ? source.accounts : [])
+    .map((account) => normalizeAccount(account as Partial<Account>))
     .filter((account): account is Account => account != null && Number.isFinite(account.id))
 
   // Guard: projects referenced by tasks may have been archived out of the file.
@@ -242,29 +283,103 @@ export async function importBackup(file: File): Promise<ImportResult> {
     if (item.projectId != null && !ids.has(item.projectId)) item.projectId = null
   }
 
-  if (items.length === 0) throw new Error('Backup me koi item nahi mila.')
+  if (items.length === 0 && !options?.allowEmpty) {
+    throw new Error('Backup me koi item nahi mila. File import nahi hui.')
+  }
 
-  const settings = parsed.settings == null ? DEFAULT_SETTINGS : normalizeSettings(parsed.settings)
-  const metaArray = (Array.isArray(parsed.meta) ? parsed.meta : []).filter(
+  const settings = source.settings == null ? DEFAULT_SETTINGS : normalizeSettings(source.settings)
+  const metaArray = (Array.isArray(source.meta) ? source.meta : []).filter(
     (entry): entry is Meta => !!entry && typeof entry.key === 'string' && typeof entry.value === 'string'
   )
   const weeklyFocus =
-    parsed.weeklyFocus == null
+    source.weeklyFocus == null
       ? parseWeeklyFocus(metaArray.find((entry) => entry.key === 'weeklyFocus')?.value ?? null)
-      : parseWeeklyFocus(JSON.stringify(parsed.weeklyFocus))
+      : parseWeeklyFocus(JSON.stringify(source.weeklyFocus))
   if (weeklyFocus?.projectId != null && !projectIds.has(weeklyFocus.projectId)) {
     weeklyFocus.projectId = null
   }
 
-  const metaRows = metaArray.filter(
+  const exportedAt =
+    typeof root.exportedAt === 'string' && !Number.isNaN(new Date(root.exportedAt).getTime())
+      ? new Date(root.exportedAt).toISOString()
+      : new Date().toISOString()
+
+  return {
+    data: {
+      items,
+      habitLogs,
+      meta: filterSnapshotMeta(metaArray),
+      sessions,
+      settings,
+      weeklyFocus,
+      namazLogs,
+      accounts
+    },
+    counts: {
+      items: items.length,
+      tasks: items.filter((item) => item.kind === 'task').length,
+      habitLogs: habitLogs.length,
+      sessions: sessions.length,
+      namazLogs: namazLogs.length,
+      accounts: accounts.length
+    },
+    exportedAt,
+    schemaVersion,
+    legacy
+  }
+}
+
+async function readFileJson(file: File): Promise<unknown> {
+  let text: string
+  try {
+    text = await file.text()
+  } catch {
+    throw new Error('File padhi nahi ja saki. Dobara chunno.')
+  }
+  try {
+    return JSON.parse(text)
+  } catch {
+    throw new Error('File JSON nahi hai. Sahi Tarteeb backup chunno.')
+  }
+}
+
+export async function previewBackup(file: File): Promise<BackupPreview> {
+  const parsed = normalizePayload(await readFileJson(file))
+  return {
+    file,
+    fileName: file.name,
+    exportedAt: parsed.exportedAt,
+    schemaVersion: parsed.schemaVersion,
+    legacy: parsed.legacy,
+    ...parsed.counts
+  }
+}
+
+async function saveImportSnapshot(): Promise<void> {
+  const data = await collectData()
+  const snapshot: BackupFile = {
+    app: 'tarteeb',
+    schemaVersion: SCHEMA_VERSION,
+    exportedAt: new Date().toISOString(),
+    data
+  }
+  await db.meta.put({ key: SNAPSHOT_KEY, value: JSON.stringify(snapshot) })
+  await db.meta.put({ key: SNAPSHOT_AT_KEY, value: new Date().toISOString() })
+}
+
+async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promise<void> {
+  const { data, exportedAt } = parsed
+  const metaRows = data.meta.filter(
     (entry) =>
-      entry &&
-      typeof entry.key === 'string' &&
       entry.key !== 'settings' &&
       entry.key !== 'weeklyFocus' &&
-      entry.key !== 'weeklyFocusSkipped'
+      entry.key !== 'weeklyFocusSkipped' &&
+      entry.key !== SNAPSHOT_KEY &&
+      entry.key !== SNAPSHOT_AT_KEY
   )
-  const skippedWeek = metaArray.find((entry) => entry.key === 'weeklyFocusSkipped')?.value
+  const skippedWeek = data.meta.find((entry) => entry.key === 'weeklyFocusSkipped')?.value
+  const snapshot = keepSnapshot ? await db.meta.get(SNAPSHOT_KEY) : undefined
+  const snapshotAt = keepSnapshot ? await db.meta.get(SNAPSHOT_AT_KEY) : undefined
 
   await db.transaction('rw', [db.items, db.habitLogs, db.meta, db.sessions, db.namazLogs, db.accounts], async () => {
     await db.items.clear()
@@ -272,28 +387,48 @@ export async function importBackup(file: File): Promise<ImportResult> {
     await db.sessions.clear()
     await db.namazLogs.clear()
     await db.accounts.clear()
-    await db.items.bulkAdd(items)
-    if (habitLogs.length > 0) await db.habitLogs.bulkAdd(habitLogs)
-    if (sessions.length > 0) await db.sessions.bulkAdd(sessions)
-    if (namazLogs.length > 0) await db.namazLogs.bulkPut(namazLogs)
-    if (accounts.length > 0) await db.accounts.bulkAdd(accounts)
+    await db.meta.clear()
+
+    await db.items.bulkAdd(data.items)
+    if (data.habitLogs.length > 0) await db.habitLogs.bulkAdd(data.habitLogs)
+    if (data.sessions.length > 0) await db.sessions.bulkAdd(data.sessions)
+    if (data.namazLogs.length > 0) await db.namazLogs.bulkPut(data.namazLogs)
+    if (data.accounts.length > 0) await db.accounts.bulkAdd(data.accounts)
     for (const row of metaRows) await db.meta.put(row)
-    await db.meta.put({ key: 'settings', value: JSON.stringify(settings) })
-    if (weeklyFocus?.projectId != null) {
-      await db.meta.put({ key: 'weeklyFocus', value: JSON.stringify(weeklyFocus) })
+    await db.meta.put({ key: 'settings', value: JSON.stringify(data.settings) })
+    if (data.weeklyFocus?.projectId != null) {
+      await db.meta.put({ key: 'weeklyFocus', value: JSON.stringify(data.weeklyFocus) })
     }
     if (typeof skippedWeek === 'string') {
       await db.meta.put({ key: 'weeklyFocusSkipped', value: skippedWeek })
     }
+    if (snapshot) await db.meta.put(snapshot)
+    if (snapshotAt) await db.meta.put(snapshotAt)
     await db.meta.put({ key: 'lastImportAt', value: new Date().toISOString() })
-    await db.meta.put({ key: 'lastBackupAt', value: parsed.exportedAt ?? new Date().toISOString() })
+    await db.meta.put({ key: 'lastBackupAt', value: exportedAt })
   })
-
-  return {
-    items: items.length,
-    habitLogs: habitLogs.length,
-    sessions: sessions.length,
-    namazLogs: namazLogs.length,
-    accounts: accounts.length
-  }
 }
+
+export async function importBackup(file: File): Promise<BackupCounts> {
+  const parsed = normalizePayload(await readFileJson(file))
+  await saveImportSnapshot()
+  await writePayload(parsed, true)
+  return parsed.counts
+}
+
+export async function hasImportSnapshot(): Promise<boolean> {
+  return (await db.meta.get(SNAPSHOT_KEY)) != null
+}
+
+export async function undoImport(): Promise<BackupCounts> {
+  const row = await db.meta.get(SNAPSHOT_KEY)
+  if (!row) throw new Error('Undo snapshot nahi mila.')
+  const raw = JSON.parse(row.value) as unknown
+  const parsed = normalizePayload(raw, { allowEmpty: true })
+  await writePayload(parsed, false)
+  await db.meta.delete(SNAPSHOT_KEY)
+  await db.meta.delete(SNAPSHOT_AT_KEY)
+  return parsed.counts
+}
+
+export { SCHEMA_VERSION }

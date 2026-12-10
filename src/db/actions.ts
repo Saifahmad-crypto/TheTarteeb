@@ -201,5 +201,6 @@ export const PAGE_TITLES: Record<Page, string> = {
   done: 'Done log',
   settings: 'Settings',
   namaz: 'Namaz',
-  accounts: 'Accounts'
+  accounts: 'Accounts',
+  about: 'About'
 }

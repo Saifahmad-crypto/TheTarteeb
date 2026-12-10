@@ -22,7 +22,6 @@ export function NamazAajCard({ onNavigate }: { onNavigate: (page: Page) => void 
         type="button"
         onClick={() => onNavigate('namaz')}
         className="flex w-full items-center gap-3 px-4 py-3 text-left focus-ring"
-        aria-label="Namaz kholo"
       >
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-accent">
           <MoonStars size={18} />

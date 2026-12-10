@@ -8,17 +8,20 @@
 - Tailwind CSS
 - Dexie + `dexie-react-hooks` (IndexedDB)
 - `@phosphor-icons/react` (single icon set)
-- `vite-plugin-pwa` (installable + offline)
+- `vite-plugin-pwa` (installable + offline, prompt-based updates)
 - Self-hosted Fraunces + DM Sans (offline-safe)
+- Vitest (unit) + Playwright (end-to-end) + ESLint
 
 ## Run
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # typecheck + production build
-npm run test     # pure unit tests: stats, prayer wrapper, ICS, accounts, desk routes (Vitest)
-npm run preview  # serve dist/
+npm run dev        # http://localhost:5173
+npm run build      # typecheck + production build
+npm run test       # unit tests: stats, prayer wrapper, ICS, accounts, desk routes (Vitest)
+npm run lint       # ESLint
+npm run test:e2e   # Playwright smoke + offline (build first)
+npm run preview    # serve dist/
 ```
 
 ## Deploy
@@ -38,7 +41,7 @@ git push -u origin main
 
 ### Vercel
 
-`vercel.json` already included (framework `vite`, output `dist`, SPA rewrite). Import the GitHub repo at [vercel.com/new](https://vercel.com/new) — no env vars needed. Or with CLI:
+`vercel.json` already included (SPA rewrite + immutable asset headers). Import the GitHub repo at [vercel.com/new](https://vercel.com/new) — no env vars needed. Or with CLI:
 
 ```bash
 npx vercel login
@@ -46,6 +49,16 @@ npx vercel --prod
 ```
 
 PWA `start_url` `/` hai, is liye root domain par deploy karein (Vercel default). Data build-time par nahi, browser IndexedDB mein rehta hai.
+
+### Optional analytics (off by default)
+
+Cloudflare Web Analytics is cookieless and only counts anonymous page visits. It never sends tasks, prayers or accounts. To enable it, set one build-time env var in Vercel (or `.env.local`):
+
+```bash
+VITE_CLOUDFLARE_ANALYTICS_TOKEN=your_token
+```
+
+Leave it empty to keep analytics completely off. See `.env.example`.
 
 > **Note:** this environment blocks the unsigned native Rollup binary (Windows Application Control). `package.json` therefore has an `overrides` entry that swaps Rollup for `@rollup/wasm-node`. It is slower but fully portable. On an unrestricted machine you can remove the override and run a normal `npm install`.
 
@@ -95,27 +108,68 @@ PWA `start_url` `/` hai, is liye root domain par deploy karein (Vercel default).
 - **Desk / Simple view** — Settings toggle (desk default), saved in settings and carried through Export/Import. Simple view is the exact old homepage.
 - **Layout** — brain dump first, scene, then Today’s 3 / Deadlines / Habits / Namaz. At ≥900px the scene (max 520px) sits left with cards right; bottom nav and data layer unchanged.
 
+## Phase 5 — hardening, polish and launch readiness
+
+- **First-run tutorial** — three short Hinglish cards (device-only data, backup, install), skippable, stored once in settings. “Tutorial dobara dekho” lives in Settings. Namaz city setup stays inside the Namaz screen.
+- **Backup format v5** — `{ app: "tarteeb", schemaVersion, exportedAt, data }`; filename `tarteeb-backup-YYYY-MM-DD.json`. Import validates the file, shows a preview (tasks, sessions, prayers, accounts) and asks for confirmation. Legacy v1/v2/v3 backups still import.
+- **Undo import** — before replacing anything, the current database is saved as one snapshot. “Undo import” restores it once; a corrupt or foreign file is rejected before any write.
+- **Backup reminders** — Settings shows “Last backup: X din pehle”; home shows a dismissible banner when the last backup is older than 14 days (hidden for 3 days after dismissal).
+- **Storage status** — persisted yes/no plus approximate usage/quota from `navigator.storage.estimate()`. If IndexedDB is unavailable, a clear warning says data will not be saved.
+- **Error boundary** — a crash shows a friendly screen with “Data export karo” (still reads IndexedDB) and “Reload”.
+- **PWA** — full manifest (name, shortcuts for Brain dump/Focus/Namaz, maskable icon), portrait-primary, `#E5232E` theme, offline app shell, iOS meta tags, apple-touch-icon and favicon. Updates are prompt-based: “Naya version available. Update?” so a running timer is never interrupted.
+- **Performance** — routes are lazy-loaded (Week carries the chart code), vendor chunks split, fonts self-hosted with `font-display: swap`, no external requests by default.
+- **Accessibility** — red focus outlines, 44px coarse-pointer tap targets, labels preserved, reduced motion respected everywhere.
+- **Meta** — exact title, description, Open Graph/Twitter tags and a 1200×630 OG image based on the desk illustration.
+- **About / Privacy** — what the app does, what stays on-device, what is never collected, and how backup works.
+- **Tests** — Playwright smoke: brain dump → project → Today’s 3 → done → export → clear → import; Pomodoro start/pause/reset; offline reload of every route.
+
+### Startup performance
+
+The first-run tutorial paints before the planner mounts, so the first visit never renders the desk and all home cards behind a modal. Returning users reuse the cached shell. Below-fold home sections mount when they approach the viewport, the inline desk SVG is inserted in slices, and the self-hosted fonts are subset. Measured mobile Lighthouse: see below.
+
+### Lighthouse (mobile, measured)
+
+Local production preview, Lighthouse 13 with default mobile throttling:
+
+| Category | Score |
+| --- | --- |
+| Performance | 92–93 (median 92) |
+| Accessibility | 100 |
+| Best Practices | 100 |
+| SEO | 100 |
+
+LCP ≈ 0.8s, CLS 0, TBT ≈ 310–360ms. The first-run tutorial renders without mounting the full home screen behind it, which keeps startup CPU low; returning users already have the shell cached and IndexedDB warm. Fonts are subset to ~21 KB and ~30 KB. Run it yourself:
+
+```bash
+npm run build
+npm run preview -- --port 4173
+npx lighthouse http://127.0.0.1:4173/ --only-categories=performance,accessibility,best-practices,seo --view
+```
+
 ### Not built (on purpose)
 
-Syncing · Web Push · backend/login · any analytics.
+Syncing · Web Push · backend/login · analytics on by default.
 
 ## Structure
 
 ```
 src/
-  App.tsx                 hash routing + TimerProvider shell
+  App.tsx                 hash routing, lazy pages + TimerProvider shell
+  main.tsx                error boundary + optional analytics bootstrap
   types.ts                Item / HabitLog / Meta / Session / Settings / Page
   db/
     db.ts                 Dexie v3 schema (items, habitLogs, meta, sessions, namazLogs, accounts)
     actions.ts            planner mutations + meta
+    health.ts             IndexedDB availability check
     sessions.ts           focus/break session reads/writes
   lib/
     dates.ts              local-day helpers, deadlines, streaks
     stats.ts              pure weekly stats (unit tested)
     routes.ts             real Page routes + guard
-    settings.ts           Pomodoro/namaz/desk defaults + validation
+    settings.ts           Pomodoro/namaz/desk/onboarding defaults + validation
     weeklyFocus.ts        weekly project + auto-pause
-    backup.ts             v3 export / v1+v2+v3 import
+    backup.ts             v5 export, preview/import, snapshot + undo, legacy import
+    analytics.ts          optional Cloudflare beacon (env-gated)
     feedback.ts           chime, vibration, notifications
     storage.ts            persist + storage estimate
     cn.ts
@@ -131,21 +185,35 @@ src/
     reminders/            ICS builder, due logic, global checker, banner/toaster, settings
   components/
     layout/               Header, MoreSheet, BottomNav
-    ui/                   Card, Button, Input, Modal, ConfirmDialog, TickButton, KindChip, Toggle
+    ui/                   Card, Button, Input, Modal, ConfirmDialog, TickButton, KindChip, Toggle, DeferredSection
     home/                 BrainDump, TodaysThree, DeadlinesCard, HabitsCard, FocusShortcut, WeeklyFocus…
     focus/                TimerRing
     settings/             FocusSettings, DeskSettingsCard
     items/                ItemRow, TypeMenu (with reminder editor)
-  pages/                  Home, Focus, Week, Later, Projects, Learning, Done, Settings
+    ErrorBoundary.tsx     crash screen with data export
+    Onboarding.tsx        one-time 3-card tutorial
+    UpdatePrompt.tsx      “Naya version available. Update?”
+    DbWarning.tsx         IndexedDB unavailable banner
+  pages/                  Home, Focus, Week, Later, Projects, Learning, Done, Settings, About
   assets/                 tarteeb-desk.svg (inlined at build time)
 public/
   fonts/                  Fraunces + DM Sans woff2
-  icons/                  PWA icons
+  icons/                  PWA icons, apple-touch-icon, favicon
+  og-image.png            1200×630 social image
+e2e/                      Playwright smoke + offline tests
 ```
+
+## Backup & restore
+
+Settings → **Export backup** downloads `tarteeb-backup-YYYY-MM-DD.json` shaped as `{ app, schemaVersion, exportedAt, data }`. **Import backup** first validates the file, then shows counts of tasks, sessions, namaz marks and accounts before you confirm. Before replacing anything, a snapshot of the current database is stored; **Undo import** restores it once. Corrupted, foreign or unsupported-version files are rejected with no changes. Old Phase 1–4 flat backups (`version: 1–3`) still import.
+
+## Data storage
+
+All rows live in IndexedDB database `tarteeb` (Dexie). Settings and backup timestamps sit in the `meta` table, so export/import carries them automatically. No app data is sent to a server. `navigator.storage.persist()` is requested on launch and from Settings; if the browser declines, the data still stays local but may be evicted under storage pressure.
 
 ## Data model (v3)
 
-One `items` table with a `kind` discriminator (`task | deadline | habit | lecture | project | learning`) plus optional fields (`dueDate`, `projectId`, `nextStep`, `learningStatus`, `watched`, `scheduledFor`, `paused`, `reminderAt`, `reminderTime`). Separate `habitLogs` for daily ticks, `sessions` for focus/break history, `namazLogs` keyed by `YYYY-MM-DD:prayer`, `accounts` for AI tool metadata, and a key/value `meta` table (settings, weekly focus, backup timestamps). The v1→v2 upgrade adds `sessions` and fills `paused: false`; the v2→v3 upgrade adds `namazLogs`/`accounts` and fills `reminderAt`/`reminderTime` without touching existing rows. Phase 4 adds only two settings fields (`deskView`, `showDeskLabels`) — no schema change. Old v1 and v2 backups still import.
+One `items` table with a `kind` discriminator (`task | deadline | habit | lecture | project | learning`) plus optional fields (`dueDate`, `projectId`, `nextStep`, `learningStatus`, `watched`, `scheduledFor`, `paused`, `reminderAt`, `reminderTime`). Separate `habitLogs` for daily ticks, `sessions` for focus/break history, `namazLogs` keyed by `YYYY-MM-DD:prayer`, `accounts` for AI tool metadata, and a key/value `meta` table (settings, weekly focus, backup timestamps, import snapshot). The v1→v2 upgrade adds `sessions` and fills `paused: false`; the v2→v3 upgrade adds `namazLogs`/`accounts` and fills `reminderAt`/`reminderTime` without touching existing rows. Phase 4 added only settings fields (`deskView`, `showDeskLabels`); Phase 5 adds `onboardingDone` and changes no table schema. Old v1–v4 backups still import.
 
 ## Design notes
 

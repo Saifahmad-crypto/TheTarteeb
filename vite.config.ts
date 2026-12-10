@@ -6,30 +6,60 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
-      includeAssets: ['icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'],
+      // Never reload silently — the in-app UpdatePrompt asks first so a
+      // running focus session is not interrupted.
+      registerType: 'prompt',
+      injectRegister: false,
+      includeAssets: [
+        'icons/icon-192.png',
+        'icons/icon-512.png',
+        'icons/maskable-512.png',
+        'icons/apple-touch-icon-180.png',
+        'icons/favicon-32.png',
+        'og-image.png'
+      ],
       manifest: {
-        name: 'Tarteeb — Tarteeb se sukoon',
+        name: 'Tarteeb',
         short_name: 'Tarteeb',
-        description: 'Local-first personal planner. Sab kuch aapke device par.',
+        description:
+          'Private, local-first daily planner with brain dump, Aaj ke 3, deadlines, habits, focus timer and namaz tracker.',
         lang: 'en',
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'portrait-primary',
         background_color: '#FFFFFF',
-        theme_color: '#FFFFFF',
+        theme_color: '#E5232E',
+        categories: ['productivity', 'lifestyle'],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        ],
+        shortcuts: [
+          { name: 'Brain dump', short_name: 'Brain dump', url: '/#/', description: 'Turant kuch likh do' },
+          { name: 'Focus', short_name: 'Focus', url: '/#/focus', description: 'Pomodoro shuru karo' },
+          { name: 'Namaz', short_name: 'Namaz', url: '/#/namaz', description: 'Aaj ki namaz dekho' }
         ]
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,svg,png,webmanifest}'],
         navigateFallback: '/index.html',
-        cleanupOutdatedCaches: true
+        cleanupOutdatedCaches: true,
+        clientsClaim: false,
+        skipWaiting: false
       }
     })
-  ]
+  ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ['react', 'react-dom'],
+          dexie: ['dexie', 'dexie-react-hooks'],
+          adhan: ['adhan']
+        }
+      }
+    }
+  }
 })

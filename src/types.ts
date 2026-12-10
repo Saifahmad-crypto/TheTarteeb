@@ -137,6 +137,8 @@ export interface Settings {
   deskView: boolean
   /** Show every desk hotspot label at once. */
   showDeskLabels: boolean
+  /** First-run tutorial has been seen (or skipped). */
+  onboardingDone: boolean
 }
 
 export interface WeeklyFocus {
@@ -177,3 +179,4 @@ export type Page =
   | 'settings'
   | 'namaz'
   | 'accounts'
+  | 'about'

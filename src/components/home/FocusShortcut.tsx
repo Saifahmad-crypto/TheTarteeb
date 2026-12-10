@@ -47,7 +47,7 @@ export function FocusShortcut({ onNavigate }: { onNavigate: (page: Page) => void
             {focusRunning ? 'timer chal raha hai' : 'ek session shuru karo'}
           </p>
         </div>
-        <Button size="sm" onClick={handleStart} aria-label="Focus shuru karo">
+        <Button size="sm" onClick={handleStart}>
           <Play size={14} weight="fill" /> {focusRunning ? 'Timer' : 'Start focus'}
         </Button>
       </div>

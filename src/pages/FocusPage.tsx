@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   ArrowClockwise,
@@ -70,7 +70,10 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
   const idle = state.status === 'idle'
   const isBreak = state.phase !== 'focus'
   const active = state.status !== 'idle'
-  const categories = settings.categories.length > 0 ? settings.categories : ['Study']
+  const categories = useMemo(
+    () => (settings.categories.length > 0 ? settings.categories : ['Study']),
+    [settings.categories]
+  )
 
   // Desk hotspot /focus?c=Guitar — preselect once, without touching a running session.
   useEffect(() => {

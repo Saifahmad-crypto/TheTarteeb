@@ -112,6 +112,46 @@ function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) 
   )
 }
 
+function DeskArt() {
+  const hostRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const host = hostRef.current
+    if (!host) return
+    const timers: number[] = []
+    let cancelled = false
+
+    const trimmed = deskSvg.trimEnd()
+    const body = trimmed.endsWith('</svg>') ? trimmed.slice(0, -'</svg>'.length) : trimmed
+    const firstComment = body.indexOf('<!--')
+    const head = firstComment >= 0 ? body.slice(0, firstComment) : body
+    const tail = firstComment >= 0 ? body.slice(firstComment) : ''
+
+    // Paint the room shell first, then add the illustration section by section.
+    // Splitting the 16 KB inline SVG keeps the main thread responsive.
+    host.innerHTML = head
+    const chunks = tail ? tail.split(/(?=<!--)/) : []
+    let index = 0
+
+    const pump = () => {
+      if (cancelled) return
+      const svg = host.querySelector('svg')
+      if (!svg || index >= chunks.length) return
+      svg.insertAdjacentHTML('beforeend', chunks[index])
+      index += 1
+      if (index < chunks.length) timers.push(window.setTimeout(pump, 0))
+    }
+    pump()
+
+    return () => {
+      cancelled = true
+      timers.forEach((timer) => window.clearTimeout(timer))
+    }
+  }, [])
+
+  return <div ref={hostRef} className="h-full w-full [&>svg]:block [&>svg]:h-full [&>svg]:w-full" />
+}
+
 export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSceneProps) {
   const sceneRef = useRef<HTMLDivElement>(null)
   const pressRef = useRef<{ timer: number; route: string } | null>(null)
@@ -241,7 +281,7 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
         onClick={onClick}
         onKeyDown={onKeyDown}
       >
-        <div className="h-full w-full [&>svg]:block [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: deskSvg }} />
+        <DeskArt />
 
         {/* Live overlays. They never capture pointer events. */}
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">

@@ -43,7 +43,7 @@ export const DEFAULT_NAMAZ_SETTINGS: NamazSettings = {
   locationLabel: `${defaultCity.name}, ${defaultCity.state}`,
   latitude: defaultCity.latitude,
   longitude: defaultCity.longitude,
-  timezone: browserTimezone(),
+  timezone: defaultCity.timezone,
   method: 'Karachi',
   madhab: 'hanafi',
   adjustments: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
@@ -65,7 +65,8 @@ export const DEFAULT_SETTINGS: Settings = {
   categories: DEFAULT_CATEGORIES,
   namaz: DEFAULT_NAMAZ_SETTINGS,
   deskView: true,
-  showDeskLabels: false
+  showDeskLabels: false,
+  onboardingDone: false
 }
 
 function clampInt(value: unknown, fallback: number, min: number, max: number): number {
@@ -84,14 +85,17 @@ function asBoolean(value: unknown, fallback: boolean): boolean {
   return typeof value === 'boolean' ? value : fallback
 }
 
+const TIMEZONE_PATTERN = /^(?:UTC|[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+)+)$/
+
+/**
+ * Cheap structural check: never call Intl during startup. The timezone always
+ * comes from the offline city list, the browser or an app backup, so a quick
+ * `Area/City` shape check is enough and keeps the first paint fast.
+ */
 export function isTimezone(value: unknown): value is string {
-  if (typeof value !== 'string' || !value.trim()) return false
-  try {
-    new Intl.DateTimeFormat('en-GB', { timeZone: value }).format(new Date())
-    return true
-  } catch {
-    return false
-  }
+  if (typeof value !== 'string') return false
+  const timezone = value.trim()
+  return timezone.length <= 64 && TIMEZONE_PATTERN.test(timezone)
 }
 
 function normalizeAdjustments(raw: unknown): PrayerAdjustments {
@@ -126,7 +130,7 @@ export function normalizeNamazSettings(raw: unknown): NamazSettings {
         : `${city.name}, ${city.state}`,
     latitude: clampNumber(input.latitude, city.latitude, -90, 90),
     longitude: clampNumber(input.longitude, city.longitude, -180, 180),
-    timezone: isTimezone(input.timezone) ? (input.timezone as string) : browserTimezone(),
+    timezone: isTimezone(input.timezone) ? (input.timezone as string) : defaultCity.timezone,
     method,
     madhab: input.madhab === 'shafi' ? 'shafi' : 'hanafi',
     adjustments: normalizeAdjustments(input.adjustments),
@@ -159,7 +163,8 @@ export function normalizeSettings(raw: unknown): Settings {
     categories: unique.length > 0 ? unique : DEFAULT_CATEGORIES,
     namaz: normalizeNamazSettings(input.namaz),
     deskView: asBoolean(input.deskView, DEFAULT_SETTINGS.deskView),
-    showDeskLabels: asBoolean(input.showDeskLabels, DEFAULT_SETTINGS.showDeskLabels)
+    showDeskLabels: asBoolean(input.showDeskLabels, DEFAULT_SETTINGS.showDeskLabels),
+    onboardingDone: asBoolean(input.onboardingDone, DEFAULT_SETTINGS.onboardingDone)
   }
 }
 
