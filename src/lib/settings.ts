@@ -63,7 +63,9 @@ export const DEFAULT_SETTINGS: Settings = {
   vibration: true,
   weekStartsOn: 1,
   categories: DEFAULT_CATEGORIES,
-  namaz: DEFAULT_NAMAZ_SETTINGS
+  namaz: DEFAULT_NAMAZ_SETTINGS,
+  deskView: true,
+  showDeskLabels: false
 }
 
 function clampInt(value: unknown, fallback: number, min: number, max: number): number {
@@ -155,7 +157,9 @@ export function normalizeSettings(raw: unknown): Settings {
     vibration: asBoolean(input.vibration, DEFAULT_SETTINGS.vibration),
     weekStartsOn: input.weekStartsOn === 0 ? 0 : 1,
     categories: unique.length > 0 ? unique : DEFAULT_CATEGORIES,
-    namaz: normalizeNamazSettings(input.namaz)
+    namaz: normalizeNamazSettings(input.namaz),
+    deskView: asBoolean(input.deskView, DEFAULT_SETTINGS.deskView),
+    showDeskLabels: asBoolean(input.showDeskLabels, DEFAULT_SETTINGS.showDeskLabels)
   }
 }
 

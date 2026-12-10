@@ -19,6 +19,7 @@ import { WeeklyFocusPicker } from '../components/home/WeeklyFocusPicker'
 import { WeeklySummaryBanner } from '../components/home/WeeklySummaryBanner'
 import { NamazAajCard } from '../features/namaz/NamazAajCard'
 import { RemindersBanner } from '../features/reminders/RemindersBanner'
+import { DeskScene } from '../features/desk/DeskScene'
 
 const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000
 
@@ -65,8 +66,10 @@ export function LocalNote() {
   )
 }
 
-export function HomePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
-  const { settings } = useSettings()
+type Navigate = (page: Page, options?: { category?: string }) => void
+
+export function HomePage({ onNavigate }: { onNavigate: Navigate }) {
+  const { settings, updateSettings } = useSettings()
   const weekStart = startOfWeek(todayKey(), settings.weekStartsOn)
   const focusRaw = useLiveQuery(() => getMeta('weeklyFocus'), [])
   const skippedWeek = useLiveQuery(() => getMeta('weeklyFocusSkipped'), [])
@@ -81,27 +84,63 @@ export function HomePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
     setPickerOpen(true)
   }, [focusRaw, skippedWeek, weekStart])
 
+  const deskView = settings.deskView
+
   return (
-    <div className="space-y-4">
-      <WeeklyFocusCard onNavigate={onNavigate} onPick={() => setPickerOpen(true)} />
-      <WeeklySummaryBanner onNavigate={onNavigate} />
-      <RemindersBanner />
-      <BackupBanner />
-      <FocusShortcut onNavigate={onNavigate} />
-      <NamazAajCard onNavigate={onNavigate} />
-      <BrainDump />
-      <TodaysThree onNavigate={onNavigate} />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <DeadlinesCard onNavigate={onNavigate} />
-        <HabitsCard />
-      </div>
-      <LocalNote />
+    <>
+      {deskView ? (
+        <div className="space-y-4">
+          <BrainDump />
+          <RemindersBanner />
+
+          <div className="grid gap-4 min-[900px]:grid-cols-[minmax(0,520px)_minmax(0,1fr)] min-[900px]:items-start">
+            <DeskScene
+              onNavigate={onNavigate}
+              labelsVisible={settings.showDeskLabels}
+              onToggleLabels={() => void updateSettings({ showDeskLabels: !settings.showDeskLabels })}
+            />
+
+            <div className="space-y-4">
+              <TodaysThree onNavigate={onNavigate} />
+              <div className="grid gap-4 sm:grid-cols-2 min-[900px]:grid-cols-1">
+                <DeadlinesCard onNavigate={onNavigate} />
+                <HabitsCard />
+              </div>
+              <NamazAajCard onNavigate={onNavigate} />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <WeeklyFocusCard onNavigate={onNavigate} onPick={() => setPickerOpen(true)} />
+            <FocusShortcut onNavigate={onNavigate} />
+          </div>
+          <WeeklySummaryBanner onNavigate={onNavigate} />
+          <BackupBanner />
+          <LocalNote />
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <WeeklyFocusCard onNavigate={onNavigate} onPick={() => setPickerOpen(true)} />
+          <WeeklySummaryBanner onNavigate={onNavigate} />
+          <RemindersBanner />
+          <BackupBanner />
+          <FocusShortcut onNavigate={onNavigate} />
+          <NamazAajCard onNavigate={onNavigate} />
+          <BrainDump />
+          <TodaysThree onNavigate={onNavigate} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <DeadlinesCard onNavigate={onNavigate} />
+            <HabitsCard />
+          </div>
+          <LocalNote />
+        </div>
+      )}
 
       <WeeklyFocusPicker
         open={pickerOpen}
         weekStart={weekStart}
         onClose={() => setPickerOpen(false)}
       />
-    </div>
+    </>
   )
 }

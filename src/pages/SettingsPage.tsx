@@ -20,6 +20,7 @@ import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { FocusSettings } from '../components/settings/FocusSettings'
+import { DeskSettingsCard } from '../components/settings/DeskSettingsCard'
 import { NamazSettingsCard } from '../features/namaz/NamazSettingsCard'
 import { RemindersSettingsCard } from '../features/reminders/RemindersSettingsCard'
 import { LocalNote } from './HomePage'
@@ -167,6 +168,8 @@ export function SettingsPage() {
         </div>
       </Card>
 
+      <DeskSettingsCard />
+
       <FocusSettings />
 
       <NamazSettingsCard />
@@ -224,7 +227,7 @@ export function SettingsPage() {
           <h2 className="mt-2 font-display text-[19px] leading-tight">Tarteeb</h2>
           <p className="mt-1 text-[12px] text-muted">tarteeb se sukoon</p>
           <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted">
-            <Info size={13} /> Phase 3 · v3.0.0 · local-first
+            <Info size={13} /> Phase 4 · v4.0.0 · local-first
           </p>
         </div>
         <div className="px-4 py-4">

@@ -1,0 +1,299 @@
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent
+} from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import {
+  BookOpen,
+  CalendarBlank,
+  CaretDown,
+  ChartBar,
+  Guitar,
+  IdentificationCard,
+  Laptop,
+  ListChecks,
+  MoonStars,
+  Notebook,
+  Tag,
+  Timer
+} from '@phosphor-icons/react'
+import deskSvg from '../../assets/tarteeb-desk.svg?raw'
+import { db } from '../../db/db'
+import { todayKey } from '../../lib/dates'
+import { cn } from '../../lib/cn'
+import { useTimer } from '../../hooks/useTimer'
+import { useNamazDay } from '../namaz/useNamazDay'
+import { DESK_ICONS, deskDestination, windowTint, type DeskIcon } from './desk'
+import type { Page } from '../../types'
+
+interface DeskSceneProps {
+  onNavigate: (page: Page, options?: { category?: string }) => void
+  labelsVisible: boolean
+  onToggleLabels: () => void
+}
+
+const ICONS: Record<string, typeof ListChecks> = {
+  '/': ListChecks,
+  '/deadlines': CalendarBlank,
+  '/hafta': ChartBar,
+  '/seekhna': BookOpen,
+  '/focus?c=guitar': Guitar,
+  '/focus': Timer,
+  '/later': Notebook,
+  '/projects': Laptop,
+  '/namaz': MoonStars,
+  '/accounts': IdentificationCard
+}
+
+function useWindowClock(): Date {
+  const [now, setNow] = useState(() => new Date())
+
+  useEffect(() => {
+    const tick = () => setNow(new Date())
+    const interval = window.setInterval(tick, 10 * 60_000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') tick()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.clearInterval(interval)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [])
+
+  return now
+}
+
+function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) {
+  const [open, setOpen] = useState(true)
+
+  function go(entry: DeskIcon) {
+    onNavigate(entry.page, entry.category ? { category: entry.category } : undefined)
+  }
+
+  return (
+    <div className="min-[900px]:hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between rounded-[2px] border border-line px-3 py-2 text-[11px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-ink focus-ring"
+      >
+        <span className="flex items-center gap-1.5">
+          <ListChecks size={13} /> Destinations
+        </span>
+        <CaretDown size={12} className={cn('transition-transform', open && 'rotate-180')} />
+      </button>
+
+      {open && (
+        <div className="mt-2 grid grid-cols-5 gap-1.5">
+          {DESK_ICONS.map((entry) => {
+            const Icon = ICONS[entry.route] ?? ListChecks
+            return (
+              <button
+                key={entry.route}
+                type="button"
+                onClick={() => go(entry)}
+                aria-label={`${entry.label} kholo`}
+                className="flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-[2px] border border-line px-1 py-2 text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring"
+              >
+                <Icon size={17} />
+                <span className="text-center text-[9px] leading-tight">{entry.label}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSceneProps) {
+  const sceneRef = useRef<HTMLDivElement>(null)
+  const pressRef = useRef<{ timer: number; route: string } | null>(null)
+  const suppressClickRef = useRef(false)
+  const suppressResetRef = useRef<number | null>(null)
+  const [heldRoute, setHeldRoute] = useState<string | null>(null)
+  const today = todayKey()
+  const now = useWindowClock()
+
+  const todayThree = useLiveQuery(async () => {
+    const rows = await db.items.where('scheduledFor').equals(today).toArray()
+    return rows.filter((item) => !item.done && item.kind !== 'habit' && item.kind !== 'project').length
+  }, [today]) ?? 0
+
+  const dueDeadlines = useLiveQuery(async () => {
+    const rows = await db.items.toArray()
+    return rows.filter(
+      (item) => item.kind === 'deadline' && !item.done && item.dueDate != null && item.dueDate <= today
+    ).length
+  }, [today]) ?? 0
+
+  const { state } = useTimer()
+  const focusRunning = state.status === 'running' && state.phase === 'focus'
+  const namazDay = useNamazDay()
+  const prayerSoon = namazDay.next != null && namazDay.next.inMs > 0 && namazDay.next.inMs <= 15 * 60_000
+  const tint = windowTint(now.getHours())
+
+  // Keep the long-press label on exactly one hotspot without touching the SVG source.
+  useEffect(() => {
+    const root = sceneRef.current
+    if (!root) return
+    root.querySelectorAll('.hs.desk-label-on').forEach((element) => element.classList.remove('desk-label-on'))
+    if (!heldRoute) return
+    const target = Array.from(root.querySelectorAll('.hs')).find(
+      (element) => element.getAttribute('data-route') === heldRoute
+    )
+    target?.classList.add('desk-label-on')
+  }, [heldRoute])
+
+  useEffect(() => {
+    const press = pressRef.current
+    const suppressReset = suppressResetRef.current
+    return () => {
+      if (press) window.clearTimeout(press.timer)
+      if (suppressReset) window.clearTimeout(suppressReset)
+    }
+  }, [])
+
+  function clearPress() {
+    if (pressRef.current) {
+      window.clearTimeout(pressRef.current.timer)
+      pressRef.current = null
+    }
+  }
+
+  function activate(route: string) {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false
+      if (suppressResetRef.current) {
+        window.clearTimeout(suppressResetRef.current)
+        suppressResetRef.current = null
+      }
+      return
+    }
+    const destination = deskDestination(route)
+    if (!destination) return
+    setHeldRoute(null)
+    onNavigate(destination.page, destination.category ? { category: destination.category } : undefined)
+  }
+
+  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType === 'mouse') return
+    suppressClickRef.current = false
+    const hotspot = (event.target as Element).closest('.hs')
+    const route = hotspot?.getAttribute('data-route')
+    if (!route) return
+    clearPress()
+    pressRef.current = {
+      route,
+      timer: window.setTimeout(() => {
+        suppressClickRef.current = true
+        suppressResetRef.current = window.setTimeout(() => {
+          suppressClickRef.current = false
+          suppressResetRef.current = null
+        }, 800)
+        setHeldRoute(route)
+      }, 450)
+    }
+  }
+
+  function onPointerEnd() {
+    clearPress()
+  }
+
+  function onClick(event: ReactMouseEvent<HTMLDivElement>) {
+    const hotspot = (event.target as Element).closest('.hs')
+    const route = hotspot?.getAttribute('data-route')
+    if (!route) {
+      setHeldRoute(null)
+      return
+    }
+    activate(route)
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== 'Enter' && event.key !== ' ') return
+    const target = event.target as Element
+    if (!target.classList?.contains('hs')) return
+    const route = target.getAttribute('data-route')
+    if (!route) return
+    event.preventDefault()
+    activate(route)
+  }
+
+  return (
+    <div className="space-y-2">
+      <div
+        ref={sceneRef}
+        role="group"
+        aria-label="Tarteeb desk"
+        className={cn('desk-scene relative mx-auto w-full overflow-hidden rounded-[6px] border border-[#EAEAEA] bg-white', labelsVisible && 'desk-labels-on')}
+        style={{ maxWidth: 'min(520px, calc((100dvh - 330px) * 0.75))', aspectRatio: '3 / 4' }}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerEnd}
+        onPointerLeave={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+        onClick={onClick}
+        onKeyDown={onKeyDown}
+      >
+        <div className="h-full w-full [&>svg]:block [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: deskSvg }} />
+
+        {/* Live overlays. They never capture pointer events. */}
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div
+            className="absolute transition-colors duration-1000"
+            style={{
+              left: '59%',
+              top: '6.5%',
+              width: '35.33%',
+              height: '30.5%',
+              backgroundColor: tint.color,
+              opacity: tint.opacity,
+              mixBlendMode: 'multiply'
+            }}
+          />
+
+          {focusRunning && <div className="desk-lamp-glow absolute" />}
+
+          {prayerSoon && <span className="desk-prayer-dot absolute" />}
+
+          {todayThree > 0 && (
+            <span className="desk-badge absolute" style={{ left: '37%', top: '8.5%' }} aria-hidden="true">
+              {todayThree}
+            </span>
+          )}
+
+          {dueDeadlines > 0 && (
+            <span className="desk-badge absolute" style={{ left: '51.5%', top: '35.8%' }} aria-hidden="true">
+              {dueDeadlines}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={onToggleLabels}
+          aria-pressed={labelsVisible}
+          className={cn(
+            'inline-flex h-8 items-center gap-1.5 rounded-[2px] border px-2.5 text-[11px] transition-colors focus-ring',
+            labelsVisible
+              ? 'border-accent/50 bg-accent-soft text-accent'
+              : 'border-line text-muted hover:border-accent/40 hover:text-ink'
+          )}
+        >
+          <Tag size={12} /> Labels {labelsVisible ? 'chhupao' : 'dikhao'}
+        </button>
+        <span className="text-[10px] text-muted">Tap object to open · hold for name</span>
+      </div>
+
+      <IconGrid onNavigate={onNavigate} />
+    </div>
+  )
+}

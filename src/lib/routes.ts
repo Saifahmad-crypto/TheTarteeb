@@ -1,0 +1,19 @@
+import type { Page } from '../types'
+
+/** Every routable page in the app. Keep in sync with App's page switch. */
+export const PAGES: Page[] = [
+  'home',
+  'focus',
+  'week',
+  'later',
+  'projects',
+  'learning',
+  'done',
+  'settings',
+  'namaz',
+  'accounts'
+]
+
+export function isPage(value: string): value is Page {
+  return (PAGES as string[]).includes(value)
+}

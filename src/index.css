@@ -129,6 +129,83 @@
   .no-scrollbar {
     scrollbar-width: none;
   }
+
+  /* Desk scene — inline SVG keeps its own styles; these only add app state. */
+  .desk-scene .hs:focus-visible {
+    outline: 3px solid rgb(var(--accent)) !important;
+    outline-offset: 2px;
+  }
+
+  .desk-scene.desk-labels-on .tip,
+  .desk-scene .hs.desk-label-on .tip {
+    opacity: 1 !important;
+  }
+
+  .desk-scene.desk-labels-on .hs {
+    transform: none;
+  }
+
+  .desk-lamp-glow {
+    left: 5%;
+    top: 41%;
+    width: 26%;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle,
+      rgba(255, 190, 82, 0.62) 0%,
+      rgba(255, 190, 82, 0.2) 42%,
+      rgba(255, 190, 82, 0) 70%
+    );
+    animation: desk-glow 2.8s ease-in-out infinite alternate;
+  }
+
+  .desk-prayer-dot {
+    left: 40%;
+    top: 86.25%;
+    width: 9px;
+    height: 9px;
+    border-radius: 9999px;
+    background: rgb(var(--accent));
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 3px rgb(var(--accent) / 0.18);
+    animation: desk-pulse 1.8s ease-out infinite;
+  }
+
+  .desk-badge {
+    display: grid;
+    min-width: 17px;
+    height: 17px;
+    place-items: center;
+    border: 1.5px solid #fff;
+    border-radius: 9999px;
+    background: rgb(var(--accent));
+    padding: 0 3px;
+    color: #fff;
+    font: 600 9px/1 'DM Sans', sans-serif;
+    transform: translate(-50%, -50%);
+  }
+
+  @keyframes desk-glow {
+    from {
+      opacity: 0.55;
+    }
+    to {
+      opacity: 0.95;
+    }
+  }
+
+  @keyframes desk-pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgb(var(--accent) / 0.4);
+    }
+    70% {
+      box-shadow: 0 0 0 7px rgb(var(--accent) / 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgb(var(--accent) / 0);
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -138,5 +215,10 @@
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+
+  .desk-lamp-glow,
+  .desk-prayer-dot {
+    animation: none !important;
   }
 }

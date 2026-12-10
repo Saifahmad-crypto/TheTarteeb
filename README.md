@@ -17,7 +17,7 @@
 npm install
 npm run dev      # http://localhost:5173
 npm run build    # typecheck + production build
-npm run test     # pure unit tests: stats, prayer wrapper, ICS, accounts (Vitest)
+npm run test     # pure unit tests: stats, prayer wrapper, ICS, accounts, desk routes (Vitest)
 npm run preview  # serve dist/
 ```
 
@@ -86,9 +86,18 @@ PWA `start_url` `/` hai, is liye root domain par deploy karein (Vercel default).
 - **Navigation** — bottom bar stays at five daily tabs (Ghar, Later, Projects, Seekhna, Done); Focus, Hafta, Namaz, Accounts and Settings live in the header More sheet, with a Namaz shortcut card on home.
 - **Backup v3** — exports `namazLogs`, `accounts`, and namaz/reminder settings; v1 and v2 backups still import.
 
+## Phase 4 — interactive desk homepage
+
+- **Inline desk** — `src/assets/tarteeb-desk.svg` is imported with `?raw` and rendered inline (no extra request, <20 KB). Its own `<style>` and the ten `.hs` hotspots keep working.
+- **Hotspots** — delegated click + Enter/Space, visible focus, and hover/focus tooltips. Mapping: whiteboard → Today’s 3, calendar → Later (no standalone deadlines page), window → Hafta, shelf → Seekhna, guitar → Focus with Guitar selected, lamp → Focus, notebook → Later, laptop → Projects, janamaz → Namaz, drawers → Accounts.
+- **Touch labels** — long-press shows one object’s name; “Labels dikhao” shows all and is saved in settings. A collapsible 10-icon grid under the scene gives every destination one tap on phones.
+- **Live details** — window tint follows local time (10-minute refresh), lamp glows during a focus session, janamaz pulses when the next prayer is within 15 minutes, whiteboard/calendar show red counts. All overlays are CSS/DOM, the SVG file is untouched.
+- **Desk / Simple view** — Settings toggle (desk default), saved in settings and carried through Export/Import. Simple view is the exact old homepage.
+- **Layout** — brain dump first, scene, then Today’s 3 / Deadlines / Habits / Namaz. At ≥900px the scene (max 520px) sits left with cards right; bottom nav and data layer unchanged.
+
 ### Not built (on purpose)
 
-Desk illustration · syncing · Web Push · backend/login · any analytics.
+Syncing · Web Push · backend/login · any analytics.
 
 ## Structure
 
@@ -103,7 +112,8 @@ src/
   lib/
     dates.ts              local-day helpers, deadlines, streaks
     stats.ts              pure weekly stats (unit tested)
-    settings.ts           Pomodoro/namaz defaults + validation
+    routes.ts             real Page routes + guard
+    settings.ts           Pomodoro/namaz/desk defaults + validation
     weeklyFocus.ts        weekly project + auto-pause
     backup.ts             v3 export / v1+v2+v3 import
     feedback.ts           chime, vibration, notifications
@@ -115,6 +125,7 @@ src/
     useSettings.ts
     useInstallPrompt.ts
   features/
+    desk/                 route map, inline SVG scene, live overlays, icon grid
     namaz/                cities, prayer wrapper, stats, DB hooks, page, settings, .ics
     accounts/             secret guard, sorting/masking, DB hook, page/form
     reminders/            ICS builder, due logic, global checker, banner/toaster, settings
@@ -123,9 +134,10 @@ src/
     ui/                   Card, Button, Input, Modal, ConfirmDialog, TickButton, KindChip, Toggle
     home/                 BrainDump, TodaysThree, DeadlinesCard, HabitsCard, FocusShortcut, WeeklyFocus…
     focus/                TimerRing
-    settings/             FocusSettings
+    settings/             FocusSettings, DeskSettingsCard
     items/                ItemRow, TypeMenu (with reminder editor)
   pages/                  Home, Focus, Week, Later, Projects, Learning, Done, Settings
+  assets/                 tarteeb-desk.svg (inlined at build time)
 public/
   fonts/                  Fraunces + DM Sans woff2
   icons/                  PWA icons
@@ -133,7 +145,7 @@ public/
 
 ## Data model (v3)
 
-One `items` table with a `kind` discriminator (`task | deadline | habit | lecture | project | learning`) plus optional fields (`dueDate`, `projectId`, `nextStep`, `learningStatus`, `watched`, `scheduledFor`, `paused`, `reminderAt`, `reminderTime`). Separate `habitLogs` for daily ticks, `sessions` for focus/break history, `namazLogs` keyed by `YYYY-MM-DD:prayer`, `accounts` for AI tool metadata, and a key/value `meta` table (settings, weekly focus, backup timestamps). The v1→v2 upgrade adds `sessions` and fills `paused: false`; the v2→v3 upgrade adds `namazLogs`/`accounts` and fills `reminderAt`/`reminderTime` without touching existing rows. Old v1 and v2 backups still import.
+One `items` table with a `kind` discriminator (`task | deadline | habit | lecture | project | learning`) plus optional fields (`dueDate`, `projectId`, `nextStep`, `learningStatus`, `watched`, `scheduledFor`, `paused`, `reminderAt`, `reminderTime`). Separate `habitLogs` for daily ticks, `sessions` for focus/break history, `namazLogs` keyed by `YYYY-MM-DD:prayer`, `accounts` for AI tool metadata, and a key/value `meta` table (settings, weekly focus, backup timestamps). The v1→v2 upgrade adds `sessions` and fills `paused: false`; the v2→v3 upgrade adds `namazLogs`/`accounts` and fills `reminderAt`/`reminderTime` without touching existing rows. Phase 4 adds only two settings fields (`deskView`, `showDeskLabels`) — no schema change. Old v1 and v2 backups still import.
 
 ## Design notes
 

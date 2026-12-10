@@ -133,6 +133,10 @@ export interface Settings {
   weekStartsOn: number
   categories: string[]
   namaz: NamazSettings
+  /** Ghar par interactive desk illustration; false = simple list view. */
+  deskView: boolean
+  /** Show every desk hotspot label at once. */
+  showDeskLabels: boolean
 }
 
 export interface WeeklyFocus {

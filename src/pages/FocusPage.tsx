@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   ArrowClockwise,
@@ -19,7 +20,8 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { TimerRing } from '../components/focus/TimerRing'
 import { LocalNote } from './HomePage'
 
-export function FocusPage() {
+export function FocusPage({ presetCategory = null }: { presetCategory?: string | null }) {
+  const appliedPreset = useRef<string | null>(null)
   const {
     state,
     settings,
@@ -69,6 +71,16 @@ export function FocusPage() {
   const isBreak = state.phase !== 'focus'
   const active = state.status !== 'idle'
   const categories = settings.categories.length > 0 ? settings.categories : ['Study']
+
+  // Desk hotspot /focus?c=Guitar — preselect once, without touching a running session.
+  useEffect(() => {
+    if (!presetCategory || state.status !== 'idle') return
+    if (appliedPreset.current === presetCategory) return
+    const match = categories.find((category) => category.toLowerCase() === presetCategory.toLowerCase())
+    if (!match) return
+    appliedPreset.current = presetCategory
+    setCategory(match)
+  }, [presetCategory, state.status, categories, setCategory])
 
   return (
     <div className="space-y-4">

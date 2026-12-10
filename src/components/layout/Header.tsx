@@ -14,7 +14,12 @@ const MORE_PAGES: Page[] = ['focus', 'week', 'namaz', 'accounts', 'settings']
 export function Header({ page, onMore }: HeaderProps) {
   return (
     <header className="border-b border-line bg-page">
-      <div className="mx-auto flex max-w-2xl items-end justify-between gap-4 px-5 pb-5 pt-[calc(env(safe-area-inset-top)+24px)]">
+      <div
+        className={cn(
+          'mx-auto flex max-w-2xl items-end justify-between gap-4 px-5 pb-5 pt-[calc(env(safe-area-inset-top)+24px)]',
+          page === 'home' && 'min-[900px]:max-w-[1060px]'
+        )}
+      >
         <div className="min-w-0">
           {page === 'home' ? (
             <>
