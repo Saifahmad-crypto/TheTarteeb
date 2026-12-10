@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Books, CalendarDots, GearSix, Info, MoonStars, SquaresFour, Timer, X } from '@phosphor-icons/react'
+import { Books, CalendarDots, GearSix, GraduationCap, Info, MoonStars, SquaresFour, Timer, X } from '@phosphor-icons/react'
 import type { Page } from '../../types'
 import { cn } from '../../lib/cn'
 
@@ -8,6 +8,7 @@ const MORE_ITEMS: Array<{ page: Page; label: string; hint: string; Icon: typeof 
   { page: 'week', label: 'Hafta', hint: 'Weekly summary', Icon: CalendarDots },
   { page: 'namaz', label: 'Namaz', hint: 'Panj waqt ka tracker', Icon: MoonStars },
   { page: 'accounts', label: 'Accounts', hint: 'AI tools ka hisaab', Icon: SquaresFour },
+  { page: 'academics', label: 'Academics', hint: 'Timetable, attendance, marks', Icon: GraduationCap },
   { page: 'about', label: 'About', hint: 'Privacy aur data', Icon: Info },
   { page: 'settings', label: 'Settings', hint: 'Backup aur preferences', Icon: GearSix }
 ]

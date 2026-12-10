@@ -37,6 +37,7 @@ import { DeskSettingsCard } from '../components/settings/DeskSettingsCard'
 import { NamazSettingsCard } from '../features/namaz/NamazSettingsCard'
 import { RemindersSettingsCard } from '../features/reminders/RemindersSettingsCard'
 import { LocalNote } from './HomePage'
+import { AcademicsSettingsCard } from '../components/settings/AcademicsSettingsCard'
 
 type Busy = 'export' | 'import' | 'preview' | 'persist' | 'delete' | 'undo' | null
 
@@ -45,7 +46,10 @@ function countRows(preview: BackupPreview): Array<{ label: string; value: number
     { label: 'Tasks', value: preview.tasks },
     { label: 'Sessions', value: preview.sessions },
     { label: 'Namaz marks', value: preview.namazLogs },
-    { label: 'Accounts', value: preview.accounts }
+    { label: 'Accounts', value: preview.accounts },
+    { label: 'Subjects', value: preview.subjects },
+    { label: 'Attendance', value: preview.attendance },
+    { label: 'Recurring tasks', value: preview.recurrences }
   ]
 }
 
@@ -65,6 +69,9 @@ export function SettingsPage() {
   const sessionCount = useLiveQuery(() => db.sessions.count(), []) ?? 0
   const namazCount = useLiveQuery(() => db.namazLogs.count(), []) ?? 0
   const accountCount = useLiveQuery(() => db.accounts.count(), []) ?? 0
+  const subjectCount = useLiveQuery(() => db.subjects.count(), []) ?? 0
+  const attendanceCount = useLiveQuery(() => db.attendance.count(), []) ?? 0
+  const recurrenceCount = useLiveQuery(() => db.recurrences.count(), []) ?? 0
   const lastBackup = useLiveQuery(() => getMeta('lastBackupAt'), [])
   const undoAvailable = useLiveQuery(() => hasImportSnapshot(), []) ?? false
   const { canInstall, install } = useInstallPrompt()
@@ -196,6 +203,18 @@ export function SettingsPage() {
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Accounts</p>
           </div>
           <div className="px-2 py-3">
+            <p className="font-display text-lg text-ink">{subjectCount}</p>
+            <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Subjects</p>
+          </div>
+          <div className="px-2 py-3">
+            <p className="font-display text-lg text-ink">{attendanceCount}</p>
+            <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Attendance</p>
+          </div>
+          <div className="px-2 py-3">
+            <p className="font-display text-lg text-ink">{recurrenceCount}</p>
+            <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Recurring</p>
+          </div>
+          <div className="px-2 py-3">
             <p className="font-display text-lg text-ink">{lastBackup ? 'OK' : '—'}</p>
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Backup</p>
           </div>
@@ -269,6 +288,8 @@ export function SettingsPage() {
       <NamazSettingsCard />
 
       <RemindersSettingsCard />
+
+      <AcademicsSettingsCard />
 
       <Card>
         <div className="px-4 pt-4">

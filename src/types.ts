@@ -29,9 +29,13 @@ export interface Item {
   reminderTime: string | null
   createdAt: string
   updatedAt: string
+  /** Recurring series id (tasks/deadlines only). null = one-off. */
+  repeatId: number | null
+  /** Missed occurrence counter on the latest open occurrence. */
+  repeatMissedCount: number
 }
 
-export type NewItem = Omit<Item, 'id'>
+export type NewItem = Omit<Item, 'id' | 'repeatId' | 'repeatMissedCount'>
 
 export interface HabitLog {
   id?: number
@@ -139,6 +143,8 @@ export interface Settings {
   showDeskLabels: boolean
   /** First-run tutorial has been seen (or skipped). */
   onboardingDone: boolean
+  /** Academics preferences. */
+  academics: AcademicsSettings
 }
 
 export interface WeeklyFocus {
@@ -180,3 +186,103 @@ export type Page =
   | 'namaz'
   | 'accounts'
   | 'about'
+  | 'academics'
+
+export type SubjectType = 'theory' | 'lab'
+
+export interface Semester {
+  id?: number
+  label: string
+  isCurrent: boolean
+  createdAt: string
+  archivedAt: string | null
+}
+
+export interface Subject {
+  id?: number
+  semesterId: number
+  name: string
+  code: string
+  type: SubjectType
+  credits: number
+  teacher: string | null
+  color: string
+  archived: boolean
+  createdAt: string
+  updatedAt: string
+  attendanceTarget: number | null
+  manualAttended: number
+  manualTotal: number
+  grade: string | null
+}
+
+export interface Slot {
+  id?: number
+  semesterId: number
+  subjectId: number
+  /** 0 = Sunday ... 6 = Saturday */
+  weekday: number
+  startTime: string // HH:MM
+  endTime: string // HH:MM
+  room: string | null
+}
+
+export type AttendanceStatus = 'present' | 'absent' | 'cancelled'
+
+export interface Attendance {
+  id?: number
+  semesterId: number
+  subjectId: number
+  slotId: number | null
+  /** YYYY-MM-DD */
+  date: string
+  status: AttendanceStatus
+  markedAt: string
+  updatedAt: string
+}
+
+export interface Assessment {
+  id?: number
+  semesterId: number
+  subjectId: number
+  name: string
+  obtained: number
+  max: number
+  weightage: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface SemesterResult {
+  id?: number
+  semesterId: number | null // null = manual past entry
+  label: string
+  credits: number
+  sgpa: number
+  isManual: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface Recurrence {
+  id?: number
+  type: 'daily' | 'weekly' | 'monthly' | 'every_n_days' | 'every_n_weeks'
+  interval: number
+  weekdays: number[]
+  monthDay: number | null
+  endDate: string | null
+  title: string
+  note: string
+  projectId: number | null
+  reminderTime: string | null
+  active: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface AcademicsSettings {
+  defaultAttendanceTarget: number
+  showSunday: boolean
+  gradeScale: Array<{ grade: string; point: number }>
+  percentageMultiplier: number
+}

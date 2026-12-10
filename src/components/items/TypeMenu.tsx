@@ -12,7 +12,19 @@ import {
 } from '@phosphor-icons/react'
 import type { Item, ItemKind } from '../../types'
 import { addDays, todayKey } from '../../lib/dates'
-import { assignToProject, deleteItem, setItemKind, updateItem } from '../../db/actions'
+import { db } from '../../db/db'
+import {
+  addRecurrence,
+  assignToProject,
+  deleteItem,
+  deleteRecurrence,
+  getRecurrence,
+  setItemKind,
+  updateItem,
+  updateRecurrence
+} from '../../db/actions'
+import { RepeatField, type RepeatConfig } from '../../features/recurrence/RepeatField'
+import { RECURRENCE } from '../../features/recurrence/strings'
 import { KIND_META } from '../ui/KindChip'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
@@ -67,7 +79,7 @@ interface TypeMenuProps {
   onClose: () => void
 }
 
-type Step = 'types' | 'deadline' | 'reminder' | 'delete'
+type Step = 'types' | 'deadline' | 'reminder' | 'repeat' | 'repeat-scope' | 'delete'
 
 export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
   const [step, setStep] = useState<Step>('types')
@@ -76,6 +88,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
   const [reminderAt, setReminderAt] = useState('')
   const [reminderTime, setReminderTime] = useState('08:00')
   const [showNotifHelp, setShowNotifHelp] = useState(false)
+  const [repeatValue, setRepeatValue] = useState<RepeatConfig | null>(null)
 
   useEffect(() => {
     if (open && item) {
@@ -85,6 +98,21 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
       setReminderAt(item.reminderAt ? toLocalInput(item.reminderAt) : defaultReminderInput(item))
       setReminderTime(item.reminderTime ?? '08:00')
       setShowNotifHelp(false)
+      if (item.repeatId != null) {
+        void getRecurrence(item.repeatId).then((rec) => {
+          if (rec) {
+            setRepeatValue({
+              type: rec.type,
+              interval: rec.interval,
+              weekdays: rec.weekdays,
+              monthDay: rec.monthDay,
+              endDate: rec.endDate
+            })
+          }
+        })
+      } else {
+        setRepeatValue(null)
+      }
     }
     // Only reset when the sheet opens; DB updates while it is open should not
     // wipe an in-progress edit.
@@ -158,6 +186,106 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
     onClose()
   }
 
+  async function saveRepeat() {
+    if (!item || !repeatValue) return
+    setBusy(true)
+    try {
+      const now = new Date().toISOString()
+      const recurrence: Parameters<typeof addRecurrence>[0] = {
+        type: repeatValue.type,
+        interval: repeatValue.interval,
+        weekdays: repeatValue.weekdays,
+        monthDay: repeatValue.monthDay,
+        endDate: repeatValue.endDate,
+        title: item.title,
+        note: item.note ?? '',
+        projectId: item.projectId,
+        reminderTime: item.reminderTime,
+        active: true,
+        createdAt: now,
+        updatedAt: now
+      }
+      const recId = await addRecurrence(recurrence)
+      await updateItem(item.id, {
+        repeatId: recId,
+        repeatMissedCount: 0,
+        ...(item.dueDate == null ? { dueDate: todayKey() } : {})
+      })
+    } finally {
+      setBusy(false)
+    }
+    onClose()
+  }
+
+  async function stopRepeating() {
+    if (!item || !item.repeatId) return
+    setBusy(true)
+    // Mark the recurrence inactive but keep the current item as a one-off.
+    await updateRecurrence(item.repeatId, { active: false })
+    await updateItem(item.id, { repeatId: null, repeatMissedCount: 0 })
+    setBusy(false)
+    onClose()
+  }
+
+  async function deleteSeries() {
+    if (!item) return
+    setBusy(true)
+    if (item.repeatId != null) {
+      // Delete all open future occurrences of this series.
+      const occurrences = await db.items.where('repeatId').equals(item.repeatId).filter((i) => !i.done).toArray()
+      for (const occ of occurrences) await db.items.delete(occ.id)
+      await deleteRecurrence(item.repeatId)
+    }
+    await deleteItem(item.id)
+    setBusy(false)
+    onClose()
+  }
+
+  async function deleteThisOnly() {
+    if (!item) return
+    setBusy(true)
+    await deleteItem(item.id)
+    setBusy(false)
+    onClose()
+  }
+
+  async function editThisOnly() {
+    if (!item || !repeatValue) return
+    setBusy(true)
+    await updateItem(item.id, {
+      title: item.title,
+      note: item.note ?? '',
+      dueDate: item.dueDate
+    })
+    setBusy(false)
+    onClose()
+  }
+
+  async function editFuture() {
+    if (!item || !item.repeatId || !repeatValue) return
+    setBusy(true)
+    const now = new Date().toISOString()
+    await updateRecurrence(item.repeatId, {
+      type: repeatValue.type,
+      interval: repeatValue.interval,
+      weekdays: repeatValue.weekdays,
+      monthDay: repeatValue.monthDay,
+      endDate: repeatValue.endDate,
+      title: item.title,
+      note: item.note ?? '',
+      projectId: item.projectId,
+      reminderTime: item.reminderTime,
+      updatedAt: now
+    })
+    await updateItem(item.id, {
+      title: item.title,
+      note: item.note ?? '',
+      dueDate: item.dueDate
+    })
+    setBusy(false)
+    onClose()
+  }
+
   function addToCalendar() {
     if (!item) return
     const preview: Item =
@@ -196,7 +324,11 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
             ? item.kind === 'habit'
               ? 'Roz ka reminder'
               : 'Remind me'
-            : 'Isko kya banana hai?'
+            : step === 'repeat'
+              ? RECURRENCE.repeat
+              : step === 'repeat-scope'
+                ? RECURRENCE.editScope
+                : 'Isko kya banana hai?'
       }
       subtitle={step === 'delete' ? undefined : item.title}
     >
@@ -293,6 +425,51 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                   className="mt-2 text-xs text-muted underline decoration-line underline-offset-4 hover:text-ink"
                 >
                   Project se hatao
+                </button>
+              )}
+            </div>
+          )}
+
+          {(item.kind === 'task' || item.kind === 'deadline') && (
+            <div>
+              <p className="mb-2 text-[10px] uppercase tracking-[0.2em] text-muted">
+                {RECURRENCE.repeat}
+              </p>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setRepeatValue(item.repeatId != null
+                    ? {
+                        type: 'daily',
+                        interval: 1,
+                        weekdays: [],
+                        monthDay: null,
+                        endDate: null
+                      }
+                    : null)
+                  setStep('repeat')
+                }}
+                className={cn(
+                  'flex w-full items-center gap-3 border border-line px-3 py-2.5 text-left text-sm transition-colors hover:border-accent/40 hover:bg-surface-2 focus-ring disabled:opacity-50',
+                  item.repeatId != null ? 'text-accent' : 'text-ink/90'
+                )}
+              >
+                <Repeat size={16} className={item.repeatId != null ? 'text-accent' : 'text-muted'} />
+                <span className="min-w-0 flex-1">
+                  {item.repeatId != null ? 'Repeat set hai' : 'Repeat set karo'}
+                </span>
+              </button>
+              {item.repeatId != null && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setStep('repeat-scope')}
+                  className="mt-2 text-[11px] text-muted underline decoration-line underline-offset-4 hover:text-accent focus-ring"
+                >
+                  {item.repeatMissedCount > 0
+                    ? `${RECURRENCE.missed.replace('{count}', String(item.repeatMissedCount))}`
+                    : 'Repeat manage karo'}
                 </button>
               )}
             </div>
@@ -414,19 +591,87 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
         </div>
       )}
 
+      {step === 'repeat' && (
+        <div className="space-y-4">
+          <p className="text-sm text-muted">Kab repeat karna hai?</p>
+          <RepeatField
+            value={repeatValue ?? null}
+            onChange={setRepeatValue}
+            disabled={busy}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button variant="ghost" className="flex-1" onClick={() => setStep('types')} disabled={busy}>
+              Wapas
+            </Button>
+            <Button className="flex-1" onClick={saveRepeat} disabled={busy || !repeatValue}>
+              {busy ? 'Save ho raha…' : 'Repeat set karo'}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {step === 'repeat-scope' && (
+        <div className="space-y-4">
+          <p className="text-sm text-muted">{RECURRENCE.editScope}</p>
+          <div className="space-y-2">
+            <Button
+              variant="ghost"
+              className="w-full text-left"
+              onClick={editThisOnly}
+              disabled={busy}
+            >
+              {RECURRENCE.onlyThis}
+            </Button>
+            <Button
+              variant="ghost"
+              className="w-full text-left"
+              onClick={editFuture}
+              disabled={busy || !repeatValue}
+            >
+              {RECURRENCE.future}
+            </Button>
+            <Button variant="danger" className="w-full" onClick={stopRepeating} disabled={busy}>
+              {RECURRENCE.stopRepeating}
+            </Button>
+          </div>
+          <p className="text-[11px] leading-relaxed text-muted">{RECURRENCE.stopConfirm}</p>
+          <div className="flex justify-end">
+            <Button variant="ghost" onClick={() => setStep('types')} disabled={busy}>
+              Wapas
+            </Button>
+          </div>
+        </div>
+      )}
+
       {step === 'delete' && (
         <div className="space-y-4">
           <p className="text-sm leading-relaxed text-muted">
-            “{item.title}” hamesha ke liye chala jayega. Backup hai to theek, warna wapas nahi aayega.
+            {item.repeatId != null
+              ? "Yeh ek repeating task hai. Kya delete karna hai?"
+              : "“{item.title}” hamesha ke liye chala jayega. Backup hai to theek, warna wapas nahi aayega."}
           </p>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button variant="ghost" onClick={() => setStep('types')} disabled={busy}>
-              Nahi, wapas
-            </Button>
-            <Button variant="danger" onClick={remove} disabled={busy}>
-              {busy ? 'Delete ho raha…' : 'Haan, delete'}
-            </Button>
-          </div>
+          {item.repeatId != null ? (
+            <div className="space-y-2">
+              <Button variant="ghost" className="w-full text-left" onClick={deleteThisOnly} disabled={busy}>
+                {RECURRENCE.onlyThis}
+              </Button>
+              <Button variant="ghost" className="w-full text-left" onClick={deleteSeries} disabled={busy}>
+                {RECURRENCE.deleteFuture}
+              </Button>
+              <Button variant="danger" className="w-full" onClick={deleteSeries} disabled={busy}>
+                Stop repeating + delete
+              </Button>
+            </div>
+          ) : (
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button variant="ghost" onClick={() => setStep('types')} disabled={busy}>
+                Nahi, wapas
+              </Button>
+              <Button variant="danger" onClick={remove} disabled={busy}>
+                {busy ? 'Delete ho raha…' : 'Haan, delete'}
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </Modal>

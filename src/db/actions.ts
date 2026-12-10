@@ -1,6 +1,20 @@
 import { db } from './db'
-import type { Item, ItemKind, LearningStatus, NewItem, Page } from '../types'
-import { todayKey } from '../lib/dates'
+import type {
+  Attendance,
+  Assessment,
+  Item,
+  ItemKind,
+  LearningStatus,
+  NewItem,
+  Page,
+  Recurrence,
+  Semester,
+  SemesterResult,
+  Slot,
+  Subject
+} from '../types'
+import { dayDiff, todayKey } from '../lib/dates'
+import { nextOccurrence } from '../lib/recurrence'
 
 const nowISO = () => new Date().toISOString()
 
@@ -43,7 +57,7 @@ export function emptyItem(kind: ItemKind, title: string): NewItem {
 export async function addItem(
   kind: ItemKind,
   title: string,
-  extra: Partial<Omit<NewItem, 'kind' | 'title'>> = {}
+  extra: Partial<Omit<Item, 'id' | 'kind' | 'title'>> = {}
 ): Promise<number> {
   return db.items.add({ ...emptyItem(kind, title), ...extra } as Item)
 }
@@ -179,7 +193,21 @@ export async function markBackupDone(): Promise<void> {
 export async function deleteAllData(): Promise<void> {
   await db.transaction(
     'rw',
-    [db.items, db.habitLogs, db.meta, db.sessions, db.namazLogs, db.accounts],
+    [
+      db.items,
+      db.habitLogs,
+      db.meta,
+      db.sessions,
+      db.namazLogs,
+      db.accounts,
+      db.recurrences,
+      db.semesters,
+      db.subjects,
+      db.slots,
+      db.attendance,
+      db.assessments,
+      db.semesterResults
+    ],
     async () => {
       await db.items.clear()
       await db.habitLogs.clear()
@@ -187,8 +215,239 @@ export async function deleteAllData(): Promise<void> {
       await db.sessions.clear()
       await db.namazLogs.clear()
       await db.accounts.clear()
+      await db.recurrences.clear()
+      await db.semesters.clear()
+      await db.subjects.clear()
+      await db.slots.clear()
+      await db.attendance.clear()
+      await db.assessments.clear()
+      await db.semesterResults.clear()
     }
   )
+}
+
+/* ===================== Academics ===================== */
+
+export async function addSemester(label: string): Promise<number> {
+  // Only one current semester at a time.
+  await db.transaction('rw', db.semesters, async () => {
+    await db.semesters.toCollection().modify({ isCurrent: false })
+  })
+  return db.semesters.add({
+    label,
+    isCurrent: true,
+    createdAt: nowISO(),
+    archivedAt: null
+  })
+}
+
+export async function getSemesters(): Promise<Semester[]> {
+  return db.semesters.orderBy('createdAt').reverse().toArray()
+}
+
+export async function getCurrentSemester(): Promise<Semester | null> {
+  const rows = await db.semesters.toArray()
+  return rows.find((s) => s.isCurrent === true) ?? null
+}
+
+export async function setCurrentSemester(id: number): Promise<void> {
+  await db.transaction('rw', db.semesters, async () => {
+    await db.semesters.toCollection().modify({ isCurrent: false })
+    await db.semesters.update(id, { isCurrent: true })
+  })
+}
+
+export async function archiveSemester(id: number): Promise<void> {
+  await db.semesters.update(id, { archivedAt: nowISO(), isCurrent: false })
+}
+
+export async function updateSemester(id: number, patch: Partial<Semester>): Promise<void> {
+  await db.semesters.update(id, { ...patch })
+}
+
+export async function addSubject(subject: Omit<Subject, 'id'>): Promise<number> {
+  return db.subjects.add(subject)
+}
+
+export async function getSubjects(semesterId?: number): Promise<Subject[]> {
+  if (semesterId != null) {
+    return db.subjects.where('semesterId').equals(semesterId).toArray()
+  }
+  return db.subjects.toArray()
+}
+
+export async function getSubject(id: number): Promise<Subject | undefined> {
+  return db.subjects.get(id)
+}
+
+export async function updateSubject(id: number, patch: Partial<Subject>): Promise<void> {
+  await db.subjects.update(id, { ...patch, updatedAt: nowISO() })
+}
+
+export async function archiveSubject(id: number): Promise<void> {
+  await db.subjects.update(id, { archived: true })
+}
+
+export async function addSlot(slot: Omit<Slot, 'id'>): Promise<number> {
+  return db.slots.add(slot)
+}
+
+export async function getSlots(semesterId: number): Promise<Slot[]> {
+  return db.slots.where('semesterId').equals(semesterId).toArray()
+}
+
+export async function updateSlot(id: number, patch: Partial<Slot>): Promise<void> {
+  await db.slots.update(id, { ...patch })
+}
+
+export async function deleteSlot(id: number): Promise<void> {
+  await db.slots.delete(id)
+}
+
+export async function getSlotsForWeekday(semesterId: number, weekday: number): Promise<Slot[]> {
+  return db.slots.where('[semesterId+weekday]').equals([semesterId, weekday]).toArray()
+}
+
+export async function addAttendance(record: Omit<Attendance, 'id'>): Promise<number> {
+  return db.attendance.add(record)
+}
+
+export async function getAttendance(semesterId: number, subjectId: number): Promise<Attendance[]> {
+  return db.attendance
+    .where('subjectId')
+    .equals(subjectId)
+    .toArray()
+    .then((rows) => rows.filter((r) => r.semesterId === semesterId))
+}
+
+export async function getAttendanceForDate(subjectId: number, date: string): Promise<Attendance | undefined> {
+  return db.attendance.where('[subjectId+date]').equals([subjectId, date]).first()
+}
+
+export async function updateAttendance(id: number, patch: Partial<Attendance>): Promise<void> {
+  await db.attendance.update(id, { ...patch, updatedAt: nowISO() })
+}
+
+export async function deleteAttendance(id: number): Promise<void> {
+  await db.attendance.delete(id)
+}
+
+export async function addAssessment(assessment: Omit<Assessment, 'id'>): Promise<number> {
+  return db.assessments.add(assessment)
+}
+
+export async function getAssessments(subjectId: number): Promise<Assessment[]> {
+  return db.assessments.where('subjectId').equals(subjectId).toArray()
+}
+
+export async function updateAssessment(id: number, patch: Partial<Assessment>): Promise<void> {
+  await db.assessments.update(id, { ...patch, updatedAt: nowISO() })
+}
+
+export async function deleteAssessment(id: number): Promise<void> {
+  await db.assessments.delete(id)
+}
+
+export async function addSemesterResult(result: Omit<SemesterResult, 'id'>): Promise<number> {
+  return db.semesterResults.add(result)
+}
+
+export async function getSemesterResults(semesterId: number | null): Promise<SemesterResult[]> {
+  if (semesterId != null) {
+    return db.semesterResults.where('semesterId').equals(semesterId).toArray()
+  }
+  return db.semesterResults.toArray()
+}
+
+export async function updateSemesterResult(id: number, patch: Partial<SemesterResult>): Promise<void> {
+  await db.semesterResults.update(id, { ...patch, updatedAt: nowISO() })
+}
+
+export async function deleteSemesterResult(id: number): Promise<void> {
+  await db.semesterResults.delete(id)
+}
+
+/* ===================== Recurring tasks ===================== */
+
+export async function addRecurrence(recurrence: Omit<Recurrence, 'id'>): Promise<number> {
+  return db.recurrences.add(recurrence)
+}
+
+export async function getRecurrences(): Promise<Recurrence[]> {
+  return db.recurrences.toArray()
+}
+
+export async function getRecurrence(id: number): Promise<Recurrence | undefined> {
+  return db.recurrences.get(id)
+}
+
+export async function updateRecurrence(id: number, patch: Partial<Recurrence>): Promise<void> {
+  await db.recurrences.update(id, { ...patch, updatedAt: nowISO() })
+}
+
+export async function deleteRecurrence(id: number): Promise<void> {
+  await db.recurrences.delete(id)
+}
+
+/**
+ * Complete a recurring task occurrence: mark done, then create the next
+ * occurrence from the due date (skipping past dates and respecting end date).
+ */
+export async function completeRecurringItem(item: Item): Promise<void> {
+  if (item.kind === 'habit' || item.done || !item.repeatId || !item.dueDate) {
+    await completeItem(item)
+    return
+  }
+  const recurrence = await db.recurrences.get(item.repeatId)
+  if (!recurrence || !recurrence.active) {
+    await completeItem(item)
+    return
+  }
+  await completeItem(item)
+  const next = nextOccurrence(item.dueDate, recurrence)
+  if (next) {
+    await addItem(item.kind, item.title, {
+      note: item.note,
+      projectId: item.projectId,
+      dueDate: next,
+      reminderTime: recurrence.reminderTime,
+      repeatId: item.repeatId,
+      repeatMissedCount: 0
+    })
+  }
+}
+
+/**
+ * Roll a stale open occurrence forward to the latest date <= today and count
+ * missed occurrences. Called on startup / date change.
+ */
+export async function rollForwardMissed(today: string = todayKey()): Promise<void> {
+  const recurrences = (await db.recurrences.toArray()).filter((r) => r.active === true)
+  for (const recurrence of recurrences) {
+    const occurrences = await db.items
+      .where('repeatId')
+      .equals(recurrence.id ?? 0)
+      .filter((i) => !i.done && !!i.dueDate)
+      .toArray()
+    // Keep only the latest overdue occurrence; collapse older ones.
+    occurrences.sort((a, b) => (a.dueDate ?? '').localeCompare(b.dueDate ?? ''))
+    const latest = occurrences[occurrences.length - 1]
+    if (!latest) continue
+    const next = nextOccurrence(latest.dueDate!, recurrence)
+    if (!next || dayDiff(next, today) > 0) {
+      // No future occurrence; latest is overdue.
+      const missed = occurrences.length - 1
+      if (missed > 0) {
+        await db.items.update(latest.id, { repeatMissedCount: missed })
+        // Delete earlier open occurrences (they pile up otherwise).
+        for (const occ of occurrences.slice(0, -1)) {
+          await db.items.delete(occ.id)
+        }
+      } else if (latest.repeatMissedCount === 0) {
+        await db.items.update(latest.id, { repeatMissedCount: 0 })
+      }
+    }
+  }
 }
 
 export const PAGE_TITLES: Record<Page, string> = {
@@ -202,5 +461,6 @@ export const PAGE_TITLES: Record<Page, string> = {
   settings: 'Settings',
   namaz: 'Namaz',
   accounts: 'Accounts',
-  about: 'About'
+  about: 'About',
+  academics: 'Academics'
 }

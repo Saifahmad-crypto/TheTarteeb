@@ -18,6 +18,7 @@ import { WeeklyFocusCard } from '../components/home/WeeklyFocusCard'
 import { WeeklyFocusPicker } from '../components/home/WeeklyFocusPicker'
 import { WeeklySummaryBanner } from '../components/home/WeeklySummaryBanner'
 import { NamazAajCard } from '../features/namaz/NamazAajCard'
+import { AajKiClassesCard } from '../features/academics/AajKiClassesCard'
 import { RemindersBanner } from '../features/reminders/RemindersBanner'
 import { DeskScene } from '../features/desk/DeskScene'
 import { DeferredSection } from '../components/ui/DeferredSection'
@@ -120,6 +121,7 @@ export function HomePage({ onNavigate }: { onNavigate: Navigate }) {
 
             <div className="space-y-4">
               <TodaysThree onNavigate={onNavigate} />
+              <AajKiClassesCard onNavigate={onNavigate} />
               <DeferredSection minHeight={300} label="Deadlines aur habits load ho rahe hain">
                 <div className="grid gap-4 sm:grid-cols-2 min-[900px]:grid-cols-1">
                   <DeadlinesCard onNavigate={onNavigate} />
@@ -158,6 +160,7 @@ export function HomePage({ onNavigate }: { onNavigate: Navigate }) {
           </DeferredSection>
           <BrainDump />
           <TodaysThree onNavigate={onNavigate} />
+          <AajKiClassesCard onNavigate={onNavigate} />
           <DeferredSection minHeight={320} label="Deadlines aur habits load ho rahe hain">
             <div className="grid gap-4 sm:grid-cols-2">
               <DeadlinesCard onNavigate={onNavigate} />

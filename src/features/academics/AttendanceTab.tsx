@@ -1,0 +1,328 @@
+import { useEffect, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Plus, X } from '@phosphor-icons/react'
+import { db } from '../../db/db'
+import {
+  addSubject,
+  deleteAttendance,
+  getCurrentSemester,
+  getSubjects,
+  updateSubject
+} from '../../db/actions'
+import { bunkInfo } from '../../lib/academics/attendance'
+import { useSettings } from '../../hooks/useSettings'
+import type { Subject } from '../../types'
+import { ACADEMICS } from './strings'
+import { SectionLabel } from '../../components/ui/Card'
+import { Button } from '../../components/ui/Button'
+import { Input } from '../../components/ui/Input'
+import { cn } from '../../lib/cn'
+
+export function AttendanceTab() {
+  const [addOpen, setAddOpen] = useState(false)
+  const [viewSubject, setViewSubject] = useState<Subject | null>(null)
+  const { settings } = useSettings()
+  const semester = useLiveQuery(() => getCurrentSemester(), [])
+  const subjects = useLiveQuery(() => getSubjects(), [])
+  const defaultTarget = settings.academics.defaultAttendanceTarget
+
+  const activeSubjects = subjects?.filter((s) => s.semesterId === semester?.id && !s.archived) ?? []
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-start justify-between gap-3 px-4 pt-4">
+        <div>
+          <SectionLabel>{ACADEMICS.tabAttendance}</SectionLabel>
+          <h2 className="mt-2 font-display text-[20px] leading-tight">{ACADEMICS.tabAttendance}</h2>
+        </div>
+        <button
+          type="button"
+          onClick={() => setAddOpen(true)}
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-accent text-white hover:bg-accent-hover focus-ring"
+        >
+          <Plus size={16} weight="bold" />
+        </button>
+      </div>
+
+      {activeSubjects.length === 0 ? (
+        <div className="px-4 py-8 text-center">
+          <div className="mx-auto text-line" aria-hidden="true" />
+          <p className="mt-2 text-sm text-muted">Koi subject nahi.</p>
+          <p className="mt-0.5 text-[11px] text-muted">Timetable tab me pehle subject jodo.</p>
+        </div>
+      ) : (
+        <div className="px-4 space-y-3">
+          {activeSubjects.map((subj) => (
+            <SubjectRow key={subj.id} subject={subj} defaultTarget={defaultTarget} onPress={() => setViewSubject(subj)} />
+          ))}
+        </div>
+      )}
+
+      <SubjectForm
+        open={addOpen || viewSubject != null}
+        onClose={() => { setAddOpen(false); setViewSubject(null) }}
+        subject={viewSubject}
+        onSave={async (values) => {
+          if (viewSubject?.id != null) {
+            await updateSubject(viewSubject.id, values)
+          } else if (semester) {
+            const now = new Date().toISOString()
+            await addSubject({ ...values, semesterId: semester.id ?? 0, createdAt: now, updatedAt: now, archived: false })
+          }
+          setAddOpen(false)
+          setViewSubject(null)
+        }}
+      />
+    </div>
+  )
+}
+
+interface SubjectRowProps {
+  subject: Subject
+  defaultTarget: number
+  onPress: () => void
+}
+
+function SubjectRow({ subject, defaultTarget, onPress }: SubjectRowProps) {
+  const [records, setRecords] = useState<Array<{ id: number; status: string; date: string }>>([])
+  const [loaded, setLoaded] = useState(false)
+  const [editOpen, setEditOpen] = useState(false)
+  const [manualAtt, setManualAtt] = useState(subject.manualAttended)
+  const [manualTot, setManualTot] = useState(subject.manualTotal)
+
+  useEffect(() => {
+    void loadRecords()
+  }, [subject.id ?? 0])
+
+  async function loadRecords() {
+    const sid = subject.id ?? 0
+    const all = await db.attendance.where('subjectId').equals(sid).toArray()
+    setRecords(all.map((r) => ({ id: r.id ?? 0, status: r.status, date: r.date })))
+    setLoaded(true)
+  }
+
+  const target = subject.attendanceTarget ?? defaultTarget
+  const attended = records.filter((r) => r.status === 'present').length + manualAtt
+  const total = records.length + manualTot
+  const info = bunkInfo(attended, total, target)
+
+  const pctColor = info.percentage == null ? 'text-muted' : info.percentage >= target ? 'text-success' : info.percentage < target - 5 ? 'text-danger' : 'text-accent'
+
+  if (!loaded) {
+    return (
+      <div className="px-4 py-4 animate-pulse">
+        <div className="h-10 bg-surface-2 rounded w-3/4" />
+        <div className="h-10 bg-surface-2 rounded w-1/2 mt-2" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="rounded-[2px] border border-line px-4 py-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1 hover:bg-surface-2 cursor-pointer" onClick={onPress} role="button" tabIndex={0} onKeyDown={(e: React.KeyboardEvent) => e.key === 'Enter' && onPress()}>
+          <p className="text-[13px] text-ink">{subject.name}</p>
+          <p className="mt-0.5 text-[11px] text-muted">{subject.code} • {subject.type === 'lab' ? 'Lab' : 'Theory'}</p>
+        </div>
+        <div className="text-right">
+          <p className={cn('text-[15px] font-display font-bold', pctColor)}>
+            {info.percentage == null ? '—' : info.percentage.toFixed(1) + '%'}
+          </p>
+          <p className="text-[10px] text-muted">{info.attended}/{info.total}</p>
+        </div>
+      </div>
+      <div className="mt-2 h-2 w-full bg-surface-2 rounded-full overflow-hidden">
+        <div
+          className="h-full transition-all duration-500"
+          style={{
+            width: info.percentage == null ? 0 : Math.min(100, info.percentage),
+            backgroundColor: info.percentage == null ? '#EAEAEA' : info.percentage >= target ? '#10B981' : info.percentage < target - 5 ? '#E5232E' : '#F59E0B'
+          }}
+        />
+      </div>
+      <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
+        <span className="text-muted">
+          {info.canMiss > 0
+            ? `Aap ${info.canMiss} aur classes miss kar sakte ho`
+            : info.mustAttend > 0
+              ? `Target ke liye agli ${info.mustAttend} classes attend karni hongi`
+              : 'Target par ho'}
+        </span>
+        <button
+          type="button"
+          onClick={() => setEditOpen(true)}
+          className="text-[11px] text-muted underline decoration-line underline-offset-4 hover:text-accent focus-ring"
+        >
+          Edit / history
+        </button>
+      </div>
+
+      {editOpen && (
+        <div className="mt-3 space-y-3 border-t border-line pt-3">
+          <div className="space-y-2">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-muted">Manual entry (pehle ki classes)</p>
+            <div className="flex gap-2">
+              <Input type="number" min={0} value={String(manualAtt)} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setManualAtt(Number(event.target.value) || 0)} className="w-24 h-10" />
+              <Input type="number" min={0} value={String(manualTot)} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setManualTot(Number(event.target.value) || 0)} className="w-24 h-10" />
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="ghost" size="sm" onClick={() => setEditOpen(false)}>
+              Cancel
+            </Button>
+            <Button size="sm" onClick={() => saveManual(subject.id ?? 0, manualAtt, manualTot)}>
+              Save
+            </Button>
+          </div>
+          <div className="space-y-2">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-muted">History</p>
+            <ul className="max-h-40 overflow-y-auto space-y-1">
+              {records.map((r) => (
+                <li key={`${r.date}-${r.status}`} className="flex items-center justify-between gap-2 px-2 py-1 text-[11px]">
+                  <span>{r.date}</span>
+                  <span className={cn('text-xs font-medium', r.status === 'present' ? 'text-success' : r.status === 'absent' ? 'text-danger' : 'text-muted')}>
+                    {r.status === 'present' ? 'Present' : r.status === 'absent' ? 'Absent' : 'Cancelled'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); void deleteRecord(r.id) }}
+                    className="text-[10px] text-muted hover:text-danger"
+                  >
+                    <X size={12} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+
+  async function saveManual(id: number, att: number, tot: number) {
+    await updateSubject(id, { manualAttended: att, manualTotal: tot })
+    setManualAtt(att)
+    setManualTot(tot)
+    setEditOpen(false)
+  }
+
+  async function deleteRecord(id: number) {
+    await deleteAttendance(id)
+    setRecords(records.filter((r) => r.id !== id))
+  }
+}
+
+interface SubjectFormProps {
+  open: boolean
+  onClose: () => void
+  subject: Subject | null
+  onSave: (values: { name: string; code: string; type: 'theory' | 'lab'; credits: number; teacher: string | null; color: string; attendanceTarget: number | null; manualAttended: number; manualTotal: number; grade: string | null }) => Promise<void>
+}
+
+export function SubjectForm({ open, onClose, subject, onSave }: SubjectFormProps) {
+  const [name, setName] = useState(subject?.name ?? '')
+  const [code, setCode] = useState(subject?.code ?? '')
+  const [type, setType] = useState(subject?.type ?? 'theory')
+  const [credits, setCredits] = useState(String(subject?.credits ?? 3))
+  const [teacher, setTeacher] = useState(subject?.teacher ?? '')
+  const [color, setColor] = useState(subject?.color ?? '#E5232E')
+  const [target, setTarget] = useState(String(subject?.attendanceTarget ?? ''))
+  const [manualAtt, setManualAtt] = useState(String(subject?.manualAttended ?? 0))
+  const [manualTot, setManualTot] = useState(String(subject?.manualTotal ?? 0))
+  const [busy, setBusy] = useState(false)
+
+  async function submit() {
+    if (!name.trim()) return
+    setBusy(true)
+    try {
+      await onSave({
+        name: name.trim(),
+        code: code.trim().toUpperCase(),
+        type,
+        credits: Number(credits) || 0,
+        teacher: teacher.trim() || null,
+        color,
+        attendanceTarget: target ? Number(target) : null,
+        manualAttended: Number(manualAtt) || 0,
+        manualTotal: Number(manualTot) || 0,
+        grade: null
+      })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (!open) return null
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label="Subject">
+      <button type="button" aria-label="Band karo" className="absolute inset-0 bg-scrim/40" onClick={onClose} />
+      <div className="relative z-10 w-full max-w-md animate-rise rounded-[3px] border border-line bg-surface shadow-paper mx-4 sm:mx-0">
+        <div className="px-4 pt-4">
+          <SectionLabel>{subject ? ACADEMICS.editSubject : ACADEMICS.addSubject}</SectionLabel>
+        </div>
+        <div className="px-4 pb-4 space-y-4">
+          <label className="block">
+            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{ACADEMICS.subjectName}</span>
+            <Input value={name} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setName(event.target.value)} autoFocus maxLength={100} />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{ACADEMICS.shortCode}</span>
+            <Input value={code} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setCode(event.target.value)} maxLength={20} />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{ACADEMICS.type}</span>
+            <select value={type} onChange={(event: React.ChangeEvent<HTMLSelectElement>) => setType(event.target.value as 'theory' | 'lab')} className={inputClass()}>
+              <option value="theory">{ACADEMICS.typeTheory}</option>
+              <option value="lab">{ACADEMICS.typeLab}</option>
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{ACADEMICS.credits}</span>
+            <Input type="number" min={0} max={10} value={credits} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setCredits(event.target.value)} className="w-20" />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{ACADEMICS.teacher}</span>
+            <Input value={teacher} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setTeacher(event.target.value)} maxLength={100} />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{ACADEMICS.color}</span>
+            <Input type="color" value={color} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setColor(event.target.value)} className="h-10 w-20 cursor-pointer" />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{ACADEMICS.attendanceTarget}</span>
+            <Input type="number" min={1} max={100} value={target} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setTarget(event.target.value)} className="w-20" />
+            <span className="text-[10px] text-muted">{ACADEMICS.targetGlobalDefault}</span>
+          </label>
+          <div className="flex gap-2">
+            <label className="block flex-1">
+              <span className="mb-1 block text-[11px] uppercase tracking-[0.16em] text-muted">{ACADEMICS.manualAttended}</span>
+              <Input type="number" min={0} value={manualAtt} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setManualAtt(event.target.value)} className="w-full h-10" />
+            </label>
+            <label className="block flex-1">
+              <span className="mb-1 block text-[11px] uppercase tracking-[0.16em] text-muted">{ACADEMICS.manualTotal}</span>
+              <Input type="number" min={0} value={manualTot} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setManualTot(event.target.value)} className="w-full h-10" />
+            </label>
+          </div>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button variant="ghost" onClick={onClose} disabled={busy}>
+              {ACADEMICS.cancel}
+            </Button>
+            <Button onClick={submit} disabled={busy || !name.trim()}>
+              {busy ? 'Save ho raha…' : ACADEMICS.save}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+
+  function inputClass(className?: string): string {
+    return cn(
+      'h-11 w-full rounded-[2px] border border-field-line bg-field px-3 text-[16px] text-ink placeholder:text-muted focus-ring sm:text-[15px]',
+      className
+    )
+  }
+}
+
+

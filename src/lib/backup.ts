@@ -2,6 +2,8 @@ import { db } from '../db/db'
 import type {
   Account,
   AccountStatus,
+  Attendance,
+  Assessment,
   HabitLog,
   Item,
   ItemKind,
@@ -10,8 +12,13 @@ import type {
   NamazKey,
   NamazLog,
   NamazStatus,
+  Recurrence,
+  Semester,
+  SemesterResult,
   Session,
   Settings,
+  Slot,
+  Subject,
   WeeklyFocus
 } from '../types'
 import { todayKey } from '../lib/dates'
@@ -19,7 +26,7 @@ import { setMeta } from '../db/actions'
 import { DEFAULT_SETTINGS, normalizeSettings } from '../lib/settings'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
 
-const SCHEMA_VERSION = 5
+const SCHEMA_VERSION = 6
 const KINDS: ItemKind[] = ['task', 'deadline', 'habit', 'lecture', 'project', 'learning']
 const STATUSES: LearningStatus[] = ['queued', 'active', 'done']
 const SESSION_TYPES: Session['type'][] = ['focus', 'break']
@@ -38,6 +45,13 @@ export interface BackupData {
   weeklyFocus: WeeklyFocus | null
   namazLogs: NamazLog[]
   accounts: Account[]
+  recurrences: Recurrence[]
+  semesters: Semester[]
+  subjects: Subject[]
+  slots: Slot[]
+  attendance: Attendance[]
+  assessments: Assessment[]
+  semesterResults: SemesterResult[]
 }
 
 export interface BackupFile {
@@ -54,6 +68,13 @@ export interface BackupCounts {
   sessions: number
   namazLogs: number
   accounts: number
+  recurrences: number
+  semesters: number
+  subjects: number
+  slots: number
+  attendance: number
+  assessments: number
+  semesterResults: number
 }
 
 export interface BackupPreview extends BackupCounts {
@@ -77,13 +98,20 @@ function filterSnapshotMeta(rows: Meta[]): Meta[] {
 }
 
 async function collectData(): Promise<BackupData> {
-  const [items, habitLogs, meta, sessions, namazLogs, accounts] = await Promise.all([
+  const [items, habitLogs, meta, sessions, namazLogs, accounts, recurrences, semesters, subjects, slots, attendance, assessments, semesterResults] = await Promise.all([
     db.items.toArray(),
     db.habitLogs.toArray(),
     db.meta.toArray(),
     db.sessions.toArray(),
     db.namazLogs.toArray(),
-    db.accounts.toArray()
+    db.accounts.toArray(),
+    db.recurrences.toArray(),
+    db.semesters.toArray(),
+    db.subjects.toArray(),
+    db.slots.toArray(),
+    db.attendance.toArray(),
+    db.assessments.toArray(),
+    db.semesterResults.toArray()
   ])
   const settings = normalizeSettings(
     (() => {
@@ -106,7 +134,14 @@ async function collectData(): Promise<BackupData> {
     settings,
     weeklyFocus,
     namazLogs,
-    accounts
+    accounts,
+    recurrences,
+    semesters,
+    subjects,
+    slots,
+    attendance,
+    assessments,
+    semesterResults
   }
 }
 
@@ -167,6 +202,8 @@ function normalizeItem(raw: Partial<Item>): Item | null {
     paused: Boolean(raw.paused),
     reminderAt: nullableIso(raw.reminderAt),
     reminderTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(raw.reminderTime)) ? String(raw.reminderTime) : null,
+    repeatId: raw.repeatId == null ? null : Number(raw.repeatId),
+    repeatMissedCount: Math.max(0, Math.floor(Number(raw.repeatMissedCount) || 0)),
     createdAt: asString(raw.createdAt, new Date().toISOString()),
     updatedAt: asString(raw.updatedAt, new Date().toISOString())
   }
@@ -278,6 +315,34 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
     .map((account) => normalizeAccount(account as Partial<Account>))
     .filter((account): account is Account => account != null && Number.isFinite(account.id))
 
+  const recurrences = (Array.isArray(source.recurrences) ? source.recurrences : [])
+    .map((rec) => normalizeRecurrence(rec as Partial<Recurrence>))
+    .filter((rec): rec is Recurrence => rec != null && Number.isFinite(rec.id!))
+
+  const semesters = (Array.isArray(source.semesters) ? source.semesters : [])
+    .map((sem) => normalizeSemester(sem as Partial<Semester>))
+    .filter((sem): sem is Semester => sem != null && Number.isFinite(sem.id!))
+
+  const subjects = (Array.isArray(source.subjects) ? source.subjects : [])
+    .map((sub) => normalizeSubject(sub as Partial<Subject>))
+    .filter((sub): sub is Subject => sub != null && Number.isFinite(sub.id!))
+
+  const slots = (Array.isArray(source.slots) ? source.slots : [])
+    .map((slot) => normalizeSlot(slot as Partial<Slot>))
+    .filter((slot): slot is Slot => slot != null && Number.isFinite(slot.id!))
+
+  const attendance = (Array.isArray(source.attendance) ? source.attendance : [])
+    .map((att) => normalizeAttendance(att as Partial<Attendance>))
+    .filter((att): att is Attendance => att != null && Number.isFinite(att.id!))
+
+  const assessments = (Array.isArray(source.assessments) ? source.assessments : [])
+    .map((assess) => normalizeAssessment(assess as Partial<Assessment>))
+    .filter((assess): assess is Assessment => assess != null && Number.isFinite(assess.id!))
+
+  const semesterResults = (Array.isArray(source.semesterResults) ? source.semesterResults : [])
+    .map((res) => normalizeSemesterResult(res as Partial<SemesterResult>))
+    .filter((res): res is SemesterResult => res != null && Number.isFinite(res.id!))
+
   // Guard: projects referenced by tasks may have been archived out of the file.
   for (const item of items) {
     if (item.projectId != null && !ids.has(item.projectId)) item.projectId = null
@@ -313,7 +378,14 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
       settings,
       weeklyFocus,
       namazLogs,
-      accounts
+      accounts,
+      recurrences,
+      semesters,
+      subjects,
+      slots,
+      attendance,
+      assessments,
+      semesterResults
     },
     counts: {
       items: items.length,
@@ -321,7 +393,14 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
       habitLogs: habitLogs.length,
       sessions: sessions.length,
       namazLogs: namazLogs.length,
-      accounts: accounts.length
+      accounts: accounts.length,
+      recurrences: recurrences.length,
+      semesters: semesters.length,
+      subjects: subjects.length,
+      slots: slots.length,
+      attendance: attendance.length,
+      assessments: assessments.length,
+      semesterResults: semesterResults.length
     },
     exportedAt,
     schemaVersion,
@@ -367,48 +446,6 @@ async function saveImportSnapshot(): Promise<void> {
   await db.meta.put({ key: SNAPSHOT_AT_KEY, value: new Date().toISOString() })
 }
 
-async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promise<void> {
-  const { data, exportedAt } = parsed
-  const metaRows = data.meta.filter(
-    (entry) =>
-      entry.key !== 'settings' &&
-      entry.key !== 'weeklyFocus' &&
-      entry.key !== 'weeklyFocusSkipped' &&
-      entry.key !== SNAPSHOT_KEY &&
-      entry.key !== SNAPSHOT_AT_KEY
-  )
-  const skippedWeek = data.meta.find((entry) => entry.key === 'weeklyFocusSkipped')?.value
-  const snapshot = keepSnapshot ? await db.meta.get(SNAPSHOT_KEY) : undefined
-  const snapshotAt = keepSnapshot ? await db.meta.get(SNAPSHOT_AT_KEY) : undefined
-
-  await db.transaction('rw', [db.items, db.habitLogs, db.meta, db.sessions, db.namazLogs, db.accounts], async () => {
-    await db.items.clear()
-    await db.habitLogs.clear()
-    await db.sessions.clear()
-    await db.namazLogs.clear()
-    await db.accounts.clear()
-    await db.meta.clear()
-
-    await db.items.bulkAdd(data.items)
-    if (data.habitLogs.length > 0) await db.habitLogs.bulkAdd(data.habitLogs)
-    if (data.sessions.length > 0) await db.sessions.bulkAdd(data.sessions)
-    if (data.namazLogs.length > 0) await db.namazLogs.bulkPut(data.namazLogs)
-    if (data.accounts.length > 0) await db.accounts.bulkAdd(data.accounts)
-    for (const row of metaRows) await db.meta.put(row)
-    await db.meta.put({ key: 'settings', value: JSON.stringify(data.settings) })
-    if (data.weeklyFocus?.projectId != null) {
-      await db.meta.put({ key: 'weeklyFocus', value: JSON.stringify(data.weeklyFocus) })
-    }
-    if (typeof skippedWeek === 'string') {
-      await db.meta.put({ key: 'weeklyFocusSkipped', value: skippedWeek })
-    }
-    if (snapshot) await db.meta.put(snapshot)
-    if (snapshotAt) await db.meta.put(snapshotAt)
-    await db.meta.put({ key: 'lastImportAt', value: new Date().toISOString() })
-    await db.meta.put({ key: 'lastBackupAt', value: exportedAt })
-  })
-}
-
 export async function importBackup(file: File): Promise<BackupCounts> {
   const parsed = normalizePayload(await readFileJson(file))
   await saveImportSnapshot()
@@ -429,6 +466,202 @@ export async function undoImport(): Promise<BackupCounts> {
   await db.meta.delete(SNAPSHOT_KEY)
   await db.meta.delete(SNAPSHOT_AT_KEY)
   return parsed.counts
+}
+
+function normalizeRecurrence(raw: Partial<Recurrence>): Recurrence | null {
+  if (!raw || typeof raw.title !== 'string') return null
+  const now = new Date().toISOString()
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    type: raw.type === 'daily' || raw.type === 'weekly' || raw.type === 'monthly' || raw.type === 'every_n_days' || raw.type === 'every_n_weeks'
+      ? (raw.type as Recurrence['type'])
+      : 'daily',
+    interval: Math.max(1, Number(raw.interval) || 1),
+    weekdays: Array.isArray(raw.weekdays) ? raw.weekdays.filter((d): d is number => typeof d === 'number') : [],
+    monthDay: raw.monthDay == null ? null : Number(raw.monthDay),
+    endDate: raw.endDate ? asString(raw.endDate) : null,
+    title: raw.title.slice(0, 200),
+    note: asString(raw.note),
+    projectId: raw.projectId == null ? null : Number(raw.projectId),
+    reminderTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(raw.reminderTime)) ? String(raw.reminderTime) : null,
+    active: raw.active !== false,
+    createdAt: asString(raw.createdAt, now),
+    updatedAt: asString(raw.updatedAt, now)
+  }
+}
+
+function normalizeSemester(raw: Partial<Semester>): Semester | null {
+  if (!raw || typeof raw.label !== 'string') return null
+  const now = new Date().toISOString()
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    label: raw.label.slice(0, 100),
+    isCurrent: raw.isCurrent === true,
+    createdAt: asString(raw.createdAt, now),
+    archivedAt: raw.archivedAt ? asString(raw.archivedAt) : null
+  }
+}
+
+function normalizeSubject(raw: Partial<Subject>): Subject | null {
+  if (!raw || typeof raw.name !== 'string') return null
+  const now = new Date().toISOString()
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    semesterId: Number(raw.semesterId) || 0,
+    name: raw.name.slice(0, 100),
+    code: asString(raw.code).slice(0, 20),
+    type: raw.type === 'lab' ? 'lab' : 'theory',
+    credits: Math.max(0, Math.min(10, Math.floor(Number(raw.credits) || 0))),
+    teacher: raw.teacher ? asString(raw.teacher).slice(0, 100) : null,
+    color: /^#[0-9A-Fa-f]{6}$/.test(String(raw.color)) ? String(raw.color) : '#E5232E',
+    archived: raw.archived === true,
+    createdAt: asString(raw.createdAt, now),
+    updatedAt: asString(raw.updatedAt, now),
+    attendanceTarget: raw.attendanceTarget == null ? null : clampInt(raw.attendanceTarget, 75, 1, 100),
+    manualAttended: Math.max(0, Math.floor(Number(raw.manualAttended) || 0)),
+    manualTotal: Math.max(0, Math.floor(Number(raw.manualTotal) || 0)),
+    grade: raw.grade ? asString(raw.grade).slice(0, 10) : null
+  }
+}
+
+function normalizeSlot(raw: Partial<Slot>): Slot | null {
+  if (!raw || typeof raw.weekday !== 'number' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(raw.startTime)) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(raw.endTime))) return null
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    semesterId: Number(raw.semesterId) || 0,
+    subjectId: Number(raw.subjectId) || 0,
+    weekday: raw.weekday,
+    startTime: String(raw.startTime),
+    endTime: String(raw.endTime),
+    room: raw.room ? asString(raw.room).slice(0, 50) : null
+  }
+}
+
+function normalizeAttendance(raw: Partial<Attendance>): Attendance | null {
+  if (!raw || typeof raw.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date)) return null
+  if (raw.status !== 'present' && raw.status !== 'absent' && raw.status !== 'cancelled') return null
+  const now = new Date().toISOString()
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    semesterId: Number(raw.semesterId) || 0,
+    subjectId: Number(raw.subjectId) || 0,
+    slotId: raw.slotId == null ? null : Number(raw.slotId),
+    date: raw.date,
+    status: raw.status,
+    markedAt: nullableIso(raw.markedAt) ?? now,
+    updatedAt: asString(raw.updatedAt, now)
+  }
+}
+
+function normalizeAssessment(raw: Partial<Assessment>): Assessment | null {
+  if (!raw || typeof raw.name !== 'string') return null
+  const now = new Date().toISOString()
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    semesterId: Number(raw.semesterId) || 0,
+    subjectId: Number(raw.subjectId) || 0,
+    name: raw.name.slice(0, 100),
+    obtained: Math.max(0, Number(raw.obtained) || 0),
+    max: Math.max(0, Number(raw.max) || 0),
+    weightage: Math.max(0, Math.min(100, Number(raw.weightage) || 0)),
+    createdAt: asString(raw.createdAt, now),
+    updatedAt: asString(raw.updatedAt, now)
+  }
+}
+
+function normalizeSemesterResult(raw: Partial<SemesterResult>): SemesterResult | null {
+  if (!raw || typeof raw.label !== 'string') return null
+  const now = new Date().toISOString()
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    semesterId: raw.semesterId == null ? null : Number(raw.semesterId),
+    label: raw.label.slice(0, 100),
+    credits: Math.max(0, Math.floor(Number(raw.credits) || 0)),
+    sgpa: Math.max(0, Math.min(10, Number(raw.sgpa) || 0)),
+    isManual: raw.isManual === true,
+    createdAt: asString(raw.createdAt, now),
+    updatedAt: asString(raw.updatedAt, now)
+  }
+}
+
+function clampInt(value: unknown, fallback: number, min: number, max: number): number {
+  const n = typeof value === 'number' ? value : Number(value)
+  if (!Number.isFinite(n)) return fallback
+  return Math.min(max, Math.max(min, Math.round(n)))
+}
+
+async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promise<void> {
+  const { data, exportedAt } = parsed
+  const metaRows = data.meta.filter(
+    (entry) =>
+      entry.key !== 'settings' &&
+      entry.key !== 'weeklyFocus' &&
+      entry.key !== 'weeklyFocusSkipped' &&
+      entry.key !== SNAPSHOT_KEY &&
+      entry.key !== SNAPSHOT_AT_KEY
+  )
+  const skippedWeek = data.meta.find((entry) => entry.key === 'weeklyFocusSkipped')?.value
+  const snapshot = keepSnapshot ? await db.meta.get(SNAPSHOT_KEY) : undefined
+  const snapshotAt = keepSnapshot ? await db.meta.get(SNAPSHOT_AT_KEY) : undefined
+
+  await db.transaction(
+    'rw',
+    [
+      db.items,
+      db.habitLogs,
+      db.meta,
+      db.sessions,
+      db.namazLogs,
+      db.accounts,
+      db.recurrences,
+      db.semesters,
+      db.subjects,
+      db.slots,
+      db.attendance,
+      db.assessments,
+      db.semesterResults
+    ],
+    async () => {
+      await db.items.clear()
+      await db.habitLogs.clear()
+      await db.sessions.clear()
+      await db.namazLogs.clear()
+      await db.accounts.clear()
+      await db.recurrences.clear()
+      await db.semesters.clear()
+      await db.subjects.clear()
+      await db.slots.clear()
+      await db.attendance.clear()
+      await db.assessments.clear()
+      await db.semesterResults.clear()
+      await db.meta.clear()
+
+      await db.items.bulkAdd(data.items)
+      if (data.habitLogs.length > 0) await db.habitLogs.bulkAdd(data.habitLogs)
+      if (data.sessions.length > 0) await db.sessions.bulkAdd(data.sessions)
+      if (data.namazLogs.length > 0) await db.namazLogs.bulkPut(data.namazLogs)
+      if (data.accounts.length > 0) await db.accounts.bulkAdd(data.accounts)
+      if (data.recurrences.length > 0) await db.recurrences.bulkAdd(data.recurrences)
+      if (data.semesters.length > 0) await db.semesters.bulkAdd(data.semesters)
+      if (data.subjects.length > 0) await db.subjects.bulkAdd(data.subjects)
+      if (data.slots.length > 0) await db.slots.bulkAdd(data.slots)
+      if (data.attendance.length > 0) await db.attendance.bulkAdd(data.attendance)
+      if (data.assessments.length > 0) await db.assessments.bulkAdd(data.assessments)
+      if (data.semesterResults.length > 0) await db.semesterResults.bulkAdd(data.semesterResults)
+      for (const row of metaRows) await db.meta.put(row)
+      await db.meta.put({ key: 'settings', value: JSON.stringify(data.settings) })
+      if (data.weeklyFocus?.projectId != null) {
+        await db.meta.put({ key: 'weeklyFocus', value: JSON.stringify(data.weeklyFocus) })
+      }
+      if (typeof skippedWeek === 'string') {
+        await db.meta.put({ key: 'weeklyFocusSkipped', value: skippedWeek })
+      }
+      if (snapshot) await db.meta.put(snapshot)
+      if (snapshotAt) await db.meta.put(snapshotAt)
+      await db.meta.put({ key: 'lastImportAt', value: new Date().toISOString() })
+      await db.meta.put({ key: 'lastBackupAt', value: exportedAt })
+    }
+  )
 }
 
 export { SCHEMA_VERSION }

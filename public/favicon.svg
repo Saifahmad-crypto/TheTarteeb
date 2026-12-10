@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E5232E"/>
+      <stop offset="100%" stop-color="#B3262E"/>
+    </linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#84C443"/>
+      <stop offset="100%" stop-color="#6B8E4E"/>
+    </linearGradient>
+    <linearGradient id="y" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E9A23B"/>
+      <stop offset="100%" stop-color="#C9A24B"/>
+    </linearGradient>
+  </defs>
+  <!-- desk surface -->
+  <rect x="2" y="18" width="28" height="3" rx="1" fill="#2A2A2E"/>
+  <!-- left wall (yellow) -->
+  <rect x="2" y="2" width="15" height="16" fill="url(#y)"/>
+  <!-- right wall (green) -->
+  <rect x="17" y="2" width="13" height="16" fill="url(#g)"/>
+  <!-- namaz mat (red) - key brand element -->
+  <path d="M5 22h22l3 6H2z" fill="url(#r)"/>
+  <path d="M8 23h16l2 4H6z" fill="none" stroke="#E4C46A" stroke-width="1.2"/>
+  <path d="M13 27V25q6-5 12 0v4z" fill="none" stroke="#E4C46A" stroke-width="1.2"/>
+</svg>

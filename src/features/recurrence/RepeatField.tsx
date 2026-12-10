@@ -1,0 +1,192 @@
+import { useEffect, useState } from 'react'
+import { Repeat } from '@phosphor-icons/react'
+import type { Recurrence } from '../../types'
+import { RECURRENCE } from './strings'
+import { Input } from '../../components/ui/Input'
+import { cn } from '../../lib/cn'
+
+type RepeatType = Recurrence['type']
+
+export interface RepeatConfig {
+  type: RepeatType | 'none'
+  interval: number
+  weekdays: number[]
+  monthDay: number | null
+  endDate: string | null
+}
+
+interface RepeatFieldProps {
+  value: RepeatConfig | null
+  onChange: (value: RepeatConfig | null) => void
+  disabled?: boolean
+}
+
+const TYPE_OPTIONS: Array<{ type: RepeatConfig['type']; label: string; hint?: string }> = [
+  { type: 'none', label: RECURRENCE.repeatNone },
+  { type: 'daily', label: RECURRENCE.repeatDaily },
+  { type: 'weekly', label: RECURRENCE.repeatWeekly },
+  { type: 'monthly', label: RECURRENCE.repeatMonthly },
+  { type: 'every_n_days', label: RECURRENCE.repeatEveryNDays.replace('{n}', 'N') },
+  { type: 'every_n_weeks', label: RECURRENCE.repeatEveryNWeeks.replace('{n}', 'N') }
+]
+
+export function RepeatField({ value, onChange, disabled = false }: RepeatFieldProps) {
+  const [type, setType] = useState<RepeatConfig['type']>(value?.type ?? 'none')
+  const [interval, setInterval] = useState(value?.interval ?? 1)
+  const [weekdays, setWeekdays] = useState<number[]>(value?.weekdays ?? [])
+  const [monthDay, setMonthDay] = useState<string>(value?.monthDay?.toString() ?? '')
+  const [endDate, setEndDate] = useState(value?.endDate ?? '')
+
+  // Initialize from value
+  useEffect(() => {
+    if (value) {
+      setType(value.type)
+      setInterval(value.interval)
+      setWeekdays(value.weekdays)
+      setMonthDay(value.monthDay?.toString() ?? '')
+      setEndDate(value.endDate ?? '')
+    }
+  }, [value])
+
+  function clear() {
+    onChange(null)
+    setType('none')
+  }
+
+  function build(): RepeatConfig | null {
+    if (type === 'none') return null
+    return {
+      type,
+      interval: Math.max(1, interval),
+      weekdays: type === 'weekly' ? weekdays : [],
+      monthDay: type === 'monthly' ? (monthDay ? Number(monthDay) : null) : null,
+      endDate: endDate || null
+    }
+  }
+
+  function toggleWeekday(day: number) {
+    setWeekdays((prev) => (prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]))
+  }
+
+  const isNType = type === 'every_n_days' || type === 'every_n_weeks'
+
+  return (
+    <div className="space-y-3">
+      <div>
+        <label className="mb-2 block text-[11px] uppercase tracking-[0.16em] text-muted">
+          {RECURRENCE.repeat}
+        </label>
+        <div className="flex flex-wrap gap-2">
+          {TYPE_OPTIONS.map((opt) => (
+            <button
+              key={opt.type}
+              type="button"
+              disabled={disabled}
+              onClick={() => {
+                setType(opt.type)
+                if (opt.type === 'none') clear()
+              }}
+              className={cn(
+                'flex items-center gap-2 rounded-[2px] border px-3 py-2 text-[12px] transition-colors disabled:opacity-50',
+                type === opt.type
+                  ? 'border-accent bg-accent-soft text-accent'
+                  : 'border-line text-ink/90 hover:border-accent/40 hover:bg-surface-2'
+              )}
+            >
+              <Repeat size={14} className={type === opt.type ? 'text-accent' : 'text-muted'} />
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {type !== 'none' && (
+        <div className="space-y-3 border border-line p-3 rounded-[2px] bg-surface-2">
+          {type === 'weekly' && (
+            <>
+              <p className="text-[11px] uppercase tracking-[0.2em] text-muted mb-2">
+                {RECURRENCE.repeatWeekdays}
+              </p>
+              <div className="grid grid-cols-7 gap-1">
+                {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((label, i) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => toggleWeekday(i)}
+                    className={cn(
+                      'h-8 w-8 rounded-full text-[11px] transition-colors focus-ring',
+                      weekdays.includes(i)
+                        ? 'bg-accent text-white'
+                        : 'bg-transparent text-muted hover:bg-surface-2'
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {weekdays.length === 0 && <p className="text-[11px] text-muted">Koi din select nahi hua — sab hafton me.</p>}
+            </>
+          )}
+          {type === 'monthly' && (
+            <div className="space-y-2">
+              <label className="block">
+                <span className="mb-1 block text-[11px] uppercase tracking-[0.16em] text-muted">
+                  Mahine ki date (1-31)
+                </span>
+                <Input
+                  type="number"
+                  min={1}
+                  max={31}
+                  value={monthDay}
+                  onChange={(event: React.ChangeEvent<HTMLInputElement>) => setMonthDay(event.target.value)}
+                  className="w-20"
+                  disabled={disabled}
+                />
+              </label>
+              <p className="text-[11px] text-muted">
+                31 se chhote mahino me last date le li jayegi.
+              </p>
+            </div>
+          )}
+          {isNType && (
+            <div className="space-y-2">
+              <label className="block">
+                <span className="mb-1 block text-[11px] uppercase tracking-[0.16em] text-muted">
+                  Har N {type === 'every_n_days' ? 'din' : 'hafta'}
+                </span>
+                <Input
+                  type="number"
+                  min={1}
+                  value={interval.toString()}
+                  onChange={(event: React.ChangeEvent<HTMLInputElement>) => setInterval(Math.max(1, Number(event.target.value) || 1))}
+                  className="w-20"
+                  disabled={disabled}
+                />
+              </label>
+            </div>
+          )}
+          <div className="space-y-2">
+            <label className="block">
+              <span className="mb-1 block text-[11px] uppercase tracking-[0.16em] text-muted">
+                {RECURRENCE.endDate}
+              </span>
+              <Input type="date" value={endDate} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setEndDate(event.target.value)} disabled={disabled} />
+            </label>
+            <p className="text-[11px] text-muted">{RECURRENCE.endHint}</p>
+          </div>
+        </div>
+      )}
+
+      <button
+        type="button"
+        disabled={disabled || type === 'none'}
+        onClick={() => {
+          onChange(type === 'none' ? null : build())
+        }}
+        className="w-full text-[12px] text-muted underline decoration-line underline-offset-4 hover:text-accent focus-ring disabled:opacity-40"
+      >
+        {type === 'none' ? RECURRENCE.repeat : 'Repeat set karo'}
+      </button>
+    </div>
+  )
+}

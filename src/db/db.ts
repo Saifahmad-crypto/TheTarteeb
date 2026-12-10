@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie'
-import type { Account, HabitLog, Item, Meta, NamazLog, Session } from '../types'
+import type { Account, Attendance, Assessment, HabitLog, Item, Meta, NamazLog, Recurrence, Semester, SemesterResult, Session, Slot, Subject } from '../types'
 
 class TarteebDB extends Dexie {
   items!: Table<Item, number>
@@ -8,6 +8,13 @@ class TarteebDB extends Dexie {
   sessions!: Table<Session, number>
   namazLogs!: Table<NamazLog, string>
   accounts!: Table<Account, number>
+  recurrences!: Table<Recurrence, number>
+  semesters!: Table<Semester, number>
+  subjects!: Table<Subject, number>
+  slots!: Table<Slot, number>
+  attendance!: Table<Attendance, number>
+  assessments!: Table<Assessment, number>
+  semesterResults!: Table<SemesterResult, number>
 
   constructor() {
     super('tarteeb')
@@ -53,6 +60,34 @@ class TarteebDB extends Dexie {
           .modify((item) => {
             if (typeof item.reminderAt !== 'string') item.reminderAt = null
             if (typeof item.reminderTime !== 'string') item.reminderTime = null
+          })
+      })
+
+    // Phase 6: academics + recurring tasks. Existing tables keep all rows;
+    // items get two new nullable fields, everything else is brand new.
+    this.version(4)
+      .stores({
+        items: '++id, kind, projectId, dueDate, scheduledFor, done, createdAt',
+        habitLogs: '++id, habitId, date, [habitId+date]',
+        meta: 'key',
+        sessions: '++id, category, linkedTaskId, projectId, startedAt, type, completed',
+        namazLogs: 'id, date, prayer, status',
+        accounts: '++id, tool, status, resetAt, updatedAt',
+        recurrences: '++id, active, type',
+        semesters: '++id, isCurrent, createdAt',
+        subjects: '++id, semesterId, archived, [semesterId+archived]',
+        slots: '++id, semesterId, subjectId, weekday',
+        attendance: '++id, semesterId, subjectId, date, [subjectId+date], [slotId+date]',
+        assessments: '++id, semesterId, subjectId',
+        semesterResults: '++id, semesterId, isManual'
+      })
+      .upgrade(async (tx) => {
+        await tx
+          .table<Item>('items')
+          .toCollection()
+          .modify((item) => {
+            if (typeof item.repeatId !== 'number') item.repeatId = null
+            if (typeof item.repeatMissedCount !== 'number') item.repeatMissedCount = 0
           })
       })
   }

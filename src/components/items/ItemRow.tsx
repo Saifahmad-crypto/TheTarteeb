@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bell, CalendarBlank, DotsThreeVertical, FolderSimple, X } from '@phosphor-icons/react'
+import { Bell, CalendarBlank, DotsThreeVertical, FolderSimple, Repeat, X } from '@phosphor-icons/react'
 import type { Item } from '../../types'
 import { completeItem, isActionable, scheduleToday, unscheduleToday } from '../../db/actions'
 import { deadlineLabel, deadlineUrgency, todayKey } from '../../lib/dates'
@@ -91,6 +91,11 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
             {scheduledToday && (
               <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-accent/90">
                 <span className="h-1.5 w-1.5 bg-accent" aria-hidden="true" /> Aaj ke 3
+              </span>
+            )}
+            {item.repeatId != null && (
+              <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.14em] text-accent/90">
+                <Repeat size={10} className="shrink-0" /> {item.repeatMissedCount > 0 ? `${item.repeatMissedCount} miss` : 'Repeat'}
               </span>
             )}
 

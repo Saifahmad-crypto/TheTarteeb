@@ -1,4 +1,5 @@
 import type {
+  AcademicsSettings,
   CalculationMethodKey,
   NamazSettings,
   PrayerAdjustments,
@@ -54,6 +55,22 @@ export const DEFAULT_NAMAZ_SETTINGS: NamazSettings = {
   icsReminderMinutes: 10
 }
 
+export const DEFAULT_ACADEMICS_SETTINGS: AcademicsSettings = {
+  defaultAttendanceTarget: 75,
+  showSunday: false,
+  gradeScale: [
+    { grade: 'O', point: 10 },
+    { grade: 'A+', point: 9 },
+    { grade: 'A', point: 8 },
+    { grade: 'B+', point: 7 },
+    { grade: 'B', point: 6 },
+    { grade: 'C', point: 5 },
+    { grade: 'P', point: 4 },
+    { grade: 'F', point: 0 }
+  ],
+  percentageMultiplier: 9.5
+}
+
 export const DEFAULT_SETTINGS: Settings = {
   focusMinutes: 25,
   shortBreakMinutes: 5,
@@ -66,7 +83,8 @@ export const DEFAULT_SETTINGS: Settings = {
   namaz: DEFAULT_NAMAZ_SETTINGS,
   deskView: true,
   showDeskLabels: false,
-  onboardingDone: false
+  onboardingDone: false,
+  academics: DEFAULT_ACADEMICS_SETTINGS
 }
 
 function clampInt(value: unknown, fallback: number, min: number, max: number): number {
@@ -152,6 +170,15 @@ export function normalizeSettings(raw: unknown): Settings {
     : []
   const unique = [...new Set(categories)].slice(0, 30)
 
+  const rawAcademics = (input.academics && typeof input.academics === 'object' ? input.academics : {}) as Partial<AcademicsSettings>
+  const gradeScale = Array.isArray(rawAcademics.gradeScale)
+    ? rawAcademics.gradeScale
+        .filter((g): g is { grade: string; point: number } =>
+          typeof g === 'object' && g != null && typeof g.grade === 'string' && typeof g.point === 'number'
+        )
+        .slice(0, 30)
+    : []
+
   return {
     focusMinutes: clampInt(input.focusMinutes, DEFAULT_SETTINGS.focusMinutes, 1, 180),
     shortBreakMinutes: clampInt(input.shortBreakMinutes, DEFAULT_SETTINGS.shortBreakMinutes, 1, 60),
@@ -164,7 +191,23 @@ export function normalizeSettings(raw: unknown): Settings {
     namaz: normalizeNamazSettings(input.namaz),
     deskView: asBoolean(input.deskView, DEFAULT_SETTINGS.deskView),
     showDeskLabels: asBoolean(input.showDeskLabels, DEFAULT_SETTINGS.showDeskLabels),
-    onboardingDone: asBoolean(input.onboardingDone, DEFAULT_SETTINGS.onboardingDone)
+    onboardingDone: asBoolean(input.onboardingDone, DEFAULT_SETTINGS.onboardingDone),
+    academics: {
+      defaultAttendanceTarget: clampInt(
+        rawAcademics.defaultAttendanceTarget,
+        DEFAULT_ACADEMICS_SETTINGS.defaultAttendanceTarget,
+        1,
+        100
+      ),
+      showSunday: asBoolean(rawAcademics.showSunday, DEFAULT_ACADEMICS_SETTINGS.showSunday),
+      gradeScale: gradeScale.length > 0 ? gradeScale : DEFAULT_ACADEMICS_SETTINGS.gradeScale,
+      percentageMultiplier: clampNumber(
+        rawAcademics.percentageMultiplier,
+        DEFAULT_ACADEMICS_SETTINGS.percentageMultiplier,
+        1,
+        20
+      )
+    }
   }
 }
 

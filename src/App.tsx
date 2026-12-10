@@ -31,6 +31,9 @@ const NamazPage = lazy(() =>
 const AccountsPage = lazy(() =>
   import('./features/accounts/AccountsPage').then((module) => ({ default: module.AccountsPage }))
 )
+const AcademicsPage = lazy(() =>
+  import('./features/academics/AcademicsPage').then((module) => ({ default: module.AcademicsPage }))
+)
 
 interface AppRoute {
   page: Page
@@ -120,6 +123,7 @@ export default function App() {
                 {page === 'done' && <DonePage onNavigate={navigate} />}
                 {page === 'settings' && <SettingsPage />}
                 {page === 'about' && <AboutPage />}
+                {page === 'academics' && <AcademicsPage />}
                 {page === 'namaz' && <NamazPage onNavigate={navigate} />}
                 {page === 'accounts' && <AccountsPage />}
               </>

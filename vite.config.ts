@@ -11,11 +11,13 @@ export default defineConfig({
       registerType: 'prompt',
       injectRegister: false,
       includeAssets: [
+        'favicon.svg',
         'icons/icon-192.png',
         'icons/icon-512.png',
         'icons/maskable-512.png',
-        'icons/apple-touch-icon-180.png',
+        'apple-touch-icon-180.png',
         'icons/favicon-32.png',
+        'icons/favicon-16x16.png',
         'og-image.png'
       ],
       manifest: {
