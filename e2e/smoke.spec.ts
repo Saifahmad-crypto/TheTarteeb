@@ -7,6 +7,10 @@ async function dismissOnboarding(page: Page) {
     .then(() => true)
     .catch(() => false)
   if (shown) {
+    // The first card asks for a language. Pick Hinglish so the legacy smoke
+    // assertions keep testing the original copy.
+    const hinglish = dialog.getByRole('button', { name: 'Hinglish' })
+    if (await hinglish.isVisible().catch(() => false)) await hinglish.click()
     await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
     await expect(dialog).toBeHidden()
   }
@@ -95,10 +99,103 @@ test('brain dump → project → Today’s 3 → done → backup → clear → r
   await expect(page.getByText('Smoke task')).toBeHidden()
 })
 
+async function openSettings(page: Page) {
+  await page.getByRole('button', { name: 'More pages' }).click()
+  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Settings/ }).click()
+}
+
+test('first run starts in English and the chosen language survives reload', async ({ page }) => {
+  await page.goto('/')
+  const dialog = page.getByRole('dialog', { name: 'Tarteeb tutorial' })
+  await expect(dialog.getByRole('heading', { name: 'Choose a language' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+
+  await dialog.getByRole('button', { name: /^Hinglish/ }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hi-Latn')
+  await expect(dialog.getByRole('heading', { name: 'Data sirf is device me' })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
+
+  await page.reload()
+  await expect(page.getByLabel('Brain dump')).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hi-Latn')
+  await expect(dialog).toBeHidden()
+
+  await openSettings(page)
+  await expect(page.getByRole('heading', { name: 'App ki bhasha' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Hinglish/ }).first()).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('export and import keeps the chosen language', async ({ page }, testInfo) => {
+  await page.goto('/')
+  const dialog = page.getByRole('dialog', { name: 'Tarteeb tutorial' })
+  await dialog.getByRole('button', { name: /^Hinglish/ }).click()
+  await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
+  await page.getByLabel('Brain dump').fill('Language backup task')
+  await page.getByLabel('Brain dump').press('Enter')
+  await openSettings(page)
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: /Export backup/ }).click()
+  ])
+  const backupPath = testInfo.outputPath('language-backup.json')
+  await download.saveAs(backupPath)
+
+  await page.getByRole('button', { name: /Delete all data/ }).click()
+  await page.getByRole('button', { name: 'Haan, sab delete' }).click()
+  await expect(page.getByText('Sab data delete ho gaya.')).toBeVisible()
+
+  // Deleting data also resets settings, so onboarding asks again in English.
+  await expect(dialog.getByRole('heading', { name: 'Choose a language' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
+
+  await page.locator('input[type="file"]').setInputFiles(backupPath)
+  const preview = page.getByRole('dialog', { name: 'Import preview' })
+  await expect(preview).toBeVisible()
+  await preview.getByRole('button', { name: /import/i }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hi-Latn')
+
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hi-Latn')
+  await page.goto('/#/')
+  await expect(page.getByLabel('Brain dump')).toBeVisible()
+})
+
+test('7a screens fit a 360px phone in English and Hinglish', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/')
+  const dialog = page.getByRole('dialog', { name: 'Tarteeb tutorial' })
+  await dialog.getByRole('button', { name: /^English/ }).click()
+  await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
+
+  const routes = ['', 'later', 'projects', 'learning', 'done', 'namaz', 'focus', 'about', 'settings']
+  async function checkRoutes(language: string) {
+    for (const route of routes) {
+      await page.goto(`/#/${route}`)
+      await expect(page.locator('main')).toBeVisible()
+      await expect(page.getByRole('heading', { name: /Kuch gadbad|Something went wrong/ })).toBeHidden()
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      )
+      expect(overflow, `${language}: /${route}`).toBeLessThanOrEqual(1)
+    }
+  }
+
+  await checkRoutes('English')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+
+  await page.goto('/#/settings')
+  await page.getByRole('button', { name: /^Hinglish/ }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hi-Latn')
+  await checkRoutes('Hinglish')
+})
+
 test('tutorial shows once and can be replayed from Settings', async ({ page }) => {
   await page.goto('/')
   const dialog = page.getByRole('dialog', { name: 'Tarteeb tutorial' })
   await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Hinglish' }).click()
   await dialog.getByRole('button', { name: /Aage/ }).click()
   await dialog.getByRole('button', { name: /Aage/ }).click()
   await dialog.getByRole('button', { name: 'Samajh gaya' }).click()
