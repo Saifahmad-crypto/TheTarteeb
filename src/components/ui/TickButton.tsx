@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Check } from '@phosphor-icons/react'
 import { cn } from '../../lib/cn'
 
@@ -12,7 +13,8 @@ interface TickButtonProps {
 }
 
 /** Small circular tick with a soft "tick" pop before the item leaves the list. */
-export function TickButton({ done = false, onToggle, label = 'Ho gaya', className, disabled, tone = 'accent' }: TickButtonProps) {
+export function TickButton({ done = false, onToggle, label, className, disabled, tone = 'accent' }: TickButtonProps) {
+  const { t } = useTranslation()
   const [flash, setFlash] = useState(false)
   const timer = useRef<number | undefined>(undefined)
 
@@ -44,7 +46,7 @@ export function TickButton({ done = false, onToggle, label = 'Ho gaya', classNam
       onClick={handle}
       disabled={disabled}
       aria-pressed={done}
-      aria-label={done ? 'Wapas kholo' : label}
+      aria-label={done ? t('done.reopen') : (label ?? t('items.complete'))}
       className={cn(
         'grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-colors focus-ring disabled:opacity-40',
         checked

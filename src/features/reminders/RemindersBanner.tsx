@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useTranslation } from 'react-i18next'
 import { BellRinging, CaretRight, X } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { formatReminderWhen, reminderBuckets, type ReminderEntry } from './reminders'
@@ -8,6 +9,7 @@ import { Card, SectionLabel } from '../../components/ui/Card'
 const DISMISS_KEY = 'tarteeb.remindersBannerDismissed'
 
 function EntryRow({ entry, overdue }: { entry: ReminderEntry; overdue: boolean }) {
+  const { t } = useTranslation()
   return (
     <li className="flex items-start gap-3 px-4 py-2.5">
       <CaretRight
@@ -18,7 +20,7 @@ function EntryRow({ entry, overdue }: { entry: ReminderEntry; overdue: boolean }
         <p className="truncate text-[13px] text-ink">{entry.item.title}</p>
         <p className="mt-0.5 text-[10px] uppercase tracking-[0.12em] text-muted">
           {formatReminderWhen(entry.dueAt)}
-          {entry.daily ? ' · roz' : ''}
+          {entry.daily ? t('reminders.dailySuffix') : ''}
         </p>
       </div>
     </li>
@@ -26,6 +28,7 @@ function EntryRow({ entry, overdue }: { entry: ReminderEntry; overdue: boolean }
 }
 
 export function RemindersBanner() {
+  const { t } = useTranslation()
   const items = useLiveQuery(() => db.items.toArray(), [])
   const [dismissed, setDismissed] = useState(() => {
     try {
@@ -53,12 +56,12 @@ export function RemindersBanner() {
       <div className="flex items-start justify-between gap-3 px-4 pt-4">
         <div className="flex items-center gap-2">
           <BellRinging size={16} className="text-accent" />
-          <SectionLabel>Reminders</SectionLabel>
+          <SectionLabel>{t('reminders.bannerSection')}</SectionLabel>
         </div>
         <button
           type="button"
           onClick={dismiss}
-          aria-label="Reminder card band karo"
+          aria-label={t('reminders.dismissBanner')}
           className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-ring"
         >
           <X size={15} />
@@ -68,7 +71,7 @@ export function RemindersBanner() {
       {overdue.length > 0 && (
         <div className="mt-3">
           <p className="px-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
-            Overdue · {overdue.length}
+            {t('reminders.overdue', { count: overdue.length })}
           </p>
           <ul className="mt-1 divide-y divide-line border-y border-line">
             {overdue.slice(0, 4).map((entry) => (
@@ -81,7 +84,7 @@ export function RemindersBanner() {
       {today.length > 0 && (
         <div className={overdue.length > 0 ? 'mt-3 pb-2' : 'mt-3 pb-2'}>
           <p className="px-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
-            Aaj ke reminders · {today.length}
+            {t('reminders.today', { count: today.length })}
           </p>
           <ul className="mt-1 divide-y divide-line border-y border-line">
             {today.slice(0, 4).map((entry) => (

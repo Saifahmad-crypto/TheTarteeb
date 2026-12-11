@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useTranslation } from 'react-i18next'
 import { ArrowRight, Check, Plus } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { isActionable, scheduleToday } from '../../db/actions'
@@ -23,6 +24,7 @@ interface TodaysThreeProps {
 }
 
 export function TodaysThree({ onNavigate }: TodaysThreeProps) {
+  const { t } = useTranslation()
   const today = todayKey()
   const [pickerOpen, setPickerOpen] = useState(false)
   const [fullNotice, setFullNotice] = useState(false)
@@ -65,8 +67,8 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
       <Card className="rounded-[6px]">
         <div className="flex items-start justify-between gap-4 px-4 pt-4">
           <div>
-            <SectionLabel>Aaj ke 3</SectionLabel>
-            <h2 className="mt-2 font-display text-[21px] leading-tight">Sirf teen. Baaki sab later.</h2>
+            <SectionLabel>{t('home.todayThree.section')}</SectionLabel>
+            <h2 className="mt-2 font-display text-[21px] leading-tight">{t('home.todayThree.heading')}</h2>
           </div>
           <span className="shrink-0 font-display text-[26px] leading-none text-accent">
             {items.length}
@@ -88,21 +90,21 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-dashed border-line text-muted">
                   <Plus size={15} />
                 </span>
-                <span className="text-sm text-muted">Ek chunno…</span>
-                <span className="ml-auto text-[10px] uppercase tracking-[0.16em] text-muted">later se</span>
+                <span className="text-sm text-muted">{t('home.todayThree.pick')}</span>
+                <span className="ml-auto text-[10px] uppercase tracking-[0.16em] text-muted">{t('home.todayThree.fromLater')}</span>
               </button>
             </li>
           ))}
         </ul>
 
         <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3">
-          <p className="text-[11px] text-muted">Teen se zyada nahi. Yeh hi tarteeb hai.</p>
+          <p className="text-[11px] text-muted">{t('home.todayThree.footer')}</p>
           <button
             type="button"
             onClick={() => onNavigate('later')}
             className="inline-flex items-center gap-1 text-[12px] text-ink transition-colors hover:text-accent focus-ring"
           >
-            Sab dekho <ArrowRight size={12} />
+            {t('home.todayThree.seeAll')} <ArrowRight size={12} />
           </button>
         </div>
       </Card>
@@ -110,18 +112,18 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
       <Modal
         open={pickerOpen}
         onClose={() => setPickerOpen(false)}
-        title="Aaj ke liye chunno"
-        subtitle={`${items.length} / 3 chune hue — sirf teen`}
+        title={t('home.todayThree.pickerTitle')}
+        subtitle={t('home.todayThree.pickerSubtitle', { count: items.length })}
       >
         {fullNotice && (
           <p className="mb-3 border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger">
-            Aaj ke 3 bhar gaye. Pehle koi ek hatao.
+            {t('home.todayThree.fullNotice')}
           </p>
         )}
         {candidates.length === 0 ? (
           <div className="border border-line px-4 py-6 text-center">
-            <p className="text-sm text-muted">Baad me karne ke liye kuch nahi hai.</p>
-            <p className="mt-1 text-[11px] text-muted">Upar brain dump karo.</p>
+            <p className="text-sm text-muted">{t('home.todayThree.empty')}</p>
+            <p className="mt-1 text-[11px] text-muted">{t('home.todayThree.emptyHint')}</p>
           </div>
         ) : (
           <ul className="divide-y divide-line border border-line">
@@ -154,7 +156,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
         )}
         {items.length >= 3 && (
           <p className="mt-3 flex items-center gap-1.5 text-[11px] text-success">
-            <Check size={13} weight="bold" /> Teen ho gaye. Ab bas kaam.
+            <Check size={13} weight="bold" /> {t('home.todayThree.fullSuccess')}
           </p>
         )}
       </Modal>

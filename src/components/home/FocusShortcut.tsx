@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useTranslation } from 'react-i18next'
 import { Play, Timer } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { useTimer } from '../../hooks/useTimer'
@@ -10,6 +11,7 @@ import { Card } from '../ui/Card'
 import { Button } from '../ui/Button'
 
 export function FocusShortcut({ onNavigate }: { onNavigate: (page: Page) => void }) {
+  const { t } = useTranslation()
   const { state, start } = useTimer()
   const { settings } = useSettings()
   const today = todayKey()
@@ -41,14 +43,14 @@ export function FocusShortcut({ onNavigate }: { onNavigate: (page: Page) => void
           <Timer size={18} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">Aaj ka focus</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink">{t('focusShortcut.section')}</p>
           <p className="mt-0.5 text-[13px] text-muted">
             <span className="font-display text-[15px] text-ink">{formatMinutes(minutes)}</span> ·{' '}
-            {focusRunning ? 'timer chal raha hai' : 'ek session shuru karo'}
+            {focusRunning ? t('focusShortcut.running') : t('focusShortcut.start')}
           </p>
         </div>
         <Button size="sm" onClick={handleStart}>
-          <Play size={14} weight="fill" /> {focusRunning ? 'Timer' : 'Start focus'}
+          <Play size={14} weight="fill" /> {focusRunning ? t('focusShortcut.timer') : t('focusShortcut.startFocus')}
         </Button>
       </div>
     </Card>

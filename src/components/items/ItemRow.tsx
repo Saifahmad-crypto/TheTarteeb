@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Bell, CalendarBlank, DotsThreeVertical, FolderSimple, Repeat, X } from '@phosphor-icons/react'
 import type { Item } from '../../types'
 import { completeItem, isActionable, scheduleToday, unscheduleToday } from '../../db/actions'
@@ -24,6 +25,7 @@ interface ItemRowProps {
 }
 
 export function ItemRow({ item, projects = [], context = 'default', todayFull = false }: ItemRowProps) {
+  const { t } = useTranslation()
   const [menuOpen, setMenuOpen] = useState(false)
   const project = projects.find((candidate) => candidate.id === item.projectId)
   const scheduledToday = item.scheduledFor === todayKey()
@@ -40,7 +42,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
         {actionable ? (
           <TickButton
             done={false}
-            label="Ho gaya"
+            label={t('items.complete')}
             onToggle={() => void completeItem(item)}
             className="mt-0.5"
           />
@@ -55,8 +57,8 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
               type="button"
               onClick={() => setMenuOpen(true)}
               className="rounded-[2px] transition-colors hover:text-ink focus-ring"
-              aria-label="Type ya project badlo"
-              title="Type ya project badlo"
+              aria-label={t('items.typeOrProject')}
+              title={t('items.typeOrProject')}
             >
               <KindChip kind={item.kind} />
             </button>
@@ -71,7 +73,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
             {item.reminderTime && (
               <span className="inline-flex items-center gap-1 text-[11px] text-muted">
                 <Bell size={12} />
-                Roz {item.reminderTime}
+                {t('items.dailyReminder', { time: item.reminderTime })}
               </span>
             )}
             {item.reminderAt && (
@@ -90,18 +92,21 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
 
             {scheduledToday && (
               <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-accent/90">
-                <span className="h-1.5 w-1.5 bg-accent" aria-hidden="true" /> Aaj ke 3
+                <span className="h-1.5 w-1.5 bg-accent" aria-hidden="true" /> {t('items.todayThree')}
               </span>
             )}
             {item.repeatId != null && (
               <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.14em] text-accent/90">
-                <Repeat size={10} className="shrink-0" /> {item.repeatMissedCount > 0 ? `${item.repeatMissedCount} miss` : 'Repeat'}
+                <Repeat size={10} className="shrink-0" />{' '}
+                {item.repeatMissedCount > 0
+                  ? t('recurrence.missed', { count: item.repeatMissedCount })
+                  : t('items.repeat')}
               </span>
             )}
 
             {item.kind === 'learning' && (
               <span className={cn('text-[10px] uppercase tracking-[0.14em]', item.learningStatus === 'active' ? 'text-success' : 'text-muted')}>
-                {item.learningStatus === 'active' ? 'Chal raha' : 'Queue'}
+                {item.learningStatus === 'active' ? t('items.learningActive') : t('items.learningQueue')}
               </span>
             )}
           </div>
@@ -112,19 +117,19 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
             <button
               type="button"
               disabled={todayFull}
-              title={todayFull ? 'Aaj ke 3 bhar gaye' : 'Aaj ke 3 me daalo'}
+              title={todayFull ? t('items.todayFull') : t('items.addToToday')}
               onClick={() => void scheduleToday(item.id)}
               className="h-8 rounded-[2px] border border-line px-2.5 text-[11px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-accent/50 hover:text-accent focus-ring disabled:opacity-30"
             >
-              Aaj
+              {t('items.today')}
             </button>
           )}
           {(context === 'later' || context === 'today') && scheduledToday && (
             <button
               type="button"
               onClick={() => void unscheduleToday(item.id)}
-              title="Aaj ke 3 se nikaalo"
-              aria-label="Aaj ke 3 se nikaalo"
+              title={t('items.removeFromToday')}
+              aria-label={t('items.removeFromToday')}
               className="grid h-8 w-8 place-items-center rounded-full text-accent/80 transition-colors hover:bg-surface-2 hover:text-accent focus-ring"
             >
               <X size={15} />
@@ -133,7 +138,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
-            aria-label="Options"
+            aria-label={t('items.options')}
             className="grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-ring"
           >
             <DotsThreeVertical size={18} weight="bold" />

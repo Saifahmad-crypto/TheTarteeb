@@ -56,7 +56,7 @@ export function windowTint(hour: number): { color: string; opacity: number } {
 }
 
 export interface DeskIcon {
-  label: string
+  labelKey: string
   route: string
   page: Page
   category?: string
@@ -64,14 +64,14 @@ export interface DeskIcon {
 
 /** Ten phone-friendly shortcuts, same destinations as the hotspots. */
 export const DESK_ICONS: DeskIcon[] = [
-  { label: 'Aaj ke 3', route: '/', page: 'home' },
-  { label: 'Deadlines', route: '/deadlines', page: 'later' },
-  { label: 'Hafta', route: '/hafta', page: 'week' },
-  { label: 'Seekhna', route: '/seekhna', page: 'learning' },
-  { label: 'Guitar', route: '/focus?c=guitar', page: 'focus', category: 'Guitar' },
-  { label: 'Focus', route: '/focus', page: 'focus' },
-  { label: 'Padhai', route: '/later', page: 'later' },
-  { label: 'Projects', route: '/projects', page: 'projects' },
-  { label: 'Namaz', route: '/namaz', page: 'namaz' },
-  { label: 'Accounts', route: '/accounts', page: 'accounts' }
+  { labelKey: 'desk.icons.todayThree', route: '/', page: 'home' },
+  { labelKey: 'desk.icons.deadlines', route: '/deadlines', page: 'later' },
+  { labelKey: 'desk.icons.week', route: '/hafta', page: 'week' },
+  { labelKey: 'desk.icons.learn', route: '/seekhna', page: 'learning' },
+  { labelKey: 'desk.icons.guitar', route: '/focus?c=guitar', page: 'focus', category: 'Guitar' },
+  { labelKey: 'desk.icons.focus', route: '/focus', page: 'focus' },
+  { labelKey: 'desk.icons.study', route: '/later', page: 'later' },
+  { labelKey: 'desk.icons.projects', route: '/projects', page: 'projects' },
+  { labelKey: 'desk.icons.namaz', route: '/namaz', page: 'namaz' },
+  { labelKey: 'desk.icons.accounts', route: '/accounts', page: 'accounts' }
 ]

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useTranslation } from 'react-i18next'
 import {
   ArrowClockwise,
   CheckCircle,
@@ -21,6 +22,7 @@ import { TimerRing } from '../components/focus/TimerRing'
 import { LocalNote } from './HomePage'
 
 export function FocusPage({ presetCategory = null }: { presetCategory?: string | null }) {
+  const { t } = useTranslation()
   const appliedPreset = useRef<string | null>(null)
   const {
     state,
@@ -96,12 +98,15 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
           <CheckCircle size={20} weight="fill" className="shrink-0 text-accent" />
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-medium text-ink">
-              {completion.type === 'focus' ? 'Session complete' : 'Break complete'}
+              {completion.type === 'focus' ? t('focus.completion.focus') : t('focus.completion.break')}
             </p>
             <p className="mt-0.5 text-[11px] text-muted">
               {completion.type === 'focus'
-                ? `${completion.minutes} min ${completion.category}. Ab break lo.`
-                : 'Ab wapas focus ka waqt.'}
+                ? t('focus.completion.focusBody', {
+                    minutes: completion.minutes,
+                    category: completion.category
+                  })
+                : t('focus.completion.breakBody')}
             </p>
           </div>
           <button
@@ -109,7 +114,7 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
             onClick={dismissCompletion}
             className="shrink-0 text-[11px] uppercase tracking-[0.12em] text-accent transition-colors hover:text-accent-hover focus-ring"
           >
-            Theek
+            {t('focus.ok')}
           </button>
         </div>
       )}
@@ -117,13 +122,13 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
       <Card className="rounded-[6px]">
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div>
-            <SectionLabel>Pomodoro</SectionLabel>
+            <SectionLabel>{t('focus.pomodoro')}</SectionLabel>
             <h2 className="mt-2 font-display text-[21px] leading-tight">
-              {isBreak ? 'Break lo, phir wapas.' : 'Ek waqt, ek kaam.'}
+              {isBreak ? t('focus.breakHeading') : t('focus.focusHeading')}
             </h2>
           </div>
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[2px] border border-line px-2 py-1 text-[10px] uppercase tracking-[0.14em] text-muted">
-            <Timer size={12} /> {formatMinutes(todayMinutes)} aaj
+            <Timer size={12} /> {t('focus.todayMinutes', { time: formatMinutes(todayMinutes) })}
           </span>
         </div>
 
@@ -137,7 +142,7 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
         </div>
 
         <div className="px-4 pt-5">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Focus category">
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t('focus.categoryGroup')}>
             {categories.map((category) => {
               const selected = state.category === category
               return (
@@ -162,7 +167,7 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
 
           <label className="mt-3 block">
             <span className="mb-1.5 flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-muted">
-              <LinkSimple size={12} /> Link (optional)
+              <LinkSimple size={12} /> {t('focus.link')}
             </span>
             <select
               value={linkValue}
@@ -181,9 +186,9 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
               }}
               className="h-10 w-full rounded-[2px] border border-field-line bg-field px-3 text-[16px] text-ink focus-ring disabled:opacity-60 sm:text-[14px]"
             >
-              <option value="">Koi task ya project nahi</option>
+              <option value="">{t('focus.noLink')}</option>
               {tasks.length > 0 && (
-                <optgroup label="Tasks">
+                <optgroup label={t('focus.tasksGroup')}>
                   {tasks.map((task) => (
                     <option key={`task-${task.id}`} value={`task:${task.id}`}>
                       {task.title}
@@ -192,7 +197,7 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
                 </optgroup>
               )}
               {projects.length > 0 && (
-                <optgroup label="Projects">
+                <optgroup label={t('focus.projectsGroup')}>
                   {projects.map((project) => (
                     <option key={`project-${project.id}`} value={`project:${project.id}`}>
                       {project.title}
@@ -209,23 +214,23 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
             <Button
               className={cn('col-span-2', isBreak && 'col-span-1')}
               onClick={() => start()}
-              aria-label={isBreak ? 'Break shuru karo' : 'Focus shuru karo'}
+              aria-label={isBreak ? t('focus.startBreakAria') : t('focus.startFocusAria')}
             >
-              <Play size={16} weight="fill" /> {isBreak ? 'Break shuru' : 'Start focus'}
+              <Play size={16} weight="fill" /> {isBreak ? t('focus.startBreak') : t('focus.startFocus')}
             </Button>
           ) : state.status === 'running' ? (
-            <Button onClick={pause} aria-label="Timer pause karo">
-              <Pause size={16} weight="fill" /> Pause
+            <Button onClick={pause} aria-label={t('focus.pauseAria')}>
+              <Pause size={16} weight="fill" /> {t('focus.pause')}
             </Button>
           ) : (
-            <Button onClick={resume} aria-label="Timer resume karo">
-              <Play size={16} weight="fill" /> Resume
+            <Button onClick={resume} aria-label={t('focus.resumeAria')}>
+              <Play size={16} weight="fill" /> {t('focus.resume')}
             </Button>
           )}
 
           {active && (
-            <Button variant="ghost" onClick={reset} aria-label="Timer reset karo">
-              <ArrowClockwise size={16} /> Reset
+            <Button variant="ghost" onClick={reset} aria-label={t('focus.resetAria')}>
+              <ArrowClockwise size={16} /> {t('focus.reset')}
             </Button>
           )}
 
@@ -233,30 +238,36 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
             <Button
               variant="ghost"
               onClick={skipBreak}
-              aria-label="Break skip karo"
+              aria-label={t('focus.skipBreakAria')}
               className={cn(!idle && 'col-span-2')}
             >
-              <SkipForward size={16} /> Skip break
+              <SkipForward size={16} /> {t('focus.skipBreak')}
             </Button>
           )}
         </div>
 
         <p className="border-t border-line px-4 py-3 text-[11px] leading-relaxed text-muted">
           {isBreak
-            ? `Break ${state.phase === 'long' ? settings.longBreakMinutes : settings.shortBreakMinutes} min ka hai.`
-            : `${settings.focusMinutes} min focus · ${settings.shortBreakMinutes} min short break · long break har ${settings.longBreakEvery} sessions.`}
+            ? t('focus.breakLength', {
+                minutes: state.phase === 'long' ? settings.longBreakMinutes : settings.shortBreakMinutes
+              })
+            : t('focus.cycle', {
+                focus: settings.focusMinutes,
+                short: settings.shortBreakMinutes,
+                every: settings.longBreakEvery
+              })}
         </p>
       </Card>
 
       <Card>
         <div className="flex items-center justify-between gap-3 px-4 pt-4">
-          <SectionLabel>Aaj ke sessions</SectionLabel>
+          <SectionLabel>{t('focus.todaySessions')}</SectionLabel>
           <span className="text-[11px] tabular-nums text-muted">{formatMinutes(todayMinutes)}</span>
         </div>
         {todaySessions.length === 0 ? (
           <div className="px-4 py-8 text-center">
-            <p className="text-sm text-muted">Aaj abhi koi focus session nahi.</p>
-            <p className="mt-0.5 text-[11px] text-muted">Start focus dabao aur bas shuru.</p>
+            <p className="text-sm text-muted">{t('focus.empty')}</p>
+            <p className="mt-0.5 text-[11px] text-muted">{t('focus.emptyHint')}</p>
           </div>
         ) : (
           <ul className="mt-3 divide-y divide-line border-t border-line">
@@ -278,7 +289,7 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
                   <p className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-muted">
                     {timeOf(session.startedAt)}
                     <span className="mx-1.5 text-line">/</span>
-                    {session.completed ? 'Complete' : 'Saved early'}
+                    {session.completed ? t('focus.complete') : t('focus.savedEarly')}
                   </p>
                 </div>
                 <span className="shrink-0 text-[12px] tabular-nums text-muted">
@@ -296,10 +307,10 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
         open={savePrompt != null}
         onClose={() => void resolveSavePrompt(false)}
         onConfirm={() => void resolveSavePrompt(true)}
-        title={`Save ${savePrompt?.minutes ?? 0} min?`}
-        body={`Aapne ${savePrompt?.minutes ?? 0} min focus kiya. Isse aaj ke total me save karna hai?`}
-        confirmLabel="Save"
-        cancelLabel="Discard"
+        title={t('focus.savePromptTitle', { minutes: savePrompt?.minutes ?? 0 })}
+        body={t('focus.savePromptBody', { minutes: savePrompt?.minutes ?? 0 })}
+        confirmLabel={t('common.save')}
+        cancelLabel={t('focus.discard')}
       />
     </div>
   )

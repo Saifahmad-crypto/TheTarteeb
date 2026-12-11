@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useTranslation } from 'react-i18next'
 import { db } from '../db/db'
 import { todayKey } from '../lib/dates'
 import { BrainDump } from '../components/home/BrainDump'
@@ -7,6 +8,7 @@ import { Card, SectionLabel } from '../components/ui/Card'
 import { LocalNote } from './HomePage'
 
 export function LaterPage() {
+  const { t } = useTranslation()
   const today = todayKey()
 
   const data = useLiveQuery(async () => {
@@ -40,14 +42,14 @@ export function LaterPage() {
 
       <section>
         <div className="mb-2 flex items-center justify-between gap-3">
-          <SectionLabel>Inbox / Tasks</SectionLabel>
+          <SectionLabel>{t('later.section')}</SectionLabel>
           <span className="text-[11px] tabular-nums text-muted">{tasks.length}</span>
         </div>
         <Card>
           {tasks.length === 0 ? (
             <div className="px-4 py-8 text-center">
-              <p className="text-sm text-muted">Inbox khali hai.</p>
-              <p className="mt-0.5 text-[11px] text-muted">Sukoon.</p>
+              <p className="text-sm text-muted">{t('later.empty')}</p>
+              <p className="mt-0.5 text-[11px] text-muted">{t('later.emptyHint')}</p>
             </div>
           ) : (
             <ul className="divide-y divide-line">
@@ -62,7 +64,7 @@ export function LaterPage() {
       {deadlines.length > 0 && (
         <section>
           <div className="mb-2 flex items-center justify-between gap-3">
-            <SectionLabel>Deadlines</SectionLabel>
+            <SectionLabel>{t('later.deadlines')}</SectionLabel>
             <span className="text-[11px] tabular-nums text-muted">{deadlines.length}</span>
           </div>
           <Card>
@@ -78,7 +80,7 @@ export function LaterPage() {
       {lectures.length > 0 && (
         <section>
           <div className="mb-2 flex items-center justify-between gap-3">
-            <SectionLabel>Lectures</SectionLabel>
+            <SectionLabel>{t('later.lectures')}</SectionLabel>
             <span className="text-[11px] tabular-nums text-muted">{lectures.length}</span>
           </div>
           <Card>
@@ -92,9 +94,7 @@ export function LaterPage() {
       )}
 
       {total === 0 && (
-        <p className="px-1 text-[11px] leading-relaxed text-muted">
-          Habit aur project apni jagah par hain. Neeche nav se dekho.
-        </p>
+        <p className="px-1 text-[11px] leading-relaxed text-muted">{t('later.footer')}</p>
       )}
 
       <LocalNote />

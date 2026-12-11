@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useTranslation } from 'react-i18next'
 import { ArrowCounterClockwise, ChartBar, Check, Trash } from '@phosphor-icons/react'
 import { db } from '../db/db'
 import { deleteItem, reopenItem } from '../db/actions'
@@ -11,6 +12,7 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { LocalNote } from './HomePage'
 
 export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
+  const { t } = useTranslation()
   const [toDelete, setToDelete] = useState<Item | null>(null)
   const [deleting, setDeleting] = useState(false)
 
@@ -41,26 +43,24 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
-        <SectionLabel>Timeline</SectionLabel>
+        <SectionLabel>{t('done.section')}</SectionLabel>
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => onNavigate('week')}
             className="inline-flex items-center gap-1 text-[11px] text-ink transition-colors hover:text-accent focus-ring"
           >
-            <ChartBar size={12} /> Hafta
+            <ChartBar size={12} /> {t('done.week')}
           </button>
-          <span className="text-[11px] tabular-nums text-muted">{done.length} done</span>
+          <span className="text-[11px] tabular-nums text-muted">{t('done.count', { count: done.length })}</span>
         </div>
       </div>
 
       {done.length === 0 ? (
         <Card>
           <div className="px-4 py-10 text-center">
-            <p className="font-display text-lg">Abhi kuch done nahi.</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted">
-              Koi task tick karo — yahan apne aap aa jayega.
-            </p>
+            <p className="font-display text-lg">{t('done.empty')}</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-muted">{t('done.emptyHint')}</p>
           </div>
         </Card>
       ) : (
@@ -89,8 +89,8 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
                     <button
                       type="button"
                       onClick={() => void reopenItem(item)}
-                      aria-label="Wapas kholo"
-                      title="Wapas kholo"
+                      aria-label={t('done.reopen')}
+                      title={t('done.reopen')}
                       className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-accent focus-ring"
                     >
                       <ArrowCounterClockwise size={16} />
@@ -98,8 +98,8 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
                     <button
                       type="button"
                       onClick={() => setToDelete(item)}
-                      aria-label="Delete karo"
-                      title="Delete karo"
+                      aria-label={t('done.delete')}
+                      title={t('done.delete')}
                       className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-danger focus-ring"
                     >
                       <Trash size={15} />
@@ -118,9 +118,9 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
         open={toDelete != null}
         onClose={() => setToDelete(null)}
         onConfirm={() => void remove()}
-        title="Hamesha ke liye delete?"
-        body={<>“{toDelete?.title}” done log se bhi chala jayega.</>}
-        confirmLabel="Haan, delete"
+        title={t('done.confirmTitle')}
+        body={<>{t('done.confirmBody', { title: toDelete?.title })}</>}
+        confirmLabel={t('done.confirm')}
         tone="danger"
         busy={deleting}
       />

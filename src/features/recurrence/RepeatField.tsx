@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Repeat } from '@phosphor-icons/react'
 import type { Recurrence } from '../../types'
-import { RECURRENCE } from './strings'
 import { Input } from '../../components/ui/Input'
 import { cn } from '../../lib/cn'
 
@@ -21,16 +21,17 @@ interface RepeatFieldProps {
   disabled?: boolean
 }
 
-const TYPE_OPTIONS: Array<{ type: RepeatConfig['type']; label: string; hint?: string }> = [
-  { type: 'none', label: RECURRENCE.repeatNone },
-  { type: 'daily', label: RECURRENCE.repeatDaily },
-  { type: 'weekly', label: RECURRENCE.repeatWeekly },
-  { type: 'monthly', label: RECURRENCE.repeatMonthly },
-  { type: 'every_n_days', label: RECURRENCE.repeatEveryNDays.replace('{n}', 'N') },
-  { type: 'every_n_weeks', label: RECURRENCE.repeatEveryNWeeks.replace('{n}', 'N') }
+const TYPE_KEYS: Array<{ type: RepeatConfig['type']; labelKey: string }> = [
+  { type: 'none', labelKey: 'recurrence.none' },
+  { type: 'daily', labelKey: 'recurrence.daily' },
+  { type: 'weekly', labelKey: 'recurrence.weekly' },
+  { type: 'monthly', labelKey: 'recurrence.monthly' },
+  { type: 'every_n_days', labelKey: 'recurrence.everyNDays' },
+  { type: 'every_n_weeks', labelKey: 'recurrence.everyNWeeks' }
 ]
 
 export function RepeatField({ value, onChange, disabled = false }: RepeatFieldProps) {
+  const { t } = useTranslation()
   const [type, setType] = useState<RepeatConfig['type']>(value?.type ?? 'none')
   const [interval, setInterval] = useState(value?.interval ?? 1)
   const [weekdays, setWeekdays] = useState<number[]>(value?.weekdays ?? [])
@@ -84,10 +85,10 @@ export function RepeatField({ value, onChange, disabled = false }: RepeatFieldPr
     <div className="space-y-3">
       <div>
         <label className="mb-2 block text-[11px] uppercase tracking-[0.16em] text-muted">
-          {RECURRENCE.repeat}
+          {t('recurrence.repeat')}
         </label>
         <div className="flex flex-wrap gap-2">
-          {TYPE_OPTIONS.map((opt) => (
+          {TYPE_KEYS.map((opt) => (
             <button
               key={opt.type}
               type="button"
@@ -101,7 +102,7 @@ export function RepeatField({ value, onChange, disabled = false }: RepeatFieldPr
               )}
             >
               <Repeat size={14} className={type === opt.type ? 'text-accent' : 'text-muted'} />
-              {opt.label}
+              {t(opt.labelKey)}
             </button>
           ))}
         </div>
@@ -112,7 +113,7 @@ export function RepeatField({ value, onChange, disabled = false }: RepeatFieldPr
           {type === 'weekly' && (
             <>
               <p className="text-[11px] uppercase tracking-[0.2em] text-muted mb-2">
-                {RECURRENCE.repeatWeekdays}
+                {t('recurrence.weekdays')}
               </p>
               <div className="grid grid-cols-7 gap-1">
                 {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((label, i) => (
@@ -131,14 +132,14 @@ export function RepeatField({ value, onChange, disabled = false }: RepeatFieldPr
                   </button>
                 ))}
               </div>
-              {weekdays.length === 0 && <p className="text-[11px] text-muted">Koi din select nahi hua — sab hafton me.</p>}
+              {weekdays.length === 0 && <p className="text-[11px] text-muted">{t('recurrence.weekdaysEmpty')}</p>}
             </>
           )}
           {type === 'monthly' && (
             <div className="space-y-2">
               <label className="block">
                 <span className="mb-1 block text-[11px] uppercase tracking-[0.16em] text-muted">
-                  Mahine ki date (1-31)
+                  {t('recurrence.monthDay')}
                 </span>
                 <Input
                   type="number"
@@ -151,7 +152,7 @@ export function RepeatField({ value, onChange, disabled = false }: RepeatFieldPr
                 />
               </label>
               <p className="text-[11px] text-muted">
-                31 se chhote mahino me last date le li jayegi.
+                {t('recurrence.monthDayHint')}
               </p>
             </div>
           )}
@@ -159,7 +160,7 @@ export function RepeatField({ value, onChange, disabled = false }: RepeatFieldPr
             <div className="space-y-2">
               <label className="block">
                 <span className="mb-1 block text-[11px] uppercase tracking-[0.16em] text-muted">
-                  Har N {type === 'every_n_days' ? 'din' : 'hafta'}
+                  {t('recurrence.everyN', { unit: type === 'every_n_days' ? t('recurrence.days') : t('recurrence.weeks') })}
                 </span>
                 <Input
                   type="number"
@@ -175,11 +176,11 @@ export function RepeatField({ value, onChange, disabled = false }: RepeatFieldPr
           <div className="space-y-2">
             <label className="block">
               <span className="mb-1 block text-[11px] uppercase tracking-[0.16em] text-muted">
-                {RECURRENCE.endDate}
+                {t('recurrence.endDate')}
               </span>
               <Input type="date" value={endDate} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setEndDate(event.target.value)} disabled={disabled} />
             </label>
-            <p className="text-[11px] text-muted">{RECURRENCE.endHint}</p>
+            <p className="text-[11px] text-muted">{t('recurrence.endHint')}</p>
           </div>
         </div>
       )}
@@ -192,7 +193,7 @@ export function RepeatField({ value, onChange, disabled = false }: RepeatFieldPr
         }}
         className="w-full text-[12px] text-muted underline decoration-line underline-offset-4 hover:text-accent focus-ring disabled:opacity-40"
       >
-        {type === 'none' ? RECURRENCE.repeat : 'Repeat set karo'}
+        {type === 'none' ? t('recurrence.none') : t('recurrence.setRepeat')}
       </button>
     </div>
   )

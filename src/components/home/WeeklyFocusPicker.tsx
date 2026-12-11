@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useTranslation } from 'react-i18next'
 import { PushPin } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { setWeeklyFocus } from '../../lib/weeklyFocus'
@@ -12,6 +13,7 @@ interface WeeklyFocusPickerProps {
 }
 
 export function WeeklyFocusPicker({ open, weekStart, onClose }: WeeklyFocusPickerProps) {
+  const { t } = useTranslation()
   const projects = useLiveQuery(async () => {
     const rows = await db.items.toArray()
     return rows
@@ -28,13 +30,13 @@ export function WeeklyFocusPicker({ open, weekStart, onClose }: WeeklyFocusPicke
     <Modal
       open={open}
       onClose={onClose}
-      title="Is hafte ka focus kya hai?"
-      subtitle="Ek project. Baaki paused, delete nahi."
+      title={t('weeklyPicker.title')}
+      subtitle={t('weeklyPicker.subtitle')}
     >
       {projects.length === 0 ? (
         <div className="border border-line px-4 py-6 text-center">
-          <p className="text-sm text-muted">Abhi koi project nahi.</p>
-          <p className="mt-1 text-[11px] text-muted">Projects tab se pehle ek project banao.</p>
+          <p className="text-sm text-muted">{t('weeklyPicker.empty')}</p>
+          <p className="mt-1 text-[11px] text-muted">{t('weeklyPicker.emptyHint')}</p>
         </div>
       ) : (
         <ul className="max-h-[50dvh] divide-y divide-line overflow-y-auto border border-line">
@@ -51,7 +53,7 @@ export function WeeklyFocusPicker({ open, weekStart, onClose }: WeeklyFocusPicke
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-ink">{project.title}</span>
                   <span className="mt-0.5 block truncate text-[11px] text-muted">
-                    {project.nextStep ?? 'Next step pin nahi hai'}
+                    {project.nextStep ?? t('weeklyPicker.pinMissing')}
                   </span>
                 </span>
               </button>
@@ -62,10 +64,10 @@ export function WeeklyFocusPicker({ open, weekStart, onClose }: WeeklyFocusPicke
 
       <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button variant="ghost" onClick={() => void pick(null)}>
-          Is hafte skip
+          {t('weeklyPicker.skip')}
         </Button>
         <Button variant="quiet" onClick={onClose}>
-          Abhi nahi
+          {t('weeklyPicker.notNow')}
         </Button>
       </div>
     </Modal>

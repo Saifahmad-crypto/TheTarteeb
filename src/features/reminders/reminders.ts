@@ -1,5 +1,7 @@
 import type { Item } from '../../types'
 import { addDays, dateKey, keyToDate, todayKey } from '../../lib/dates'
+import i18n from '../../i18n'
+import { formatDate, formatTime } from '../../lib/intl'
 import { slug, type CalendarEvent } from './ics'
 
 export interface ReminderEntry {
@@ -76,11 +78,11 @@ export function dueReminders(items: Item[], fired: Set<string>, now: Date = new 
 export function formatReminderWhen(date: Date): string {
   const day = dateKey(date)
   const today = todayKey()
-  const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(date)
-  if (day === today) return `Aaj ${time}`
-  if (day === addDays(today, 1)) return `Kal ${time}`
-  if (day === addDays(today, -1)) return `Kal ${time}`
-  return `${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(date)} · ${time}`
+  const time = formatTime(date)
+  if (day === today) return i18n.t('dates.reminderToday', { time })
+  if (day === addDays(today, 1)) return i18n.t('dates.reminderTomorrow', { time })
+  if (day === addDays(today, -1)) return i18n.t('dates.reminderYesterday', { time })
+  return `${formatDate(date, { day: 'numeric', month: 'short' })} · ${time}`
 }
 
 export function icsEventForReminder(item: Item, alarmMinutes = 10, now: Date = new Date()): CalendarEvent | null {
@@ -91,8 +93,8 @@ export function icsEventForReminder(item: Item, alarmMinutes = 10, now: Date = n
       uid: `habit-${item.id}@tarteeb.local`,
       start,
       end: new Date(start.getTime() + 10 * 60_000),
-      summary: `Reminder: ${item.title}`,
-      description: 'Roz ka habit reminder — Tarteeb',
+      summary: i18n.t('reminders.icsSummary', { title: item.title }),
+      description: i18n.t('reminders.icsDescription'),
       alarmMinutes,
       rrule: 'FREQ=DAILY'
     }
@@ -114,11 +116,7 @@ export function icsEventForReminder(item: Item, alarmMinutes = 10, now: Date = n
 export function habitReminderLabel(time: string, format: '12h' | '24h'): string {
   const date = habitTimeToday(time, new Date(2026, 0, 1, 12))
   if (!date) return time
-  return new Intl.DateTimeFormat('en-GB', {
-    hour: format === '24h' ? '2-digit' : 'numeric',
-    minute: '2-digit',
-    hour12: format === '12h'
-  }).format(date)
+  return formatTime(date, { hour12: format === '12h' })
 }
 
 /** Small helper used by migrations / imports. */

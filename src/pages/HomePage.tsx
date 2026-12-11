@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useTranslation } from 'react-i18next'
 import { DownloadSimple, LockSimple, X } from '@phosphor-icons/react'
 import { db } from '../db/db'
 import { getMeta, setMeta } from '../db/actions'
@@ -27,6 +28,7 @@ const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000
 const DISMISS_FOR = 3 * 24 * 60 * 60 * 1000
 
 function BackupBanner() {
+  const { t } = useTranslation()
   const [busy, setBusy] = useState(false)
   const lastBackup = useLiveQuery(() => getMeta('lastBackupAt'), [])
   const firstUse = useLiveQuery(() => getMeta('firstUseAt'), [])
@@ -42,9 +44,9 @@ function BackupBanner() {
     <div className="flex items-center gap-3 rounded-[2px] border border-accent/35 bg-accent/[0.06] px-3.5 py-3">
       <DownloadSimple size={18} className="shrink-0 text-accent" />
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] text-ink">Backup ka waqt aa gaya</p>
+        <p className="text-[13px] text-ink">{t('home.backupBanner.title')}</p>
         <p className="mt-0.5 text-[11px] text-muted">
-          {relativeBackupLabel(lastBackup ?? null)}. Ek JSON file bana lo.
+          {t('home.backupBanner.body', { label: relativeBackupLabel(lastBackup ?? null) })}
         </p>
       </div>
       <button
@@ -60,11 +62,11 @@ function BackupBanner() {
         }}
         className="h-11 shrink-0 rounded-[2px] border border-accent/50 px-3 text-[11px] uppercase tracking-[0.12em] text-accent transition-colors hover:bg-accent/10 focus-ring disabled:opacity-50"
       >
-        {busy ? '…' : 'Export'}
+        {busy ? '…' : t('home.backupBanner.export')}
       </button>
       <button
         type="button"
-        aria-label="Backup reminder 3 din ke liye hatao"
+        aria-label={t('home.backupBanner.dismiss')}
         onClick={() => void setMeta('backupBannerDismissedAt', new Date().toISOString())}
         className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
       >
@@ -75,12 +77,11 @@ function BackupBanner() {
 }
 
 export function LocalNote() {
+  const { t } = useTranslation()
   return (
     <div className="flex items-start gap-2.5 border-t border-line pt-4">
       <LockSimple size={14} className="mt-0.5 shrink-0 text-success" />
-      <p className="text-[11px] leading-relaxed text-muted">
-        Data sirf is device me hai. Device badle to Export/Import karna.
-      </p>
+      <p className="text-[11px] leading-relaxed text-muted">{t('home.localNote')}</p>
     </div>
   )
 }
@@ -88,6 +89,7 @@ export function LocalNote() {
 type Navigate = (page: Page, options?: { category?: string }) => void
 
 export function HomePage({ onNavigate }: { onNavigate: Navigate }) {
+  const { t } = useTranslation()
   const { settings, updateSettings } = useSettings()
   const weekStart = startOfWeek(todayKey(), settings.weekStartsOn)
   const focusRaw = useLiveQuery(() => getMeta('weeklyFocus'), [])
@@ -122,19 +124,19 @@ export function HomePage({ onNavigate }: { onNavigate: Navigate }) {
             <div className="space-y-4">
               <TodaysThree onNavigate={onNavigate} />
               <AajKiClassesCard onNavigate={onNavigate} />
-              <DeferredSection minHeight={300} label="Deadlines aur habits load ho rahe hain">
+              <DeferredSection minHeight={300} label={t('home.deferred.deadlinesHabits')}>
                 <div className="grid gap-4 sm:grid-cols-2 min-[900px]:grid-cols-1">
                   <DeadlinesCard onNavigate={onNavigate} />
                   <HabitsCard />
                 </div>
               </DeferredSection>
-              <DeferredSection minHeight={150} label="Namaz load ho raha hai">
+              <DeferredSection minHeight={150} label={t('home.deferred.namaz')}>
                 <NamazAajCard onNavigate={onNavigate} />
               </DeferredSection>
             </div>
           </div>
 
-          <DeferredSection minHeight={220} label="Hafte ka focus load ho raha hai">
+          <DeferredSection minHeight={220} label={t('home.deferred.weekFocus')}>
             <div className="grid gap-4 sm:grid-cols-2">
               <WeeklyFocusCard onNavigate={onNavigate} onPick={() => setPickerOpen(true)} />
               <FocusShortcut onNavigate={onNavigate} />
@@ -155,13 +157,13 @@ export function HomePage({ onNavigate }: { onNavigate: Navigate }) {
           <RemindersBanner />
           <BackupBanner />
           <FocusShortcut onNavigate={onNavigate} />
-          <DeferredSection minHeight={150} label="Namaz load ho raha hai">
+          <DeferredSection minHeight={150} label={t('home.deferred.namaz')}>
             <NamazAajCard onNavigate={onNavigate} />
           </DeferredSection>
           <BrainDump />
           <TodaysThree onNavigate={onNavigate} />
           <AajKiClassesCard onNavigate={onNavigate} />
-          <DeferredSection minHeight={320} label="Deadlines aur habits load ho rahe hain">
+          <DeferredSection minHeight={320} label={t('home.deferred.deadlinesHabits')}>
             <div className="grid gap-4 sm:grid-cols-2">
               <DeadlinesCard onNavigate={onNavigate} />
               <HabitsCard />

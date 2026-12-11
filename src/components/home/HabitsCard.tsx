@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useTranslation } from 'react-i18next'
 import { DotsThreeVertical, Flame, Plus } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { addItem, toggleHabit } from '../../db/actions'
@@ -12,6 +13,7 @@ import { TickButton } from '../ui/TickButton'
 import { TypeMenu } from '../items/TypeMenu'
 
 export function HabitsCard() {
+  const { t } = useTranslation()
   const today = todayKey()
   const week = useMemo(() => lastNDays(7, today), [today])
   const [adding, setAdding] = useState(false)
@@ -52,13 +54,13 @@ export function HabitsCard() {
       <Card className="flex h-full flex-col rounded-none">
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div>
-            <SectionLabel>Habits aaj</SectionLabel>
-            <h2 className="mt-2 font-display text-[19px] leading-tight">Chhoti cheezein, roz</h2>
+            <SectionLabel>{t('home.habits.section')}</SectionLabel>
+            <h2 className="mt-2 font-display text-[19px] leading-tight">{t('home.habits.heading')}</h2>
           </div>
           <button
             type="button"
             onClick={() => setAdding((value) => !value)}
-            aria-label="Habit add karo"
+            aria-label={t('home.habits.addAria')}
             className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/50 hover:text-accent focus-ring"
           >
             <Plus size={15} weight="bold" />
@@ -68,8 +70,8 @@ export function HabitsCard() {
         {habits.length === 0 && !adding ? (
           <div className="px-4 py-8 text-center">
             <Flame size={22} className="mx-auto text-line" />
-            <p className="mt-2 text-sm text-muted">Abhi koi habit nahi.</p>
-            <p className="mt-0.5 text-[11px] text-muted">Ek chhoti cheez se shuru karo.</p>
+            <p className="mt-2 text-sm text-muted">{t('home.habits.empty')}</p>
+            <p className="mt-0.5 text-[11px] text-muted">{t('home.habits.emptyHint')}</p>
           </div>
         ) : (
           <ul className="mt-3 divide-y divide-line border-t border-line">
@@ -81,7 +83,7 @@ export function HabitsCard() {
                 <li key={habit.id} className="flex items-center gap-3 px-4 py-3">
                   <TickButton
                     done={tickedToday}
-                    label="Aaj tick karo"
+                    label={t('home.habits.tickAria')}
                     tone="success"
                     onToggle={() => void toggleHabit(habit.id, today)}
                   />
@@ -94,7 +96,7 @@ export function HabitsCard() {
                           return (
                             <span
                               key={day}
-                              title={`${formatShort(day)}${on ? ' · tick' : ''}`}
+                              title={`${formatShort(day)}${on ? t('home.habits.tickTitle') : ''}`}
                               className={cn(
                                 'h-[7px] w-[7px] rounded-[1px] transition-colors',
                                 on ? 'bg-success' : 'bg-line/70',
@@ -104,7 +106,7 @@ export function HabitsCard() {
                           )
                         })}
                       </div>
-                      <span className="text-[10px] text-muted">7 din</span>
+                      <span className="text-[10px] text-muted">{t('home.habits.week')}</span>
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
@@ -113,7 +115,7 @@ export function HabitsCard() {
                         'inline-flex items-center gap-1 text-[12px] tabular-nums',
                         streak > 0 ? 'text-accent' : 'text-muted'
                       )}
-                      title="Streak"
+                      title={t('home.habits.streak')}
                     >
                       <Flame size={13} weight={streak > 0 ? 'fill' : 'regular'} />
                       {streak}
@@ -121,7 +123,7 @@ export function HabitsCard() {
                     <button
                       type="button"
                       onClick={() => setMenuHabit(habit)}
-                      aria-label="Habit options"
+                      aria-label={t('home.habits.optionsAria')}
                       className="grid h-7 w-7 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-ring"
                     >
                       <DotsThreeVertical size={16} weight="bold" />
@@ -138,7 +140,7 @@ export function HabitsCard() {
             <Input
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              placeholder="Nayi habit…"
+              placeholder={t('home.habits.placeholder')}
               autoFocus
               maxLength={120}
               className="h-10"
@@ -148,7 +150,7 @@ export function HabitsCard() {
               disabled={!title.trim()}
               className="h-10 shrink-0 rounded-[2px] border border-accent bg-accent px-3 text-[13px] font-medium text-white focus-ring disabled:opacity-40"
             >
-              Add
+              {t('home.habits.add')}
             </button>
           </form>
         )}

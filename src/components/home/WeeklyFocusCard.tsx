@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useTranslation } from 'react-i18next'
 import { ArrowRight, FolderSimple, Play, PushPin } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { getMeta } from '../../db/actions'
@@ -17,6 +18,7 @@ interface WeeklyFocusCardProps {
 }
 
 export function WeeklyFocusCard({ onNavigate, onPick }: WeeklyFocusCardProps) {
+  const { t } = useTranslation()
   const { settings } = useSettings()
   const { state, start } = useTimer()
   const weekStart = startOfWeek(todayKey(), settings.weekStartsOn)
@@ -55,14 +57,14 @@ export function WeeklyFocusCard({ onNavigate, onPick }: WeeklyFocusCardProps) {
       <span className="absolute inset-y-0 left-0 w-[3px] bg-accent" aria-hidden="true" />
       <div className="px-4 pb-3 pt-4">
         <div className="flex items-center justify-between gap-3">
-          <SectionLabel>Is hafte ka focus</SectionLabel>
+          <SectionLabel>{t('weeklyFocus.section')}</SectionLabel>
           {project && (
             <button
               type="button"
               onClick={onPick}
               className="shrink-0 text-[11px] text-muted transition-colors hover:text-accent focus-ring"
             >
-              Badlo
+              {t('weeklyFocus.change')}
             </button>
           )}
         </div>
@@ -76,54 +78,48 @@ export function WeeklyFocusCard({ onNavigate, onPick }: WeeklyFocusCardProps) {
                 {project.nextStep}
               </p>
             ) : (
-              <p className="mt-2 text-[12px] text-muted">
-                Next step pin karo taake pata ho agla chhota kadam kya hai.
-              </p>
+              <p className="mt-2 text-[12px] text-muted">{t('weeklyFocus.pinNextStep')}</p>
             )}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Button size="sm" onClick={startFocus}>
-                <Play size={13} weight="fill" /> Focus shuru
+                <Play size={13} weight="fill" /> {t('weeklyFocus.startFocus')}
               </Button>
               <button
                 type="button"
                 onClick={() => onNavigate('projects')}
                 className="inline-flex items-center gap-1 text-[11px] text-muted transition-colors hover:text-ink focus-ring"
               >
-                <FolderSimple size={12} /> Project kholo
+                <FolderSimple size={12} /> {t('weeklyFocus.openProject')}
               </button>
             </div>
           </>
         ) : projects.length === 0 ? (
           <>
-            <h2 className="mt-2 font-display text-[22px] leading-tight">Pehle ek project banao.</h2>
-            <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-              Hafta ek project ka, baaki paused. Isse focus saaf rehta hai.
-            </p>
+            <h2 className="mt-2 font-display text-[22px] leading-tight">{t('weeklyFocus.createFirstHeading')}</h2>
+            <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{t('weeklyFocus.createFirstBody')}</p>
             <Button size="sm" className="mt-3" onClick={() => onNavigate('projects')}>
-              <FolderSimple size={13} /> Project banao
+              <FolderSimple size={13} /> {t('weeklyFocus.createProject')}
             </Button>
           </>
         ) : (
           <>
-            <h2 className="mt-2 font-display text-[22px] leading-tight">Ek project chunno.</h2>
-            <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-              Is hafte ek hi project aage badhega. Baaki apne aap paused ho jayenge.
-            </p>
+            <h2 className="mt-2 font-display text-[22px] leading-tight">{t('weeklyFocus.chooseHeading')}</h2>
+            <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{t('weeklyFocus.chooseBody')}</p>
             <Button size="sm" className="mt-3" onClick={onPick}>
-              <PushPin size={13} /> Focus chunno
+              <PushPin size={13} /> {t('weeklyFocus.chooseFocus')}
             </Button>
           </>
         )}
       </div>
 
       <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5">
-        <p className="text-[10px] uppercase tracking-[0.16em] text-muted">Hafta</p>
+        <p className="text-[10px] uppercase tracking-[0.16em] text-muted">{t('weeklyFocus.weekLabel')}</p>
         <button
           type="button"
           onClick={() => onNavigate('week')}
           className="inline-flex items-center gap-1 text-[11px] text-ink transition-colors hover:text-accent focus-ring"
         >
-          Hafta ka summary <ArrowRight size={12} />
+          {t('weeklyFocus.summaryLink')} <ArrowRight size={12} />
         </button>
       </div>
     </Card>

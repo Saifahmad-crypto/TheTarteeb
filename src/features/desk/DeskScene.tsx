@@ -7,6 +7,7 @@ import {
   type PointerEvent
 } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useTranslation } from 'react-i18next'
 import {
   BookOpen,
   CalendarBlank,
@@ -34,6 +35,19 @@ interface DeskSceneProps {
   onNavigate: (page: Page, options?: { category?: string }) => void
   labelsVisible: boolean
   onToggleLabels: () => void
+}
+
+const HOTSPOT_KEYS: Record<string, { ariaKey: string; labelKey: string }> = {
+  '/': { ariaKey: 'desk.hotspots.todayThree', labelKey: 'desk.icons.todayThree' },
+  '/deadlines': { ariaKey: 'desk.hotspots.deadlines', labelKey: 'desk.icons.deadlines' },
+  '/hafta': { ariaKey: 'desk.hotspots.week', labelKey: 'desk.icons.week' },
+  '/seekhna': { ariaKey: 'desk.hotspots.learn', labelKey: 'desk.icons.learn' },
+  '/focus?c=guitar': { ariaKey: 'desk.hotspots.guitar', labelKey: 'desk.icons.guitar' },
+  '/accounts': { ariaKey: 'desk.hotspots.accounts', labelKey: 'desk.icons.accounts' },
+  '/focus': { ariaKey: 'desk.hotspots.focus', labelKey: 'desk.icons.focus' },
+  '/later': { ariaKey: 'desk.hotspots.study', labelKey: 'desk.icons.study' },
+  '/projects': { ariaKey: 'desk.hotspots.projects', labelKey: 'desk.icons.projects' },
+  '/namaz': { ariaKey: 'desk.hotspots.prayer', labelKey: 'desk.icons.namaz' }
 }
 
 const ICONS: Record<string, typeof ListChecks> = {
@@ -69,6 +83,7 @@ function useWindowClock(): Date {
 }
 
 function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(true)
 
   function go(entry: DeskIcon) {
@@ -84,7 +99,7 @@ function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) 
         className="flex w-full items-center justify-between rounded-[2px] border border-line px-3 py-2 text-[11px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-ink focus-ring"
       >
         <span className="flex items-center gap-1.5">
-          <ListChecks size={13} /> Destinations
+          <ListChecks size={13} /> {t('desk.destinations')}
         </span>
         <CaretDown size={12} className={cn('transition-transform', open && 'rotate-180')} />
       </button>
@@ -98,11 +113,11 @@ function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) 
                 key={entry.route}
                 type="button"
                 onClick={() => go(entry)}
-                aria-label={`${entry.label} kholo`}
+                aria-label={t('desk.openAria', { label: t(entry.labelKey) })}
                 className="flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-[2px] border border-line px-1 py-2 text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring"
               >
                 <Icon size={17} />
-                <span className="text-center text-[9px] leading-tight">{entry.label}</span>
+                <span className="text-center text-[9px] leading-tight">{t(entry.labelKey)}</span>
               </button>
             )
           })}
@@ -112,7 +127,18 @@ function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) 
   )
 }
 
+function localizeDesk(svg: Element, t: (key: string) => string) {
+  for (const hotspot of svg.querySelectorAll('g.hs[data-route]')) {
+    const keys = HOTSPOT_KEYS[hotspot.getAttribute('data-route') ?? '']
+    if (!keys) continue
+    hotspot.setAttribute('aria-label', t(keys.ariaKey))
+    const label = hotspot.querySelector('.tip text')
+    if (label) label.textContent = t(keys.labelKey)
+  }
+}
+
 function DeskArt() {
+  const { t, i18n } = useTranslation()
   const hostRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -138,6 +164,7 @@ function DeskArt() {
       const svg = host.querySelector('svg')
       if (!svg || index >= chunks.length) return
       svg.insertAdjacentHTML('beforeend', chunks[index])
+      localizeDesk(svg, t)
       index += 1
       if (index < chunks.length) timers.push(window.setTimeout(pump, 0))
     }
@@ -147,12 +174,13 @@ function DeskArt() {
       cancelled = true
       timers.forEach((timer) => window.clearTimeout(timer))
     }
-  }, [])
+  }, [t, i18n.language])
 
   return <div ref={hostRef} className="h-full w-full [&>svg]:block [&>svg]:h-full [&>svg]:w-full" />
 }
 
 export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSceneProps) {
+  const { t } = useTranslation()
   const sceneRef = useRef<HTMLDivElement>(null)
   const pressRef = useRef<{ timer: number; route: string } | null>(null)
   const suppressClickRef = useRef(false)
@@ -271,7 +299,7 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
       <div
         ref={sceneRef}
         role="group"
-        aria-label="Tarteeb desk"
+        aria-label={t('desk.sceneAria')}
         className={cn('desk-scene relative mx-auto w-full overflow-hidden rounded-[6px] border border-[#EAEAEA] bg-white', labelsVisible && 'desk-labels-on')}
         style={{ maxWidth: 'min(520px, calc((100dvh - 330px) * 0.75))', aspectRatio: '3 / 4' }}
         onPointerDown={onPointerDown}
@@ -328,9 +356,9 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
               : 'border-line text-muted hover:border-accent/40 hover:text-ink'
           )}
         >
-          <Tag size={12} /> Labels {labelsVisible ? 'chhupao' : 'dikhao'}
+          <Tag size={12} /> {t(labelsVisible ? 'desk.labelsHide' : 'desk.labelsShow')}
         </button>
-        <span className="text-[10px] text-muted">Tap object to open · hold for name</span>
+        <span className="text-[10px] text-muted">{t('desk.hint')}</span>
       </div>
 
       <IconGrid onNavigate={onNavigate} />

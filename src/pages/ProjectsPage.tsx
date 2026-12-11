@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useTranslation } from 'react-i18next'
 import { CaretDown, FolderSimple, Pause, PencilSimple, Play, Plus, PushPin, Trash } from '@phosphor-icons/react'
 import { db } from '../db/db'
 import { addItem, completeItem, deleteProject, getMeta, setNextStep, updateItem } from '../db/actions'
@@ -31,6 +32,7 @@ function ProjectCard({
   highlighted?: boolean
   badge?: string
 }) {
+  const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
   const [step, setStep] = useState(project.nextStep ?? '')
   const [saving, setSaving] = useState(false)
@@ -72,7 +74,7 @@ function ProjectCard({
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <SectionLabel>Project</SectionLabel>
+              <SectionLabel>{t('items.kinds.project')}</SectionLabel>
               {badge && (
                 <span className="rounded-[1px] bg-accent-soft px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-accent">
                   {badge}
@@ -81,16 +83,16 @@ function ProjectCard({
             </div>
             <h2 className="mt-1.5 font-display text-[19px] leading-tight">{project.title}</h2>
             <p className="mt-1 text-[11px] text-muted">
-              {tasks.length === 0 ? 'Koi open task nahi' : `${tasks.length} open task`}
+              {tasks.length === 0 ? t('projects.noOpenTasks') : t('projects.openTasks', { count: tasks.length })}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            <TickButton done={false} label="Project complete karo" onToggle={() => void completeItem(project)} />
+            <TickButton done={false} label={t('projects.completeAria')} onToggle={() => void completeItem(project)} />
             <button
               type="button"
               onClick={() => setConfirmDelete(true)}
-              aria-label="Project delete karo"
-              title="Project delete karo"
+              aria-label={t('projects.deleteAria')}
+              title={t('projects.deleteAria')}
               className="grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-danger focus-ring"
             >
               <Trash size={16} />
@@ -101,7 +103,7 @@ function ProjectCard({
         <div className="mt-3 border-t border-line px-4 py-3">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-accent/80">
-              <PushPin size={12} weight="fill" /> Next step
+              <PushPin size={12} weight="fill" /> {t('projects.nextStep')}
             </span>
             {!editing && (
               <button
@@ -113,7 +115,7 @@ function ProjectCard({
                 className="inline-flex items-center gap-1 text-[11px] text-muted transition-colors hover:text-ink focus-ring"
               >
                 <PencilSimple size={12} />
-                {project.nextStep ? 'Badlo' : 'Pin karo'}
+                {project.nextStep ? t('projects.edit') : t('projects.pin')}
               </button>
             )}
           </div>
@@ -127,19 +129,19 @@ function ProjectCard({
                   if (event.key === 'Enter') void saveStep()
                   if (event.key === 'Escape') setEditing(false)
                 }}
-                placeholder="Agla chhota kadam…"
+                placeholder={t('projects.nextStepPlaceholder')}
                 autoFocus
                 maxLength={200}
                 className="h-10"
               />
               <Button size="sm" onClick={() => void saveStep()} disabled={saving}>
-                Save
+                {t('projects.save')}
               </Button>
             </div>
           ) : project.nextStep ? (
             <p className="mt-2 border-l-2 border-accent pl-3 text-[14px] leading-snug text-ink">{project.nextStep}</p>
           ) : (
-            <p className="mt-2 text-[12px] text-muted">Abhi koi next step nahi. Ek chhota kadam pin karo.</p>
+            <p className="mt-2 text-[12px] text-muted">{t('projects.noNextStep')}</p>
           )}
         </div>
 
@@ -148,7 +150,7 @@ function ProjectCard({
             <ItemRow key={task.id} item={task} projects={projects} context="project" />
           ))}
           {tasks.length === 0 && !adding && (
-            <li className="px-4 py-3 text-[12px] text-muted">Task add karke is project ko aage badhao.</li>
+            <li className="px-4 py-3 text-[12px] text-muted">{t('projects.startTask')}</li>
           )}
         </ul>
 
@@ -157,7 +159,7 @@ function ProjectCard({
             <Input
               value={newTask}
               onChange={(event) => setNewTask(event.target.value)}
-              placeholder="Task ka naam…"
+              placeholder={t('projects.taskPlaceholder')}
               autoFocus
               maxLength={200}
               className="h-10"
@@ -167,7 +169,7 @@ function ProjectCard({
               disabled={!newTask.trim()}
               className="h-10 shrink-0 rounded-[2px] border border-accent bg-accent px-3 text-[13px] font-medium text-white focus-ring disabled:opacity-40"
             >
-              Add
+              {t('projects.add')}
             </button>
           </form>
         ) : (
@@ -176,7 +178,7 @@ function ProjectCard({
             onClick={() => setAdding(true)}
             className="flex w-full items-center gap-2 border-t border-line px-4 py-3 text-[12px] text-muted transition-colors hover:text-accent focus-ring"
           >
-            <Plus size={14} /> Task add karo
+            <Plus size={14} /> {t('projects.addTask')}
           </button>
         )}
       </Card>
@@ -185,14 +187,9 @@ function ProjectCard({
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
         onConfirm={() => void removeProject()}
-        title="Project delete karein?"
-        body={
-          <>
-            “{project.title}” chala jayega. Iske open tasks delete nahi honge — sirf project se nikal kar Inbox me
-            aa jayenge.
-          </>
-        }
-        confirmLabel="Haan, delete"
+        title={t('projects.confirmDeleteTitle')}
+        body={<>{t('projects.confirmDeleteBody', { title: project.title })}</>}
+        confirmLabel={t('projects.confirmDelete')}
         tone="danger"
         busy={deleting}
       />
@@ -201,6 +198,7 @@ function ProjectCard({
 }
 
 export function ProjectsPage() {
+  const { t } = useTranslation()
   const [addOpen, setAddOpen] = useState(false)
   const [title, setTitle] = useState('')
   const [step, setStep] = useState('')
@@ -243,9 +241,9 @@ export function ProjectsPage() {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
-        <SectionLabel>Projects</SectionLabel>
+        <SectionLabel>{t('projects.section')}</SectionLabel>
         <Button size="sm" onClick={() => setAddOpen(true)}>
-          <Plus size={14} weight="bold" /> Naya project
+          <Plus size={14} weight="bold" /> {t('projects.new')}
         </Button>
       </div>
 
@@ -253,12 +251,10 @@ export function ProjectsPage() {
         <Card>
           <div className="px-4 py-10 text-center">
             <FolderSimple size={24} className="mx-auto text-line" />
-            <p className="mt-2 text-sm text-muted">Abhi koi project nahi.</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted">
-              Har project ka ek hi pinned next step. Bas wahi karo.
-            </p>
+            <p className="mt-2 text-sm text-muted">{t('projects.empty')}</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-muted">{t('projects.emptyHint')}</p>
             <Button size="sm" className="mt-4" onClick={() => setAddOpen(true)}>
-              <Plus size={14} /> Pehla project banao
+              <Plus size={14} /> {t('projects.first')}
             </Button>
           </div>
         </Card>
@@ -270,20 +266,20 @@ export function ProjectsPage() {
               project={project}
               projects={projects}
               highlighted={project.id === focusId}
-              badge={project.id === focusId ? 'Is hafte ka focus' : undefined}
+              badge={project.id === focusId ? t('projects.badge') : undefined}
               tasks={tasks.filter((task) => task.projectId === project.id)}
             />
           ))}
 
           {activeProjects.length === 0 && (
-            <p className="px-1 text-[11px] text-muted">Saare projects paused hain. Neeche se unpause karo.</p>
+            <p className="px-1 text-[11px] text-muted">{t('projects.pausedEmpty')}</p>
           )}
 
           {pausedProjects.length > 0 && (
             <details className="group rounded-[3px] border border-line bg-surface">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 focus-ring">
                 <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
-                  <Pause size={12} /> Paused ({pausedProjects.length})
+                  <Pause size={12} /> {t('projects.paused', { count: pausedProjects.length })}
                 </span>
                 <CaretDown size={14} className="text-muted transition-transform group-open:rotate-180" />
               </summary>
@@ -293,7 +289,7 @@ export function ProjectsPage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[13px] text-ink">{project.title}</p>
                       <p className="mt-0.5 truncate text-[11px] text-muted">
-                        {project.nextStep ?? 'Next step pin nahi hai'}
+                        {project.nextStep ?? t('projects.nextStepMissing')}
                       </p>
                     </div>
                     <button
@@ -301,7 +297,7 @@ export function ProjectsPage() {
                       onClick={() => void updateItem(project.id, { paused: false })}
                       className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[2px] border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring"
                     >
-                      <Play size={11} /> Unpause
+                      <Play size={11} /> {t('projects.unpause')}
                     </button>
                   </li>
                 ))}
@@ -316,31 +312,31 @@ export function ProjectsPage() {
       <Modal
         open={addOpen}
         onClose={() => setAddOpen(false)}
-        title="Naya project"
-        subtitle="Ek project, ek pinned next step."
+        title={t('projects.addTitle')}
+        subtitle={t('projects.addSubtitle')}
       >
         <form onSubmit={submit} className="space-y-4">
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">Project ka naam</span>
+            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('projects.name')}</span>
             <Input
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              placeholder="Jaise: Final year project"
+              placeholder={t('projects.namePlaceholder')}
               autoFocus
               maxLength={200}
             />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">Next step (optional)</span>
+            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('projects.nextStepOptional')}</span>
             <Input
               value={step}
               onChange={(event) => setStep(event.target.value)}
-              placeholder="Sabse chhota agla kadam…"
+              placeholder={t('projects.nextStepPlaceholder2')}
               maxLength={200}
             />
           </label>
           <Button type="submit" className="w-full" disabled={!title.trim() || saving}>
-            {saving ? 'Ban raha hai…' : 'Project banao'}
+            {saving ? t('projects.creating') : t('projects.create')}
           </Button>
         </form>
       </Modal>

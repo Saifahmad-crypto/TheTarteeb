@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslation } from 'react-i18next'
 import { X } from '@phosphor-icons/react'
 import { cn } from '../../lib/cn'
 
@@ -13,6 +14,7 @@ interface ModalProps {
 }
 
 export function Modal({ open, onClose, title, subtitle, children, className }: ModalProps) {
+  const { t } = useTranslation()
   useEffect(() => {
     if (!open) return
     const onKey = (event: KeyboardEvent) => {
@@ -31,7 +33,7 @@ export function Modal({ open, onClose, title, subtitle, children, className }: M
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" aria-label="Band karo" className="absolute inset-0 bg-scrim/40" onClick={onClose} />
+      <button type="button" aria-label={t('common.close')} className="absolute inset-0 bg-scrim/40" onClick={onClose} />
       <div
         className={cn(
           'relative z-10 max-h-[88dvh] w-full overflow-y-auto rounded-t-[8px] border border-line bg-surface shadow-paper sm:max-w-md sm:rounded-[4px]',
@@ -46,7 +48,7 @@ export function Modal({ open, onClose, title, subtitle, children, className }: M
           <button
             type="button"
             onClick={onClose}
-            aria-label="Band karo"
+            aria-label={t('common.close')}
             className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-ring"
           >
             <X size={18} />

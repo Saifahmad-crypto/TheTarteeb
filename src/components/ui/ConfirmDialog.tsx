@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from './Button'
 import { Modal } from './Modal'
 
@@ -18,23 +19,24 @@ export function ConfirmDialog({
   open,
   title,
   body,
-  confirmLabel = 'Haan',
-  cancelLabel = 'Nahi, wapas',
+  confirmLabel,
+  cancelLabel,
   tone = 'primary',
   busy = false,
   onConfirm,
   onClose
 }: ConfirmDialogProps) {
+  const { t } = useTranslation()
   return (
     <Modal open={open} onClose={onClose} title={title}>
       <div className="space-y-5">
         <div className="text-sm leading-relaxed text-muted">{body}</div>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={onClose} disabled={busy}>
-            {cancelLabel}
+            {cancelLabel ?? t('common.no')}
           </Button>
           <Button variant={tone === 'danger' ? 'danger' : 'primary'} onClick={onConfirm} disabled={busy}>
-            {busy ? 'Ruko zara…' : confirmLabel}
+            {busy ? t('common.busy') : (confirmLabel ?? t('common.yes'))}
           </Button>
         </div>
       </div>

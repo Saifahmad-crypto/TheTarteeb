@@ -1,11 +1,13 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useTranslation } from 'react-i18next'
 import { ArrowElbowDownLeft, PencilSimple } from '@phosphor-icons/react'
 import { addItem } from '../../db/actions'
 import { db } from '../../db/db'
 import { todayKey } from '../../lib/dates'
 
 export function BrainDump({ autoFocus = false }: { autoFocus?: boolean }) {
+  const { t } = useTranslation()
   const [value, setValue] = useState('')
   const [adding, setAdding] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -37,22 +39,22 @@ export function BrainDump({ autoFocus = false }: { autoFocus?: boolean }) {
           onChange={(event) => setValue(event.target.value)}
           autoFocus={autoFocus}
           enterKeyHint="done"
-          placeholder="Dimaag me kya hai? Likh do…"
-          aria-label="Brain dump"
+          placeholder={t('home.brainDump.placeholder')}
+          aria-label={t('home.brainDump.aria')}
           className="h-14 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-muted"
         />
         <button
           type="submit"
           disabled={!value.trim() || adding}
-          aria-label="Add karo"
+          aria-label={t('home.brainDump.add')}
           className="grid h-9 w-9 shrink-0 place-items-center rounded-[2px] bg-accent text-white transition-opacity hover:bg-accent-hover focus-ring disabled:opacity-30"
         >
           <ArrowElbowDownLeft size={18} weight="bold" />
         </button>
       </div>
       <p className="px-1 text-[11px] leading-relaxed text-muted">
-        Enter dabao. Baad me ek tap se type ya project do — abhi sochna mat.
-        {inboxCount > 0 && <span className="ml-1 text-muted">· inbox me {inboxCount}</span>}
+        {t('home.brainDump.hint')}
+        {inboxCount > 0 && <span className="ml-1 text-muted">{t('home.brainDump.inbox', { count: inboxCount })}</span>}
       </p>
     </form>
   )

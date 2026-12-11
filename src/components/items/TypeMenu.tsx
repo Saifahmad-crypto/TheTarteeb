@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   Bell,
   Books,
@@ -24,8 +25,6 @@ import {
   updateRecurrence
 } from '../../db/actions'
 import { RepeatField, type RepeatConfig } from '../../features/recurrence/RepeatField'
-import { RECURRENCE } from '../../features/recurrence/strings'
-import { KIND_META } from '../ui/KindChip'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
 import { Input, inputClass } from '../ui/Input'
@@ -82,6 +81,7 @@ interface TypeMenuProps {
 type Step = 'types' | 'deadline' | 'reminder' | 'repeat' | 'repeat-scope' | 'delete'
 
 export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
+  const { t } = useTranslation()
   const [step, setStep] = useState<Step>('types')
   const [due, setDue] = useState(addDays(todayKey(), 3))
   const [busy, setBusy] = useState(false)
@@ -319,16 +319,16 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
       onClose={onClose}
       title={
         step === 'delete'
-          ? 'Pakka delete?'
+          ? t('items.deleteTitle')
           : step === 'reminder'
             ? item.kind === 'habit'
-              ? 'Roz ka reminder'
-              : 'Remind me'
+              ? t('items.habitReminderTitle')
+              : t('items.reminderTitle')
             : step === 'repeat'
-              ? RECURRENCE.repeat
+              ? t('recurrence.repeat')
               : step === 'repeat-scope'
-                ? RECURRENCE.editScope
-                : 'Isko kya banana hai?'
+                ? t('recurrence.editScope')
+                : t('items.typeMenuTitle')
       }
       subtitle={step === 'delete' ? undefined : item.title}
     >
@@ -349,13 +349,13 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                 )}
               >
                 <Icon size={18} className={item.kind === kind ? 'text-accent' : 'text-muted'} />
-                {KIND_META[kind].label}
+                {t(`items.kinds.${kind}`)}
               </button>
             ))}
           </div>
 
           <div>
-            <p className="mb-2 text-[10px] uppercase tracking-[0.2em] text-muted">Reminder</p>
+            <p className="mb-2 text-[10px] uppercase tracking-[0.2em] text-muted">{t('items.reminder')}</p>
             <button
               type="button"
               disabled={busy}
@@ -366,18 +366,20 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
               <span className="min-w-0 flex-1">
                 {item.kind === 'habit'
                   ? item.reminderTime
-                    ? `Roz ${item.reminderTime}`
-                    : 'Roz ka reminder set karo'
+                    ? t('items.dailyReminder', { time: item.reminderTime })
+                    : t('items.dailyReminderSet')
                   : item.reminderAt
-                    ? `Reminder: ${new Date(item.reminderAt).toLocaleString('en-GB', {
-                        day: 'numeric',
-                        month: 'short',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                      })}`
-                    : 'Remind me'}
+                    ? t('items.reminderAt', {
+                        when: new Intl.DateTimeFormat('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        }).format(new Date(item.reminderAt))
+                      })
+                    : t('items.remindMe')}
               </span>
-              {hasReminder && <span className="text-[10px] uppercase tracking-wider text-accent">on</span>}
+              {hasReminder && <span className="text-[10px] uppercase tracking-wider text-accent">{t('items.on')}</span>}
             </button>
             {hasReminder && (
               <button
@@ -385,7 +387,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                 onClick={addToCalendar}
                 className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-muted transition-colors hover:text-accent focus-ring"
               >
-                <DownloadSimple size={12} /> Add to calendar (.ics)
+                <DownloadSimple size={12} /> {t('items.addToCalendar')}
               </button>
             )}
           </div>
@@ -394,7 +396,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
             <div>
               {projectList.length > 0 && (
                 <>
-                  <p className="mb-2 text-[10px] uppercase tracking-[0.2em] text-muted">Project me daalo</p>
+                  <p className="mb-2 text-[10px] uppercase tracking-[0.2em] text-muted">{t('items.projectSection')}</p>
                   <div className="divide-y divide-line border border-line">
                     {projectList.map((project) => (
                       <button
@@ -411,7 +413,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                           <FolderSimple size={16} className="shrink-0 text-muted" />
                           <span className="truncate">{project.title}</span>
                         </span>
-                        {item.projectId === project.id && <span className="text-[10px] uppercase tracking-wider">abhi</span>}
+                        {item.projectId === project.id && <span className="text-[10px] uppercase tracking-wider">{t('items.active')}</span>}
                       </button>
                     ))}
                   </div>
@@ -424,7 +426,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                   onClick={() => moveToProject(null)}
                   className="mt-2 text-xs text-muted underline decoration-line underline-offset-4 hover:text-ink"
                 >
-                  Project se hatao
+                  {t('items.removeProject')}
                 </button>
               )}
             </div>
@@ -433,7 +435,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
           {(item.kind === 'task' || item.kind === 'deadline') && (
             <div>
               <p className="mb-2 text-[10px] uppercase tracking-[0.2em] text-muted">
-                {RECURRENCE.repeat}
+                {t('recurrence.repeat')}
               </p>
               <button
                 type="button"
@@ -457,7 +459,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
               >
                 <Repeat size={16} className={item.repeatId != null ? 'text-accent' : 'text-muted'} />
                 <span className="min-w-0 flex-1">
-                  {item.repeatId != null ? 'Repeat set hai' : 'Repeat set karo'}
+                  {item.repeatId != null ? t('items.repeatSet') : t('items.repeatSetAction')}
                 </span>
               </button>
               {item.repeatId != null && (
@@ -468,8 +470,8 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                   className="mt-2 text-[11px] text-muted underline decoration-line underline-offset-4 hover:text-accent focus-ring"
                 >
                   {item.repeatMissedCount > 0
-                    ? `${RECURRENCE.missed.replace('{count}', String(item.repeatMissedCount))}`
-                    : 'Repeat manage karo'}
+                    ? t('recurrence.missed', { count: item.repeatMissedCount })
+                    : t('items.repeatManage')}
                 </button>
               )}
             </div>
@@ -480,21 +482,21 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
             onClick={() => setStep('delete')}
             className="flex w-full items-center gap-2 border-t border-line pt-3 text-sm text-danger/90 hover:text-danger"
           >
-            <Trash size={16} /> Delete karo
+            <Trash size={16} /> {t('items.delete')}
           </button>
         </div>
       )}
 
       {step === 'deadline' && (
         <div className="space-y-4">
-          <p className="text-sm text-muted">Kab tak karna hai?</p>
+          <p className="text-sm text-muted">{t('items.deadlineQuestion')}</p>
           <Input type="date" value={due} onChange={(event) => setDue(event.target.value)} />
           <div className="flex gap-2">
             <Button variant="ghost" className="flex-1" onClick={() => setStep('types')} disabled={busy}>
-              Wapas
+              {t('items.deadlineBack')}
             </Button>
             <Button className="flex-1" onClick={makeDeadline} disabled={busy || !due}>
-              {busy ? 'Ruko…' : 'Deadline banao'}
+              {busy ? t('common.busy') : t('items.deadlineCreate')}
             </Button>
           </div>
         </div>
@@ -505,34 +507,32 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
           {item.kind === 'habit' ? (
             <label className="block">
               <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">
-                Roz kis waqt
+                {t('items.habitReminderTime')}
               </span>
               <input
                 type="time"
                 value={reminderTime}
                 onChange={(event) => setReminderTime(event.target.value)}
                 className={inputClass('h-11')}
-                aria-label="Daily habit reminder time"
+                aria-label={t('items.habitReminderTime')}
               />
             </label>
           ) : (
             <label className="block">
               <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">
-                Kab yaad dilana
+                {t('items.reminderWhen')}
               </span>
               <input
                 type="datetime-local"
                 value={reminderAt}
                 onChange={(event) => setReminderAt(event.target.value)}
                 className={inputClass('h-11')}
-                aria-label="Reminder date and time"
+                aria-label={t('items.reminderWhen')}
               />
             </label>
           )}
 
-          <p className="text-[11px] leading-relaxed text-muted">
-            Reminder tabhi aayega jab app khuli ho. Phone band ho to calendar file (.ics) reliable hai.
-          </p>
+          <p className="text-[11px] leading-relaxed text-muted">{t('items.reminderNote')}</p>
 
           <div className="flex flex-wrap gap-2">
             <Button
@@ -540,7 +540,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
               onClick={() => void saveReminder()}
               disabled={busy || (item.kind === 'habit' ? !reminderTime : !reminderAt)}
             >
-              {busy ? 'Save ho raha…' : 'Reminder save karo'}
+              {busy ? t('common.saving') : t('items.reminderSave')}
             </Button>
             {item.kind !== 'habit' && (
               <Button variant="ghost" onClick={addToCalendar} disabled={!reminderAt}>
@@ -560,7 +560,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
               onClick={() => setStep('types')}
               className="text-[12px] text-muted underline decoration-line underline-offset-4 hover:text-ink focus-ring"
             >
-              Wapas
+              {t('common.back')}
             </button>
             {hasReminder && (
               <button
@@ -568,7 +568,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                 onClick={() => void clearReminder()}
                 className="text-[12px] text-muted transition-colors hover:text-danger focus-ring"
               >
-                Reminder hatao
+                {t('items.reminderRemove')}
               </button>
             )}
           </div>
@@ -577,23 +577,20 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
 
       {step === 'reminder' && showNotifHelp && (
         <div className="space-y-4">
-          <p className="text-sm leading-relaxed text-ink">Reminder save ho gaya.</p>
-          <p className="text-[12px] leading-relaxed text-muted">
-            App khuli ho to reminder screen par dikhega. Agar system notification bhi chahiye to permission do.
-            App band ho to notification nahi aayega — phone calendar ke liye .ics use karo.
-          </p>
+          <p className="text-sm leading-relaxed text-ink">{t('items.reminderSaved')}</p>
+          <p className="text-[12px] leading-relaxed text-muted">{t('items.reminderSavedBody')}</p>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="ghost" onClick={() => finishNotificationIntro(false)}>
-              Sirf in-app
+              {t('items.inAppOnly')}
             </Button>
-            <Button onClick={() => finishNotificationIntro(true)}>Allow notifications</Button>
+            <Button onClick={() => finishNotificationIntro(true)}>{t('items.allowNotifications')}</Button>
           </div>
         </div>
       )}
 
       {step === 'repeat' && (
         <div className="space-y-4">
-          <p className="text-sm text-muted">Kab repeat karna hai?</p>
+          <p className="text-sm text-muted">{t('items.repeatQuestion')}</p>
           <RepeatField
             value={repeatValue ?? null}
             onChange={setRepeatValue}
@@ -601,10 +598,10 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
           />
           <div className="flex flex-wrap gap-2">
             <Button variant="ghost" className="flex-1" onClick={() => setStep('types')} disabled={busy}>
-              Wapas
+              {t('common.back')}
             </Button>
             <Button className="flex-1" onClick={saveRepeat} disabled={busy || !repeatValue}>
-              {busy ? 'Save ho raha…' : 'Repeat set karo'}
+              {busy ? t('common.saving') : t('items.repeatSave')}
             </Button>
           </div>
         </div>
@@ -612,7 +609,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
 
       {step === 'repeat-scope' && (
         <div className="space-y-4">
-          <p className="text-sm text-muted">{RECURRENCE.editScope}</p>
+          <p className="text-sm text-muted">{t('recurrence.editScope')}</p>
           <div className="space-y-2">
             <Button
               variant="ghost"
@@ -620,7 +617,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
               onClick={editThisOnly}
               disabled={busy}
             >
-              {RECURRENCE.onlyThis}
+              {t('recurrence.onlyThis')}
             </Button>
             <Button
               variant="ghost"
@@ -628,16 +625,16 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
               onClick={editFuture}
               disabled={busy || !repeatValue}
             >
-              {RECURRENCE.future}
+              {t('recurrence.future')}
             </Button>
             <Button variant="danger" className="w-full" onClick={stopRepeating} disabled={busy}>
-              {RECURRENCE.stopRepeating}
+              {t('recurrence.stopRepeating')}
             </Button>
           </div>
-          <p className="text-[11px] leading-relaxed text-muted">{RECURRENCE.stopConfirm}</p>
+          <p className="text-[11px] leading-relaxed text-muted">{t('recurrence.stopConfirm')}</p>
           <div className="flex justify-end">
             <Button variant="ghost" onClick={() => setStep('types')} disabled={busy}>
-              Wapas
+              {t('common.back')}
             </Button>
           </div>
         </div>
@@ -647,28 +644,28 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
         <div className="space-y-4">
           <p className="text-sm leading-relaxed text-muted">
             {item.repeatId != null
-              ? "Yeh ek repeating task hai. Kya delete karna hai?"
-              : "“{item.title}” hamesha ke liye chala jayega. Backup hai to theek, warna wapas nahi aayega."}
+              ? t('items.repeatingDeleteTitle')
+              : t('items.singleDelete', { title: item.title })}
           </p>
           {item.repeatId != null ? (
             <div className="space-y-2">
               <Button variant="ghost" className="w-full text-left" onClick={deleteThisOnly} disabled={busy}>
-                {RECURRENCE.onlyThis}
+                {t('recurrence.onlyThis')}
               </Button>
               <Button variant="ghost" className="w-full text-left" onClick={deleteSeries} disabled={busy}>
-                {RECURRENCE.deleteFuture}
+                {t('recurrence.deleteFuture')}
               </Button>
               <Button variant="danger" className="w-full" onClick={deleteSeries} disabled={busy}>
-                Stop repeating + delete
+                {t('items.stopAndDelete')}
               </Button>
             </div>
           ) : (
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button variant="ghost" onClick={() => setStep('types')} disabled={busy}>
-                Nahi, wapas
+                {t('items.noBack')}
               </Button>
               <Button variant="danger" onClick={remove} disabled={busy}>
-                {busy ? 'Delete ho raha…' : 'Haan, delete'}
+                {busy ? t('common.busy') : t('items.yesDelete')}
               </Button>
             </div>
           )}
