@@ -2,6 +2,18 @@
 
 All notable changes to Tarteeb. The app is local-first; no backend or account is involved.
 
+## Phase 8b-2 - dark theme (part 2)
+
+- **Remaining screens** - Focus (timer ring, category picker, completion card, settings), Namaz (prayer list, next-prayer highlight, chooser, week strip, Qaza), Hafta/Week charts, Academics (timetable grid, attendance, marks/SGPA), Accounts, About/Privacy, Settings import/undo, storage and install hints, recurring/reminder dialogs, search, toasts, time-of-day banner, onboarding, update prompt and empty states are token-audited. No feature, route, data, icon, desk-art or light-theme change.
+- **Charts** - Week bars now use `--chart-bar` (light value matches the old `muted @ 22%` exactly), best-day bars/labels use `--accent`/`--accent-text`, and axis/empty-state text stays AA on black. Charts re-colour live on theme switch.
+- **Attendance colours** - progress bars use `--success`, `--warning` and `--danger` tokens instead of hard-coded hex, keeping fine / amber-warning / red-below-target states. Qaza remains neutral grey, never alarm red.
+- **Contrast fix** - dark `--danger` changed from `#E5232E` to `#FF4D57` because `#E5232E` on `#0E0E0E` is 4.24:1 (below AA 4.5:1); fills keep `#E5232E`. No other 8b-1 token value changed.
+- **Native controls** - dark `color-scheme` plus styling for date/time calendar indicators, colour inputs, Chrome autofill, text selection, scrollbars and accent-coloured checkboxes/radios/ranges.
+- **Error boundary** - the crash screen now uses inline CSS with system colour keywords (`Canvas`, `CanvasText`, `AccentColor`, `ButtonFace`) and follows `prefers-color-scheme`, so it stays readable even if the stylesheet or tokens fail to load.
+- **Print** - `@media print` forces the light token set and removes the desk filter, so printing from dark mode stays on white.
+- **Tooling** - `npm run colors:scan` now reports zero hard-coded component colours. New `npm run contrast:check` renders the dark app in Chrome, composites alpha backgrounds and fails on AA misses. Playwright gained `visual-light` and `visual-dark` projects that snapshot every main screen; smoke tests run in both colour schemes. README updated.
+- **Fixed colours that remain** - token definitions in `src/index.css`, the untouched `tarteeb-desk.svg`, the data-only subject default in `src/lib/subjectColors.ts`, and the light manifest `background_color`.
+
 ## Phase 8b-1 - dark theme (part 1)
 
 - **Theme setting** - Settings > Theme offers Light / Dark / System (default System). Applied via `data-theme` on `<html>`, persisted with settings, mirrored to `localStorage` for the pre-paint script, and included in Export/Import. `system` follows `prefers-color-scheme` live.

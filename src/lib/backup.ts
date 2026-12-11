@@ -24,6 +24,7 @@ import type {
 import { todayKey } from '../lib/dates'
 import { setMeta } from '../db/actions'
 import { DEFAULT_SETTINGS, normalizeSettings } from '../lib/settings'
+import { DEFAULT_SUBJECT_COLOR } from '../lib/subjectColors'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
 
 const SCHEMA_VERSION = 8
@@ -515,7 +516,7 @@ function normalizeSubject(raw: Partial<Subject>): Subject | null {
     type: raw.type === 'lab' ? 'lab' : 'theory',
     credits: Math.max(0, Math.min(10, Math.floor(Number(raw.credits) || 0))),
     teacher: raw.teacher ? asString(raw.teacher).slice(0, 100) : null,
-    color: /^#[0-9A-Fa-f]{6}$/.test(String(raw.color)) ? String(raw.color) : '#E5232E',
+    color: /^#[0-9A-Fa-f]{6}$/.test(String(raw.color)) ? String(raw.color) : DEFAULT_SUBJECT_COLOR,
     archived: raw.archived === true,
     createdAt: asString(raw.createdAt, now),
     updatedAt: asString(raw.updatedAt, now),

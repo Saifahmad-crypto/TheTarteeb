@@ -21,8 +21,9 @@ npm run build      # typecheck + production build
 npm run test       # unit tests: stats, prayer, ICS, accounts, desk, academics (bunk/marks/SGPA), recurrence, theme, DB migration (Vitest)
 npm run lint       # ESLint
 npm run i18n:scan  # fail on hard-coded Hinglish
-npm run colors:scan # list hard-coded colours left outside the token layer
-npm run test:e2e   # Playwright smoke + offline (build first)
+npm run colors:scan # fail on hard-coded colours outside the token layer
+npm run contrast:check # render dark mode in Chrome and fail on WCAG AA misses (build first)
+npm run test:e2e   # Playwright smoke + offline + light/dark screenshots (build first)
 npm run preview    # serve dist/
 ```
 
@@ -68,7 +69,15 @@ Leave it empty to keep analytics completely off. See `.env.example`.
 
 Light, dark and System are chosen in Settings > Theme (default System). The choice is saved with settings on this device, included in JSON backups and mirrored to `localStorage` so a tiny inline `<head>` script can paint the correct theme before the first frame — no white flash. System follows `prefers-color-scheme` live while the app is open.
 
-All colours, spacing and radii are CSS variables in `src/index.css`; `[data-theme="dark"]` swaps only their values. Dark mode is true black with neutral greys, a slightly brighter red for text/links and `#E5232E` for buttons. `npm run colors:scan` lists any hard-coded colours still left outside the token layer.
+All colours, spacing and radii are CSS variables in `src/index.css`; `[data-theme="dark"]` swaps only their values. Dark mode is true black with neutral greys, a slightly brighter red (`#FF4D57`) for text/links/danger and `#E5232E` for buttons, with `#4CC38A` success and an amber attendance warning. Depth comes from borders and surface lift, never shadows.
+
+Every screen - Home, Later, Projects, Learn, Done, Settings, Focus, Namaz, Week, Academics, Accounts, About, onboarding, dialogs, toasts, banners and the error boundary - uses tokens. Charts use chart tokens so bars, axes, labels and empty states stay readable on black, and they re-colour instantly when the theme changes (including during a running Pomodoro). Native controls follow `color-scheme` (date/time pickers, selects, checkboxes, autofill, scrollbars), and printing always uses the light palette.
+
+Verification:
+
+- `npm run colors:scan` fails if a colour is hard-coded outside `src/index.css`, `src/lib/theme.ts`, the data-only subject default and the untouched desk SVG.
+- `npm run contrast:check` renders every route and key dialog in Chrome with dark tokens, composites alpha backgrounds and fails on any WCAG AA text/placeholder miss.
+- `npm run test:e2e` runs the suite in both colour schemes and captures light + dark screenshots of every main screen (`e2e/visual.spec.ts-snapshots`). Light baselines are pinned to the pre-8b-2 look, so any accidental change to the light theme fails the diff.
 
 ## Phase 1 - planner
 

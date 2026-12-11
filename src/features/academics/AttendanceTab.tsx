@@ -16,6 +16,7 @@ import { bunkInfo } from '../../lib/academics/attendance'
 import { useSettings } from '../../hooks/useSettings'
 import { addDays, keyToDate, todayKey } from '../../lib/dates'
 import { plural } from '../../lib/intl'
+import { DEFAULT_SUBJECT_COLOR } from '../../lib/subjectColors'
 import type { Slot, Subject } from '../../types'
 import { SectionLabel } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
@@ -195,6 +196,14 @@ function SubjectRow({ subject, defaultTarget, onPress }: SubjectRowProps) {
   const info = bunkInfo(attended, total, target)
 
   const pctColor = info.percentage == null ? 'text-muted' : info.percentage >= target ? 'text-success' : info.percentage < target - 5 ? 'text-danger' : 'text-accent-text'
+  const barColor =
+    info.percentage == null
+      ? 'rgb(var(--line))'
+      : info.percentage >= target
+        ? 'rgb(var(--success))'
+        : info.percentage < target - 5
+          ? 'rgb(var(--danger))'
+          : 'rgb(var(--warning))'
 
   if (!loaded) {
     return (
@@ -224,7 +233,7 @@ function SubjectRow({ subject, defaultTarget, onPress }: SubjectRowProps) {
           className="h-full transition-all duration-500"
           style={{
             width: info.percentage == null ? 0 : Math.min(100, info.percentage),
-            backgroundColor: info.percentage == null ? '#EAEAEA' : info.percentage >= target ? '#10B981' : info.percentage < target - 5 ? '#E5232E' : '#F59E0B'
+            backgroundColor: barColor
           }}
         />
       </div>
@@ -319,7 +328,7 @@ export function SubjectForm({ open, onClose, subject, onSave }: SubjectFormProps
   const [type, setType] = useState(subject?.type ?? 'theory')
   const [credits, setCredits] = useState(String(subject?.credits ?? 3))
   const [teacher, setTeacher] = useState(subject?.teacher ?? '')
-  const [color, setColor] = useState(subject?.color ?? '#E5232E')
+  const [color, setColor] = useState(subject?.color ?? DEFAULT_SUBJECT_COLOR)
   const [target, setTarget] = useState(String(subject?.attendanceTarget ?? ''))
   const [manualAtt, setManualAtt] = useState(String(subject?.manualAttended ?? 0))
   const [manualTot, setManualTot] = useState(String(subject?.manualTotal ?? 0))

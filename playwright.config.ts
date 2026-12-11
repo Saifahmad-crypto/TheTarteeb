@@ -21,11 +21,25 @@ export default defineConfig({
   projects: [
     {
       name: 'mobile-chrome',
+      testIgnore: /visual\.spec\.ts/,
       use: { ...devices['Pixel 5'], channel: 'chrome' }
     },
     {
       // Same smoke suite against the dark token set.
       name: 'mobile-chrome-dark',
+      testIgnore: /visual\.spec\.ts/,
+      use: { ...devices['Pixel 5'], channel: 'chrome', colorScheme: 'dark' }
+    },
+    {
+      // Light baselines are captured from the current look; dark baselines
+      // prove the finished token set. Both use the same deterministic data.
+      name: 'visual-light',
+      testMatch: /visual\.spec\.ts/,
+      use: { ...devices['Pixel 5'], channel: 'chrome', colorScheme: 'light' }
+    },
+    {
+      name: 'visual-dark',
+      testMatch: /visual\.spec\.ts/,
       use: { ...devices['Pixel 5'], channel: 'chrome', colorScheme: 'dark' }
     }
   ]

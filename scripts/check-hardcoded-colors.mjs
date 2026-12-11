@@ -8,7 +8,7 @@ import { join, relative, sep } from 'node:path'
 
 const root = process.cwd()
 const excludedDirs = ['node_modules', 'dist', 'coverage', 'e2e', 'scripts', 'public']
-const excludedFiles = new Set(['index.css', 'theme.ts'])
+const excludedFiles = new Set(['index.css', 'theme.ts', 'subjectColors.ts'])
 const patterns = [
   { label: 'hex', regex: /#[0-9a-fA-F]{3,8}\b/g },
   { label: 'rgb/hsl', regex: /\b(?:rgba?|hsla?)\s*\((?!\s*var\()/g },

@@ -58,6 +58,8 @@ export default {
         'accent-soft': 'rgb(var(--accent-soft) / <alpha-value>)',
         'accent-text': 'rgb(var(--accent-text) / <alpha-value>)',
         success: 'rgb(var(--success) / <alpha-value>)',
+        warning: 'rgb(var(--warning) / <alpha-value>)',
+        'chart-bar': 'rgb(var(--chart-bar) / <alpha-value>)',
         line: 'rgb(var(--line) / <alpha-value>)',
         danger: 'rgb(var(--danger) / <alpha-value>)',
         scrim: 'rgb(var(--scrim) / <alpha-value>)',

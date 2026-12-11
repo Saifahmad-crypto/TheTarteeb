@@ -42,8 +42,10 @@
     --accent-soft: 253 236 238; /* #FDECEE selected/active tint */
     --accent-text: 214 40 57; /* #D62839 links, icons, active nav */
     --success: 31 157 85; /* #1F9D55 success / done */
+    --warning: 245 158 11; /* #F59E0B attendance warning */
     --line: 237 237 237; /* #EDEDED dividers */
     --danger: 214 40 57; /* #D62839 */
+    --chart-bar: 222 222 222; /* muted @ 22% over white, kept identical */
     --scrim: 17 17 17;
     --overlay: rgba(17, 17, 17, 0.4);
     --shadow: 0 0 0;
@@ -126,8 +128,10 @@
     --accent-soft: 48 17 19; /* ~16% #E5232E over #0E0E0E */
     --accent-text: 255 77 87; /* #FF4D57 links, icons, active nav */
     --success: 76 195 138; /* #4CC38A success / done */
+    --warning: 245 158 11; /* #F59E0B attendance warning */
     --line: 36 36 36; /* #242424 dividers */
-    --danger: 229 35 46;
+    --danger: 255 77 87; /* #FF4D57 text: AA on #0E0E0E */
+    --chart-bar: 111 111 111; /* #6F6F6F non-best chart bars on black */
     --scrim: 0 0 0;
     --overlay: rgba(0, 0, 0, 0.7);
     --shadow: 0 0 0;
@@ -142,6 +146,9 @@
     --chip-line: 255 77 87;
     --tag-bg: 26 26 26;
     --tag-ink: 154 154 154;
+
+    /* Native checkbox/radio/range tint in dark only; light keeps OS default. */
+    accent-color: rgb(var(--accent));
   }
 
   html {
@@ -340,4 +347,115 @@
 /* Dark mode builds depth with borders and surface lift, not shadows. */
 [data-theme='dark'] .shadow-paper {
   box-shadow: none;
+}
+
+/* Week delta sub-label keeps its light 70% tint; dark lifts it to pass AA. */
+.week-delta-label {
+  opacity: 0.7;
+}
+
+[data-theme='dark'] .week-delta-label {
+  opacity: 0.9;
+}
+
+/* Browser chrome inside the page should follow the active color scheme. */
+[data-theme='dark'] input[type='date']::-webkit-calendar-picker-indicator,
+[data-theme='dark'] input[type='time']::-webkit-calendar-picker-indicator,
+[data-theme='dark'] input[type='datetime-local']::-webkit-calendar-picker-indicator {
+  opacity: 0.8;
+}
+
+[data-theme='dark'] input[type='color'] {
+  color-scheme: dark;
+}
+
+[data-theme='dark'] input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 2px;
+}
+
+[data-theme='dark'] input[type='color']::-webkit-color-swatch {
+  border: 1px solid rgb(var(--field-line));
+  border-radius: var(--radius-xs);
+}
+
+/* Chrome's autofill background ignores normal background-color. */
+[data-theme='dark'] input:-webkit-autofill,
+[data-theme='dark'] input:-webkit-autofill:hover,
+[data-theme='dark'] input:-webkit-autofill:focus,
+[data-theme='dark'] textarea:-webkit-autofill,
+[data-theme='dark'] select:-webkit-autofill {
+  -webkit-text-fill-color: rgb(var(--text));
+  caret-color: rgb(var(--text));
+  box-shadow: 0 0 0 1000px rgb(var(--field)) inset;
+}
+
+[data-theme='dark'] {
+  scrollbar-color: rgb(var(--muted) / 0.45) rgb(var(--bg));
+}
+
+[data-theme='dark'] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-track {
+  background: rgb(var(--bg));
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  border: 2px solid rgb(var(--bg));
+  border-radius: var(--radius-pill);
+  background: rgb(var(--line));
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--muted));
+}
+
+/* Printing always uses the light editorial palette, even from dark mode. */
+@media print {
+  :root,
+  [data-theme='dark'] {
+    color-scheme: light;
+
+    --bg: 255 255 255;
+    --surface: 255 255 255;
+    --surface-2: 247 247 247;
+    --field: 255 255 255;
+    --field-line: 234 234 234;
+    --text: 17 17 17;
+    --muted: 107 107 107;
+    --accent: 214 40 57;
+    --accent-hover: 185 31 47;
+    --accent-pressed: 160 25 38;
+    --accent-soft: 253 236 238;
+    --accent-text: 214 40 57;
+    --success: 31 157 85;
+    --warning: 245 158 11;
+    --line: 237 237 237;
+    --danger: 214 40 57;
+    --chart-bar: 222 222 222;
+    --scrim: 17 17 17;
+    --overlay: rgba(17, 17, 17, 0.4);
+    --shadow: 0 0 0;
+    --on-accent: 255 255 255;
+    --ring: 214 40 57;
+    --scene-line: 234 234 234;
+    --scene-bg: 255 255 255;
+    --scene-filter: none;
+    --placeholder: 107 107 107;
+    --disabled-ink: 107 107 107;
+    --chip-bg: 253 236 238;
+    --chip-line: 214 40 57;
+    --tag-bg: 247 247 247;
+    --tag-ink: 107 107 107;
+  }
+
+  body {
+    background: rgb(var(--bg)) !important;
+  }
+
+  .desk-scene svg {
+    filter: none !important;
+  }
 }

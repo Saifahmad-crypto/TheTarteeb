@@ -110,7 +110,7 @@ export function WeekPage() {
                     : 'border-line text-muted'
               )}
             >
-              {formatDelta(stats.delta)} <span className="text-[10px] opacity-70">{t('week.vsLastWeek')}</span>
+              {formatDelta(stats.delta)} <span className="week-delta-label text-[10px]">{t('week.vsLastWeek')}</span>
             </span>
           </div>
           <p className="mt-2 text-[11px] text-muted">
@@ -181,8 +181,7 @@ export function WeekPage() {
                       width={26}
                       height={Math.max(2, barHeight)}
                       rx={1}
-                      fill={best ? 'rgb(var(--accent))' : 'rgb(var(--muted))'}
-                      opacity={best ? 1 : 0.22}
+                      fill={best ? 'rgb(var(--accent))' : 'rgb(var(--chart-bar))'}
                     >
                       <title>
                         {weekdayLong(day.key)}: {formatMinutes(day.minutes)}
@@ -194,7 +193,7 @@ export function WeekPage() {
                         y={y - 4}
                         textAnchor="middle"
                         fontSize={8}
-                        fill={best ? 'rgb(var(--accent))' : 'rgb(var(--muted))'}
+                        fill={best ? 'rgb(var(--accent-text))' : 'rgb(var(--muted))'}
                       >
                         {day.minutes}
                       </text>
@@ -204,7 +203,7 @@ export function WeekPage() {
                       y={139}
                       textAnchor="middle"
                       fontSize={9}
-                      fill={best ? 'rgb(var(--accent))' : 'rgb(var(--muted))'}
+                      fill={best ? 'rgb(var(--accent-text))' : 'rgb(var(--muted))'}
                       fontWeight={best ? 700 : 400}
                     >
                       {day.label}

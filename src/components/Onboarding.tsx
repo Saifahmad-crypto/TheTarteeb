@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, DeviceMobile, DownloadSimple, LockSimple, X } from '@phosphor-icons/react'
@@ -34,6 +34,9 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
   const { t } = useTranslation()
   const { settings, updateSettings, ready } = useSettings()
   const [step, setStep] = useState(0)
+  // The first card paints before IndexedDB opens. If the user picks a language
+  // in that window, settings becoming ready must not throw them back to step 0.
+  const readyOnce = useRef(false)
   // A synchronous hint lets the first-run card paint before IndexedDB opens.
   // Settings still owns the truth; the hint only avoids a blank delay/flash.
   const [hintDone] = useState(() => {
@@ -45,7 +48,13 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
   })
 
   useEffect(() => {
-    if (ready && !settings.onboardingDone) setStep(0)
+    if (!ready) return
+    if (!readyOnce.current) {
+      readyOnce.current = true
+      return
+    }
+    // Data was deleted or reset: the tutorial starts from the language card.
+    if (!settings.onboardingDone) setStep(0)
   }, [ready, settings.onboardingDone])
 
   useEffect(() => {

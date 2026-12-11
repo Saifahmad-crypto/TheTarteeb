@@ -38,34 +38,112 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
     if (!this.state.crashed) return this.props.children
 
     return (
-      <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col justify-center px-5 py-10">
-        <div className="rounded-[4px] border border-line bg-surface p-6 shadow-paper">
-          <p className="grid h-11 w-11 place-items-center rounded-full bg-accent-soft text-accent-text">
+      <main className="error-fallback">
+        <style>{`
+          .error-fallback {
+            display: flex;
+            min-height: 100dvh;
+            width: 100%;
+            max-width: 36rem;
+            margin: 0 auto;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2.5rem 1.25rem;
+            background: Canvas;
+            color: CanvasText;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            line-height: 1.5;
+          }
+          .error-fallback__card {
+            border: 1px solid ButtonBorder;
+            border-radius: 4px;
+            background: Canvas;
+            padding: 1.5rem;
+          }
+          .error-fallback__icon {
+            display: grid;
+            width: 2.75rem;
+            height: 2.75rem;
+            place-items: center;
+            border-radius: 9999px;
+            background: ButtonFace;
+            color: AccentColor;
+          }
+          .error-fallback h1 {
+            margin: 1rem 0 0;
+            font-size: 1.5rem;
+            line-height: 1.2;
+          }
+          .error-fallback p {
+            margin: 0.5rem 0 0;
+            font-size: 0.875rem;
+          }
+          .error-fallback__actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 1.25rem;
+          }
+          @media (min-width: 640px) {
+            .error-fallback__actions { flex-direction: row; }
+          }
+          .error-fallback button {
+            display: inline-flex;
+            min-height: 2.75rem;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            border-radius: 2px;
+            padding: 0 1rem;
+            font: inherit;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+          }
+          .error-fallback button:focus-visible {
+            outline: 2px solid AccentColor;
+            outline-offset: 2px;
+          }
+          .error-fallback__primary {
+            border: 1px solid AccentColor;
+            background: AccentColor;
+            color: AccentColorText;
+          }
+          .error-fallback__secondary {
+            border: 1px solid ButtonBorder;
+            background: ButtonFace;
+            color: ButtonText;
+          }
+          .error-fallback__status {
+            margin-top: 0.75rem;
+            font-size: 0.75rem;
+          }
+        `}</style>
+        <div className="error-fallback__card">
+          <p className="error-fallback__icon">
             <WarningCircle size={22} weight="bold" />
           </p>
-          <h1 className="mt-4 font-display text-2xl leading-tight">{i18n.t('errors.boundaryTitle')}</h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted">
-            {i18n.t('errors.boundaryBody')}
-          </p>
-          <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+          <h1>{i18n.t('errors.boundaryTitle')}</h1>
+          <p>{i18n.t('errors.boundaryBody')}</p>
+          <div className="error-fallback__actions">
             <button
               type="button"
               onClick={() => void this.handleExport()}
               disabled={this.state.exporting}
-              className="focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-[2px] border border-accent bg-accent px-4 text-sm font-medium text-on-accent disabled:opacity-40"
+              className="error-fallback__primary"
             >
               <DownloadSimple size={16} /> {this.state.exporting ? i18n.t('errors.exporting') : i18n.t('errors.exportData')}
             </button>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="focus-ring inline-flex h-11 items-center justify-center rounded-[2px] border border-line px-4 text-sm font-medium text-ink hover:border-accent/50 hover:text-accent-text"
+              className="error-fallback__secondary"
             >
               {i18n.t('errors.reload')}
             </button>
           </div>
           {this.state.exportMessage && (
-            <p className="mt-3 text-xs leading-relaxed text-muted" role="status">
+            <p className="error-fallback__status" role="status">
               {this.state.exportMessage}
             </p>
           )}
