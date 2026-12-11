@@ -6,7 +6,6 @@ import type {
   ItemKind,
   LearningStatus,
   NewItem,
-  Page,
   Recurrence,
   Semester,
   SemesterResult,
@@ -445,19 +444,4 @@ export async function rollForwardMissed(today: string = todayKey()): Promise<voi
       }
     }
   }
-}
-
-export const PAGE_TITLES: Record<Page, string> = {
-  home: 'Tarteeb',
-  focus: 'Focus',
-  week: 'Hafta',
-  later: 'Baad me',
-  projects: 'Projects',
-  learning: 'Seekhna',
-  done: 'Done log',
-  settings: 'Settings',
-  namaz: 'Namaz',
-  accounts: 'Accounts',
-  about: 'About',
-  academics: 'Academics'
 }

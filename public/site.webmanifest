@@ -1,7 +1,7 @@
 {
   "name": "Tarteeb",
   "short_name": "Tarteeb",
-  "description": "Private offline daily planner: brain dump, Aaj ke 3, deadlines, habits, focus timer and namaz tracker",
+  "description": "Tarteeb-e-Sukoon — private offline daily planner: brain dump, Aaj ke 3, deadlines, habits, focus timer and namaz tracker",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F7FAFA",

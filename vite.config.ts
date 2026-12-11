@@ -24,7 +24,7 @@ export default defineConfig({
         name: 'Tarteeb',
         short_name: 'Tarteeb',
         description:
-          'Private, local-first daily planner with brain dump, Aaj ke 3, deadlines, habits, focus timer and namaz tracker.',
+          'Tarteeb-e-Sukoon — private, local-first daily planner with brain dump, Aaj ke 3, deadlines, habits, focus timer and namaz tracker.',
         lang: 'en',
         start_url: '/',
         scope: '/',

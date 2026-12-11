@@ -1,4 +1,5 @@
 import { db } from './db'
+import i18n from '../i18n'
 
 export interface DatabaseHealth {
   available: boolean
@@ -13,7 +14,7 @@ export async function checkDatabase(): Promise<DatabaseHealth> {
   if (typeof indexedDB === 'undefined') {
     return {
       available: false,
-      message: 'Is browser me IndexedDB band hai. Data save nahi hoga — private mode chhod kar dobara kholo.'
+      message: i18n.t('errors.dbUnavailable')
     }
   }
   try {
@@ -22,7 +23,7 @@ export async function checkDatabase(): Promise<DatabaseHealth> {
   } catch {
     return {
       available: false,
-      message: 'Database khul nahi raha. Data save nahi hoga. Browser storage allow karo ya normal mode me kholo.'
+      message: i18n.t('errors.dbOpenFailed')
     }
   }
 }

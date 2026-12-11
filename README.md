@@ -1,6 +1,6 @@
 # Tarteeb
 
-**Tarteeb se sukoon.** A local-first personal planner — no login, no backend, no analytics. Everything lives in your own browser (IndexedDB via Dexie).
+**Tarteeb-e-Sukoon.** A local-first personal planner — no login, no backend, no analytics. Everything lives in your own browser (IndexedDB via Dexie).
 
 ## Stack
 

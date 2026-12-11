@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Plus, X } from '@phosphor-icons/react'
 import { useSettings } from '../../hooks/useSettings'
 import { inputClass } from '../ui/Input'
@@ -117,6 +118,7 @@ function CategoryRow({
   onRename: (next: string) => void
   onDelete: () => void
 }) {
+  const { t } = useTranslation()
   const [draft, setDraft] = useState(category)
 
   useEffect(() => {
@@ -146,14 +148,14 @@ function CategoryRow({
           }
         }}
         maxLength={40}
-        aria-label={`Category ${category}`}
+        aria-label={t('focus.settings.categoryAria', { category })}
         className={inputClass('h-9')}
       />
       <button
         type="button"
         onClick={onDelete}
         disabled={!canDelete}
-        aria-label={`${category} category delete karo`}
+        aria-label={t('focus.settings.deleteCategory', { category })}
         className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-danger focus-ring disabled:opacity-30"
       >
         <X size={14} />
@@ -163,6 +165,7 @@ function CategoryRow({
 }
 
 export function FocusSettings() {
+  const { t } = useTranslation()
   const { settings, updateSettings } = useSettings()
   const [newCategory, setNewCategory] = useState('')
 
@@ -190,37 +193,37 @@ export function FocusSettings() {
     <>
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>Pomodoro settings</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">Apne hisaab ka waqt</h2>
+          <SectionLabel>{t('focus.settings.section')}</SectionLabel>
+          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('focus.settings.heading')}</h2>
         </div>
         <div className="grid grid-cols-2 gap-3 px-4 py-4">
           <NumberField
-            label="Focus"
-            suffix="min"
+            label={t('focus.settings.focus')}
+            suffix={t('focus.settings.minutes')}
             value={settings.focusMinutes}
             min={1}
             max={180}
             onChange={(value) => void updateSettings({ focusMinutes: value })}
           />
           <NumberField
-            label="Short break"
-            suffix="min"
+            label={t('focus.settings.short')}
+            suffix={t('focus.settings.minutes')}
             value={settings.shortBreakMinutes}
             min={1}
             max={60}
             onChange={(value) => void updateSettings({ shortBreakMinutes: value })}
           />
           <NumberField
-            label="Long break"
-            suffix="min"
+            label={t('focus.settings.long')}
+            suffix={t('focus.settings.minutes')}
             value={settings.longBreakMinutes}
             min={1}
             max={120}
             onChange={(value) => void updateSettings({ longBreakMinutes: value })}
           />
           <NumberField
-            label="Long break har"
-            suffix="sessions"
+            label={t('focus.settings.every')}
+            suffix={t('focus.settings.sessions')}
             value={settings.longBreakEvery}
             min={1}
             max={12}
@@ -229,30 +232,30 @@ export function FocusSettings() {
         </div>
         <div className="divide-y divide-line border-t border-line">
           <Toggle
-            label="Sound"
-            description="Session khatam hone par soft chime."
+            label={t('focus.settings.sound')}
+            description={t('focus.settings.soundHint')}
             checked={settings.sound}
             onChange={(value) => void updateSettings({ sound: value })}
           />
           <Toggle
-            label="Vibration"
-            description="Mobile par halka vibrate (jahan support ho)."
+            label={t('focus.settings.vibration')}
+            description={t('focus.settings.vibrationHint')}
             checked={settings.vibration}
             onChange={(value) => void updateSettings({ vibration: value })}
           />
           <label className="flex items-center justify-between gap-4 px-4 py-3">
             <span className="min-w-0">
-              <span className="block text-[13px] text-ink">Week start</span>
-              <span className="mt-0.5 block text-[11px] text-muted">Hafta kis din se shuru ho.</span>
+              <span className="block text-[13px] text-ink">{t('focus.settings.weekStart')}</span>
+              <span className="mt-0.5 block text-[11px] text-muted">{t('focus.settings.weekStartHint')}</span>
             </span>
             <select
               value={settings.weekStartsOn}
               onChange={(event) => void updateSettings({ weekStartsOn: Number(event.target.value) })}
               className="h-9 shrink-0 rounded-[2px] border border-field-line bg-field px-2 text-[14px] text-ink focus-ring"
-              aria-label="Week start day"
+              aria-label={t('focus.settings.weekStart')}
             >
-              <option value={1}>Monday</option>
-              <option value={0}>Sunday</option>
+              <option value={1}>{t('focus.settings.monday')}</option>
+              <option value={0}>{t('focus.settings.sunday')}</option>
             </select>
           </label>
         </div>
@@ -260,9 +263,9 @@ export function FocusSettings() {
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>Focus categories</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">Kis cheez par focus?</h2>
-          <p className="mt-1 text-[11px] text-muted">Naam badlo ya nayi category add karo.</p>
+          <SectionLabel>{t('focus.settings.categoriesSection')}</SectionLabel>
+          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('focus.settings.categoriesHeading')}</h2>
+          <p className="mt-1 text-[11px] text-muted">{t('focus.settings.categoriesHint')}</p>
         </div>
         <ul className="mt-3 divide-y divide-line border-t border-line">
           {settings.categories.map((category, index) => (
@@ -285,9 +288,9 @@ export function FocusSettings() {
                 addCategory()
               }
             }}
-            placeholder="Nayi category…"
+            placeholder={t('focus.settings.newCategory')}
             maxLength={40}
-            aria-label="New focus category"
+            aria-label={t('focus.settings.newCategoryAria')}
             className={inputClass('h-9')}
           />
           <button
@@ -296,7 +299,7 @@ export function FocusSettings() {
             disabled={!newCategory.trim()}
             className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[2px] border border-accent bg-accent px-3 text-[12px] font-medium text-white transition-colors hover:bg-accent-hover focus-ring disabled:opacity-40"
           >
-            <Plus size={13} weight="bold" /> Add
+            <Plus size={13} weight="bold" /> {t('common.add')}
           </button>
         </div>
       </Card>

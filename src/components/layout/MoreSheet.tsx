@@ -1,16 +1,17 @@
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Books, CalendarDots, GearSix, GraduationCap, Info, MoonStars, SquaresFour, Timer, X } from '@phosphor-icons/react'
 import type { Page } from '../../types'
 import { cn } from '../../lib/cn'
 
-const MORE_ITEMS: Array<{ page: Page; label: string; hint: string; Icon: typeof Timer }> = [
-  { page: 'focus', label: 'Focus', hint: 'Pomodoro timer', Icon: Timer },
-  { page: 'week', label: 'Hafta', hint: 'Weekly summary', Icon: CalendarDots },
-  { page: 'namaz', label: 'Namaz', hint: 'Panj waqt ka tracker', Icon: MoonStars },
-  { page: 'accounts', label: 'Accounts', hint: 'AI tools ka hisaab', Icon: SquaresFour },
-  { page: 'academics', label: 'Academics', hint: 'Timetable, attendance, marks', Icon: GraduationCap },
-  { page: 'about', label: 'About', hint: 'Privacy aur data', Icon: Info },
-  { page: 'settings', label: 'Settings', hint: 'Backup aur preferences', Icon: GearSix }
+const MORE_ITEMS: Array<{ page: Page; Icon: typeof Timer }> = [
+  { page: 'focus', Icon: Timer },
+  { page: 'week', Icon: CalendarDots },
+  { page: 'namaz', Icon: MoonStars },
+  { page: 'accounts', Icon: SquaresFour },
+  { page: 'academics', Icon: GraduationCap },
+  { page: 'about', Icon: Info },
+  { page: 'settings', Icon: GearSix }
 ]
 
 interface MoreSheetProps {
@@ -21,6 +22,7 @@ interface MoreSheetProps {
 }
 
 export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
+  const { t } = useTranslation()
   const startY = useRef<number | null>(null)
 
   useEffect(() => {
@@ -40,8 +42,8 @@ export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label="More">
-      <button type="button" aria-label="Band karo" className="absolute inset-0 bg-scrim/40" onClick={onClose} />
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={t('more.dialogLabel')}>
+      <button type="button" aria-label={t('common.close')} className="absolute inset-0 bg-scrim/40" onClick={onClose} />
       <div
         className="relative z-10 w-full max-w-2xl animate-rise rounded-t-[8px] border border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+16px)] shadow-paper sm:max-w-md sm:rounded-[4px]"
         onTouchStart={(event) => {
@@ -56,12 +58,12 @@ export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-accent">Tarteeb</p>
-            <h2 className="mt-1 font-display text-xl leading-tight">Aur kya kholna hai?</h2>
+            <h2 className="mt-1 font-display text-xl leading-tight">{t('more.title')}</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Band karo"
+            aria-label={t('common.close')}
             className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-ring"
           >
             <X size={18} />
@@ -69,7 +71,7 @@ export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
         </div>
 
         <ul className="divide-y divide-line">
-          {MORE_ITEMS.map(({ page: target, label, hint, Icon }) => {
+          {MORE_ITEMS.map(({ page: target, Icon }) => {
             const active = page === target
             return (
               <li key={target}>
@@ -94,10 +96,10 @@ export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
                     <Icon size={17} weight={active ? 'fill' : 'regular'} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[14px] text-ink">{label}</span>
-                    <span className="mt-0.5 block text-[11px] text-muted">{hint}</span>
+                    <span className="block text-[14px] text-ink">{t(`more.${target}`)}</span>
+                    <span className="mt-0.5 block text-[11px] text-muted">{t(`more.${target}Hint`)}</span>
                   </span>
-                  {active && <span className="text-[10px] uppercase tracking-[0.14em] text-accent">abhi</span>}
+                  {active && <span className="text-[10px] uppercase tracking-[0.14em] text-accent">{t('more.active')}</span>}
                 </button>
               </li>
             )
@@ -105,7 +107,7 @@ export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
         </ul>
 
         <p className="flex items-center gap-1.5 px-5 pt-3 text-[10px] text-muted">
-          <Books size={11} /> Bottom bar me roz ke 5 tabs. Baaki sab yahan.
+          <Books size={11} /> {t('more.footer')}
         </p>
       </div>
     </div>

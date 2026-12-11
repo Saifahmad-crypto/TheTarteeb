@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { DownloadSimple, WarningCircle } from '@phosphor-icons/react'
 import { exportBackup } from '../lib/backup'
+import i18n from '../i18n'
 
 interface ErrorBoundaryState {
   crashed: boolean
@@ -27,9 +28,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
     this.setState({ exporting: true, exportMessage: '' })
     try {
       const filename = await exportBackup()
-      this.setState({ exporting: false, exportMessage: `Backup ban gaya: ${filename}` })
+      this.setState({ exporting: false, exportMessage: i18n.t('errors.backupCreated', { filename }) })
     } catch {
-      this.setState({ exporting: false, exportMessage: 'Backup nahi ban paya. Browser storage check karo.' })
+      this.setState({ exporting: false, exportMessage: i18n.t('errors.backupFailed') })
     }
   }
 
@@ -42,9 +43,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
           <p className="grid h-11 w-11 place-items-center rounded-full bg-accent-soft text-accent">
             <WarningCircle size={22} weight="bold" />
           </p>
-          <h1 className="mt-4 font-display text-2xl leading-tight">Kuch gadbad ho gayi</h1>
+          <h1 className="mt-4 font-display text-2xl leading-tight">{i18n.t('errors.boundaryTitle')}</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            Tarteeb crash ho gaya, lekin data abhi bhi is device me safe hai. Pehle backup lo, phir reload karo.
+            {i18n.t('errors.boundaryBody')}
           </p>
           <div className="mt-5 flex flex-col gap-2 sm:flex-row">
             <button
@@ -53,14 +54,14 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
               disabled={this.state.exporting}
               className="focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-[2px] border border-accent bg-accent px-4 text-sm font-medium text-white disabled:opacity-40"
             >
-              <DownloadSimple size={16} /> {this.state.exporting ? 'Export ho raha…' : 'Data export karo'}
+              <DownloadSimple size={16} /> {this.state.exporting ? i18n.t('errors.exporting') : i18n.t('errors.exportData')}
             </button>
             <button
               type="button"
               onClick={() => window.location.reload()}
               className="focus-ring inline-flex h-11 items-center justify-center rounded-[2px] border border-line px-4 text-sm font-medium text-ink hover:border-accent/50 hover:text-accent"
             >
-              Reload
+              {i18n.t('errors.reload')}
             </button>
           </div>
           {this.state.exportMessage && (

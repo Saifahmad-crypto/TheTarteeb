@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { ArrowsClockwise, X } from '@phosphor-icons/react'
 import { Button } from './ui/Button'
@@ -7,6 +8,7 @@ import { Button } from './ui/Button'
  * The user decides when to load the new shell.
  */
 export function UpdatePrompt() {
+  const { t } = useTranslation()
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker
@@ -21,22 +23,20 @@ export function UpdatePrompt() {
           <ArrowsClockwise size={18} weight="bold" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-medium text-ink">Naya version available. Update?</p>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
-            Running timer ya kaam interrupt nahi hoga jab tak tum update na karo.
-          </p>
+          <p className="text-[13px] font-medium text-ink">{t('pwa.title')}</p>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-muted">{t('pwa.body')}</p>
           <div className="mt-2.5 flex items-center gap-2">
             <Button size="sm" onClick={() => void updateServiceWorker(true)}>
-              Update karo
+              {t('pwa.update')}
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setNeedRefresh(false)}>
-              Baad me
+              {t('pwa.later')}
             </Button>
           </div>
         </div>
         <button
           type="button"
-          aria-label="Update baad me"
+          aria-label={t('pwa.dismiss')}
           onClick={() => setNeedRefresh(false)}
           className="focus-ring -mr-2 -mt-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
         >

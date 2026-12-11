@@ -13,8 +13,9 @@ import { addSession } from '../db/sessions'
 import { maybeAskNotificationPermission, notify, playChime, vibrate } from '../lib/feedback'
 import { useSettings } from './useSettings'
 import { useNamazDay } from '../features/namaz/useNamazDay'
+import i18n from '../i18n'
 
-export const APP_TITLE = 'Tarteeb — Tarteeb se sukoon'
+export const APP_TITLE = 'Tarteeb — Tarteeb-e-Sukoon'
 
 const STORAGE_KEY = 'tarteeb.timer.v2'
 
@@ -217,8 +218,10 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       if (nowSettings.sound) playChime()
       if (nowSettings.vibration) vibrate()
       notify(
-        isFocus ? 'Focus complete' : 'Break khatam',
-        isFocus ? `${durationMinutes} min ${current.category}. Ab break lo.` : 'Wapas focus ka waqt.'
+        isFocus ? i18n.t('focus.completion.focus') : i18n.t('focus.completion.break'),
+        isFocus
+          ? i18n.t('focus.completion.focusBody', { minutes: durationMinutes, category: current.category })
+          : i18n.t('focus.completion.breakBody')
       )
     }
 

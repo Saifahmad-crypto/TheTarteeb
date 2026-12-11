@@ -1,6 +1,6 @@
+import { useTranslation } from 'react-i18next'
 import { DotsThreeOutline } from '@phosphor-icons/react'
 import type { Page } from '../../types'
-import { PAGE_TITLES } from '../../db/actions'
 import { formatHeaderDate } from '../../lib/dates'
 import { cn } from '../../lib/cn'
 
@@ -12,6 +12,7 @@ interface HeaderProps {
 const MORE_PAGES: Page[] = ['focus', 'week', 'namaz', 'accounts', 'settings']
 
 export function Header({ page, onMore }: HeaderProps) {
+  const { t } = useTranslation()
   return (
     <header className="border-b border-line bg-page">
       <div
@@ -25,13 +26,13 @@ export function Header({ page, onMore }: HeaderProps) {
             <>
               <h1 className="font-display text-[38px] font-bold leading-none tracking-[-0.04em]">Tarteeb</h1>
               <p className="mt-3 text-[13px] text-muted">
-                tarteeb se sukoon <span className="mx-1.5 text-line">/</span> {formatHeaderDate()}
+                {t('common.tagline')} <span className="mx-1.5 text-line">/</span> {formatHeaderDate()}
               </p>
             </>
           ) : (
             <>
               <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.26em] text-accent">Tarteeb</p>
-              <h1 className="font-display text-[32px] font-bold leading-none tracking-[-0.03em]">{PAGE_TITLES[page]}</h1>
+              <h1 className="font-display text-[32px] font-bold leading-none tracking-[-0.03em]">{t(`pages.${page}`)}</h1>
             </>
           )}
         </div>
@@ -39,7 +40,7 @@ export function Header({ page, onMore }: HeaderProps) {
         <button
           type="button"
           onClick={onMore}
-          aria-label="More pages"
+          aria-label={t('nav.morePages')}
           aria-haspopup="dialog"
           className={cn(
             'grid h-10 w-10 shrink-0 place-items-center rounded-[2px] border transition-colors focus-ring',
