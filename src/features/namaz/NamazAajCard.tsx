@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ArrowRight, MapPin, MoonStars } from '@phosphor-icons/react'
 import { useSettings } from '../../hooks/useSettings'
 import type { Page } from '../../types'
@@ -10,6 +11,7 @@ import { markedPrayersForDay } from '../../features/namaz/stats'
 import { prayerStatusClass } from '../../features/namaz/PrayerRow'
 
 export function NamazAajCard({ onNavigate }: { onNavigate: (page: Page) => void }) {
+  const { t } = useTranslation()
   const { settings } = useSettings()
   const day = useNamazDay()
   const logs = useNamazAllLogs()
@@ -27,21 +29,23 @@ export function NamazAajCard({ onNavigate }: { onNavigate: (page: Page) => void 
           <MoonStars size={18} />
         </span>
         <div className="min-w-0 flex-1">
-          <SectionLabel>Namaz aaj</SectionLabel>
+          <SectionLabel>{t('home.namazAaj.section')}</SectionLabel>
           {day.next ? (
             <p className="mt-1 text-[13px] text-ink">
               {day.next.slot.label}{' '}
               <span className="text-muted">· {formatPrayerTime(day.next.at, settings.namaz)}</span>
-              <span className="ml-1.5 text-accent">in {countdownLabel(day.next.inMs)}</span>
+              <span className="ml-1.5 text-accent">
+                {t('home.namazAaj.in', { time: countdownLabel(day.next.inMs) })}
+              </span>
             </p>
           ) : (
-            <p className="mt-1 text-[13px] text-muted">Aaj ka waqt</p>
+            <p className="mt-1 text-[13px] text-muted">{t('home.namazAaj.fallback')}</p>
           )}
           <div className="mt-2 flex items-center gap-1.5">
             {day.today.slots.map((slot) => (
               <span
                 key={slot.key}
-                title={`${slot.label}: ${marks.has(slot.key) ? 'mark' : 'baaki'}`}
+                title={`${slot.label}: ${marks.has(slot.key) ? t('home.namazAaj.marked') : t('home.namazAaj.pending')}`}
                 className={`h-[7px] w-[7px] rounded-[1px] ${prayerStatusClass(marks.get(slot.key)?.status ?? null)}`}
               />
             ))}
@@ -57,7 +61,7 @@ export function NamazAajCard({ onNavigate }: { onNavigate: (page: Page) => void 
       </button>
       <div className="flex items-center gap-1.5 border-t border-line px-4 py-2 text-[10px] text-muted">
         <MapPin size={10} /> {settings.namaz.locationLabel}
-        {!day.next && <span className="ml-auto">Waqt check karo</span>}
+        {!day.next && <span className="ml-auto">{t('home.namazAaj.check')}</span>}
       </div>
     </Card>
   )

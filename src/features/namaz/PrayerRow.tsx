@@ -1,12 +1,13 @@
+import { useTranslation } from 'react-i18next'
 import { CaretRight } from '@phosphor-icons/react'
 import type { NamazStatus } from '../../types'
 import { cn } from '../../lib/cn'
 
-export const STATUS_LABEL: Record<NamazStatus, string> = {
-  ontime: 'On time',
-  jamaat: 'Jamaat',
-  qaza: 'Qaza',
-  done: 'Done'
+export const STATUS_KEY: Record<NamazStatus, string> = {
+  ontime: 'ontime',
+  jamaat: 'jamaat',
+  qaza: 'qaza',
+  done: 'done'
 }
 
 export function prayerStatusClass(status: NamazStatus | null): string {
@@ -33,12 +34,14 @@ interface PrayerRowProps {
 }
 
 export function PrayerRow({ label, time, status, current = false, onOpen }: PrayerRowProps) {
+  const { t } = useTranslation()
+  const statusLabel = status ? t(`namaz.status.${STATUS_KEY[status]}`) : t('namaz.status.notMarked')
   return (
     <li>
       <button
         type="button"
         onClick={onOpen}
-        aria-label={`${label} ${time} — ${status ? STATUS_LABEL[status] : 'mark nahi hua'}`}
+        aria-label={`${label} ${time} — ${statusLabel}`}
         aria-current={current ? 'time' : undefined}
         className={cn(
           'flex w-full items-center gap-3 border-l-2 px-4 py-3 text-left transition-colors hover:bg-surface-2 focus-ring',
@@ -58,7 +61,7 @@ export function PrayerRow({ label, time, status, current = false, onOpen }: Pray
             statusChipClass(status)
           )}
         >
-          {status ? STATUS_LABEL[status] : 'Mark nahi'}
+          {statusLabel}
         </span>
         <CaretRight size={13} className="shrink-0 text-line" />
       </button>

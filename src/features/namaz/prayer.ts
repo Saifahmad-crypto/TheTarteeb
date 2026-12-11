@@ -1,6 +1,8 @@
 import { CalculationMethod, Coordinates, Madhab, PrayerTimes } from 'adhan'
 import type { NamazSettings, PrayerKey } from '../../types'
 import { keyToDate } from '../../lib/dates'
+import { INTL_LOCALE } from '../../lib/intl'
+import i18n from '../../i18n'
 
 export const PRAYERS: PrayerKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']
 
@@ -88,14 +90,14 @@ export function computeDayPrayers(dateKey: string, namaz: NamazSettings): DayPra
 
 export function formatPrayerTime(date: Date, namaz: NamazSettings): string {
   try {
-    return new Intl.DateTimeFormat('en-GB', {
+    return new Intl.DateTimeFormat(INTL_LOCALE, {
       hour: namaz.timeFormat === '24h' ? '2-digit' : 'numeric',
       minute: '2-digit',
       hour12: namaz.timeFormat === '12h',
       timeZone: namaz.timezone
     }).format(date)
   } catch {
-    return new Intl.DateTimeFormat('en-GB', {
+    return new Intl.DateTimeFormat(INTL_LOCALE, {
       hour: '2-digit',
       minute: '2-digit',
       hour12: namaz.timeFormat === '12h'
@@ -106,7 +108,7 @@ export function formatPrayerTime(date: Date, namaz: NamazSettings): string {
 export function formatGregorianDate(dateKey: string, timezone: string): string {
   const noon = new Date(`${dateKey}T12:00:00Z`)
   try {
-    return new Intl.DateTimeFormat('en-GB', {
+    return new Intl.DateTimeFormat(INTL_LOCALE, {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
@@ -114,7 +116,7 @@ export function formatGregorianDate(dateKey: string, timezone: string): string {
       timeZone: timezone
     }).format(noon)
   } catch {
-    return new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(noon)
+    return new Intl.DateTimeFormat(INTL_LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }).format(noon)
   }
 }
 
@@ -122,7 +124,7 @@ export function formatGregorianDate(dateKey: string, timezone: string): string {
 export function formatHijriDate(dateKey: string): string | null {
   const noon = new Date(`${dateKey}T12:00:00Z`)
   try {
-    const formatted = new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura', {
+    const formatted = new Intl.DateTimeFormat(`${INTL_LOCALE}-u-ca-islamic-umalqura`, {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
@@ -169,7 +171,7 @@ export function nextPrayerInfo(day: DayPrayers, tomorrow: DayPrayers | null, now
 }
 
 export function countdownLabel(ms: number): string {
-  if (!Number.isFinite(ms) || ms <= 0) return 'abhi'
+  if (!Number.isFinite(ms) || ms <= 0) return i18n.t('common.now')
   const totalMinutes = Math.ceil(ms / 60_000)
   if (totalMinutes < 1) return '<1m'
   const hours = Math.floor(totalMinutes / 60)

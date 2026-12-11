@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   ArrowSquareOut,
   CalendarBlank,
@@ -25,14 +26,14 @@ import { PRAYER_LABELS, countdownLabel, formatGregorianDate, formatHijriDate, fo
 import { countQaza, markedPrayersForDay } from './stats'
 import { setNamazMark } from './db'
 import { downloadPrayerIcs } from './prayerIcs'
-import { PrayerRow, STATUS_LABEL, statusChipClass } from './PrayerRow'
+import { PrayerRow, STATUS_KEY, statusChipClass } from './PrayerRow'
 import { PrayerChooser } from './PrayerChooser'
 
-const EXTRA_LABELS: Array<{ key: NamazKey; label: string; hint: string }> = [
-  { key: 'tahajjud', label: 'Tahajjud', hint: 'Raat ka nafl' },
-  { key: 'duha', label: 'Duha', hint: 'Chasht' },
-  { key: 'witr', label: 'Witr', hint: 'Isha ke baad' },
-  { key: 'quran', label: 'Quran padha', hint: 'Aaj tilawat' }
+const EXTRAS: Array<{ key: NamazKey; label?: string; labelKey?: string; hintKey: string }> = [
+  { key: 'tahajjud', label: 'Tahajjud', hintKey: 'namaz.extrasHints.tahajjud' },
+  { key: 'duha', label: 'Duha', hintKey: 'namaz.extrasHints.duha' },
+  { key: 'witr', label: 'Witr', hintKey: 'namaz.extrasHints.witr' },
+  { key: 'quran', labelKey: 'namaz.extrasQuran', hintKey: 'namaz.extrasHints.quran' }
 ]
 
 const SHORT_LETTER: Record<PrayerKey, string> = {
@@ -50,6 +51,7 @@ interface ChooserState {
 }
 
 export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) {
+  const { t } = useTranslation()
   const { settings } = useSettings()
   const namaz = settings.namaz
   const day = useNamazDay()
@@ -94,8 +96,8 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
       <Card className="rounded-[6px]">
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div className="min-w-0">
-            <SectionLabel>Namaz</SectionLabel>
-            <h2 className="mt-2 font-display text-[22px] leading-tight">Aaj ka waqt</h2>
+            <SectionLabel>{t('namaz.section')}</SectionLabel>
+            <h2 className="mt-2 font-display text-[22px] leading-tight">{t('namaz.heading')}</h2>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-muted">
               <MapPin size={12} className="shrink-0" />
               <span className="truncate">{namaz.locationLabel}</span>
@@ -104,14 +106,14 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
                 onClick={() => onNavigate('settings')}
                 className="text-accent transition-colors hover:text-accent-hover focus-ring"
               >
-                badlo
+                {t('namaz.change')}
               </button>
             </p>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('settings')}
-            aria-label="Namaz settings kholo"
+            aria-label={t('namaz.settingsAria')}
             className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring"
           >
             <ArrowSquareOut size={15} />
@@ -121,12 +123,12 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
         <div className="mt-3 border-t border-line px-4 py-3">
           <p className="text-[12px] text-ink">{formatGregorianDate(day.dayKey, namaz.timezone)}</p>
           <p className="mt-0.5 text-[11px] text-muted">
-            {hijri ?? 'Hijri tareekh is browser me available nahi.'}
+            {hijri ?? t('namaz.beforeFajrShort')}
           </p>
         </div>
 
         <div className="border-t border-line bg-accent/[0.035] px-4 py-4">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">Next</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">{t('namaz.next')}</p>
           {day.next ? (
             <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-2">
               <p className="font-display text-[24px] leading-tight">
@@ -136,16 +138,16 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
                 </span>
               </p>
               <p className="text-[15px] tabular-nums text-accent">
-                {day.next.inMs <= 0 ? 'abhi' : `in ${countdownLabel(day.next.inMs)}`}
+                {day.next.inMs <= 0
+                  ? t('namaz.now')
+                  : t('namaz.in', { time: countdownLabel(day.next.inMs) })}
               </p>
             </div>
           ) : (
-            <p className="mt-1 text-sm text-muted">Agle waqt ka hisaab nahi ban paya.</p>
+            <p className="mt-1 text-sm text-muted">{t('namaz.noNext')}</p>
           )}
           <p className="mt-1 text-[11px] text-muted">
-            {day.beforeFajr
-              ? 'Fajr se pehle — kal ki Isha abhi mark ho sakti hai.'
-              : `${todayMarked} / 5 aaj mark ho gayi.`}
+            {day.beforeFajr ? t('namaz.beforeFajr') : t('namaz.markedToday', { marked: todayMarked })}
           </p>
         </div>
       </Card>
@@ -155,15 +157,15 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
           <div className="flex items-center gap-3 px-4 py-3">
             <MoonStars size={18} className="shrink-0 text-muted" />
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] text-ink">Kal ki Isha abhi baaki hai</p>
-              <p className="mt-0.5 text-[11px] text-muted">Fajr se pehle mark kar sakte ho.</p>
+              <p className="text-[13px] text-ink">{t('namaz.yesterdayIsha')}</p>
+              <p className="mt-0.5 text-[11px] text-muted">{t('namaz.yesterdayIshaHint')}</p>
             </div>
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => openChooser(day.yesterdayKey, 'isha', 'Isha · kal')}
+              onClick={() => openChooser(day.yesterdayKey, 'isha', t('namaz.ishaYesterday'))}
             >
-              Mark
+              {t('namaz.mark')}
             </Button>
           </div>
         </Card>
@@ -172,8 +174,8 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
       <Card>
         <div className="flex items-center justify-between gap-3 px-4 pt-4">
           <div>
-            <SectionLabel>Aaj ki namaz</SectionLabel>
-            <h2 className="mt-2 font-display text-[19px] leading-tight">Ek tap me mark</h2>
+            <SectionLabel>{t('namaz.todaySection')}</SectionLabel>
+            <h2 className="mt-2 font-display text-[19px] leading-tight">{t('namaz.oneTap')}</h2>
           </div>
           <span className="font-display text-[22px] tabular-nums text-accent">{todayMarked}/5</span>
         </div>
@@ -192,7 +194,7 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
           <li className="flex items-center gap-3 bg-field/60 px-4 py-2.5">
             <Info size={13} className="shrink-0 text-muted" />
             <p className="text-[11px] text-muted">
-              Shuruq (sunrise) {formatPrayerTime(day.today.sunrise, namaz)} · Fajr ka waqt sunrise par khatam.
+              {t('namaz.sunrise', { time: formatPrayerTime(day.today.sunrise, namaz) })}
             </p>
           </li>
         </ul>
@@ -200,10 +202,10 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
         {namaz.showExtras && (
           <div className="border-t border-line">
             <p className="px-4 pt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
-              Sunnah / Nafl
+              {t('namaz.extras')}
             </p>
             <ul className="mt-1 divide-y divide-line">
-              {EXTRA_LABELS.map((extra) => {
+              {EXTRAS.map((extra) => {
                 const done = statusByKey.get(`${day.dayKey}:${extra.key}`) === 'done'
                 return (
                   <li key={extra.key}>
@@ -223,11 +225,13 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
                         {done ? <CheckCircle size={13} weight="fill" /> : <Sparkle size={12} />}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[13px] text-ink">{extra.label}</span>
-                        <span className="block text-[10px] text-muted">{extra.hint}</span>
+                        <span className="block text-[13px] text-ink">
+                          {extra.labelKey ? t(extra.labelKey) : extra.label}
+                        </span>
+                        <span className="block text-[10px] text-muted">{t(extra.hintKey)}</span>
                       </span>
                       <span className="text-[10px] uppercase tracking-[0.12em] text-muted">
-                        {done ? 'Done' : 'Tick'}
+                        {done ? t('namaz.extrasDone') : t('namaz.extrasTick')}
                       </span>
                     </button>
                   </li>
@@ -241,23 +245,21 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
       <Card>
         <div className="flex items-center justify-between gap-3 px-4 pt-4">
           <div>
-            <SectionLabel>Qaza</SectionLabel>
-            <h2 className="mt-2 font-display text-[19px] leading-tight">Sirf hisaab</h2>
+            <SectionLabel>{t('namaz.qazaSection')}</SectionLabel>
+            <h2 className="mt-2 font-display text-[19px] leading-tight">{t('namaz.qazaHeading')}</h2>
           </div>
           <span className="font-display text-[26px] tabular-nums text-muted">{qazaTotal}</span>
         </div>
-        <p className="px-4 py-3 text-[11px] leading-relaxed text-muted">
-          Qaza marks ka total. Koi jaldi nahi — aaj se aage badho. Ye counter sirf record ke liye hai.
-        </p>
+        <p className="px-4 py-3 text-[11px] leading-relaxed text-muted">{t('namaz.qazaBody')}</p>
       </Card>
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>Is hafta</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">Namaz ka hisaab</h2>
+          <SectionLabel>{t('namaz.weekSection')}</SectionLabel>
+          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('namaz.weekHeading')}</h2>
         </div>
         {!week ? (
-          <p className="px-4 py-8 text-center text-sm text-muted">Hisaab lag raha hai…</p>
+          <p className="px-4 py-8 text-center text-sm text-muted">{t('namaz.weekLoading')}</p>
         ) : (
           <>
             <div className="mt-4 px-4">
@@ -267,7 +269,7 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
                 </p>
                 <span className="inline-flex items-center gap-1 text-[11px] text-muted">
                   <Flame size={12} weight={week.streak > 0 ? 'fill' : 'regular'} className={week.streak > 0 ? 'text-accent' : ''} />
-                  {week.streak} din streak
+                  {t('namaz.streak', { count: week.streak })}
                 </span>
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-[1px] bg-surface-2">
@@ -296,12 +298,12 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
             </ul>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line px-4 py-3 text-[11px] text-muted">
-              <span>On time <span className="text-ink">{week.ontime}</span></span>
-              <span>Jamaat <span className="text-ink">{week.jamaat}</span></span>
-              <span>Qaza <span className="text-ink">{week.qaza}</span></span>
+              <span>{t('namaz.statOnTime')} <span className="text-ink">{week.ontime}</span></span>
+              <span>{t('namaz.statJamaat')} <span className="text-ink">{week.jamaat}</span></span>
+              <span>{t('namaz.statQaza')} <span className="text-ink">{week.qaza}</span></span>
               {week.mostMissed && (
                 <span>
-                  Sabse zyada chhoota: <span className="text-ink">{PRAYER_LABELS[week.mostMissed]}</span>
+                  {t('namaz.mostMissed', { prayer: PRAYER_LABELS[week.mostMissed] })}
                 </span>
               )}
             </div>
@@ -311,9 +313,9 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>30 din</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">Purani namaz edit karo</h2>
-          <p className="mt-1 text-[11px] text-muted">Tap karke On time / Jamaat / Qaza mark karo.</p>
+          <SectionLabel>{t('namaz.historySection')}</SectionLabel>
+          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('namaz.historyHeading')}</h2>
+          <p className="mt-1 text-[11px] text-muted">{t('namaz.historyHint')}</p>
         </div>
         <ul className="mt-3 divide-y divide-line border-t border-line">
           {weekHistory.map((date) => {
@@ -332,8 +334,12 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
                         key={slot.key}
                         type="button"
                         onClick={() => openChooser(date, slot.key, `${slot.label} · ${formatShort(date)}`)}
-                        aria-label={`${slot.label} ${formatShort(date)} — ${status ? STATUS_LABEL[status] : 'mark nahi'}`}
-                        title={`${slot.label}: ${status ? STATUS_LABEL[status] : 'mark nahi'}`}
+                        aria-label={`${slot.label} ${formatShort(date)} — ${
+                          status ? t(`namaz.status.${STATUS_KEY[status]}`) : t('namaz.status.notMarked')
+                        }`}
+                        title={`${slot.label}: ${
+                          status ? t(`namaz.status.${STATUS_KEY[status]}`) : t('namaz.status.notMarked')
+                        }`}
                         className={cn(
                           'grid h-7 w-7 place-items-center rounded-[2px] border text-[10px] font-semibold transition-colors focus-ring',
                           statusChipClass(status)
@@ -352,11 +358,10 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
 
       <Card>
         <div className="px-4 py-4">
-          <SectionLabel>Calendar</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">Namaz ke alarm</h2>
+          <SectionLabel>{t('namaz.calendarSection')}</SectionLabel>
+          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('namaz.calendarHeading')}</h2>
           <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-            App band ho to notification nahi aayega. Phone ke alarm/calendar ke liye .ics download karo — 30 din
-            ke 5 waqt, {namaz.icsReminderMinutes} min pehle reminder ke saath.
+            {t('namaz.calendarBody', { minutes: namaz.icsReminderMinutes })}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button
@@ -364,10 +369,10 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
               size="sm"
               onClick={() => downloadPrayerIcs(namaz, day.dayKey, 30)}
             >
-              <DownloadSimple size={14} /> Download (.ics)
+              <DownloadSimple size={14} /> {t('namaz.download')}
             </Button>
             <Button variant="quiet" size="sm" onClick={() => onNavigate('week')}>
-              <CalendarDots size={14} /> Hafta summary
+              <CalendarDots size={14} /> {t('namaz.weekSummary')}
             </Button>
           </div>
         </div>
@@ -376,9 +381,7 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
       <Card>
         <div className="flex items-center gap-3 px-4 py-3">
           <CalendarBlank size={16} className="shrink-0 text-muted" />
-          <p className="text-[11px] leading-relaxed text-muted">
-            Qibla, masjid timetable aur local ikhtilaf ke liye apni masjid se match kar lena.
-          </p>
+          <p className="text-[11px] leading-relaxed text-muted">{t('namaz.qibla')}</p>
         </div>
       </Card>
 
