@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Item } from '../../types'
+import i18n from '../../i18n'
 import { icsEventForReminder, nextHabitOccurrence, reminderBuckets, reminderEntries } from './reminders'
 
 function item(overrides: Partial<Item> = {}): Item {
@@ -89,5 +90,23 @@ describe('reminder ICS events', () => {
 
   it('returns null when there is no reminder', () => {
     expect(icsEventForReminder(item(), 10, now)).toBeNull()
+  })
+
+  it('writes the event description in the language active at creation', async () => {
+    await i18n.changeLanguage('hinglish')
+    const hinglish = icsEventForReminder(item({ kind: 'habit', reminderTime: '08:30' }), 5, now)
+    expect(hinglish?.description).toBe('Roz ka habit reminder — Tarteeb')
+
+    await i18n.changeLanguage('en')
+    const english = icsEventForReminder(item({ kind: 'habit', reminderTime: '08:30' }), 5, now)
+    expect(english?.description).toBe('Daily habit reminder — Tarteeb')
+
+    const fallback = icsEventForReminder(
+      item({ reminderAt: new Date(2026, 11, 10, 18).toISOString(), note: '' }),
+      10,
+      now
+    )
+    expect(fallback?.description).toBe('Tarteeb reminder')
+    await i18n.changeLanguage('en')
   })
 })

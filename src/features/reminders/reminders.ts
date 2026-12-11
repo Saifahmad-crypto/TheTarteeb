@@ -107,7 +107,7 @@ export function icsEventForReminder(item: Item, alarmMinutes = 10, now: Date = n
     start,
     end: new Date(start.getTime() + 30 * 60_000),
     summary: item.title,
-    description: item.note || 'Tarteeb reminder',
+    description: item.note || i18n.t('reminders.icsFallback'),
     alarmMinutes
   }
 }

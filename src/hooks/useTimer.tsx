@@ -69,9 +69,9 @@ export function durationMsFor(phase: TimerPhase, settings: Settings): number {
 }
 
 export function phaseLabel(phase: TimerPhase): string {
-  if (phase === 'short') return 'Short break'
-  if (phase === 'long') return 'Long break'
-  return 'Focus'
+  if (phase === 'short') return i18n.t('timer.phaseShort')
+  if (phase === 'long') return i18n.t('timer.phaseLong')
+  return i18n.t('timer.phaseFocus')
 }
 
 export function formatClock(ms: number): string {
@@ -337,7 +337,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (state.status === 'running') {
       const label = state.phase === 'focus' ? state.category : phaseLabel(state.phase)
-      document.title = `${formatClock(state.remainingMs)} · ${label} — Tarteeb`
+      document.title = i18n.t('timer.tabTitle', { clock: formatClock(state.remainingMs), label })
     } else {
       document.title = APP_TITLE
     }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
 import { notify } from '../../lib/feedback'
+import i18n from '../../i18n'
 import { dueReminders, formatReminderWhen } from './reminders'
 
 const FIRED_KEY = 'tarteeb.remindersFired.v1'
@@ -62,7 +63,13 @@ export function useReminders(): { toasts: ReminderToast[]; dismiss: (key: string
     })
 
     for (const entry of due) {
-      notify('Reminder', `${entry.item.title} · ${formatReminderWhen(entry.dueAt)}`)
+      notify(
+        i18n.t('notifications.reminderTitle'),
+        i18n.t('notifications.reminderBody', {
+          title: entry.item.title,
+          when: formatReminderWhen(entry.dueAt)
+        })
+      )
     }
 
     for (const entry of due) {
