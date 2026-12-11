@@ -9,6 +9,13 @@ export interface CalendarEvent {
   alarmMinutes?: number
   /** e.g. FREQ=DAILY */
   rrule?: string
+  /** Bump when the same UID is re-imported. */
+  sequence?: number
+  /**
+   * Write DTSTART/DTEND as floating local times (no Z). This matches the
+   * phone's own clock; it is never converted between timezones.
+   */
+  floating?: boolean
 }
 
 export function formatUtc(date: Date): string {
@@ -16,6 +23,15 @@ export function formatUtc(date: Date): string {
   return (
     `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}` +
     `T${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}Z`
+  )
+}
+
+/** Floating local time, e.g. 20261210T180000 — no timezone suffix. */
+export function formatFloating(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return (
+    `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}` +
+    `T${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`
   )
 }
 
@@ -35,7 +51,33 @@ function addMinutes(date: Date, minutes: number): Date {
   return new Date(date.getTime() + minutes * 60_000)
 }
 
-/** Builds a CRLF-delimited, RFC 5545-friendly calendar. Times are UTC. */
+/**
+ * RFC 5545 folds content lines longer than 75 octets. Continuation lines
+ * begin with a single space; splitting is byte-based so emoji/Devanagari do
+ * not get cut mid-codepoint.
+ */
+export function foldIcsLine(line: string): string {
+  const encoder = new TextEncoder()
+  if (encoder.encode(line).length <= 75) return line
+  const chunks: string[] = []
+  let current = ''
+  let bytes = 0
+  for (const char of line) {
+    const size = encoder.encode(char).length
+    if (bytes + size > 75) {
+      chunks.push(current)
+      current = ` ${char}`
+      bytes = 1 + size
+    } else {
+      current += char
+      bytes += size
+    }
+  }
+  chunks.push(current)
+  return chunks.join('\r\n')
+}
+
+/** Builds a CRLF-delimited, RFC 5545-friendly calendar. */
 export function buildIcs(events: CalendarEvent[], calendarName = 'Tarteeb', now: Date = new Date()): string {
   const lines: string[] = [
     'BEGIN:VCALENDAR',
@@ -48,24 +90,27 @@ export function buildIcs(events: CalendarEvent[], calendarName = 'Tarteeb', now:
 
   for (const event of events) {
     const end = event.end ?? addMinutes(event.start, 20)
+    const stamp = (date: Date) => (event.floating ? formatFloating(date) : formatUtc(date))
     lines.push(
       'BEGIN:VEVENT',
       `UID:${safeUid(event.uid)}`,
       `DTSTAMP:${formatUtc(now)}`,
-      `DTSTART:${formatUtc(event.start)}`,
-      `DTEND:${formatUtc(end)}`,
+      `DTSTART:${stamp(event.start)}`,
+      `DTEND:${stamp(end)}`,
       `SUMMARY:${escapeIcsText(event.summary)}`
     )
+    if (event.sequence != null) lines.push(`SEQUENCE:${Math.max(0, Math.round(event.sequence))}`)
     if (event.description) lines.push(`DESCRIPTION:${escapeIcsText(event.description)}`)
     if (event.location) lines.push(`LOCATION:${escapeIcsText(event.location)}`)
     if (event.rrule) lines.push(`RRULE:${event.rrule}`)
 
     if (event.alarmMinutes != null) {
+      const minutes = Math.max(0, Math.round(event.alarmMinutes))
       lines.push(
         'BEGIN:VALARM',
         'ACTION:DISPLAY',
         `DESCRIPTION:${escapeIcsText(event.summary)}`,
-        `TRIGGER:-PT${Math.max(0, Math.round(event.alarmMinutes))}M`,
+        `TRIGGER:${minutes === 0 ? 'PT0M' : `-PT${minutes}M`}`,
         'END:VALARM'
       )
     }
@@ -73,7 +118,7 @@ export function buildIcs(events: CalendarEvent[], calendarName = 'Tarteeb', now:
   }
 
   lines.push('END:VCALENDAR')
-  return `${lines.join('\r\n')}\r\n`
+  return `${lines.map(foldIcsLine).join('\r\n')}\r\n`
 }
 
 export function downloadIcs(filename: string, content: string): void {

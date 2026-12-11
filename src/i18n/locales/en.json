@@ -697,6 +697,35 @@
     "icsDescription": "Daily habit reminder — Tarteeb",
     "icsFallback": "Tarteeb reminder"
   },
+  "search": {
+    "open": "Search",
+    "title": "Search",
+    "placeholder": "Search tasks, deadlines, subjects, accounts…",
+    "close": "Close search",
+    "emptyTitle": "Type to search",
+    "emptyBody": "Tasks, deadlines, projects, classes, subjects and accounts — all offline.",
+    "noResults": "Nothing found for “{{query}}”",
+    "noResultsHint": "Try a shorter word.",
+    "resultsLabel": "Search results",
+    "showMore": "Show {{count}} more",
+    "groups": {
+      "tasks": "Tasks",
+      "deadlines": "Deadlines",
+      "projects": "Projects",
+      "learning": "Learning",
+      "done": "Done log",
+      "subjects": "Subjects",
+      "assessments": "Assessments",
+      "accounts": "Accounts"
+    }
+  },
+  "share": {
+    "added": "Added to brain dump",
+    "undo": "Undo",
+    "empty": "Nothing to add — the shared text was empty.",
+    "failed": "Could not add the shared text. Try again.",
+    "installNote": "Share to Tarteeb works after you install the app on Android or desktop Chrome/Edge. It is not supported on iPhone Safari."
+  },
   "onboarding": {
     "dialogLabel": "Tarteeb tutorial",
     "skipAria": "Skip the tutorial",
@@ -1048,6 +1077,31 @@
       "multiplier": "CGPA to percentage multiplier",
       "multiplierHint": "× — estimate label"
     },
+    "reminders": {
+      "section": "Attendance reminders",
+      "heading": "Let your calendar nudge you",
+      "body": "Download a calendar file so your phone reminds you to mark attendance, even when Tarteeb is closed.",
+      "daily": "Daily reminder",
+      "dailyTime": "Reminder time",
+      "days": "Days",
+      "addDaily": "Add daily reminder (.ics)",
+      "classes": "Class reminders",
+      "classLead": "Remind me before class",
+      "minutesBefore": "{{count}} min before",
+      "atStart": "At start time",
+      "until": "Until (optional)",
+      "untilHint": "Last day of classes. Leave empty for no end date.",
+      "addClasses": "Add class reminders (.ics)",
+      "noClasses": "Add classes in the Timetable tab first.",
+      "closedNote": "When the app is closed, only your calendar app can remind you.",
+      "localTimeNote": "Times use your phone's local clock, not a timezone. If you travel, re-import the file.",
+      "reimportWarning": "Delete the old events before importing a new file, or you may get duplicates.",
+      "downloadOk": "Calendar file downloaded.",
+      "dailyCalendarName": "Tarteeb attendance",
+      "dailyEventTitle": "Mark attendance in Tarteeb",
+      "dailyEventDescription": "Open Tarteeb and mark today's attendance.",
+      "classCalendarName": "Tarteeb classes"
+    },
     "attendanceLabel": {
       "noClasses": "No classes yet",
       "target100": "Target 100% — every class matters",
@@ -1067,7 +1121,9 @@
   },
   "notifications": {
     "reminderTitle": "Reminder",
-    "reminderBody": "{{title}} · {{when}}"
+    "reminderBody": "{{title}} · {{when}}",
+    "classReminderTitle": "Class starting soon",
+    "classReminderBody": "{{subject}} · {{when}}"
   },
   "dates": {
     "today": "Today",

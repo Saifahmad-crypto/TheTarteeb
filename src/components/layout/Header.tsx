@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { DotsThreeOutline } from '@phosphor-icons/react'
+import { DotsThreeOutline, MagnifyingGlass } from '@phosphor-icons/react'
 import type { Page } from '../../types'
 import { formatHeaderDate } from '../../lib/dates'
 import { cn } from '../../lib/cn'
@@ -7,11 +7,12 @@ import { cn } from '../../lib/cn'
 interface HeaderProps {
   page: Page
   onMore: () => void
+  onSearch: () => void
 }
 
 const MORE_PAGES: Page[] = ['focus', 'week', 'namaz', 'accounts', 'settings']
 
-export function Header({ page, onMore }: HeaderProps) {
+export function Header({ page, onMore, onSearch }: HeaderProps) {
   const { t } = useTranslation()
   return (
     <header className="border-b border-line bg-page">
@@ -37,20 +38,31 @@ export function Header({ page, onMore }: HeaderProps) {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={onMore}
-          aria-label={t('nav.morePages')}
-          aria-haspopup="dialog"
-          className={cn(
-            'grid h-10 w-10 shrink-0 place-items-center rounded-[2px] border transition-colors focus-ring',
-            MORE_PAGES.includes(page)
-              ? 'border-accent bg-accent-soft text-accent'
-              : 'border-line text-muted hover:border-accent/40 hover:text-accent'
-          )}
-        >
-          <DotsThreeOutline size={19} weight="fill" />
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            id="tarteeb-search-trigger"
+            onClick={onSearch}
+            aria-label={t('search.open')}
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring"
+          >
+            <MagnifyingGlass size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={onMore}
+            aria-label={t('nav.morePages')}
+            aria-haspopup="dialog"
+            className={cn(
+              'grid h-10 w-10 shrink-0 place-items-center rounded-[2px] border transition-colors focus-ring',
+              MORE_PAGES.includes(page)
+                ? 'border-accent bg-accent-soft text-accent'
+                : 'border-line text-muted hover:border-accent/40 hover:text-accent'
+            )}
+          >
+            <DotsThreeOutline size={19} weight="fill" />
+          </button>
+        </div>
       </div>
     </header>
   )

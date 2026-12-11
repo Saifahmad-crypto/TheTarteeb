@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildIcs, escapeIcsText, formatUtc, slug } from './ics'
+import { buildIcs, escapeIcsText, foldIcsLine, formatFloating, formatUtc, slug } from './ics'
 
 describe('ICS formatting', () => {
   it('formats UTC timestamps correctly', () => {
@@ -58,8 +58,38 @@ describe('ICS formatting', () => {
       new Date('2026-12-09T12:00:00Z')
     )
     expect(ics).toContain('RRULE:FREQ=DAILY')
-    expect(ics).toContain('TRIGGER:-PT0M')
+    expect(ics).toContain('TRIGGER:PT0M')
     expect(ics).toContain('SUMMARY:Reminder: Quran')
+  })
+
+  it('supports floating local times and SEQUENCE on re-import', () => {
+    const ics = buildIcs(
+      [
+        {
+          uid: '12@tarteeb',
+          start: new Date(2026, 11, 11, 10, 0, 0),
+          end: new Date(2026, 11, 11, 11, 30, 0),
+          summary: 'Physics',
+          rrule: 'FREQ=WEEKLY;BYDAY=FR',
+          sequence: 4,
+          floating: true
+        }
+      ],
+      'Classes',
+      new Date('2026-12-09T12:00:00Z')
+    )
+    expect(ics).toContain('DTSTART:20261211T100000')
+    expect(ics).toContain('DTEND:20261211T113000')
+    expect(ics).toContain('SEQUENCE:4')
+    expect(formatFloating(new Date(2026, 0, 2, 3, 4, 5))).toBe('20260102T030405')
+  })
+
+  it('folds long content lines at 75 octets with a leading space', () => {
+    const folded = foldIcsLine(`SUMMARY:${'a'.repeat(120)}`)
+    expect(folded).toContain('\r\n ')
+    for (const line of folded.split('\r\n')) {
+      expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75)
+    }
   })
 
   it('omits VALARM when no alarm is requested', () => {

@@ -343,7 +343,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
       slots: unknown[]
     }
   }
-  expect(payload.schemaVersion).toBe(6)
+  expect(payload.schemaVersion).toBe(7)
   expect(payload.data.semesters.map((s) => s.label)).toContain('Semester 1')
   expect(payload.data.subjects.some((s) => s.name === 'Maths')).toBe(true)
   expect(payload.data.slots.length).toBeGreaterThan(0)
@@ -430,4 +430,67 @@ test('app reloads fully offline after the first load', async ({ page, context })
   } finally {
     await context.setOffline(false)
   }
+})
+
+test('search opens from the header and opens the existing task editor', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await openApp(page)
+  await page.getByLabel('Brain dump').fill('Search smoke task')
+  await page.getByLabel('Brain dump').press('Enter')
+
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  const search = page.getByRole('dialog', { name: 'Search' })
+  await expect(search).toBeVisible()
+  await search.getByRole('combobox').fill('search smoke')
+
+  const option = page.getByRole('option').filter({ hasText: 'Search smoke task' }).first()
+  await expect(option).toBeVisible()
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+  )
+  expect(overflow).toBeLessThanOrEqual(1)
+
+  await search.getByRole('combobox').press('ArrowDown')
+  await search.getByRole('combobox').press('Enter')
+
+  await expect(page).toHaveURL(/#\/later\?edit=\d+/)
+  await expect(page.getByRole('dialog', { name: 'Isko kya banana hai?' })).toBeVisible()
+})
+
+test('share target adds exactly one brain dump item and stays deduplicated', async ({ page }) => {
+  const shareUrl = '/share?title=Shared%20title&text=Shared%20smoke%20task&url=https%3A%2F%2Fexample.com%2Fsmoke'
+  await page.goto(shareUrl)
+  await dismissOnboarding(page)
+
+  await expect(page.getByText('Brain dump me add ho gaya')).toBeVisible()
+  await expect(page).toHaveURL(/#\/$/)
+
+  // Same share again inside ten seconds: ignored.
+  await page.goto(shareUrl)
+
+  await navigate(page, 'Later')
+  await expect(page.getByRole('listitem').filter({ hasText: 'Shared smoke task' })).toHaveCount(1)
+})
+
+test('settings downloads a daily attendance .ics with the expected rule and alarm', async ({ page }, testInfo) => {
+  await page.goto('/')
+  const dialog = page.getByRole('dialog', { name: 'Tarteeb tutorial' })
+  await dialog.getByRole('button', { name: /^English/ }).click()
+  await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
+  await openSettings(page)
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Add daily reminder (.ics)' }).click()
+  ])
+  const icsPath = testInfo.outputPath('attendance.ics')
+  await download.saveAs(icsPath)
+  expect(download.suggestedFilename()).toMatch(/^tarteeb-attendance-\d{4}-\d{2}-\d{2}\.ics$/)
+
+  const ics = (await import('node:fs')).readFileSync(icsPath, 'utf8')
+  expect(ics).toContain('BEGIN:VEVENT')
+  expect(ics).toContain('SUMMARY:Mark attendance in Tarteeb')
+  expect(ics).toContain('RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA')
+  expect(ics).toContain('TRIGGER:PT0M')
+  expect(ics).toContain('END:VCALENDAR')
 })

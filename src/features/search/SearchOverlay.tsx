@@ -1,0 +1,288 @@
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { useTranslation } from 'react-i18next'
+import {
+  Books,
+  CalendarBlank,
+  CheckSquare,
+  FolderSimple,
+  MagnifyingGlass,
+  NotePencil,
+  Robot,
+  SquaresFour,
+  X
+} from '@phosphor-icons/react'
+import type { Page } from '../../types'
+import { cn } from '../../lib/cn'
+import {
+  runSearch,
+  SEARCH_GROUP_ORDER,
+  splitHighlight,
+  type SearchGroup,
+  type SearchGroupResult,
+  type SearchResult
+} from './search'
+
+const GROUP_ICON: Record<SearchGroup, typeof CheckSquare> = {
+  tasks: CheckSquare,
+  deadlines: CalendarBlank,
+  projects: FolderSimple,
+  learning: Books,
+  done: NotePencil,
+  subjects: SquaresFour,
+  assessments: NotePencil,
+  accounts: Robot
+}
+
+interface SearchOverlayProps {
+  open: boolean
+  onClose: () => void
+  onNavigate: (page: Page, options?: { category?: string; edit?: number }) => void
+}
+
+function Highlighted({ text, query }: { text: string; query: string }) {
+  const parts = splitHighlight(text, query)
+  if (!parts) return <>{text}</>
+  return (
+    <>
+      {parts.before}
+      <mark className="rounded-[2px] bg-accent/15 px-0.5 text-ink">{parts.match}</mark>
+      {parts.after}
+    </>
+  )
+}
+
+export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps) {
+  const { t } = useTranslation()
+  const inputId = useId()
+  const listId = useId()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [query, setQuery] = useState('')
+  const [debounced, setDebounced] = useState('')
+  const [groups, setGroups] = useState<SearchGroupResult[]>([])
+  const [expanded, setExpanded] = useState<Set<SearchGroup>>(new Set())
+  const [active, setActive] = useState(0)
+  const [searching, setSearching] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    setQuery('')
+    setDebounced('')
+    setGroups([])
+    setExpanded(new Set())
+    setActive(0)
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 20)
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.clearTimeout(timer)
+      document.body.style.overflow = previous
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    const timer = window.setTimeout(() => setDebounced(query), 150)
+    return () => window.clearTimeout(timer)
+  }, [query, open])
+
+  useEffect(() => {
+    let cancelled = false
+    if (!debounced.trim()) {
+      setGroups([])
+      setSearching(false)
+      return
+    }
+    setSearching(true)
+    void runSearch(debounced)
+      .then((next) => {
+        if (cancelled) return
+        setGroups(next)
+        setActive(0)
+        setSearching(false)
+      })
+      .catch(() => {
+        if (cancelled) return
+        setGroups([])
+        setSearching(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [debounced])
+
+  const visible = useMemo(
+    () =>
+      groups.flatMap((entry) =>
+        entry.results.slice(0, expanded.has(entry.group) ? entry.results.length : 10).map((result) => result)
+      ),
+    [groups, expanded]
+  )
+
+  const indexByKey = useMemo(() => {
+    const map = new Map<string, number>()
+    visible.forEach((result, index) => map.set(result.key, index))
+    return map
+  }, [visible])
+
+  const activeId = visible.length > 0 ? `${listId}-option-${active}` : undefined
+
+  function choose(result: SearchResult) {
+    onClose()
+    onNavigate(result.page, { category: result.category, edit: result.editId })
+  }
+
+  function onKeyDown(event: React.KeyboardEvent) {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      onClose()
+      return
+    }
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setActive((current) => (visible.length === 0 ? 0 : (current + 1) % visible.length))
+      return
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setActive((current) => (visible.length === 0 ? 0 : (current - 1 + visible.length) % visible.length))
+      return
+    }
+    if (event.key === 'Enter' && visible[active]) {
+      event.preventDefault()
+      choose(visible[active])
+    }
+  }
+
+  if (!open) return null
+
+  const totals = groups.reduce((sum, entry) => sum + entry.results.length, 0)
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[60] bg-page sm:bg-scrim/40"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('search.title')}
+      onKeyDown={onKeyDown}
+    >
+      <div className="flex h-full flex-col sm:mx-auto sm:mt-[8vh] sm:h-auto sm:max-h-[78vh] sm:w-full sm:max-w-xl sm:overflow-hidden sm:rounded-[4px] sm:border sm:border-line sm:bg-surface sm:shadow-paper">
+        <div className="flex items-center gap-2 border-b border-line bg-surface px-4 pb-3 pt-[calc(env(safe-area-inset-top)+16px)] sm:pt-4">
+          <MagnifyingGlass size={18} className="shrink-0 text-muted" aria-hidden="true" />
+          <input
+            ref={inputRef}
+            id={inputId}
+            type="search"
+            role="combobox"
+            aria-expanded={visible.length > 0}
+            aria-controls={listId}
+            aria-activedescendant={activeId}
+            aria-label={t('search.placeholder')}
+            aria-autocomplete="list"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder={t('search.placeholder')}
+            autoComplete="off"
+            enterKeyHint="search"
+            className="h-11 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-muted"
+          />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('search.close')}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-ring"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto px-2 py-3 sm:px-3">
+          {!debounced.trim() && (
+            <div className="px-3 py-10 text-center">
+              <MagnifyingGlass size={26} className="mx-auto text-muted/70" aria-hidden="true" />
+              <p className="mt-3 text-sm text-ink">{t('search.emptyTitle')}</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-muted">{t('search.emptyBody')}</p>
+            </div>
+          )}
+
+          {debounced.trim() && !searching && totals === 0 && (
+            <div className="px-3 py-10 text-center">
+              <p className="text-sm text-ink">{t('search.noResults', { query: debounced.trim() })}</p>
+              <p className="mt-1 text-[11px] text-muted">{t('search.noResultsHint')}</p>
+            </div>
+          )}
+
+          {totals > 0 && (
+            <div id={listId} role="listbox" aria-label={t('search.resultsLabel')} className="space-y-3">
+              {groups.map((entry) => {
+                const Icon = GROUP_ICON[entry.group]
+                const isExpanded = expanded.has(entry.group)
+                const shown = entry.results.slice(0, isExpanded ? entry.results.length : 10)
+                const hidden = entry.results.length - shown.length
+                return (
+                  <div key={entry.group}>
+                    <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">
+                      {t(`search.groups.${entry.group}`)}
+                    </p>
+                    <ul>
+                      {shown.map((result) => {
+                        const index = indexByKey.get(result.key) ?? 0
+                        return (
+                          <li key={result.key}>
+                            <button
+                              type="button"
+                              id={`${listId}-option-${index}`}
+                              role="option"
+                              aria-selected={index === active}
+                              onMouseEnter={() => setActive(index)}
+                              onClick={() => choose(result)}
+                              className={cn(
+                                'flex w-full items-start gap-3 rounded-[2px] px-3 py-2.5 text-left transition-colors focus-ring',
+                                index === active ? 'bg-accent-soft' : 'hover:bg-surface-2'
+                              )}
+                            >
+                              <Icon size={16} className="mt-0.5 shrink-0 text-muted" aria-hidden="true" />
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-[13px] text-ink">
+                                  <Highlighted text={result.title} query={debounced} />
+                                </span>
+                                {result.secondary && (
+                                  <span className="mt-0.5 block truncate text-[11px] text-muted">
+                                    <Highlighted text={result.secondary} query={debounced} />
+                                  </span>
+                                )}
+                              </span>
+                            </button>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                    {hidden > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpanded((current) => {
+                            const next = new Set(current)
+                            next.add(entry.group)
+                            return next
+                          })
+                        }
+                        className="ml-3 mt-1 rounded-[2px] px-2 py-1 text-[11px] text-accent hover:bg-accent-soft focus-ring"
+                      >
+                        {t('search.showMore', { count: hidden })}
+                      </button>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body
+  )
+}
+
+export const SEARCH_GROUP_LABEL_KEYS = SEARCH_GROUP_ORDER.map((group) => `search.groups.${group}`)

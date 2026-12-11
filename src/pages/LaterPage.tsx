@@ -1,15 +1,27 @@
+import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { db } from '../db/db'
 import { todayKey } from '../lib/dates'
 import { BrainDump } from '../components/home/BrainDump'
 import { ItemRow } from '../components/items/ItemRow'
+import { TypeMenu } from '../components/items/TypeMenu'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { LocalNote } from './HomePage'
 
-export function LaterPage() {
+export function LaterPage({ editItemId = null }: { editItemId?: number | null }) {
   const { t } = useTranslation()
   const today = todayKey()
+  const [editingId, setEditingId] = useState<number | null>(editItemId)
+
+  useEffect(() => {
+    if (editItemId != null) setEditingId(editItemId)
+  }, [editItemId])
+
+  const editItem = useLiveQuery(
+    async () => (editingId != null ? ((await db.items.get(editingId)) ?? null) : null),
+    [editingId]
+  )
 
   const data = useLiveQuery(async () => {
     const [rows, projects] = await Promise.all([db.items.toArray(), db.items.where('kind').equals('project').toArray()])
@@ -98,6 +110,13 @@ export function LaterPage() {
       )}
 
       <LocalNote />
+
+      <TypeMenu
+        item={editItem ?? null}
+        projects={projects}
+        open={editingId != null && !!editItem}
+        onClose={() => setEditingId(null)}
+      />
     </div>
   )
 }

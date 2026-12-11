@@ -6,7 +6,13 @@ import { addItem } from '../../db/actions'
 import { db } from '../../db/db'
 import { todayKey } from '../../lib/dates'
 
-export function BrainDump({ autoFocus = false }: { autoFocus?: boolean }) {
+export function BrainDump({
+  autoFocus = false,
+  highlight = null
+}: {
+  autoFocus?: boolean
+  highlight?: { id: number; title: string } | null
+}) {
   const { t } = useTranslation()
   const [value, setValue] = useState('')
   const [adding, setAdding] = useState(false)
@@ -52,6 +58,11 @@ export function BrainDump({ autoFocus = false }: { autoFocus?: boolean }) {
           <ArrowElbowDownLeft size={18} weight="bold" />
         </button>
       </div>
+      {highlight && (
+        <div className="animate-rise rounded-[2px] border border-accent/40 bg-accent-soft px-3 py-2">
+          <p className="truncate text-[13px] text-ink">{highlight.title}</p>
+        </div>
+      )}
       <p className="px-1 text-[11px] leading-relaxed text-muted">
         {t('home.brainDump.hint')}
         {inboxCount > 0 && <span className="ml-1 text-muted">{t('home.brainDump.inbox', { count: inboxCount })}</span>}

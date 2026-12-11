@@ -41,6 +41,7 @@ import { NamazSettingsCard } from '../features/namaz/NamazSettingsCard'
 import { RemindersSettingsCard } from '../features/reminders/RemindersSettingsCard'
 import { LocalNote } from './HomePage'
 import { AcademicsSettingsCard } from '../components/settings/AcademicsSettingsCard'
+import { AcademicsRemindersCard } from '../components/settings/AcademicsRemindersCard'
 
 type Busy = 'export' | 'import' | 'preview' | 'persist' | 'delete' | 'undo' | null
 
@@ -302,6 +303,11 @@ export function SettingsPage() {
         )}
       </Card>
 
+      <p className="flex gap-2 rounded-[2px] border border-line bg-surface-2/50 px-3.5 py-3 text-[11px] leading-relaxed text-muted">
+        <Info size={14} className="mt-0.5 shrink-0" />
+        {t('share.installNote')}
+      </p>
+
       <DeskSettingsCard />
 
       <FocusSettings />
@@ -311,6 +317,8 @@ export function SettingsPage() {
       <RemindersSettingsCard />
 
       <AcademicsSettingsCard />
+
+      <AcademicsRemindersCard />
 
       <Card>
         <div className="px-4 pt-4">

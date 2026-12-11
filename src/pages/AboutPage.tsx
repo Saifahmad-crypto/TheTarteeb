@@ -37,6 +37,7 @@ export function AboutPage() {
         </div>
         <div className="px-4 py-4">
           <LocalNote />
+          <p className="mt-3 text-[11px] leading-relaxed text-muted">{t('share.installNote')}</p>
         </div>
       </Card>
 

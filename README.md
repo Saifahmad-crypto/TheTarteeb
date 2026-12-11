@@ -159,9 +159,18 @@ npx lighthouse http://127.0.0.1:4173/ --only-categories=performance,accessibilit
 - **Data** — Dexie v5 adds seven tables (`recurrences`, `semesters`, `subjects`, `slots`, `attendance`, `assessments`, `semesterResults`) and two item fields (`repeatId`, `repeatMissedCount`); Phase 5 rows are untouched. Backup `schemaVersion` 6 includes all new tables; v1–v5 backups still import.
 - **Tests** — 103 unit tests including exact bunk formulas, SGPA/CGPA, weighted marks/planner, monthly month-end recurrence, and a fake-indexeddb migration test (Phase 5 data → upgrade → nothing lost). Playwright adds subject + slot + attendance + bunk flow, recurring completion → next occurrence, offline Academics route, and backup-includes-academics.
 
+## Phase 8a — global search, PWA share target, attendance reminders
+
+- **Offline search** — header icon on every screen; desktop `/` opens it when the focus is not in a field. Searches brain-dump tasks, deadlines, projects (title + next step), learning queue, Done log, subjects, assessment names and AI-account tool/label/notes. Account emails are never a search field and are always masked. Results are grouped, match-highlighted, capped at 10 per group with “Show more”, and open the existing item editor or page. Arrow keys, Enter, Escape and focus return to the trigger are supported. No history is stored.
+- **PWA share target** — `share_target` (`/share`, `GET`, `title`/`text`/`url`) in both manifests. A share becomes exactly one brain-dump task, with a toast + Undo and a 2-second highlight. Title is prepended only when different, the URL is appended only when absent, and the text is trimmed and capped at 5,000 characters. Empty shares show a gentle note. Duplicate and StrictMode double-adds are guarded. Works offline through the service-worker navigation fallback. Install note: share works on Android and desktop Chrome/Edge after install, not on iPhone Safari.
+- **Attendance reminders** — Settings → Academics has a daily “Mark attendance in Tarteeb” reminder (time + weekdays) and one class-reminder file built from the timetable (0/5/10/15/30 minutes before, optional until date, stable `slotId@tarteeb` UIDs and increasing `SEQUENCE`). Both use the existing `.ics` generator: CRLF, 75-octet folding, escaping, floating local times, `DTSTAMP`, `RRULE`/`BYDAY` and `VALARM`. The UI says plainly that only the calendar app can remind when Tarteeb is closed and warns to delete old events before re-importing.
+- **While the app is open** — a class starting inside the chosen window shows the existing in-app toast and, only if permission was already granted, a system notification. No permission prompt is added. The existing unmarked-class home prompt stays unchanged.
+- **Data** — `AcademicsSettings.reminders` (daily time/days, class minutes/until, monotonic sequence) is normalized on import and backup `schemaVersion` is now 7; older backups still load with defaults.
+- **Tests** — share parser (text/title/url combinations, duplicates, empty, 5,000-character cap), `.ics` (RRULE/BYDAY, VALARM, UID/SEQUENCE, folding/escaping, floating times), in-app reminder window, settings normalization, locale parity, zero hard-coded strings, and Playwright coverage for search, one shared brain-dump item and downloaded `.ics`.
+
 ### Not built (on purpose)
 
-Syncing · Web Push · backend/login · analytics on by default · class notifications · timetable sharing · search · dark theme.
+Syncing · Web Push · backend/login · analytics on by default · timetable sharing · dark theme.
 
 ## Structure
 

@@ -2,7 +2,16 @@
 
 All notable changes to Tarteeb. The app is local-first; no backend or account is involved.
 
-## Phase 6 — v6.0.0 (academics + recurring tasks)
+## Phase 8a - search, share target, attendance reminders
+
+- **Global search** - header button (and desktop `/`) opens an offline, grouped search over brain-dump tasks, deadlines, projects (title + next step), learning queue, Done log, subjects, assessments and AI-account tool/label/notes. Account emails are never searchable and stay masked. 150 ms debounce, highlighted matches, 10 per group + "Show more", Arrow/Enter/Escape keyboard support, focus returns to the trigger, no history.
+- **PWA share target** - `/share` with `title`/`text`/`url` in both manifests. One shared item becomes one brain-dump task with a toast + Undo and a 2-second highlight. Title/URL deduplication, trimming, 5,000-character cap, empty-share message, double-add/StrictMode guard, offline service-worker fallback, and an install-support note in Settings and About.
+- **Attendance reminders** - Settings > Academics: daily "Mark attendance in Tarteeb" reminder (time + Mon-Sat weekdays) and timetable-based class reminders (alarm 0/5/10/15/30 min, optional until date, stable `slotId@tarteeb` UIDs, increasing `SEQUENCE`). Shared `.ics` generator gains floating local times, 75-octet folding and proper `PT0M`/`-PT{n}M` alarms; UI warns about re-imports and says only the calendar app can remind when Tarteeb is closed.
+- **In-app class toasts** - while open, a class inside the window shows the existing toast and a system notification only when permission was already granted. No new permission prompt.
+- **Data** - `academics.reminders` normalized on import; backup `schemaVersion` bumped from 6 to 7 (older backups load with defaults).
+- **Tests** - share parser, `.ics` rules/alarms/UIDs/folding, reminder-window logic, settings normalization and locale parity; Playwright adds search > editor, single shared item with duplicate guard, and a downloaded attendance `.ics`.
+
+## Phase 6 - v6.0.0 (academics + recurring tasks)
 
 - **Academics screen** (More sheet + home card): Time Table / Attendance / Marks tabs, semester switcher, auto-created "Semester 1", old semesters read-only.
 - Subjects with code, type, credits, teacher, colour; per-subject attendance target (global default 75%).

@@ -1,4 +1,5 @@
 import type {
+  AcademicsReminderSettings,
   AcademicsSettings,
   CalculationMethodKey,
   NamazSettings,
@@ -55,6 +56,14 @@ export const DEFAULT_NAMAZ_SETTINGS: NamazSettings = {
   icsReminderMinutes: 10
 }
 
+export const DEFAULT_ACADEMICS_REMINDERS: AcademicsReminderSettings = {
+  dailyTime: '18:00',
+  dailyDays: [1, 2, 3, 4, 5, 6],
+  classMinutes: 10,
+  classUntil: null,
+  sequence: 0
+}
+
 export const DEFAULT_ACADEMICS_SETTINGS: AcademicsSettings = {
   defaultAttendanceTarget: 75,
   showSunday: false,
@@ -68,7 +77,8 @@ export const DEFAULT_ACADEMICS_SETTINGS: AcademicsSettings = {
     { grade: 'P', point: 4 },
     { grade: 'F', point: 0 }
   ],
-  percentageMultiplier: 9.5
+  percentageMultiplier: 9.5,
+  reminders: DEFAULT_ACADEMICS_REMINDERS
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -115,6 +125,30 @@ export function isTimezone(value: unknown): value is string {
   if (typeof value !== 'string') return false
   const timezone = value.trim()
   return timezone.length <= 64 && TIMEZONE_PATTERN.test(timezone)
+}
+
+function normalizeReminders(raw: unknown): AcademicsReminderSettings {
+  const input = (raw && typeof raw === 'object' ? raw : {}) as Partial<AcademicsReminderSettings>
+  const days = Array.isArray(input.dailyDays)
+    ? [...new Set(input.dailyDays.filter((day): day is number => Number.isInteger(day) && day >= 0 && day <= 6))]
+    : []
+  const time =
+    typeof input.dailyTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(input.dailyTime)
+      ? input.dailyTime
+      : DEFAULT_ACADEMICS_REMINDERS.dailyTime
+  const until =
+    typeof input.classUntil === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input.classUntil)
+      ? input.classUntil
+      : null
+  return {
+    dailyTime: time,
+    dailyDays: days.length > 0 ? days.sort((a, b) => a - b) : [...DEFAULT_ACADEMICS_REMINDERS.dailyDays],
+    classMinutes: [0, 5, 10, 15, 30].includes(Number(input.classMinutes))
+      ? Number(input.classMinutes)
+      : DEFAULT_ACADEMICS_REMINDERS.classMinutes,
+    classUntil: until,
+    sequence: clampInt(input.sequence, 0, 0, 1_000_000)
+  }
 }
 
 function normalizeAdjustments(raw: unknown): PrayerAdjustments {
@@ -208,7 +242,8 @@ export function normalizeSettings(raw: unknown): Settings {
         DEFAULT_ACADEMICS_SETTINGS.percentageMultiplier,
         1,
         20
-      )
+      ),
+      reminders: normalizeReminders(rawAcademics.reminders)
     }
   }
 }

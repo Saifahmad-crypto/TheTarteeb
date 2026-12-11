@@ -86,9 +86,15 @@ export function LocalNote() {
   )
 }
 
-type Navigate = (page: Page, options?: { category?: string }) => void
+type Navigate = (page: Page, options?: { category?: string; edit?: number }) => void
 
-export function HomePage({ onNavigate }: { onNavigate: Navigate }) {
+export function HomePage({
+  onNavigate,
+  shareHighlight = null
+}: {
+  onNavigate: Navigate
+  shareHighlight?: { id: number; title: string } | null
+}) {
   const { t } = useTranslation()
   const { settings, updateSettings } = useSettings()
   const weekStart = startOfWeek(todayKey(), settings.weekStartsOn)
@@ -111,7 +117,7 @@ export function HomePage({ onNavigate }: { onNavigate: Navigate }) {
     <>
       {deskView ? (
         <div className="space-y-4">
-          <BrainDump />
+          <BrainDump highlight={shareHighlight} />
           <RemindersBanner />
 
           <div className="grid gap-4 min-[900px]:grid-cols-[minmax(0,520px)_minmax(0,1fr)] min-[900px]:items-start">
@@ -160,7 +166,7 @@ export function HomePage({ onNavigate }: { onNavigate: Navigate }) {
           <DeferredSection minHeight={150} label={t('home.deferred.namaz')}>
             <NamazAajCard onNavigate={onNavigate} />
           </DeferredSection>
-          <BrainDump />
+          <BrainDump highlight={shareHighlight} />
           <TodaysThree onNavigate={onNavigate} />
           <AajKiClassesCard onNavigate={onNavigate} />
           <DeferredSection minHeight={320} label={t('home.deferred.deadlinesHabits')}>

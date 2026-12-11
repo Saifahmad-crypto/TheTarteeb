@@ -16,6 +16,9 @@ import { Onboarding } from './components/Onboarding'
 import { UpdatePrompt } from './components/UpdatePrompt'
 import { ReminderToaster } from './features/reminders/ReminderToaster'
 import { NamazPauseBanner } from './features/namaz/NamazPauseBanner'
+import { SearchOverlay } from './features/search/SearchOverlay'
+import { ShareToast } from './features/share/ShareToast'
+import { useShareTarget } from './features/share/useShareTarget'
 import { HomePage } from './pages/HomePage'
 
 // Route-level code splitting keeps the first paint small. Home stays eager
@@ -41,13 +44,25 @@ const AcademicsPage = lazy(() =>
 interface AppRoute {
   page: Page
   category: string | null
+  edit: number | null
 }
 
 function readRoute(): AppRoute {
   const hash = window.location.hash.replace(/^#\/?/, '')
   const [path, query = ''] = hash.split('?')
-  const category = new URLSearchParams(query).get('c')
-  return { page: isPage(path) ? path : 'home', category }
+  const params = new URLSearchParams(query)
+  const rawEdit = Number(params.get('edit'))
+  return {
+    page: isPage(path) ? path : 'home',
+    category: params.get('c'),
+    edit: Number.isInteger(rawEdit) && rawEdit > 0 ? rawEdit : null
+  }
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  const tag = target.tagName.toLowerCase()
+  return tag === 'input' || tag === 'textarea' || tag === 'select' || target.isContentEditable
 }
 
 function RouteFallback() {
@@ -72,6 +87,8 @@ export default function App() {
   const { t } = useTranslation()
   const [route, setRoute] = useState<AppRoute>(readRoute)
   const [moreOpen, setMoreOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const share = useShareTarget()
   const [database, setDatabase] = useState<DatabaseHealth | null>(null)
   const [introDone, setIntroDone] = useState(() => {
     try {
@@ -84,10 +101,13 @@ export default function App() {
 
   const finishIntro = useCallback(() => setIntroDone(true), [])
 
-  const navigate = useCallback((next: Page, options?: { category?: string }) => {
-    const query = options?.category ? `?c=${encodeURIComponent(options.category)}` : ''
+  const navigate = useCallback((next: Page, options?: { category?: string; edit?: number }) => {
+    const params = new URLSearchParams()
+    if (options?.category) params.set('c', options.category)
+    if (options?.edit != null) params.set('edit', String(options.edit))
+    const query = params.toString() ? `?${params.toString()}` : ''
     window.location.hash = next === 'home' ? '/' : `/${next}${query}`
-    setRoute({ page: next, category: options?.category ?? null })
+    setRoute({ page: next, category: options?.category ?? null, edit: options?.edit ?? null })
     window.scrollTo({ top: 0 })
   }, [])
 
@@ -98,6 +118,26 @@ export default function App() {
     }
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return
+      if (searchOpen) return
+      if (typeof window.matchMedia === 'function' && !window.matchMedia('(min-width: 768px)').matches) return
+      if (isEditableTarget(document.activeElement)) return
+      event.preventDefault()
+      setSearchOpen(true)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [searchOpen])
+
+  const closeSearch = useCallback(() => {
+    setSearchOpen(false)
+    window.setTimeout(() => {
+      document.getElementById('tarteeb-search-trigger')?.focus()
+    }, 0)
   }, [])
 
   useEffect(() => {
@@ -112,7 +152,7 @@ export default function App() {
     <TimerProvider>
       <LanguageSync />
       <div className="min-h-dvh">
-        <Header page={page} onMore={() => setMoreOpen(true)} />
+        <Header page={page} onMore={() => setMoreOpen(true)} onSearch={() => setSearchOpen(true)} />
         {database && !database.available && <DbWarning message={t('errors.dbUnavailable')} />}
         <NamazPauseBanner />
         <main
@@ -126,10 +166,10 @@ export default function App() {
               <div className="min-h-[55vh]" aria-hidden="true" />
             ) : (
               <>
-                {page === 'home' && <HomePage onNavigate={navigate} />}
+                {page === 'home' && <HomePage onNavigate={navigate} shareHighlight={share.highlight} />}
                 {page === 'focus' && <FocusPage presetCategory={route.category} />}
                 {page === 'week' && <WeekPage />}
-                {page === 'later' && <LaterPage />}
+                {page === 'later' && <LaterPage editItemId={route.edit} />}
                 {page === 'projects' && <ProjectsPage />}
                 {page === 'learning' && <LearningPage />}
                 {page === 'done' && <DonePage onNavigate={navigate} />}
@@ -143,6 +183,8 @@ export default function App() {
           </Suspense>
         </main>
         <ReminderToaster />
+        {share.toast && <ShareToast toast={share.toast} onDismiss={share.dismiss} onUndo={share.undo} />}
+        <SearchOverlay open={searchOpen} onClose={closeSearch} onNavigate={navigate} />
         <UpdatePrompt />
         <BottomNav page={page} onNavigate={navigate} />
         <MoreSheet open={moreOpen} page={page} onClose={() => setMoreOpen(false)} onNavigate={navigate} />

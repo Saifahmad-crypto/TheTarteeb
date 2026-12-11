@@ -285,9 +285,23 @@ export interface Recurrence {
   updatedAt: string
 }
 
+export interface AcademicsReminderSettings {
+  /** HH:MM in the phone's local time. */
+  dailyTime: string
+  /** 0 = Sunday ... 6 = Saturday. Empty is normalized to Mon-Sat. */
+  dailyDays: number[]
+  /** Minutes before class start for the calendar alarm. */
+  classMinutes: number
+  /** Optional last day of classes, YYYY-MM-DD. */
+  classUntil: string | null
+  /** Incremented each export so re-importing updates the same events. */
+  sequence: number
+}
+
 export interface AcademicsSettings {
   defaultAttendanceTarget: number
   showSunday: boolean
   gradeScale: Array<{ grade: string; point: number }>
   percentageMultiplier: number
+  reminders: AcademicsReminderSettings
 }

@@ -697,6 +697,35 @@
     "icsDescription": "Roz ka habit reminder — Tarteeb",
     "icsFallback": "Tarteeb reminder"
   },
+  "search": {
+    "open": "Search",
+    "title": "Search",
+    "placeholder": "Tasks, deadlines, subjects, accounts search karo…",
+    "close": "Search band karo",
+    "emptyTitle": "Search karne ke liye likho",
+    "emptyBody": "Tasks, deadlines, projects, classes, subjects aur accounts — sab offline.",
+    "noResults": "“{{query}}” ke liye kuch nahi mila",
+    "noResultsHint": "Chhota word try karo.",
+    "resultsLabel": "Search results",
+    "showMore": "{{count}} aur dikhao",
+    "groups": {
+      "tasks": "Tasks",
+      "deadlines": "Deadlines",
+      "projects": "Projects",
+      "learning": "Learning",
+      "done": "Done log",
+      "subjects": "Subjects",
+      "assessments": "Assessments",
+      "accounts": "Accounts"
+    }
+  },
+  "share": {
+    "added": "Brain dump me add ho gaya",
+    "undo": "Undo",
+    "empty": "Add karne ke liye kuch nahi — shared text khaali tha.",
+    "failed": "Shared text add nahi ho paya. Phir try karo.",
+    "installNote": "Share to Tarteeb tab kaam karta hai jab app Android ya desktop Chrome/Edge par install ho. iPhone Safari par ye support nahi hai."
+  },
   "onboarding": {
     "dialogLabel": "Tarteeb tutorial",
     "skipAria": "Tutorial skip karo",
@@ -1048,6 +1077,31 @@
       "multiplier": "CGPA se percentage multiplier",
       "multiplierHint": "x — estimate label"
     },
+    "reminders": {
+      "section": "Attendance reminders",
+      "heading": "Calendar se yaad dilwao",
+      "body": "Calendar file download karo taaki phone attendance mark karne ki yaad dilaye, chahe Tarteeb band ho.",
+      "daily": "Roz ka reminder",
+      "dailyTime": "Reminder time",
+      "days": "Din",
+      "addDaily": "Roz ka reminder add karo (.ics)",
+      "classes": "Class reminders",
+      "classLead": "Class se pehle yaad dilao",
+      "minutesBefore": "{{count}} min pehle",
+      "atStart": "Class shuru hote waqt",
+      "until": "Kab tak (optional)",
+      "untilHint": "Classes ka aakhri din. Khaali chhodo to koi end date nahi.",
+      "addClasses": "Class reminders add karo (.ics)",
+      "noClasses": "Pehle Timetable tab me classes add karo.",
+      "closedNote": "App band ho to sirf aapka calendar app hi yaad dila sakta hai.",
+      "localTimeNote": "Time aapke phone ki local clock se hai, kisi timezone se nahi. Travel karo to file dobara import karo.",
+      "reimportWarning": "Nayi file import karne se pehle purane events delete karo, warna duplicates ho sakte hain.",
+      "downloadOk": "Calendar file download ho gayi.",
+      "dailyCalendarName": "Tarteeb attendance",
+      "dailyEventTitle": "Tarteeb me attendance mark karo",
+      "dailyEventDescription": "Tarteeb kholo aur aaj ki attendance mark karo.",
+      "classCalendarName": "Tarteeb classes"
+    },
     "attendanceLabel": {
       "noClasses": "Abhi koi class nahi hui",
       "target100": "Target 100% — har class zaroori",
@@ -1067,7 +1121,9 @@
   },
   "notifications": {
     "reminderTitle": "Reminder",
-    "reminderBody": "{{title}} · {{when}}"
+    "reminderBody": "{{title}} · {{when}}",
+    "classReminderTitle": "Class shuru hone wali hai",
+    "classReminderBody": "{{subject}} · {{when}}"
   },
   "dates": {
     "today": "Aaj",

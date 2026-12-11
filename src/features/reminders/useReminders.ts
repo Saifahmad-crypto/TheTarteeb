@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
+import { useSettings } from '../../hooks/useSettings'
 import { notify } from '../../lib/feedback'
 import i18n from '../../i18n'
 import { dueReminders, formatReminderWhen } from './reminders'
+import { dueClassReminders } from './classReminders'
 
 const FIRED_KEY = 'tarteeb.remindersFired.v1'
 
@@ -36,17 +38,41 @@ export interface ReminderToast {
 /** Global in-app reminder checker: every 30s and when the tab becomes visible. */
 export function useReminders(): { toasts: ReminderToast[]; dismiss: (key: string) => void } {
   const items = useLiveQuery(() => db.items.toArray(), [])
+  const slots = useLiveQuery(() => db.slots.toArray(), [])
+  const subjects = useLiveQuery(() => db.subjects.toArray(), [])
+  const semesters = useLiveQuery(() => db.semesters.toArray(), [])
+  const { settings } = useSettings()
   const [toasts, setToasts] = useState<ReminderToast[]>([])
   const firedRef = useRef<Set<string>>(loadFired())
   const itemsRef = useRef(items)
+  const slotsRef = useRef(slots)
+  const subjectsRef = useRef(subjects)
+  const semestersRef = useRef(semesters)
+  const classMinutesRef = useRef(settings.academics.reminders.classMinutes)
   itemsRef.current = items
+  slotsRef.current = slots
+  subjectsRef.current = subjects
+  semestersRef.current = semesters
+  classMinutesRef.current = settings.academics.reminders.classMinutes
 
   const check = useCallback(() => {
     const rows = itemsRef.current
     if (!rows) return
     const due = dueReminders(rows, firedRef.current)
-    if (due.length === 0) return
+    let classDue: ReturnType<typeof dueClassReminders> = []
+    if (slotsRef.current && subjectsRef.current) {
+      const current = semestersRef.current?.find((semester) => semester.isCurrent) ?? semestersRef.current?.[0]
+      const activeSlots = current
+        ? slotsRef.current.filter((slot) => slot.semesterId === current.id)
+        : slotsRef.current
+      const activeSubjects = current
+        ? subjectsRef.current.filter((subject) => subject.semesterId === current.id && !subject.archived)
+        : subjectsRef.current.filter((subject) => !subject.archived)
+      classDue = dueClassReminders(activeSlots, activeSubjects, classMinutesRef.current, firedRef.current)
+    }
+    if (due.length === 0 && classDue.length === 0) return
     for (const entry of due) firedRef.current.add(entry.key)
+    for (const entry of classDue) firedRef.current.add(entry.key)
     saveFired(firedRef.current)
 
     setToasts((current) => {
@@ -57,6 +83,14 @@ export function useReminders(): { toasts: ReminderToast[]; dismiss: (key: string
           key: entry.key,
           title: entry.item.title,
           when: formatReminderWhen(entry.dueAt)
+        })
+      }
+      for (const entry of classDue) {
+        if (next.some((toast) => toast.key === entry.key)) continue
+        next.push({
+          key: entry.key,
+          title: entry.room ? `${entry.subject} · ${entry.room}` : entry.subject,
+          when: formatReminderWhen(entry.start)
         })
       }
       return next.slice(-4)
@@ -71,8 +105,17 @@ export function useReminders(): { toasts: ReminderToast[]; dismiss: (key: string
         })
       )
     }
+    for (const entry of classDue) {
+      notify(
+        i18n.t('notifications.classReminderTitle'),
+        i18n.t('notifications.classReminderBody', {
+          subject: entry.subject,
+          when: formatReminderWhen(entry.start)
+        })
+      )
+    }
 
-    for (const entry of due) {
+    for (const entry of [...due, ...classDue]) {
       window.setTimeout(() => {
         setToasts((current) => current.filter((toast) => toast.key !== entry.key))
       }, 12_000)
@@ -80,9 +123,9 @@ export function useReminders(): { toasts: ReminderToast[]; dismiss: (key: string
   }, [])
 
   useEffect(() => {
-    if (items === undefined) return
+    if (items === undefined || slots === undefined || subjects === undefined || semesters === undefined) return
     check()
-  }, [items, check])
+  }, [items, slots, subjects, semesters, settings.academics.reminders.classMinutes, check])
 
   useEffect(() => {
     check()
