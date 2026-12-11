@@ -383,6 +383,16 @@
       "hinglishHint": "Roman-script Hinglish",
       "active": "active"
     },
+    "theme": {
+      "section": "Appearance",
+      "heading": "Theme",
+      "body": "Light, dark or follow your device. Changes apply instantly and are saved with your backup.",
+      "label": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
+      "hint": "System follows your device's light or dark setting."
+    },
     "data": {
       "section": "Your data",
       "heading": "Only on this device",

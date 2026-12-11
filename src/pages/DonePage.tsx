@@ -47,7 +47,7 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
           <button
             type="button"
             onClick={() => onNavigate('week')}
-            className="inline-flex items-center gap-1 text-[11px] text-ink transition-colors hover:text-accent focus-ring"
+            className="inline-flex items-center gap-1 text-[11px] text-ink transition-colors hover:text-accent-text focus-ring"
           >
             <ChartBar size={12} /> {t('done.week')}
           </button>
@@ -90,7 +90,7 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
                       onClick={() => void reopenItem(item)}
                       aria-label={t('done.reopen')}
                       title={t('done.reopen')}
-                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-accent focus-ring"
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-accent-text focus-ring"
                     >
                       <ArrowCounterClockwise size={16} />
                     </button>

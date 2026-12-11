@@ -61,7 +61,7 @@ export function HabitsCard() {
             type="button"
             onClick={() => setAdding((value) => !value)}
             aria-label={t('home.habits.addAria')}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/50 hover:text-accent focus-ring"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/50 hover:text-accent-text focus-ring"
           >
             <Plus size={15} weight="bold" />
           </button>
@@ -113,7 +113,7 @@ export function HabitsCard() {
                     <span
                       className={cn(
                         'inline-flex items-center gap-1 text-[12px] tabular-nums',
-                        streak > 0 ? 'text-accent' : 'text-muted'
+                        streak > 0 ? 'text-accent-text' : 'text-muted'
                       )}
                       title={t('home.habits.streak')}
                     >
@@ -148,7 +148,7 @@ export function HabitsCard() {
             <button
               type="submit"
               disabled={!title.trim()}
-              className="h-10 shrink-0 rounded-[2px] border border-accent bg-accent px-3 text-[13px] font-medium text-white focus-ring disabled:opacity-40"
+              className="h-10 shrink-0 rounded-[2px] border border-accent bg-accent px-3 text-[13px] font-medium text-on-accent focus-ring disabled:opacity-40"
             >
               {t('home.habits.add')}
             </button>

@@ -39,7 +39,7 @@ export function FocusShortcut({ onNavigate }: { onNavigate: (page: Page) => void
   return (
     <Card className="rounded-[3px]">
       <div className="flex items-center gap-3 px-4 py-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-accent">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-accent-text">
           <Timer size={18} />
         </span>
         <div className="min-w-0 flex-1">

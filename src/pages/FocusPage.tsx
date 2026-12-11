@@ -94,7 +94,7 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
           aria-live="polite"
           className="flex items-center gap-3 rounded-[3px] border border-accent/35 bg-accent-soft px-4 py-3"
         >
-          <CheckCircle size={20} weight="fill" className="shrink-0 text-accent" />
+          <CheckCircle size={20} weight="fill" className="shrink-0 text-accent-text" />
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-medium text-ink">
               {completion.type === 'focus' ? t('focus.completion.focus') : t('focus.completion.break')}
@@ -111,7 +111,7 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
           <button
             type="button"
             onClick={dismissCompletion}
-            className="shrink-0 text-[11px] uppercase tracking-[0.12em] text-accent transition-colors hover:text-accent-hover focus-ring"
+            className="shrink-0 text-[11px] uppercase tracking-[0.12em] text-accent-text transition-colors hover:text-accent-text-hover focus-ring"
           >
             {t('focus.ok')}
           </button>
@@ -154,7 +154,7 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
                   className={cn(
                     'h-8 rounded-[2px] border px-2.5 text-[12px] transition-colors focus-ring disabled:opacity-50',
                     selected
-                      ? 'border-accent bg-accent-soft text-accent'
+                      ? 'border-accent bg-accent-soft text-accent-text'
                       : 'border-line text-muted hover:border-accent/40 hover:text-ink'
                   )}
                 >
@@ -276,7 +276,7 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
                   className={cn(
                     'grid h-7 w-7 shrink-0 place-items-center rounded-full border',
                     session.completed
-                      ? 'border-accent/40 bg-accent-soft text-accent'
+                      ? 'border-accent/40 bg-accent-soft text-accent-text'
                       : 'border-line text-muted'
                   )}
                   aria-hidden="true"

@@ -46,7 +46,7 @@ export function MarksTab() {
           type="button"
           onClick={() => setAddOpen(true)}
           aria-label={t('academics.marks.addAssessment')}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-accent text-white hover:bg-accent-hover focus-ring"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-accent text-on-accent hover:bg-accent-hover focus-ring"
         >
           <Plus size={16} weight="bold" />
         </button>
@@ -86,7 +86,7 @@ export function MarksTab() {
         <button
           type="button"
           onClick={() => setShowSgpa(!showSgpa)}
-          className="text-[12px] text-muted underline decoration-line underline-offset-4 hover:text-accent focus-ring"
+          className="text-[12px] text-muted underline decoration-line underline-offset-4 hover:text-accent-text focus-ring"
         >
           {showSgpa ? t('academics.marks.hideSgpa') : t('academics.marks.showSgpa')}
         </button>
@@ -192,7 +192,7 @@ export function AssessmentForm({ open, onClose, onSave }: AssessmentFormProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label={t('academics.assessmentAria')}>
-      <button type="button" aria-label={t('academics.closeAria')} className="absolute inset-0 bg-scrim/40" onClick={onClose} />
+      <button type="button" aria-label={t('academics.closeAria')} className="absolute inset-0 bg-overlay" onClick={onClose} />
       <div className="relative z-10 w-full max-w-md animate-rise rounded-[3px] border border-line bg-surface shadow-paper mx-4 sm:mx-0">
         <div className="px-4 pt-4">
           <SectionLabel>{t('academics.marks.addAssessment')}</SectionLabel>
@@ -273,7 +273,7 @@ export function SgpaSection({ subjects, academics }: SgpaSectionProps) {
           </div>
           <div className="rounded-[2px] border border-line p-3">
             <p className="text-[10px] uppercase tracking-[0.2em] text-muted">SGPA</p>
-            <p className="text-[18px] font-display font-bold text-accent">{formatSgpa(sgpaRes.sgpa)}</p>
+            <p className="text-[18px] font-display font-bold text-accent-text">{formatSgpa(sgpaRes.sgpa)}</p>
           </div>
         </div>
         <p className="mt-1 text-[11px] text-muted">{t('academics.marks.onlyGraded')}</p>
@@ -290,11 +290,11 @@ export function SgpaSection({ subjects, academics }: SgpaSectionProps) {
             </div>
             <div className="rounded-[2px] border border-line p-3">
               <p className="text-[10px] uppercase tracking-[0.2em] text-muted">CGPA</p>
-              <p className="text-[18px] font-display font-bold text-accent">{formatCgpa(cgpaRes.cgpa)}</p>
+              <p className="text-[18px] font-display font-bold text-accent-text">{formatCgpa(cgpaRes.cgpa)}</p>
             </div>
             <div className="rounded-[2px] border border-line p-3">
               <p className="text-[10px] uppercase tracking-[0.2em] text-muted">{t('academics.marks.percentage')}</p>
-              <p className="text-[18px] font-display font-bold text-accent">{formatPercentage(cgpaRes.percentage)}</p>
+              <p className="text-[18px] font-display font-bold text-accent-text">{formatPercentage(cgpaRes.percentage)}</p>
             </div>
           </div>
           <p className="mt-1 text-[11px] text-muted">

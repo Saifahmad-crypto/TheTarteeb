@@ -43,7 +43,7 @@ export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={t('more.dialogLabel')}>
-      <button type="button" aria-label={t('common.close')} className="absolute inset-0 bg-scrim/40" onClick={onClose} />
+      <button type="button" aria-label={t('common.close')} className="absolute inset-0 bg-overlay" onClick={onClose} />
       <div
         className="relative z-10 w-full max-w-2xl animate-rise rounded-t-[8px] border border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+16px)] shadow-paper sm:max-w-md sm:rounded-[4px]"
         onTouchStart={(event) => {
@@ -57,7 +57,7 @@ export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
       >
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-accent">Tarteeb</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-accent-text">Tarteeb</p>
             <h2 className="mt-1 font-display text-xl leading-tight">{t('more.title')}</h2>
           </div>
           <button
@@ -90,7 +90,7 @@ export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
                   <span
                     className={cn(
                       'grid h-9 w-9 shrink-0 place-items-center rounded-full border',
-                      active ? 'border-accent/40 text-accent' : 'border-line text-muted'
+                      active ? 'border-accent/40 text-accent-text' : 'border-line text-muted'
                     )}
                   >
                     <Icon size={17} weight={active ? 'fill' : 'regular'} />
@@ -99,7 +99,7 @@ export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
                     <span className="block text-[14px] text-ink">{t(`more.${target}`)}</span>
                     <span className="mt-0.5 block text-[11px] text-muted">{t(`more.${target}Hint`)}</span>
                   </span>
-                  {active && <span className="text-[10px] uppercase tracking-[0.14em] text-accent">{t('more.active')}</span>}
+                  {active && <span className="text-[10px] uppercase tracking-[0.14em] text-accent-text">{t('more.active')}</span>}
                 </button>
               </li>
             )

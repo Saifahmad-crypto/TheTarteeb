@@ -95,7 +95,7 @@ function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) 
                 type="button"
                 onClick={() => go(entry)}
                 aria-label={t('desk.openAria', { label: t(entry.labelKey) })}
-                className="flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-xs border border-line px-1 py-2 text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring"
+                className="flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-xs border border-line px-1 py-2 text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring"
               >
                 <Icon size={17} />
                 <span className="text-center text-[9px] leading-tight">{t(entry.labelKey)}</span>
@@ -322,7 +322,7 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
           className={cn(
             'inline-flex h-8 items-center gap-1.5 rounded-xs border px-2.5 text-[11px] transition-colors focus-ring',
             labelsVisible
-              ? 'border-accent/50 bg-accent-soft text-accent'
+              ? 'border-accent/50 bg-accent-soft text-accent-text'
               : 'border-line text-muted hover:border-accent/40 hover:text-ink'
           )}
         >

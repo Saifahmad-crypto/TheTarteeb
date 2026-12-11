@@ -21,7 +21,7 @@ export function RemindersSettingsCard() {
         <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{t('reminders.settingsBody')}</p>
         <ul className="mt-3 space-y-2 text-[12px] leading-relaxed text-muted">
           <li className="flex gap-2">
-            <Bell size={14} className="mt-0.5 shrink-0 text-accent" />
+            <Bell size={14} className="mt-0.5 shrink-0 text-accent-text" />
             {t('reminders.settingsInApp')}
           </li>
           <li className="flex gap-2">

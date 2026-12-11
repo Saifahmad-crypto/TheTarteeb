@@ -30,7 +30,7 @@ import { formatBytes, isStandalone, requestPersistence, storageInfo, type Storag
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
 import { useSettings } from '../hooks/useSettings'
 import { setLanguage } from '../i18n'
-import type { AppLanguage } from '../types'
+import type { AppLanguage, ThemePreference } from '../types'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
@@ -48,6 +48,12 @@ type Busy = 'export' | 'import' | 'preview' | 'persist' | 'delete' | 'undo' | nu
 const LANGUAGE_OPTIONS: Array<{ value: AppLanguage; labelKey: string; hintKey: string }> = [
   { value: 'en', labelKey: 'settings.language.english', hintKey: 'settings.language.englishHint' },
   { value: 'hinglish', labelKey: 'settings.language.hinglish', hintKey: 'settings.language.hinglishHint' }
+]
+
+const THEME_OPTIONS: Array<{ value: ThemePreference; labelKey: string }> = [
+  { value: 'light', labelKey: 'settings.theme.light' },
+  { value: 'dark', labelKey: 'settings.theme.dark' },
+  { value: 'system', labelKey: 'settings.theme.system' }
 ]
 
 export function SettingsPage() {
@@ -98,6 +104,10 @@ export function SettingsPage() {
   function chooseLanguage(language: AppLanguage) {
     setLanguage(language)
     void updateSettings({ language })
+  }
+
+  function chooseTheme(theme: ThemePreference) {
+    void updateSettings({ theme })
   }
 
   async function lockStorage() {
@@ -215,10 +225,45 @@ export function SettingsPage() {
                   <span className="block text-[14px] font-medium">{t(option.labelKey)}</span>
                   <span className="mt-0.5 block text-[11px] text-muted">{t(option.hintKey)}</span>
                 </span>
-                {active && <span className="text-[10px] uppercase tracking-[0.14em] text-accent">{t('settings.language.active')}</span>}
+                {active && <span className="text-[10px] uppercase tracking-[0.14em] text-accent-text">{t('settings.language.active')}</span>}
               </button>
             )
           })}
+        </div>
+      </Card>
+
+      <Card>
+        <div className="px-4 pt-4">
+          <SectionLabel>{t('settings.theme.section')}</SectionLabel>
+          <h2 className="mt-2 font-display text-[20px] leading-tight">{t('settings.theme.heading')}</h2>
+          <p className="mt-2 text-[12px] leading-relaxed text-muted">{t('settings.theme.body')}</p>
+        </div>
+        <div className="px-4 pb-4 pt-4">
+          <div
+            role="group"
+            aria-label={t('settings.theme.label')}
+            className="grid grid-cols-3 gap-1 rounded-sm border border-line bg-surface-2 p-1"
+          >
+            {THEME_OPTIONS.map((option) => {
+              const active = settings.theme === option.value
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => chooseTheme(option.value)}
+                  aria-pressed={active}
+                  className={`focus-ring h-10 rounded-xs border text-[13px] font-medium transition-colors ${
+                    active
+                      ? 'border-accent bg-accent-soft text-ink'
+                      : 'border-transparent text-muted hover:text-ink'
+                  }`}
+                >
+                  {t(option.labelKey)}
+                </button>
+              )
+            })}
+          </div>
+          <p className="mt-2 text-[11px] leading-relaxed text-muted">{t('settings.theme.hint')}</p>
         </div>
       </Card>
 
@@ -385,7 +430,7 @@ export function SettingsPage() {
           </Button>
           <a
             href="#/about"
-            className="focus-ring inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-3 text-[13px] font-medium text-ink transition-colors hover:border-accent/50 hover:text-accent"
+            className="focus-ring inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-3 text-[13px] font-medium text-ink transition-colors hover:border-accent/50 hover:text-accent-text"
           >
             <Info size={14} /> {t('settings.tutorial.about')}
           </a>

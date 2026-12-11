@@ -32,7 +32,7 @@ function AdjustRow({
           onClick={() => onChange(Math.max(-15, value - 1))}
           disabled={value <= -15}
           aria-label={t('namaz.settings.adjustDown', { prayer: PRAYER_LABELS[prayer] })}
-          className="grid h-8 w-8 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring disabled:opacity-30"
+          className="grid h-8 w-8 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring disabled:opacity-30"
         >
           <Minus size={13} />
         </button>
@@ -44,7 +44,7 @@ function AdjustRow({
           onClick={() => onChange(Math.min(15, value + 1))}
           disabled={value >= 15}
           aria-label={t('namaz.settings.adjustUp', { prayer: PRAYER_LABELS[prayer] })}
-          className="grid h-8 w-8 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring disabled:opacity-30"
+          className="grid h-8 w-8 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring disabled:opacity-30"
         >
           <Plus size={13} />
         </button>
@@ -156,7 +156,7 @@ export function NamazSettingsCard() {
             type="button"
             onClick={useGeolocation}
             disabled={geoBusy}
-            className="inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring disabled:opacity-50"
+            className="inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring disabled:opacity-50"
           >
             <Crosshair size={12} /> {t('namaz.settings.myLocation')}
           </button>
@@ -165,8 +165,8 @@ export function NamazSettingsCard() {
             onClick={() => patch({ locationMode: 'city' })}
             className={
               namaz.locationMode === 'city'
-                ? 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-accent bg-accent-soft px-2.5 text-[11px] text-accent focus-ring'
-                : 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring'
+                ? 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-accent bg-accent-soft px-2.5 text-[11px] text-accent-text focus-ring'
+                : 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring'
             }
           >
             <MapPin size={12} /> {t('namaz.settings.city')}
@@ -176,8 +176,8 @@ export function NamazSettingsCard() {
             onClick={() => patch({ locationMode: 'manual' })}
             className={
               namaz.locationMode === 'manual'
-                ? 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-accent bg-accent-soft px-2.5 text-[11px] text-accent focus-ring'
-                : 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring'
+                ? 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-accent bg-accent-soft px-2.5 text-[11px] text-accent-text focus-ring'
+                : 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring'
             }
           >
             {t('namaz.settings.latLong')}

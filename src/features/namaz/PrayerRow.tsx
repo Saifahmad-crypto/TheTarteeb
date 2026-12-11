@@ -19,7 +19,7 @@ export function prayerStatusClass(status: NamazStatus | null): string {
 
 export function statusChipClass(status: NamazStatus | null): string {
   if (status === 'ontime') return 'border-success/35 bg-success/[0.06] text-success'
-  if (status === 'jamaat') return 'border-accent/40 bg-accent-soft text-accent'
+  if (status === 'jamaat') return 'border-accent/40 bg-accent-soft text-accent-text'
   if (status === 'qaza') return 'border-line bg-surface-2 text-muted'
   if (status === 'done') return 'border-success/35 bg-success/[0.06] text-success'
   return 'border-line text-muted'

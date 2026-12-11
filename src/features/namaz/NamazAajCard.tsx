@@ -25,7 +25,7 @@ export function NamazAajCard({ onNavigate }: { onNavigate: (page: Page) => void 
         onClick={() => onNavigate('namaz')}
         className="flex w-full items-center gap-3 px-4 py-3 text-left focus-ring"
       >
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-accent">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-accent-text">
           <MoonStars size={18} />
         </span>
         <div className="min-w-0 flex-1">
@@ -34,7 +34,7 @@ export function NamazAajCard({ onNavigate }: { onNavigate: (page: Page) => void 
             <p className="mt-1 text-[13px] text-ink">
               {day.next.slot.label}{' '}
               <span className="text-muted">· {formatPrayerTime(day.next.at, settings.namaz)}</span>
-              <span className="ml-1.5 text-accent">
+              <span className="ml-1.5 text-accent-text">
                 {t('home.namazAaj.in', { time: countdownLabel(day.next.inMs) })}
               </span>
             </p>

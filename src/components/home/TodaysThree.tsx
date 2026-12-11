@@ -14,7 +14,7 @@ import { ItemRow } from '../items/ItemRow'
 
 const URGENCY_CLASS: Record<string, string> = {
   late: 'text-danger',
-  soon: 'text-accent',
+  soon: 'text-accent-text',
   week: 'text-ink/80',
   far: 'text-muted'
 }
@@ -70,7 +70,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
             <SectionLabel>{t('home.todayThree.section')}</SectionLabel>
             <h2 className="mt-2 font-display text-[21px] leading-tight">{t('home.todayThree.heading')}</h2>
           </div>
-          <span className="shrink-0 font-display text-[26px] leading-none text-accent">
+          <span className="shrink-0 font-display text-[26px] leading-none text-accent-text">
             {items.length}
             <span className="text-sm text-muted">/3</span>
           </span>
@@ -102,7 +102,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
           <button
             type="button"
             onClick={() => onNavigate('later')}
-            className="inline-flex items-center gap-1 text-[12px] text-ink transition-colors hover:text-accent focus-ring"
+            className="inline-flex items-center gap-1 text-[12px] text-ink transition-colors hover:text-accent-text focus-ring"
           >
             {t('home.todayThree.seeAll')} <ArrowRight size={12} />
           </button>
@@ -135,7 +135,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
                   onClick={() => void pick(item)}
                   className="flex w-full items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-surface-2 focus-ring disabled:opacity-40"
                 >
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line text-accent">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line text-accent-text">
                     <Plus size={13} weight="bold" />
                   </span>
                   <span className="min-w-0 flex-1">

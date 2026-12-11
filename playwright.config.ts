@@ -22,6 +22,11 @@ export default defineConfig({
     {
       name: 'mobile-chrome',
       use: { ...devices['Pixel 5'], channel: 'chrome' }
+    },
+    {
+      // Same smoke suite against the dark token set.
+      name: 'mobile-chrome-dark',
+      use: { ...devices['Pixel 5'], channel: 'chrome', colorScheme: 'dark' }
     }
   ]
 })

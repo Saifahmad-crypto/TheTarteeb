@@ -40,14 +40,20 @@
     --accent-hover: 185 31 47; /* #B91F2F */
     --accent-pressed: 160 25 38; /* #A01926 */
     --accent-soft: 253 236 238; /* #FDECEE selected/active tint */
+    --accent-text: 214 40 57; /* #D62839 links, icons, active nav */
     --success: 31 157 85; /* #1F9D55 success / done */
     --line: 237 237 237; /* #EDEDED dividers */
     --danger: 214 40 57; /* #D62839 */
     --scrim: 17 17 17;
+    --overlay: rgba(17, 17, 17, 0.4);
     --shadow: 0 0 0;
     --on-accent: 255 255 255;
     --ring: 214 40 57;
     --scene-line: 234 234 234;
+    --scene-bg: 255 255 255;
+    --scene-filter: none;
+    --placeholder: 107 107 107;
+    --disabled-ink: 107 107 107;
     --chip-bg: 253 236 238;
     --chip-line: 214 40 57;
     --tag-bg: 247 247 247;
@@ -103,33 +109,39 @@
     --ease-out: cubic-bezier(0.2, 0.8, 0.3, 1);
   }
 
-  /* Ready for a later theme toggle — no component changes required. */
+  /* Dark theme: true black, strictly neutral grey (no warm tint). */
   [data-theme='dark'] {
     color-scheme: dark;
 
-    --bg: 10 10 10;
-    --surface: 18 18 18;
-    --surface-2: 26 26 26;
-    --field: 15 15 15;
-    --field-line: 48 48 48;
-    --text: 245 245 245;
-    --muted: 163 163 163;
-    --accent: 214 40 57;
-    --accent-hover: 185 31 47;
-    --accent-pressed: 160 25 38;
-    --accent-soft: 45 18 22;
-    --success: 55 190 115;
-    --line: 42 42 42;
-    --danger: 214 40 57;
+    --bg: 0 0 0; /* #000000 page */
+    --surface: 14 14 14; /* #0E0E0E cards */
+    --surface-2: 26 26 26; /* #1A1A1A subtle rows/hover */
+    --field: 14 14 14; /* #0E0E0E inputs */
+    --field-line: 46 46 46; /* #2E2E2E input border */
+    --text: 237 237 237; /* #EDEDED primary text */
+    --muted: 154 154 154; /* #9A9A9A muted text */
+    --accent: 229 35 46; /* #E5232E buttons and fills */
+    --accent-hover: 205 31 41; /* #CD1F29 */
+    --accent-pressed: 180 27 36; /* #B41B24 */
+    --accent-soft: 48 17 19; /* ~16% #E5232E over #0E0E0E */
+    --accent-text: 255 77 87; /* #FF4D57 links, icons, active nav */
+    --success: 76 195 138; /* #4CC38A success / done */
+    --line: 36 36 36; /* #242424 dividers */
+    --danger: 229 35 46;
     --scrim: 0 0 0;
+    --overlay: rgba(0, 0, 0, 0.7);
     --shadow: 0 0 0;
     --on-accent: 255 255 255;
-    --ring: 214 40 57;
-    --scene-line: 48 48 48;
-    --chip-bg: 45 18 22;
-    --chip-line: 214 40 57;
+    --ring: 255 77 87; /* #FF4D57 focus outline */
+    --scene-line: 38 38 38; /* #262626 scene frame */
+    --scene-bg: 14 14 14; /* #0E0E0E scene frame */
+    --scene-filter: brightness(0.9);
+    --placeholder: 154 154 154; /* #9A9A9A */
+    --disabled-ink: 138 138 138; /* #8A8A8A */
+    --chip-bg: 48 17 19;
+    --chip-line: 255 77 87;
     --tag-bg: 26 26 26;
-    --tag-ink: 163 163 163;
+    --tag-ink: 154 154 154;
   }
 
   html {
@@ -156,7 +168,7 @@
 
   ::selection {
     background: rgb(var(--accent));
-    color: rgb(var(--surface));
+    color: rgb(var(--on-accent));
   }
 
   input[type='date']::-webkit-calendar-picker-indicator {
@@ -174,7 +186,7 @@
   textarea:focus-visible,
   [role='button']:focus-visible,
   [role='link']:focus-visible {
-    outline: 2px solid rgb(var(--accent));
+    outline: 2px solid rgb(var(--ring));
     outline-offset: 2px;
   }
 }
@@ -192,21 +204,37 @@
 @layer components {
   /* 2px red focus outline, no glow. */
   .focus-ring:focus-visible {
-    border-color: rgb(var(--accent));
-    outline: 2px solid rgb(var(--accent));
+    border-color: rgb(var(--ring));
+    outline: 2px solid rgb(var(--ring));
     outline-offset: 2px;
   }
 
   /* Wrapper-style inputs (brain dump) get the same red outline. */
   .field-shell:focus-within {
-    border-color: rgb(var(--accent));
-    outline: 2px solid rgb(var(--accent));
+    border-color: rgb(var(--ring));
+    outline: 2px solid rgb(var(--ring));
     outline-offset: 2px;
   }
 
   /* Flat white card — 1px border + very soft shadow, no gradients. */
   .paper {
     background-color: rgb(var(--surface));
+  }
+
+  /* Desk scene art only dims in dark; app overlays and labels stay crisp. */
+  .desk-scene svg {
+    filter: var(--scene-filter);
+  }
+
+  /* The SVG owns its tooltip styles, so override them for dark only. */
+  [data-theme='dark'] .desk-scene .tip rect {
+    fill: rgb(var(--surface)) !important;
+    stroke: rgb(var(--line));
+    stroke-width: 1;
+  }
+
+  [data-theme='dark'] .desk-scene .tip text {
+    fill: rgb(var(--text)) !important;
   }
 
   .no-scrollbar::-webkit-scrollbar {
@@ -307,4 +335,9 @@
   .desk-prayer-dot {
     animation: none !important;
   }
+}
+
+/* Dark mode builds depth with borders and surface lift, not shadows. */
+[data-theme='dark'] .shadow-paper {
+  box-shadow: none;
 }

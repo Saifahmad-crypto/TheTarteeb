@@ -64,7 +64,7 @@ export function TimetableTab() {
             setAddOpen(true)
           }}
           aria-label={t('academics.addSlotAria')}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-accent text-white hover:bg-accent-hover focus-ring"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-accent text-on-accent hover:bg-accent-hover focus-ring"
         >
           <Plus size={16} weight="bold" />
         </button>
@@ -80,7 +80,7 @@ export function TimetableTab() {
               onClick={() => setDay(d.key)}
               className={cn(
                 'min-h-[44px] shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-medium transition-colors focus-ring',
-                active ? 'border-accent bg-accent-soft text-accent' : 'border-line text-muted hover:border-accent/50 hover:text-accent'
+                active ? 'border-accent bg-accent-soft text-accent-text' : 'border-line text-muted hover:border-accent/50 hover:text-accent-text'
               )}
             >
               {t(d.labelKey)}
@@ -117,7 +117,7 @@ export function TimetableTab() {
                   <button
                     type="button"
                     onClick={() => setEditSlot(slot)}
-                    className="grid h-11 w-11 place-items-center rounded-full text-muted hover:text-accent focus-ring"
+                    className="grid h-11 w-11 place-items-center rounded-full text-muted hover:text-accent-text focus-ring"
                     aria-label={t('academics.editSlotAria')}
                   >
                     <X size={12} />
@@ -200,7 +200,7 @@ export function SlotForm({ open, onClose, semesterId, subjectId, startTime, endT
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label={t('academics.slotAria')}>
-      <button type="button" aria-label={t('academics.closeAria')} className="absolute inset-0 bg-scrim/40" onClick={onClose} />
+      <button type="button" aria-label={t('academics.closeAria')} className="absolute inset-0 bg-overlay" onClick={onClose} />
       <div className="relative z-10 w-full max-w-md animate-rise rounded-[3px] border border-line bg-surface shadow-paper mx-4 sm:mx-0">
         <div className="px-4 pt-4">
           <SectionLabel>{slotId != null ? t('academics.editSlot') : t('academics.addSlot')}</SectionLabel>
@@ -247,7 +247,7 @@ export function SlotForm({ open, onClose, semesterId, subjectId, startTime, endT
 
   function inputClass(className?: string): string {
     return cn(
-      'h-11 w-full rounded-[2px] border border-field-line bg-field px-3 text-[16px] text-ink placeholder:text-muted focus-ring sm:text-[15px]',
+      'h-11 w-full rounded-[2px] border border-field-line bg-field px-3 text-[16px] text-ink placeholder:text-placeholder focus-ring sm:text-[15px]',
       className
     )
   }

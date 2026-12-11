@@ -62,7 +62,7 @@ export function AajKiClassesCard({ onNavigate }: { onNavigate: (page: Page) => v
           <button
             type="button"
             onClick={() => onNavigate('academics')}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/50 hover:text-accent focus-ring"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/50 hover:text-accent-text focus-ring"
           >
             <Calendar size={15} weight="bold" />
           </button>
@@ -101,7 +101,7 @@ export function AajKiClassesCard({ onNavigate }: { onNavigate: (page: Page) => v
           type="button"
           onClick={() => onNavigate('academics')}
           aria-label={t('academics.title')}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/50 hover:text-accent focus-ring"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/50 hover:text-accent-text focus-ring"
         >
           <Calendar size={15} weight="bold" />
         </button>
@@ -122,11 +122,11 @@ export function AajKiClassesCard({ onNavigate }: { onNavigate: (page: Page) => v
             <li key={slot.id} className="flex items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
                 <p className="text-[14px] leading-snug text-ink">{subject?.name ?? t('academics.empty')}</p>
-                <p className={cn('mt-0.5 text-[11px]', isCurrent ? 'text-accent' : 'text-muted')}>
+                <p className={cn('mt-0.5 text-[11px]', isCurrent ? 'text-accent-text' : 'text-muted')}>
                   {slot.startTime} – {slot.endTime}
                   {slot.room && ` • ${slot.room}`}
-                  {isCurrent && <span className="ml-1 text-xs font-medium text-accent">{t('academics.attendance.current')}</span>}
-                  {isNext && <span className="ml-1 text-xs font-medium text-accent">{t('academics.attendance.next')}</span>}
+                  {isCurrent && <span className="ml-1 text-xs font-medium text-accent-text">{t('academics.attendance.current')}</span>}
+                  {isNext && <span className="ml-1 text-xs font-medium text-accent-text">{t('academics.attendance.next')}</span>}
                   {passed && <span className="ml-1 text-xs text-muted">{t('academics.attendance.passed')}</span>}
                 </p>
               </div>

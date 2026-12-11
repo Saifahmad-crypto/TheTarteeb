@@ -99,7 +99,7 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
 
         {onLanguageStep ? (
           <>
-            <p className="mt-3 grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent">
+            <p className="mt-3 grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent-text">
               <LockSimple size={24} weight="bold" />
             </p>
             <h2 className="mt-4 font-display text-[24px] leading-tight">{t('onboarding.language.title')}</h2>
@@ -120,7 +120,7 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
                       <span className="block text-[14px] font-medium">{t(option.labelKey)}</span>
                       <span className="mt-0.5 block text-[11px] text-muted">{t(option.hintKey)}</span>
                     </span>
-                    {active && <span className="text-[10px] uppercase tracking-[0.14em] text-accent">{t('settings.language.active')}</span>}
+                    {active && <span className="text-[10px] uppercase tracking-[0.14em] text-accent-text">{t('settings.language.active')}</span>}
                   </button>
                 )
               })}
@@ -128,7 +128,7 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
           </>
         ) : (
           <>
-            <p className="mt-3 grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent">
+            <p className="mt-3 grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent-text">
               <card.Icon size={24} weight="bold" />
             </p>
             <h2 className="mt-4 font-display text-[24px] leading-tight">{t(card.titleKey)}</h2>

@@ -60,7 +60,7 @@ export function WeekPage() {
             type="button"
             onClick={() => setOffset((value) => value - 1)}
             aria-label={t('week.prevWeek')}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring"
           >
             <CaretLeft size={16} />
           </button>
@@ -77,7 +77,7 @@ export function WeekPage() {
             onClick={() => setOffset((value) => Math.min(0, value + 1))}
             disabled={offset >= 0}
             aria-label={t('week.nextWeek')}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring disabled:opacity-30"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring disabled:opacity-30"
           >
             <CaretRight size={16} />
           </button>
@@ -86,7 +86,7 @@ export function WeekPage() {
           <button
             type="button"
             onClick={() => setOffset(0)}
-            className="w-full border-t border-line py-2 text-[11px] uppercase tracking-[0.14em] text-accent transition-colors hover:bg-accent-soft focus-ring"
+            className="w-full border-t border-line py-2 text-[11px] uppercase tracking-[0.14em] text-accent-text transition-colors hover:bg-accent-soft focus-ring"
           >
             {t('week.backToThisWeek')}
           </button>
@@ -124,7 +124,7 @@ export function WeekPage() {
           <div className="mt-4 border-t border-line px-4 py-3">
             <div className="flex items-center justify-between gap-3">
               <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] text-ink">
-                <PushPin size={12} weight="fill" className="shrink-0 text-accent" />
+                <PushPin size={12} weight="fill" className="shrink-0 text-accent-text" />
                 <span className="truncate">{stats.focusProject.title}</span>
               </span>
               <span className="shrink-0 text-[11px] tabular-nums text-muted">
@@ -253,7 +253,7 @@ export function WeekPage() {
             <SectionLabel>{t('week.doneSection')}</SectionLabel>
             <h2 className="mt-2 font-display text-[19px] leading-tight">{t('week.doneHeading')}</h2>
           </div>
-          <span className="font-display text-[26px] leading-none text-accent">{stats.doneCount}</span>
+          <span className="font-display text-[26px] leading-none text-accent-text">{stats.doneCount}</span>
         </div>
         {stats.doneGroups.length === 0 ? (
           <div className="px-4 py-8 text-center">
@@ -300,7 +300,7 @@ export function WeekPage() {
                   <span
                     className={cn(
                       'inline-flex shrink-0 items-center gap-1 text-[11px] tabular-nums',
-                      habit.streak > 0 ? 'text-accent' : 'text-muted'
+                      habit.streak > 0 ? 'text-accent-text' : 'text-muted'
                     )}
                   >
                     <Flame size={12} weight={habit.streak > 0 ? 'fill' : 'regular'} />
@@ -336,7 +336,7 @@ export function WeekPage() {
           <ul className="mt-4 divide-y divide-line border-t border-line">
             {stats.stuck.map((project) => (
               <li key={project.id} className="flex items-center gap-2.5 px-4 py-3">
-                <WarningCircle size={15} className="shrink-0 text-accent" />
+                <WarningCircle size={15} className="shrink-0 text-accent-text" />
                 <p className="min-w-0 flex-1 truncate text-[13px] text-ink">{project.title}</p>
                 <span className="shrink-0 text-[11px] tabular-nums text-danger">{plural('week.stuckDays', project.days)}</span>
               </li>

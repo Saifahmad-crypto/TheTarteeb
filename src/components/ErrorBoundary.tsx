@@ -40,7 +40,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
     return (
       <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col justify-center px-5 py-10">
         <div className="rounded-[4px] border border-line bg-surface p-6 shadow-paper">
-          <p className="grid h-11 w-11 place-items-center rounded-full bg-accent-soft text-accent">
+          <p className="grid h-11 w-11 place-items-center rounded-full bg-accent-soft text-accent-text">
             <WarningCircle size={22} weight="bold" />
           </p>
           <h1 className="mt-4 font-display text-2xl leading-tight">{i18n.t('errors.boundaryTitle')}</h1>
@@ -52,14 +52,14 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
               type="button"
               onClick={() => void this.handleExport()}
               disabled={this.state.exporting}
-              className="focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-[2px] border border-accent bg-accent px-4 text-sm font-medium text-white disabled:opacity-40"
+              className="focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-[2px] border border-accent bg-accent px-4 text-sm font-medium text-on-accent disabled:opacity-40"
             >
               <DownloadSimple size={16} /> {this.state.exporting ? i18n.t('errors.exporting') : i18n.t('errors.exportData')}
             </button>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="focus-ring inline-flex h-11 items-center justify-center rounded-[2px] border border-line px-4 text-sm font-medium text-ink hover:border-accent/50 hover:text-accent"
+              className="focus-ring inline-flex h-11 items-center justify-center rounded-[2px] border border-line px-4 text-sm font-medium text-ink hover:border-accent/50 hover:text-accent-text"
             >
               {i18n.t('errors.reload')}
             </button>

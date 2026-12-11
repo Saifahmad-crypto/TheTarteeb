@@ -348,7 +348,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                     : 'border-line text-ink/90 hover:border-accent/40 hover:bg-surface-2'
                 )}
               >
-                <Icon size={18} className={item.kind === kind ? 'text-accent' : 'text-muted'} />
+                <Icon size={18} className={item.kind === kind ? 'text-accent-text' : 'text-muted'} />
                 {t(`items.kinds.${kind}`)}
               </button>
             ))}
@@ -362,7 +362,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
               onClick={() => setStep('reminder')}
               className="flex w-full items-center gap-3 border border-line px-3 py-2.5 text-left text-sm text-ink/90 transition-colors hover:border-accent/40 hover:bg-surface-2 focus-ring disabled:opacity-50"
             >
-              <Bell size={16} className={hasReminder ? 'text-accent' : 'text-muted'} />
+              <Bell size={16} className={hasReminder ? 'text-accent-text' : 'text-muted'} />
               <span className="min-w-0 flex-1">
                 {item.kind === 'habit'
                   ? item.reminderTime
@@ -379,13 +379,13 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                       })
                     : t('items.remindMe')}
               </span>
-              {hasReminder && <span className="text-[10px] uppercase tracking-wider text-accent">{t('items.on')}</span>}
+              {hasReminder && <span className="text-[10px] uppercase tracking-wider text-accent-text">{t('items.on')}</span>}
             </button>
             {hasReminder && (
               <button
                 type="button"
                 onClick={addToCalendar}
-                className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-muted transition-colors hover:text-accent focus-ring"
+                className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-muted transition-colors hover:text-accent-text focus-ring"
               >
                 <DownloadSimple size={12} /> {t('items.addToCalendar')}
               </button>
@@ -406,7 +406,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                         onClick={() => moveToProject(project.id)}
                         className={cn(
                           'flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm transition-colors hover:bg-surface-2 focus-ring disabled:opacity-50',
-                          item.projectId === project.id ? 'text-accent' : 'text-ink/90'
+                          item.projectId === project.id ? 'text-accent-text' : 'text-ink/90'
                         )}
                       >
                         <span className="flex min-w-0 items-center gap-2">
@@ -454,10 +454,10 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                 }}
                 className={cn(
                   'flex w-full items-center gap-3 border border-line px-3 py-2.5 text-left text-sm transition-colors hover:border-accent/40 hover:bg-surface-2 focus-ring disabled:opacity-50',
-                  item.repeatId != null ? 'text-accent' : 'text-ink/90'
+                  item.repeatId != null ? 'text-accent-text' : 'text-ink/90'
                 )}
               >
-                <Repeat size={16} className={item.repeatId != null ? 'text-accent' : 'text-muted'} />
+                <Repeat size={16} className={item.repeatId != null ? 'text-accent-text' : 'text-muted'} />
                 <span className="min-w-0 flex-1">
                   {item.repeatId != null ? t('items.repeatSet') : t('items.repeatSetAction')}
                 </span>
@@ -467,7 +467,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                   type="button"
                   disabled={busy}
                   onClick={() => setStep('repeat-scope')}
-                  className="mt-2 text-[11px] text-muted underline decoration-line underline-offset-4 hover:text-accent focus-ring"
+                  className="mt-2 text-[11px] text-muted underline decoration-line underline-offset-4 hover:text-accent-text focus-ring"
                 >
                   {item.repeatMissedCount > 0
                     ? t('recurrence.missed', { count: item.repeatMissedCount })

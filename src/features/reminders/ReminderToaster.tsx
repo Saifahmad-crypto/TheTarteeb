@@ -18,7 +18,7 @@ export function ReminderToaster() {
           key={toast.key}
           className="flex items-start gap-3 rounded-[3px] border border-accent/35 bg-surface px-4 py-3 shadow-paper"
         >
-          <BellRinging size={17} className="mt-0.5 shrink-0 text-accent" />
+          <BellRinging size={17} className="mt-0.5 shrink-0 text-accent-text" />
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-medium text-ink">{t('reminders.toastTitle')}</p>
             <p className="mt-0.5 truncate text-[12px] text-ink/90">{toast.title}</p>

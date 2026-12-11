@@ -104,7 +104,7 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
               <button
                 type="button"
                 onClick={() => onNavigate('settings')}
-                className="text-accent transition-colors hover:text-accent-hover focus-ring"
+                className="text-accent-text transition-colors hover:text-accent-text-hover focus-ring"
               >
                 {t('namaz.change')}
               </button>
@@ -114,7 +114,7 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
             type="button"
             onClick={() => onNavigate('settings')}
             aria-label={t('namaz.settingsAria')}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring"
           >
             <ArrowSquareOut size={15} />
           </button>
@@ -137,7 +137,7 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
                   {formatPrayerTime(day.next.at, namaz)}
                 </span>
               </p>
-              <p className="text-[15px] tabular-nums text-accent">
+              <p className="text-[15px] tabular-nums text-accent-text">
                 {day.next.inMs <= 0
                   ? t('namaz.now')
                   : t('namaz.in', { time: countdownLabel(day.next.inMs) })}
@@ -177,7 +177,7 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
             <SectionLabel>{t('namaz.todaySection')}</SectionLabel>
             <h2 className="mt-2 font-display text-[19px] leading-tight">{t('namaz.oneTap')}</h2>
           </div>
-          <span className="font-display text-[22px] tabular-nums text-accent">{todayMarked}/5</span>
+          <span className="font-display text-[22px] tabular-nums text-accent-text">{todayMarked}/5</span>
         </div>
 
         <ul className="mt-3 divide-y divide-line border-t border-line">
@@ -268,7 +268,7 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
                   {week.marked} <span className="text-[16px] font-normal text-muted">/ {week.total}</span>
                 </p>
                 <span className="inline-flex items-center gap-1 text-[11px] text-muted">
-                  <Flame size={12} weight={week.streak > 0 ? 'fill' : 'regular'} className={week.streak > 0 ? 'text-accent' : ''} />
+                  <Flame size={12} weight={week.streak > 0 ? 'fill' : 'regular'} className={week.streak > 0 ? 'text-accent-text' : ''} />
                   {t('namaz.streak', { count: week.streak })}
                 </span>
               </div>

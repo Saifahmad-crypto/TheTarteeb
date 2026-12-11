@@ -22,7 +22,7 @@ import { AccountForm } from './AccountForm'
 
 const STATUS_META: Record<AccountStatus, { labelKey: string; className: string }> = {
   available: { labelKey: 'accounts.status.available', className: 'border-success/35 bg-success/[0.07] text-success' },
-  limit: { labelKey: 'accounts.status.limit', className: 'border-accent/40 bg-accent-soft text-accent' },
+  limit: { labelKey: 'accounts.status.limit', className: 'border-accent/40 bg-accent-soft text-accent-text' },
   resetting: { labelKey: 'accounts.status.resetting', className: 'border-line bg-surface-2 text-muted' }
 }
 
@@ -87,7 +87,7 @@ function AccountRow({
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted">
         {account.plan && <span>{account.plan}</span>}
         {reset && (
-          <span className={cn('inline-flex items-center gap-1', account.status !== 'available' && 'text-accent')}>
+          <span className={cn('inline-flex items-center gap-1', account.status !== 'available' && 'text-accent-text')}>
             <ClockCountdown size={11} /> {reset}
           </span>
         )}
@@ -119,8 +119,8 @@ function AccountRow({
           className={cn(
             'inline-flex h-7 items-center gap-1 rounded-[2px] border px-2 text-[10px] transition-colors focus-ring',
             account.status === 'limit'
-              ? 'border-accent/40 bg-accent-soft text-accent'
-              : 'border-line text-muted hover:border-accent/40 hover:text-accent'
+              ? 'border-accent/40 bg-accent-soft text-accent-text'
+              : 'border-line text-muted hover:border-accent/40 hover:text-accent-text'
           )}
         >
           <ShieldWarning size={11} /> {t('accounts.status.limitShort')}
@@ -131,8 +131,8 @@ function AccountRow({
           className={cn(
             'inline-flex h-7 items-center gap-1 rounded-[2px] border px-2 text-[10px] transition-colors focus-ring',
             account.status === 'resetting'
-              ? 'border-accent/40 bg-accent-soft text-accent'
-              : 'border-line text-muted hover:border-accent/40 hover:text-accent'
+              ? 'border-accent/40 bg-accent-soft text-accent-text'
+              : 'border-line text-muted hover:border-accent/40 hover:text-accent-text'
           )}
         >
           <ArrowClockwise size={11} /> {t('accounts.status.resetting')}
@@ -140,7 +140,7 @@ function AccountRow({
         <button
           type="button"
           onClick={onEdit}
-          className="ml-auto inline-flex h-7 items-center rounded-[2px] border border-line px-2 text-[10px] text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring"
+          className="ml-auto inline-flex h-7 items-center rounded-[2px] border border-line px-2 text-[10px] text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring"
         >
           {t('accounts.edit')}
         </button>
@@ -203,13 +203,13 @@ export function AccountsPage() {
             <p className="text-[10px] uppercase tracking-[0.14em] text-muted">{t('accounts.available')}</p>
           </div>
           <div className="px-2 py-3">
-            <p className="font-display text-lg text-accent">{counts.blocked}</p>
+            <p className="font-display text-lg text-accent-text">{counts.blocked}</p>
             <p className="text-[10px] uppercase tracking-[0.14em] text-muted">{t('accounts.blocked')}</p>
           </div>
         </div>
 
         <div className="flex items-start gap-2 px-4 py-3">
-          <ShieldWarning size={15} className="mt-0.5 shrink-0 text-accent" />
+          <ShieldWarning size={15} className="mt-0.5 shrink-0 text-accent-text" />
           <p className="text-[11px] leading-relaxed text-muted">{t('accounts.privacyNotice')}</p>
         </div>
       </Card>

@@ -1,0 +1,64 @@
+import type { ThemePreference } from '../types'
+
+/** Mirror of the saved theme so <head> can paint the right colours before React. */
+export const THEME_STORAGE_KEY = 'tarteeb.theme'
+
+export type ResolvedTheme = 'light' | 'dark'
+
+export function parseStoredTheme(value: string | null | undefined): ThemePreference | null {
+  return value === 'light' || value === 'dark' || value === 'system' ? value : null
+}
+
+/** Resolve a preference to the concrete theme that should be painted. */
+export function resolveTheme(preference: ThemePreference, prefersDark: boolean): ResolvedTheme {
+  if (preference === 'dark') return 'dark'
+  if (preference === 'light') return 'light'
+  return prefersDark ? 'dark' : 'light'
+}
+
+export function themeColor(resolved: ResolvedTheme): '#FFFFFF' | '#000000' {
+  return resolved === 'dark' ? '#000000' : '#FFFFFF'
+}
+
+export function readStoredTheme(
+  storage: Pick<Storage, 'getItem'> = localStorage
+): ThemePreference | null {
+  try {
+    return parseStoredTheme(storage.getItem(THEME_STORAGE_KEY))
+  } catch {
+    return null
+  }
+}
+
+export function writeStoredTheme(
+  preference: ThemePreference,
+  storage: Pick<Storage, 'setItem'> = localStorage
+): void {
+  try {
+    storage.setItem(THEME_STORAGE_KEY, preference)
+  } catch {
+    // Private mode / quota — the inline boot script falls back to system.
+  }
+}
+
+export function systemPrefersDark(): boolean {
+  try {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches
+  } catch {
+    return false
+  }
+}
+
+/** Apply a theme instantly: attribute, native controls and browser chrome. */
+export function applyTheme(
+  preference: ThemePreference,
+  prefersDark: boolean,
+  root: HTMLElement = document.documentElement
+): ResolvedTheme {
+  const resolved = resolveTheme(preference, prefersDark)
+  root.setAttribute('data-theme', resolved)
+  root.style.colorScheme = resolved
+  const meta = document.querySelector('meta[name="theme-color"]')
+  if (meta) meta.setAttribute('content', themeColor(resolved))
+  return resolved
+}

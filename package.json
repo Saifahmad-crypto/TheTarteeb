@@ -11,6 +11,7 @@
     "test": "vitest run",
     "lint": "eslint src --max-warnings=0",
     "i18n:scan": "node scripts/check-hardcoded-strings.mjs",
+    "colors:scan": "node scripts/check-hardcoded-colors.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

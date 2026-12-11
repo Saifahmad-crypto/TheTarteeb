@@ -97,11 +97,11 @@ export function RepeatField({ value, onChange, disabled = false }: RepeatFieldPr
               className={cn(
                 'flex items-center gap-2 rounded-[2px] border px-3 py-2 text-[12px] transition-colors disabled:opacity-50',
                 type === opt.type
-                  ? 'border-accent bg-accent-soft text-accent'
+                  ? 'border-accent bg-accent-soft text-accent-text'
                   : 'border-line text-ink/90 hover:border-accent/40 hover:bg-surface-2'
               )}
             >
-              <Repeat size={14} className={type === opt.type ? 'text-accent' : 'text-muted'} />
+              <Repeat size={14} className={type === opt.type ? 'text-accent-text' : 'text-muted'} />
               {t(opt.labelKey)}
             </button>
           ))}
@@ -124,7 +124,7 @@ export function RepeatField({ value, onChange, disabled = false }: RepeatFieldPr
                     className={cn(
                       'h-8 w-8 rounded-full text-[11px] transition-colors focus-ring',
                       weekdays.includes(i)
-                        ? 'bg-accent text-white'
+                        ? 'bg-accent text-on-accent'
                         : 'bg-transparent text-muted hover:bg-surface-2'
                     )}
                   >
@@ -191,7 +191,7 @@ export function RepeatField({ value, onChange, disabled = false }: RepeatFieldPr
         onClick={() => {
           onChange(type === 'none' ? null : build())
         }}
-        className="w-full text-[12px] text-muted underline decoration-line underline-offset-4 hover:text-accent focus-ring disabled:opacity-40"
+        className="w-full text-[12px] text-muted underline decoration-line underline-offset-4 hover:text-accent-text focus-ring disabled:opacity-40"
       >
         {type === 'none' ? t('recurrence.none') : t('recurrence.setRepeat')}
       </button>

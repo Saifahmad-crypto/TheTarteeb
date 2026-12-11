@@ -44,7 +44,7 @@ export function AttendanceTab() {
           type="button"
           onClick={() => setAddOpen(true)}
           aria-label={t('academics.addSubject')}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-accent text-white hover:bg-accent-hover focus-ring"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-accent text-on-accent hover:bg-accent-hover focus-ring"
         >
           <Plus size={16} weight="bold" />
         </button>
@@ -120,11 +120,11 @@ function MissedPrompt({ semesterId }: { semesterId: number }) {
   return (
     <div className="mx-4 rounded-[2px] border border-accent/40 bg-accent-soft px-3 py-2">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[12px] text-accent">{text}</p>
+        <p className="text-[12px] text-accent-text">{text}</p>
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
-          className="min-h-[44px] shrink-0 px-2 text-[11px] font-medium text-accent underline decoration-accent/40 underline-offset-4 focus-ring"
+          className="min-h-[44px] shrink-0 px-2 text-[11px] font-medium text-accent-text underline decoration-accent-text/40 underline-offset-4 focus-ring"
         >
           {open ? t('academics.attendance.close') : t('academics.attendance.mark')}
         </button>
@@ -194,7 +194,7 @@ function SubjectRow({ subject, defaultTarget, onPress }: SubjectRowProps) {
   const total = records.length + manualTot
   const info = bunkInfo(attended, total, target)
 
-  const pctColor = info.percentage == null ? 'text-muted' : info.percentage >= target ? 'text-success' : info.percentage < target - 5 ? 'text-danger' : 'text-accent'
+  const pctColor = info.percentage == null ? 'text-muted' : info.percentage >= target ? 'text-success' : info.percentage < target - 5 ? 'text-danger' : 'text-accent-text'
 
   if (!loaded) {
     return (
@@ -239,7 +239,7 @@ function SubjectRow({ subject, defaultTarget, onPress }: SubjectRowProps) {
         <button
           type="button"
           onClick={() => setEditOpen(true)}
-          className="text-[11px] text-muted underline decoration-line underline-offset-4 hover:text-accent focus-ring"
+          className="text-[11px] text-muted underline decoration-line underline-offset-4 hover:text-accent-text focus-ring"
         >
           {t('academics.attendance.editHistory')}
         </button>
@@ -350,7 +350,7 @@ export function SubjectForm({ open, onClose, subject, onSave }: SubjectFormProps
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label={t('academics.subjectAria')}>
-      <button type="button" aria-label={t('academics.closeAria')} className="absolute inset-0 bg-scrim/40" onClick={onClose} />
+      <button type="button" aria-label={t('academics.closeAria')} className="absolute inset-0 bg-overlay" onClick={onClose} />
       <div className="relative z-10 w-full max-w-md animate-rise rounded-[3px] border border-line bg-surface shadow-paper mx-4 sm:mx-0">
         <div className="px-4 pt-4">
           <SectionLabel>{subject ? t('academics.editSubject') : t('academics.addSubject')}</SectionLabel>
@@ -413,7 +413,7 @@ export function SubjectForm({ open, onClose, subject, onSave }: SubjectFormProps
 
   function inputClass(className?: string): string {
     return cn(
-      'h-11 w-full rounded-[2px] border border-field-line bg-field px-3 text-[16px] text-ink placeholder:text-muted focus-ring sm:text-[15px]',
+      'h-11 w-full rounded-[2px] border border-field-line bg-field px-3 text-[16px] text-ink placeholder:text-placeholder focus-ring sm:text-[15px]',
       className
     )
   }

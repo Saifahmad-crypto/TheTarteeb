@@ -2,6 +2,16 @@
 
 All notable changes to Tarteeb. The app is local-first; no backend or account is involved.
 
+## Phase 8b-1 - dark theme (part 1)
+
+- **Theme setting** - Settings > Theme offers Light / Dark / System (default System). Applied via `data-theme` on `<html>`, persisted with settings, mirrored to `localStorage` for the pre-paint script, and included in Export/Import. `system` follows `prefers-color-scheme` live.
+- **No white flash** - inline `<head>` script sets `data-theme`, `color-scheme` and the browser `theme-color` before CSS or the app bundle loads; falls back to the device preference when nothing is saved.
+- **Dark tokens** - true black (`#000000`), neutral surfaces (`#0E0E0E`), borders (`#242424`/`#262626`), text (`#EDEDED`), AA muted (`#9A9A9A`), button red `#E5232E`, brighter text red `#FF4D57`, soft red selection tint and `#4CC38A` success. No warm tint; shadows are replaced by borders and surface lift.
+- **Desk scene** - frame uses `#262626` on `#0E0E0E`, the SVG art dims with `brightness(0.9)` while lamp glow, badges and long-press labels stay crisp. Tooltip labels become dark surface / light text.
+- **Screens** - app shell (header, nav, More, dialogs, toasts, search), Home (brain dump, chips, Today's 3, Deadlines, Habits, Namaz-today, backup banner), Later, Projects, Learn, Done and Settings are token-audited for both themes. Focus/Namaz/Hafta/Academics/Accounts and charts remain for 8b-2.
+- **Data** - backup `schemaVersion` 7 to 8; old backups without `theme` import as `system`.
+- **Tooling** - `npm run colors:scan` reports hard-coded colours left outside `src/index.css`, the desk SVG and tests. README and changelog updated.
+
 ## Phase 8a - search, share target, attendance reminders
 
 - **Global search** - header button (and desktop `/`) opens an offline, grouped search over brain-dump tasks, deadlines, projects (title + next step), learning queue, Done log, subjects, assessments and AI-account tool/label/notes. Account emails are never searchable and stay masked. 150 ms debounce, highlighted matches, 10 per group + "Show more", Arrow/Enter/Escape keyboard support, focus returns to the trigger, no history.

@@ -47,7 +47,7 @@ export function WeeklyFocusPicker({ open, weekStart, onClose }: WeeklyFocusPicke
                 onClick={() => void pick(project.id)}
                 className="flex w-full items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-surface-2 focus-ring"
               >
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line text-accent">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line text-accent-text">
                   <PushPin size={13} weight="fill" />
                 </span>
                 <span className="min-w-0 flex-1">

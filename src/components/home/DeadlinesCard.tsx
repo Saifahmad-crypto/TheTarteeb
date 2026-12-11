@@ -15,7 +15,7 @@ import { TickButton } from '../ui/TickButton'
 
 const URGENCY_CLASS: Record<string, string> = {
   late: 'text-danger',
-  soon: 'text-accent',
+  soon: 'text-accent-text',
   week: 'text-ink/80',
   far: 'text-muted'
 }
@@ -62,7 +62,7 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
             type="button"
             onClick={() => setAddOpen(true)}
             aria-label={t('home.deadlines.addAria')}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/50 hover:text-accent focus-ring"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/50 hover:text-accent-text focus-ring"
           >
             <Plus size={15} weight="bold" />
           </button>
@@ -99,7 +99,7 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
           <button
             type="button"
             onClick={() => onNavigate('later')}
-            className="inline-flex items-center gap-1 text-[12px] text-ink transition-colors hover:text-accent focus-ring"
+            className="inline-flex items-center gap-1 text-[12px] text-ink transition-colors hover:text-accent-text focus-ring"
           >
             {t('home.deadlines.seeAll')} <ArrowRight size={12} />
           </button>

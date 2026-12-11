@@ -160,7 +160,7 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[60] bg-page sm:bg-scrim/40"
+      className="fixed inset-0 z-[60] bg-page sm:bg-overlay"
       role="dialog"
       aria-modal="true"
       aria-label={t('search.title')}
@@ -185,7 +185,7 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
             placeholder={t('search.placeholder')}
             autoComplete="off"
             enterKeyHint="search"
-            className="h-11 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-muted"
+            className="h-11 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-placeholder"
           />
           <button
             type="button"
@@ -268,7 +268,7 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
                             return next
                           })
                         }
-                        className="ml-3 mt-1 rounded-[2px] px-2 py-1 text-[11px] text-accent hover:bg-accent-soft focus-ring"
+                        className="ml-3 mt-1 rounded-[2px] px-2 py-1 text-[11px] text-accent-text hover:bg-accent-soft focus-ring"
                       >
                         {t('search.showMore', { count: hidden })}
                       </button>

@@ -72,7 +72,7 @@ function ProjectCard({
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div className="min-w-0">
             {badge && (
-              <span className="mb-1.5 inline-flex rounded-xs bg-accent-soft px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-accent">
+              <span className="mb-1.5 inline-flex rounded-xs bg-accent-soft px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-accent-text">
                 {badge}
               </span>
             )}
@@ -88,7 +88,7 @@ function ProjectCard({
               type="button"
               onClick={() => void completeItem(project)}
               title={t('projects.completeAria')}
-              className="inline-flex h-9 items-center gap-1 rounded-full border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/50 hover:text-accent active:translate-y-px focus-ring"
+              className="inline-flex h-9 items-center gap-1 rounded-full border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/50 hover:text-accent-text active:translate-y-px focus-ring"
             >
               <Check size={13} weight="bold" />
               <span>{t('projects.complete')}</span>
@@ -107,7 +107,7 @@ function ProjectCard({
 
         <div className="mt-3 border-t border-line px-4 py-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-accent/80">
+            <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-accent-text/80">
               <PushPin size={12} weight="fill" /> {t('projects.nextStep')}
             </span>
             {!editing && (
@@ -179,7 +179,7 @@ function ProjectCard({
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="flex w-full items-center gap-2 border-t border-line px-4 py-3 text-[12px] text-muted transition-colors hover:text-accent focus-ring"
+            className="flex w-full items-center gap-2 border-t border-line px-4 py-3 text-[12px] text-muted transition-colors hover:text-accent-text focus-ring"
           >
             <Plus size={14} /> {t('projects.addTask')}
           </button>
@@ -298,7 +298,7 @@ export function ProjectsPage() {
                     <button
                       type="button"
                       onClick={() => void updateItem(project.id, { paused: false })}
-                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xs border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring"
+                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xs border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring"
                     >
                       <Play size={11} /> {t('projects.unpause')}
                     </button>

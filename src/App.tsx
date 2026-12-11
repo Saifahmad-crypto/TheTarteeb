@@ -8,6 +8,7 @@ import { requestPersistence } from './lib/storage'
 import { TimerProvider } from './hooks/useTimer'
 import { useSettings } from './hooks/useSettings'
 import { setLanguage } from './i18n'
+import { applyTheme, writeStoredTheme } from './lib/theme'
 import { Header } from './components/layout/Header'
 import { BottomNav } from './components/layout/BottomNav'
 import { MoreSheet } from './components/layout/MoreSheet'
@@ -80,6 +81,27 @@ function LanguageSync() {
   useEffect(() => {
     if (ready) setLanguage(settings.language)
   }, [ready, settings.language])
+  return null
+}
+
+/**
+ * Applies the saved theme, mirrors it for the pre-paint boot script and,
+ * for `system`, follows prefers-color-scheme changes while the app is open.
+ */
+function ThemeSync() {
+  const { settings, ready } = useSettings()
+  useEffect(() => {
+    if (!ready) return
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const sync = () => {
+      applyTheme(settings.theme, media.matches)
+      writeStoredTheme(settings.theme)
+    }
+    sync()
+    if (settings.theme !== 'system') return
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
+  }, [ready, settings.theme])
   return null
 }
 
@@ -160,6 +182,7 @@ export default function App() {
 
   return (
     <TimerProvider>
+      <ThemeSync />
       <LanguageSync />
       <div className="min-h-dvh">
         <Header page={page} onHome={goHome} onMore={() => setMoreOpen(true)} onSearch={() => setSearchOpen(true)} />

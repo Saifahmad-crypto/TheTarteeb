@@ -134,6 +134,10 @@ test('export and import keeps the chosen language', async ({ page }, testInfo) =
   await page.getByLabel('Brain dump').press('Enter')
   await openSettings(page)
 
+  // Theme travels in the same backup as the language.
+  await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Dark', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: /Export backup/ }).click()
@@ -155,11 +159,38 @@ test('export and import keeps the chosen language', async ({ page }, testInfo) =
   await expect(preview).toBeVisible()
   await preview.getByRole('button', { name: /import/i }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi-Latn')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi-Latn')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.goto('/#/')
   await expect(page.getByLabel('Brain dump')).toBeVisible()
+})
+
+test('theme defaults to system, follows the device and persists', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/')
+  const dialog = page.getByRole('dialog', { name: 'Tarteeb tutorial' })
+  await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#000000')
+
+  await openSettings(page)
+  const group = page.getByRole('group', { name: 'Theme' })
+  await expect(group.getByRole('button', { name: 'System', exact: true })).toHaveAttribute('aria-pressed', 'true')
+
+  await group.getByRole('button', { name: 'Light', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#FFFFFF')
+
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+
+  await group.getByRole('button', { name: 'System', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 })
 
 test('7a screens fit a 360px phone in English and Hinglish', async ({ page }) => {
@@ -343,7 +374,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
       slots: unknown[]
     }
   }
-  expect(payload.schemaVersion).toBe(7)
+  expect(payload.schemaVersion).toBe(8)
   expect(payload.data.semesters.map((s) => s.label)).toContain('Semester 1')
   expect(payload.data.subjects.some((s) => s.name === 'Maths')).toBe(true)
   expect(payload.data.slots.length).toBeGreaterThan(0)

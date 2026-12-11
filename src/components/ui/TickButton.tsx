@@ -61,7 +61,7 @@ export function TickButton({ done = false, onToggle, label, className, disabled,
               : 'border-accent bg-accent text-on-accent'
             : tone === 'success'
               ? 'border-muted/80 text-muted hover:border-success hover:text-success'
-              : 'border-muted/80 text-muted hover:border-accent hover:text-accent'
+              : 'border-muted/80 text-muted hover:border-accent hover:text-accent-text'
         )}
       >
         {checked && <Check weight="bold" size={14} className={cn(flash && !done && 'animate-tick')} />}

@@ -151,7 +151,7 @@ export function AcademicsRemindersCard() {
                     className={cn(
                       'h-8 min-w-9 rounded-[2px] border px-2 text-[12px] transition-colors focus-ring',
                       checked
-                        ? 'border-accent bg-accent-soft text-accent'
+                        ? 'border-accent bg-accent-soft text-accent-text'
                         : 'border-line text-muted hover:border-accent/40'
                     )}
                   >

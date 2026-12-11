@@ -62,7 +62,7 @@ export function WeeklyFocusCard({ onNavigate, onPick }: WeeklyFocusCardProps) {
             <button
               type="button"
               onClick={onPick}
-              className="shrink-0 text-[11px] text-muted transition-colors hover:text-accent focus-ring"
+              className="shrink-0 text-[11px] text-muted transition-colors hover:text-accent-text focus-ring"
             >
               {t('weeklyFocus.change')}
             </button>
@@ -74,7 +74,7 @@ export function WeeklyFocusCard({ onNavigate, onPick }: WeeklyFocusCardProps) {
             <h2 className="mt-2 font-display text-[24px] leading-tight">{project.title}</h2>
             {project.nextStep ? (
               <p className="mt-2 flex items-start gap-2 border-l-2 border-accent pl-3 text-[14px] leading-snug text-ink">
-                <PushPin size={13} weight="fill" className="mt-1 shrink-0 text-accent" />
+                <PushPin size={13} weight="fill" className="mt-1 shrink-0 text-accent-text" />
                 {project.nextStep}
               </p>
             ) : (
@@ -117,7 +117,7 @@ export function WeeklyFocusCard({ onNavigate, onPick }: WeeklyFocusCardProps) {
         <button
           type="button"
           onClick={() => onNavigate('week')}
-          className="inline-flex items-center gap-1 text-[11px] text-ink transition-colors hover:text-accent focus-ring"
+          className="inline-flex items-center gap-1 text-[11px] text-ink transition-colors hover:text-accent-text focus-ring"
         >
           {t('weeklyFocus.summaryLink')} <ArrowRight size={12} />
         </button>

@@ -25,14 +25,14 @@ export function ShareToast({ toast, onDismiss, onUndo }: ShareToastProps) {
       aria-live="polite"
     >
       <div className="flex items-start gap-3 rounded-[3px] border border-accent/35 bg-surface px-4 py-3 shadow-paper">
-        <Icon size={17} className={added ? 'mt-0.5 shrink-0 text-success' : 'mt-0.5 shrink-0 text-accent'} />
+        <Icon size={17} className={added ? 'mt-0.5 shrink-0 text-success' : 'mt-0.5 shrink-0 text-accent-text'} />
         <div className="min-w-0 flex-1">
           <p className="text-[13px] text-ink">{message}</p>
           {added && (
             <button
               type="button"
               onClick={onUndo}
-              className="mt-1 rounded-[2px] text-[12px] font-medium text-accent hover:underline focus-ring"
+              className="mt-1 rounded-[2px] text-[12px] font-medium text-accent-text hover:underline focus-ring"
             >
               {t('share.undo')}
             </button>

@@ -60,7 +60,7 @@ export function AcademicsSettingsCard() {
             type="checkbox"
             checked={showSunday}
             onChange={(e) => setShowSunday(e.target.checked)}
-            className="rounded border-line text-accent focus-ring"
+            className="rounded border-line text-accent-text focus-ring"
           />
           <span className="text-[11px] text-ink/90">{t('academics.settings.showSunday')}</span>
         </label>

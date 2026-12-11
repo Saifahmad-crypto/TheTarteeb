@@ -43,7 +43,7 @@ function BackupBanner() {
 
   return (
     <div className="flex items-center gap-3 rounded-xs border border-accent/35 bg-accent/[0.06] px-3.5 py-3">
-      <DownloadSimple size={18} className="shrink-0 text-accent" />
+      <DownloadSimple size={18} className="shrink-0 text-accent-text" />
       <div className="min-w-0 flex-1">
         <p className="text-[13px] text-ink">{t('home.backupBanner.title')}</p>
         <p className="mt-0.5 text-[11px] text-muted">
@@ -61,7 +61,7 @@ function BackupBanner() {
             setBusy(false)
           }
         }}
-        className="h-11 shrink-0 rounded-xs border border-accent/50 px-3 text-[11px] uppercase tracking-[0.12em] text-accent transition-colors hover:bg-accent/10 focus-ring disabled:opacity-50"
+        className="h-11 shrink-0 rounded-xs border border-accent/50 px-3 text-[11px] uppercase tracking-[0.12em] text-accent-text transition-colors hover:bg-accent/10 focus-ring disabled:opacity-50"
       >
         {busy ? '…' : t('home.backupBanner.export')}
       </button>

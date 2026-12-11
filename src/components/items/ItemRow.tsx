@@ -12,7 +12,7 @@ import { TypeMenu } from './TypeMenu'
 
 const URGENCY_CLASS: Record<string, string> = {
   late: 'text-danger',
-  soon: 'text-accent',
+  soon: 'text-accent-text',
   week: 'text-ink/80',
   far: 'text-muted'
 }
@@ -102,12 +102,12 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
             )}
 
             {scheduledToday && context !== 'later' && context !== 'today' && (
-              <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-accent/90">
+              <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-accent-text/90">
                 <span className="h-1.5 w-1.5 bg-accent" aria-hidden="true" /> {t('items.todayThree')}
               </span>
             )}
             {item.repeatId != null && (
-              <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.14em] text-accent/90">
+              <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.14em] text-accent-text/90">
                 <Repeat size={10} className="shrink-0" />{' '}
                 {item.repeatMissedCount > 0
                   ? t('recurrence.missed', { count: item.repeatMissedCount })
@@ -141,7 +141,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
                 'inline-flex h-9 items-center gap-1 rounded-full border px-2.5 text-[11px] font-medium transition-colors active:translate-y-px focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]',
                 scheduledToday
                   ? 'border-accent bg-accent text-on-accent hover:bg-accent-hover'
-                  : 'border-accent/40 bg-accent/10 text-accent hover:border-accent/60 hover:bg-accent/15'
+                  : 'border-accent/40 bg-accent/10 text-accent-text hover:border-accent/60 hover:bg-accent/15'
               )}
             >
               {scheduledToday ? <Check size={12} weight="bold" /> : <Plus size={12} weight="bold" />}
@@ -154,7 +154,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
               onClick={() => void unscheduleToday(item.id)}
               title={t('items.removeFromToday')}
               aria-label={t('items.removeFromToday')}
-              className="grid h-9 w-9 place-items-center rounded-full text-accent/80 transition-colors hover:bg-surface-2 hover:text-accent active:translate-y-px focus-ring"
+              className="grid h-9 w-9 place-items-center rounded-full text-accent-text/80 transition-colors hover:bg-surface-2 hover:text-accent-text active:translate-y-px focus-ring"
             >
               <X size={15} />
             </button>

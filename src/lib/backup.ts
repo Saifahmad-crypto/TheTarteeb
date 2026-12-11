@@ -26,7 +26,7 @@ import { setMeta } from '../db/actions'
 import { DEFAULT_SETTINGS, normalizeSettings } from '../lib/settings'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
 
-const SCHEMA_VERSION = 7
+const SCHEMA_VERSION = 8
 const KINDS: ItemKind[] = ['task', 'deadline', 'habit', 'lecture', 'project', 'learning']
 const STATUSES: LearningStatus[] = ['queued', 'active', 'done']
 const SESSION_TYPES: Session['type'][] = ['focus', 'break']

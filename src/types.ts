@@ -3,6 +3,9 @@ export type ItemKind = 'task' | 'deadline' | 'habit' | 'lecture' | 'project' | '
 /** App language. `hinglish` is Roman-script Hinglish. */
 export type AppLanguage = 'en' | 'hinglish'
 
+/** UI theme preference. `system` follows prefers-color-scheme live. */
+export type ThemePreference = 'light' | 'dark' | 'system'
+
 export type LearningStatus = 'queued' | 'active' | 'done'
 
 export interface Item {
@@ -148,6 +151,8 @@ export interface Settings {
   onboardingDone: boolean
   /** UI language. Missing on old settings/backups, normalized to English. */
   language: AppLanguage
+  /** UI theme. Missing on old settings/backups, normalized to `system`. */
+  theme: ThemePreference
   /** Academics preferences. */
   academics: AcademicsSettings
 }

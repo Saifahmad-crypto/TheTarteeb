@@ -47,7 +47,7 @@ export function BrainDump({
           enterKeyHint="done"
           placeholder={t('home.brainDump.placeholder')}
           aria-label={t('home.brainDump.aria')}
-          className="h-14 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-muted"
+          className="h-14 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-placeholder"
         />
         <button
           type="submit"

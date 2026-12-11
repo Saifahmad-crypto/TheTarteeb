@@ -18,6 +18,29 @@ describe('settings language', () => {
   })
 })
 
+describe('settings theme', () => {
+  it('defaults to system for new and missing settings', () => {
+    expect(DEFAULT_SETTINGS.theme).toBe('system')
+    expect(normalizeSettings({}).theme).toBe('system')
+    expect(normalizeSettings(null).theme).toBe('system')
+  })
+
+  it('keeps a stored theme choice', () => {
+    expect(normalizeSettings({ theme: 'light' }).theme).toBe('light')
+    expect(normalizeSettings({ theme: 'dark' }).theme).toBe('dark')
+    expect(normalizeSettings({ theme: 'system' }).theme).toBe('system')
+  })
+
+  it('treats old backups without a theme as system', () => {
+    expect(normalizeSettings({ language: 'hinglish', focusMinutes: 50 }).theme).toBe('system')
+  })
+
+  it('falls back to system for malformed themes', () => {
+    expect(normalizeSettings({ theme: 'sepia' }).theme).toBe('system')
+    expect(normalizeSettings({ theme: 42 }).theme).toBe('system')
+  })
+})
+
 describe('academics attendance reminders', () => {
   it('adds defaults for old settings without reminders', () => {
     const settings = normalizeSettings({ academics: { defaultAttendanceTarget: 80 } })

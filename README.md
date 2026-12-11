@@ -18,8 +18,10 @@
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # typecheck + production build
-npm run test       # unit tests: stats, prayer, ICS, accounts, desk, academics (bunk/marks/SGPA), recurrence, DB migration (Vitest)
+npm run test       # unit tests: stats, prayer, ICS, accounts, desk, academics (bunk/marks/SGPA), recurrence, theme, DB migration (Vitest)
 npm run lint       # ESLint
+npm run i18n:scan  # fail on hard-coded Hinglish
+npm run colors:scan # list hard-coded colours left outside the token layer
 npm run test:e2e   # Playwright smoke + offline (build first)
 npm run preview    # serve dist/
 ```
@@ -62,7 +64,13 @@ Leave it empty to keep analytics completely off. See `.env.example`.
 
 > **Note:** this environment blocks the unsigned native Rollup binary (Windows Application Control). `package.json` therefore has an `overrides` entry that swaps Rollup for `@rollup/wasm-node`. It is slower but fully portable. On an unrestricted machine you can remove the override and run a normal `npm install`.
 
-## Phase 1 — planner
+## Theme
+
+Light, dark and System are chosen in Settings > Theme (default System). The choice is saved with settings on this device, included in JSON backups and mirrored to `localStorage` so a tiny inline `<head>` script can paint the correct theme before the first frame — no white flash. System follows `prefers-color-scheme` live while the app is open.
+
+All colours, spacing and radii are CSS variables in `src/index.css`; `[data-theme="dark"]` swaps only their values. Dark mode is true black with neutral greys, a slightly brighter red for text/links and `#E5232E` for buttons. `npm run colors:scan` lists any hard-coded colours still left outside the token layer.
+
+## Phase 1 - planner
 
 - **Brain dump** — one input, Enter to add. Items land in Later.
 - **Today's 3** — pick exactly three; everything else stays in Later.

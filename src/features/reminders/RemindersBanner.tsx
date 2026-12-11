@@ -14,7 +14,7 @@ function EntryRow({ entry, overdue }: { entry: ReminderEntry; overdue: boolean }
     <li className="flex items-start gap-3 px-4 py-2.5">
       <CaretRight
         size={12}
-        className={overdue ? 'mt-1 shrink-0 text-accent' : 'mt-1 shrink-0 text-muted'}
+        className={overdue ? 'mt-1 shrink-0 text-accent-text' : 'mt-1 shrink-0 text-muted'}
       />
       <div className="min-w-0 flex-1">
         <p className="truncate text-[13px] text-ink">{entry.item.title}</p>
@@ -55,7 +55,7 @@ export function RemindersBanner() {
     <Card className="border-accent/30">
       <div className="flex items-start justify-between gap-3 px-4 pt-4">
         <div className="flex items-center gap-2">
-          <BellRinging size={16} className="text-accent" />
+          <BellRinging size={16} className="text-accent-text" />
           <SectionLabel>{t('reminders.bannerSection')}</SectionLabel>
         </div>
         <button
@@ -70,7 +70,7 @@ export function RemindersBanner() {
 
       {overdue.length > 0 && (
         <div className="mt-3">
-          <p className="px-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
+          <p className="px-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-text">
             {t('reminders.overdue', { count: overdue.length })}
           </p>
           <ul className="mt-1 divide-y divide-line border-y border-line">

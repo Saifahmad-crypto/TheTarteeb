@@ -4,7 +4,8 @@ import type {
   CalculationMethodKey,
   NamazSettings,
   PrayerAdjustments,
-  Settings
+  Settings,
+  ThemePreference
 } from '../types'
 import { CITIES, DEFAULT_CITY_ID, findCity } from '../features/namaz/cities'
 
@@ -95,6 +96,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showDeskLabels: false,
   onboardingDone: false,
   language: 'en',
+  theme: 'system',
   academics: DEFAULT_ACADEMICS_SETTINGS
 }
 
@@ -112,6 +114,10 @@ function clampNumber(value: unknown, fallback: number, min: number, max: number)
 
 function asBoolean(value: unknown, fallback: boolean): boolean {
   return typeof value === 'boolean' ? value : fallback
+}
+
+export function normalizeTheme(value: unknown): ThemePreference {
+  return value === 'light' || value === 'dark' || value === 'system' ? value : 'system'
 }
 
 const TIMEZONE_PATTERN = /^(?:UTC|[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+)+)$/
@@ -228,6 +234,7 @@ export function normalizeSettings(raw: unknown): Settings {
     showDeskLabels: asBoolean(input.showDeskLabels, DEFAULT_SETTINGS.showDeskLabels),
     onboardingDone: asBoolean(input.onboardingDone, DEFAULT_SETTINGS.onboardingDone),
     language: input.language === 'hinglish' ? 'hinglish' : DEFAULT_SETTINGS.language,
+    theme: normalizeTheme(input.theme),
     academics: {
       defaultAttendanceTarget: clampInt(
         rawAcademics.defaultAttendanceTarget,

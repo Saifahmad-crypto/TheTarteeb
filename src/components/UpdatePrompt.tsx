@@ -19,7 +19,7 @@ export function UpdatePrompt() {
   return (
     <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+76px)] z-40 mx-auto max-w-md rounded-[4px] border border-line bg-surface px-4 py-3 shadow-paper">
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+        <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-text">
           <ArrowsClockwise size={18} weight="bold" />
         </span>
         <div className="min-w-0 flex-1">

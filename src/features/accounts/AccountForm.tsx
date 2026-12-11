@@ -103,7 +103,7 @@ export function AccountForm({ open, account, onClose }: AccountFormProps) {
     >
       <form onSubmit={submit} className="space-y-4">
         <div className="flex items-start gap-2 rounded-[2px] border border-accent/30 bg-accent/[0.06] px-3 py-2.5">
-          <ShieldWarning size={15} className="mt-0.5 shrink-0 text-accent" />
+          <ShieldWarning size={15} className="mt-0.5 shrink-0 text-accent-text" />
           <p className="text-[11px] leading-relaxed text-ink">{t('accounts.form.warning')}</p>
         </div>
 
@@ -203,7 +203,7 @@ export function AccountForm({ open, account, onClose }: AccountFormProps) {
             maxLength={1000}
             placeholder={t('accounts.form.notesPlaceholder')}
             aria-label={t('accounts.form.notesAria')}
-            className="w-full rounded-[2px] border border-field-line bg-field px-3 py-2.5 text-[16px] text-ink placeholder:text-muted focus-ring sm:text-[15px]"
+            className="w-full rounded-[2px] border border-field-line bg-field px-3 py-2.5 text-[16px] text-ink placeholder:text-placeholder focus-ring sm:text-[15px]"
           />
         </label>
 

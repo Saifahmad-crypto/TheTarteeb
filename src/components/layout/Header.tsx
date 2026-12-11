@@ -35,7 +35,7 @@ export function Header({ page, onHome, onMore, onSearch }: HeaderProps) {
                 aria-label={t('header.homeAria')}
                 className="group -mx-1 -mt-2 inline-flex min-h-11 items-center rounded-xs px-1 focus-ring"
               >
-                <h1 className="font-display text-[38px] font-bold leading-none tracking-[-0.04em] decoration-accent decoration-2 underline-offset-[6px] group-hover:underline group-focus-visible:underline">
+                <h1 className="font-display text-[38px] font-bold leading-none tracking-[-0.04em] decoration-accent-text decoration-2 underline-offset-[6px] group-hover:underline group-focus-visible:underline">
                   Tarteeb
                 </h1>
               </a>
@@ -54,7 +54,7 @@ export function Header({ page, onHome, onMore, onSearch }: HeaderProps) {
                 aria-label={t('header.homeAria')}
                 className="group -mx-1 -mt-1 inline-flex min-h-11 items-center rounded-xs px-1 focus-ring"
               >
-                <span className="text-[10px] font-semibold uppercase tracking-[0.26em] text-accent decoration-accent decoration-2 underline-offset-4 group-hover:underline group-focus-visible:underline">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.26em] text-accent-text decoration-accent-text decoration-2 underline-offset-4 group-hover:underline group-focus-visible:underline">
                   Tarteeb
                 </span>
               </a>
@@ -69,7 +69,7 @@ export function Header({ page, onHome, onMore, onSearch }: HeaderProps) {
             id="tarteeb-search-trigger"
             onClick={onSearch}
             aria-label={t('search.open')}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-xs border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-xs border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring"
           >
             <MagnifyingGlass size={18} />
           </button>
@@ -81,8 +81,8 @@ export function Header({ page, onHome, onMore, onSearch }: HeaderProps) {
             className={cn(
               'grid h-10 w-10 shrink-0 place-items-center rounded-xs border transition-colors focus-ring',
               MORE_PAGES.includes(page)
-                ? 'border-accent bg-accent-soft text-accent'
-                : 'border-line text-muted hover:border-accent/40 hover:text-accent'
+                ? 'border-accent bg-accent-soft text-accent-text'
+                : 'border-line text-muted hover:border-accent/40 hover:text-accent-text'
             )}
           >
             <DotsThreeOutline size={19} weight="fill" />

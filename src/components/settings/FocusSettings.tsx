@@ -297,7 +297,7 @@ export function FocusSettings() {
             type="button"
             onClick={addCategory}
             disabled={!newCategory.trim()}
-            className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[2px] border border-accent bg-accent px-3 text-[12px] font-medium text-white transition-colors hover:bg-accent-hover focus-ring disabled:opacity-40"
+            className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[2px] border border-accent bg-accent px-3 text-[12px] font-medium text-on-accent transition-colors hover:bg-accent-hover focus-ring disabled:opacity-40"
           >
             <Plus size={13} weight="bold" /> {t('common.add')}
           </button>

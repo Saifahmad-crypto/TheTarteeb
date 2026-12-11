@@ -78,10 +78,10 @@ export function AcademicsPage() {
                   }}
                   className={cn(
                     'min-h-[44px] shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-medium transition-colors focus-ring',
-                    sem.isCurrent ? 'border-accent bg-accent-soft text-accent' : 'border-line text-muted hover:border-accent/50 hover:text-accent'
+                    sem.isCurrent ? 'border-accent bg-accent-soft text-accent-text' : 'border-line text-muted hover:border-accent/50 hover:text-accent-text'
                   )}
                 >
-                  {sem.label} {sem.isCurrent && <span className="text-[10px] uppercase tracking-wider text-accent">{t('academics.currentBadge')}</span>}
+                  {sem.label} {sem.isCurrent && <span className="text-[10px] uppercase tracking-wider text-accent-text">{t('academics.currentBadge')}</span>}
                 </button>
               ))
             ) : null}
@@ -89,7 +89,7 @@ export function AcademicsPage() {
               <button
                 type="button"
                 onClick={() => setSemesterMenuOpen(true)}
-                className="min-h-[44px] shrink-0 px-3 py-1.5 rounded-full border border-dashed text-[11px] text-muted hover:border-accent/50 hover:text-accent focus-ring"
+                className="min-h-[44px] shrink-0 px-3 py-1.5 rounded-full border border-dashed text-[11px] text-muted hover:border-accent/50 hover:text-accent-text focus-ring"
               >
                 <Plus size={14} /> {t('academics.startNewSemester')}
               </button>
@@ -110,7 +110,7 @@ export function AcademicsPage() {
               className={cn(
                 'min-h-[44px] shrink-0 px-4 py-2 rounded-[2px] border text-[12px] font-medium transition-colors focus-ring',
                 tab === key
-                  ? 'border-accent bg-accent-soft text-accent'
+                  ? 'border-accent bg-accent-soft text-accent-text'
                   : 'border-transparent text-muted hover:border-line hover:text-ink'
               )}
             >
@@ -129,7 +129,7 @@ export function AcademicsPage() {
 
       {semesterMenuOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={t('academics.semester')}>
-          <button type="button" aria-label={t('academics.closeAria')} className="absolute inset-0 bg-scrim/40" onClick={() => setSemesterMenuOpen(false)} />
+          <button type="button" aria-label={t('academics.closeAria')} className="absolute inset-0 bg-overlay" onClick={() => setSemesterMenuOpen(false)} />
           <div className="relative z-10 w-full max-w-md animate-rise rounded-t-[8px] border border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+16px)] shadow-paper">
             <div className="px-5 py-4 border-b border-line">
               <h3 className="font-display text-lg leading-tight">{t('academics.semesterDialogTitle')}</h3>

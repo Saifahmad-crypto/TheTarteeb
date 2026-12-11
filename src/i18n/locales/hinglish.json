@@ -383,6 +383,16 @@
       "hinglishHint": "Roman Hinglish",
       "active": "abhi"
     },
+    "theme": {
+      "section": "Roop",
+      "heading": "Theme",
+      "body": "Light, dark ya device ke hisaab se. Turant lagta hai aur backup me save hota hai.",
+      "label": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
+      "hint": "System aapke device ki light ya dark setting follow karta hai."
+    },
     "data": {
       "section": "Aapka data",
       "heading": "Sirf isi device par",
