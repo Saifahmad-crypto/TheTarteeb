@@ -169,7 +169,20 @@ test('7a screens fit a 360px phone in English and Hinglish', async ({ page }) =>
   await dialog.getByRole('button', { name: /^English/ }).click()
   await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
 
-  const routes = ['', 'later', 'projects', 'learning', 'done', 'namaz', 'focus', 'about', 'settings']
+  const routes = [
+    '',
+    'later',
+    'projects',
+    'learning',
+    'done',
+    'namaz',
+    'focus',
+    'about',
+    'settings',
+    'week',
+    'accounts',
+    'academics'
+  ]
   async function checkRoutes(language: string) {
     for (const route of routes) {
       await page.goto(`/#/${route}`)
@@ -334,6 +347,41 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
   expect(payload.data.semesters.map((s) => s.label)).toContain('Semester 1')
   expect(payload.data.subjects.some((s) => s.name === 'Maths')).toBe(true)
   expect(payload.data.slots.length).toBeGreaterThan(0)
+})
+
+test('7b screens and dialogs fit a 360px phone in English', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/')
+  const dialog = page.getByRole('dialog', { name: 'Tarteeb tutorial' })
+  await dialog.getByRole('button', { name: /^English/ }).click()
+  await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
+
+  async function noOverflow(label: string) {
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    )
+    expect(overflow, label).toBeLessThanOrEqual(1)
+  }
+
+  for (const route of ['week', 'accounts', 'academics']) {
+    await page.goto(`/#/${route}`)
+    await expect(page.locator('main')).toBeVisible()
+    await noOverflow(`/${route}`)
+  }
+
+  // Accounts form dialog.
+  await page.goto('/#/accounts')
+  await page.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'New account' })).toBeVisible()
+  await noOverflow('accounts dialog')
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+
+  // Academics subject dialog.
+  await page.goto('/#/academics')
+  await page.getByRole('button', { name: 'Attendance', exact: true }).click()
+  await page.getByRole('button', { name: 'Add subject', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'Subject' })).toBeVisible()
+  await noOverflow('academics dialog')
 })
 
 test('timetable is usable on a 360px phone (day tabs, no sideways scroll)', async ({ page }) => {

@@ -2,25 +2,16 @@
 /**
  * Guard against hard-coded Hinglish copy in the translated surface.
  *
- * Phase 7a covers the shell, Home, Later, Projects, Learning, Done, Focus,
- * Namaz, settings dialogs, onboarding, About and reminders. Week, Accounts
- * and Academics are deliberately left for 7b; their strings are reported
- * separately instead of failing this check.
+ * Phase 7b covers the whole translated surface: shell, Home, Later, Projects,
+ * Learning, Done, Focus, Week, Namaz, Accounts, Academics, settings dialogs,
+ * onboarding, About and reminders. Every user-facing string must come from
+ * the i18n resources; this check fails on hard-coded Hinglish copy.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
 const ROOT = process.cwd()
 const SRC = join(ROOT, 'src')
-
-const DEFERRED = [
-  'src/pages/WeekPage.tsx',
-  'src/features/accounts/',
-  'src/features/academics/',
-  'src/lib/academics/',
-  'src/lib/stats.ts',
-  'src/lib/stats.test.ts'
-]
 
 const HINGLISH = new RegExp(
   '\\b(' +
@@ -74,10 +65,6 @@ function walk(dir) {
   return out
 }
 
-function isDeferred(rel) {
-  return DEFERRED.some((entry) => rel === entry || rel.startsWith(entry))
-}
-
 function relPath(full) {
   return relative(ROOT, full).split(sep).join('/')
 }
@@ -120,31 +107,21 @@ function scan(file) {
 
 const files = walk(SRC).filter((file) => /\.(ts|tsx)$/.test(file))
 const violations = []
-const deferred = []
 
 for (const file of files) {
   const rel = relPath(file)
   if (rel.includes('/i18n/locales/') || rel.endsWith('.test.ts') || rel.endsWith('.d.ts')) continue
   const result = scan(file)
   if (result.hits.length === 0) continue
-  if (isDeferred(rel)) deferred.push(result)
-  else violations.push(result)
-}
-
-if (deferred.length > 0) {
-  console.log('Deferred (Phase 7b):')
-  for (const result of deferred) {
-    for (const hit of result.hits) console.log(`  ${result.rel}:${hit.line}  ${hit.value}`)
-  }
-  console.log('')
+  violations.push(result)
 }
 
 if (violations.length > 0) {
-  console.error('Hard-coded Hinglish found outside the 7b allowlist:')
+  console.error('Hard-coded Hinglish found:')
   for (const result of violations) {
     for (const hit of result.hits) console.error(`  ${result.rel}:${hit.line}  ${hit.value}`)
   }
   process.exitCode = 1
 } else {
-  console.log('No hard-coded Hinglish in the 7a surface.')
+  console.log('No hard-coded Hinglish in the translated surface.')
 }
