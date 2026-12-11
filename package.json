@@ -1,7 +1,7 @@
 {
   "name": "tarteeb",
   "private": true,
-  "version": "5.0.0",
+  "version": "6.0.0",
   "type": "module",
   "description": "Tarteeb se sukoon — a local-first personal planner.",
   "scripts": {
@@ -29,6 +29,7 @@
     "autoprefixer": "^10.4.20",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "fake-indexeddb": "^6.2.9",
     "globals": "^17.15.0",
     "postcss": "^8.4.47",
     "sharp": "^0.35.6",

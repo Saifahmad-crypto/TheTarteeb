@@ -13,18 +13,19 @@ function addDaysKey(key: string, n: number): string {
   return `${y}-${m}-${day}`
 }
 
-/** Clamp day-of-month to the last day of that month. */
-function clampMonthDay(key: string, day: number): string {
-  const d = keyToDate(key)
-  d.setDate(1)
-  d.setMonth(d.getMonth() + 1)
-  d.setDate(0) // last day of month
-  const last = d.getDate()
-  d.setDate(Math.min(day, last))
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const dd = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${dd}`
+/** First day `day` strictly after `afterDate`, clamped to the month's length. */
+function nextMonthlyKey(afterDate: string, day: number): string {
+  const d = keyToDate(afterDate)
+  const fmt = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+
+  const thisMonthLast = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
+  const thisMonthDay = Math.min(day, thisMonthLast)
+  if (thisMonthDay > d.getDate()) return fmt(new Date(d.getFullYear(), d.getMonth(), thisMonthDay))
+
+  const next = new Date(d.getFullYear(), d.getMonth() + 1, 1)
+  const nextMonthLast = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate()
+  return fmt(new Date(next.getFullYear(), next.getMonth(), Math.min(day, nextMonthLast)))
 }
 
 export function nextOccurrence(afterDate: string, recurrence: Recurrence): string | null {
@@ -55,7 +56,7 @@ export function nextOccurrence(afterDate: string, recurrence: Recurrence): strin
     }
     case 'monthly': {
       if (monthDay == null) return null
-      candidate = keyToDate(clampMonthDay(addDaysKey(afterDate, 1), monthDay))
+      candidate = keyToDate(nextMonthlyKey(afterDate, monthDay))
       break
     }
     case 'every_n_days': {

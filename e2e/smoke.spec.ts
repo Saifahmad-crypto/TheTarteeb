@@ -131,6 +131,127 @@ test('foreign or corrupt backup is rejected without changing data', async ({ pag
   await expect(page.getByText('Safe task')).toBeVisible()
 })
 
+test('recurring task completes into the next occurrence', async ({ page }) => {
+  await openApp(page)
+
+  await page.getByLabel('Brain dump').fill('Rozana walk')
+  await page.getByLabel('Brain dump').press('Enter')
+
+  await navigate(page, 'Later')
+  const row = page.getByRole('listitem').filter({ hasText: 'Rozana walk' }).first()
+  await expect(row).toBeVisible()
+  await row.getByRole('button', { name: 'Options' }).click()
+
+  const typeMenu = page.getByRole('dialog', { name: 'Isko kya banana hai?' })
+  await typeMenu.getByRole('button', { name: 'Repeat set karo', exact: true }).click()
+  await page.getByRole('button', { name: 'Har roz', exact: true }).click()
+  await page.getByRole('button', { name: 'Repeat set karo', exact: true }).last().click()
+
+  await expect(page.getByRole('dialog', { name: 'Repeat' })).toBeHidden()
+  const repeating = page.getByRole('listitem').filter({ hasText: 'Rozana walk' }).first()
+  await expect(repeating.getByText('Repeat', { exact: true })).toBeVisible()
+
+  // Completing one occurrence creates the next one (due from the due date).
+  await repeating.getByRole('button', { name: 'Ho gaya' }).click()
+  await page.waitForTimeout(600)
+
+  const nextOccurrence = page.getByRole('listitem').filter({ hasText: 'Rozana walk' })
+  await expect(nextOccurrence).toHaveCount(1)
+  await expect(nextOccurrence.first().getByText('Repeat', { exact: true })).toBeVisible()
+})
+
+test('academics: subject, bunk numbers, timetable slot and one-tap attendance', async ({ page }, testInfo) => {
+  await openApp(page)
+
+  // More → Academics. The first semester is created automatically.
+  await page.getByRole('button', { name: 'More pages' }).click()
+  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Academics/ }).click()
+  await expect(page.getByRole('heading', { name: 'Academics' }).first()).toBeVisible()
+  await expect(page.getByText('Semester 1')).toBeVisible()
+
+  // Add a subject from the Attendance tab.
+  await page.getByRole('button', { name: 'Attendance', exact: true }).click()
+  await page.getByRole('button', { name: 'Subject jodo', exact: true }).click()
+  const subjectDialog = page.getByRole('dialog', { name: 'Subject' })
+  await expect(subjectDialog).toBeVisible()
+  await subjectDialog.getByLabel('Subject ka naam').fill('Maths')
+  await subjectDialog.getByLabel('Short code (jaise: MATH101)').fill('MATH101')
+  await subjectDialog.getByRole('button', { name: 'Save karo', exact: true }).click()
+  await expect(subjectDialog).toBeHidden()
+  await expect(page.getByText('MATH101 • Theory')).toBeVisible()
+
+  // Manual past attendance: 7 of 10 at 75% target means 2 more classes are needed.
+  await page.getByRole('button', { name: 'Edit / history' }).click()
+  await page.getByLabel('Attended (pehle ki)').fill('7')
+  await page.getByLabel('Total (pehle ki)').fill('10')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByText('70.0%')).toBeVisible()
+  await expect(page.getByText('Target ke liye agli 2 classes attend karni hongi')).toBeVisible()
+
+  // Add a timetable slot on today's weekday (or Monday when today is Sunday).
+  await page.getByRole('button', { name: 'Time Table', exact: true }).click()
+  const weekday = new Date().getDay()
+  if (weekday === 0) await page.getByRole('button', { name: 'Mo', exact: true }).click()
+  await page.getByRole('button', { name: 'Slot jodo' }).click()
+  const slotDialog = page.getByRole('dialog', { name: 'Slot' })
+  await expect(slotDialog).toBeVisible()
+  await slotDialog.getByLabel('Start time').fill('00:00')
+  await slotDialog.getByLabel('End time').fill('23:59')
+  await slotDialog.getByRole('button', { name: 'Save karo', exact: true }).click()
+  await expect(slotDialog).toBeHidden()
+  await expect(page.getByText('00:00')).toBeVisible()
+
+  // Home card marks today's class in one tap.
+  if (weekday !== 0) {
+    await navigate(page, 'Ghar')
+    await expect(page.getByText('Aaj ki classes')).toBeVisible()
+    await page.getByRole('button', { name: 'Maths present' }).click()
+
+    // 7 manual present + 1 marked present = 8 of 11 → 72.7%, 1 class still needed.
+    await page.getByRole('button', { name: 'More pages' }).click()
+    await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Academics/ }).click()
+    await page.getByRole('button', { name: 'Attendance', exact: true }).click()
+    await expect(page.getByText('72.7%')).toBeVisible()
+    await expect(page.getByText('8/11')).toBeVisible()
+    await expect(page.getByText('Target ke liye agli 1 classes attend karni hongi')).toBeVisible()
+  }
+
+  // Backup must carry the new academics + timetable data (schema v6).
+  await page.getByRole('button', { name: 'More pages' }).click()
+  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Settings/ }).click()
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: /Export backup/ }).click()
+  ])
+  const backupPath = testInfo.outputPath('phase6-backup.json')
+  await download.saveAs(backupPath)
+  const payload = JSON.parse((await import('node:fs')).readFileSync(backupPath, 'utf8')) as {
+    schemaVersion: number
+    data: {
+      semesters: Array<{ label: string }>
+      subjects: Array<{ name: string }>
+      slots: unknown[]
+    }
+  }
+  expect(payload.schemaVersion).toBe(6)
+  expect(payload.data.semesters.map((s) => s.label)).toContain('Semester 1')
+  expect(payload.data.subjects.some((s) => s.name === 'Maths')).toBe(true)
+  expect(payload.data.slots.length).toBeGreaterThan(0)
+})
+
+test('timetable is usable on a 360px phone (day tabs, no sideways scroll)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/#/academics')
+  await dismissOnboarding(page)
+  await expect(page.getByRole('button', { name: 'Mo', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Time Table', exact: true })).toBeVisible()
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+  )
+  expect(overflow).toBeLessThanOrEqual(1)
+})
+
 test('pomodoro starts, pauses and resets', async ({ page }) => {
   await page.goto('/#/focus')
   await dismissOnboarding(page)
@@ -156,7 +277,7 @@ test('app reloads fully offline after the first load', async ({ page, context })
   try {
     await page.reload({ waitUntil: 'load' })
     await expect(page.getByLabel('Brain dump')).toBeVisible()
-    for (const route of ['focus', 'week', 'later', 'projects', 'learning', 'done', 'settings', 'namaz', 'accounts', 'about']) {
+    for (const route of ['focus', 'week', 'later', 'projects', 'learning', 'done', 'settings', 'namaz', 'accounts', 'academics', 'about']) {
       await page.goto(`/#/${route}`)
       await expect(page.locator('main')).toBeVisible()
       await expect(page.getByRole('heading', { name: 'Kuch gadbad ho gayi' })).toBeHidden()

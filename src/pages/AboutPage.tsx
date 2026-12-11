@@ -72,7 +72,7 @@ export function AboutPage() {
       </Card>
 
       <p className="px-1 text-center text-[10px] uppercase tracking-[0.18em] text-muted">
-        Tarteeb · local-first · v5.0.0
+        Tarteeb · local-first · v6.0.0
       </p>
     </div>
   )

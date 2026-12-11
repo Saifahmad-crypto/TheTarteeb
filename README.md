@@ -18,7 +18,7 @@
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # typecheck + production build
-npm run test       # unit tests: stats, prayer wrapper, ICS, accounts, desk routes (Vitest)
+npm run test       # unit tests: stats, prayer, ICS, accounts, desk, academics (bunk/marks/SGPA), recurrence, DB migration (Vitest)
 npm run lint       # ESLint
 npm run test:e2e   # Playwright smoke + offline (build first)
 npm run preview    # serve dist/
@@ -146,9 +146,22 @@ npm run preview -- --port 4173
 npx lighthouse http://127.0.0.1:4173/ --only-categories=performance,accessibility,best-practices,seo --view
 ```
 
+## Phase 6 — academics + recurring tasks
+
+- **Academics screen** — reachable from the More sheet (Graduation Cap) and the “Aaj ki classes” home card. Bottom navigation stays at five items.
+- **Semesters** — “Semester 1” is created once automatically; the Graduation Cap button starts a new semester. Old semesters stay viewable, read-only.
+- **Subjects** — name, short code, theory/lab, credits, teacher, colour, per-subject attendance target (global default 75%). Manual attended/total for classes from before Tarteeb.
+- **Time Table** — Monday–Saturday (Sunday optional in Settings) with day chips and a vertical list at any width, including 360px. Add/edit/delete slots with subject, start/end and room.
+- **Aaj ki classes** — today’s slots with one-tap **Present / Absent / Cancelled**, stored per date + slot. Cancelled classes never count. The card hides itself when there is no timetable.
+- **Attendance** — attended/total and one-decimal percentage, progress bar (amber when within 5% below target, red below), exact bunk calculator (`canMiss = floor(attended×100/target − total)`, `mustAttend = ceil((target×total − 100×attended)/(100 − target))`, safe at 0 classes and target 100), what-if calculator, per-subject history with delete. “Kal ki N classes mark nahi hui” prompt appears in the Attendance tab only.
+- **Marks** — weighted assessments with pending weightage, target planner (“not achievable” when 100% is not enough), SGPA = Σ(credits × gradePoint) / Σ(credits), CGPA weighted by semester credits plus manual past entries, editable 10-point grade scale (O=10 … F=0), percentage estimate = CGPA × 9.5 by default (clearly labelled as an estimate). Two-decimal rounding, never NaN.
+- **Recurring tasks** — Repeat on any task/deadline: None, Daily, Weekly (weekday picker), Monthly (date, clamped to month-end), Every N days/weeks, optional end date. Completing an occurrence schedules the next from the due date (skipping past dates). Missed occurrences collapse into the latest one with an “N baar miss hua” counter. Editing/deleting a series asks “Sirf yeh one / Yeh aur saara future / Repeat band karo”. Reminder times repeat. Habits stay separate and never recur.
+- **Data** — Dexie v5 adds seven tables (`recurrences`, `semesters`, `subjects`, `slots`, `attendance`, `assessments`, `semesterResults`) and two item fields (`repeatId`, `repeatMissedCount`); Phase 5 rows are untouched. Backup `schemaVersion` 6 includes all new tables; v1–v5 backups still import.
+- **Tests** — 103 unit tests including exact bunk formulas, SGPA/CGPA, weighted marks/planner, monthly month-end recurrence, and a fake-indexeddb migration test (Phase 5 data → upgrade → nothing lost). Playwright adds subject + slot + attendance + bunk flow, recurring completion → next occurrence, offline Academics route, and backup-includes-academics.
+
 ### Not built (on purpose)
 
-Syncing · Web Push · backend/login · analytics on by default.
+Syncing · Web Push · backend/login · analytics on by default · class notifications · timetable sharing · search · dark theme.
 
 ## Structure
 
@@ -211,9 +224,9 @@ Settings → **Export backup** downloads `tarteeb-backup-YYYY-MM-DD.json` shaped
 
 All rows live in IndexedDB database `tarteeb` (Dexie). Settings and backup timestamps sit in the `meta` table, so export/import carries them automatically. No app data is sent to a server. `navigator.storage.persist()` is requested on launch and from Settings; if the browser declines, the data still stays local but may be evicted under storage pressure.
 
-## Data model (v3)
+## Data model (v5)
 
-One `items` table with a `kind` discriminator (`task | deadline | habit | lecture | project | learning`) plus optional fields (`dueDate`, `projectId`, `nextStep`, `learningStatus`, `watched`, `scheduledFor`, `paused`, `reminderAt`, `reminderTime`). Separate `habitLogs` for daily ticks, `sessions` for focus/break history, `namazLogs` keyed by `YYYY-MM-DD:prayer`, `accounts` for AI tool metadata, and a key/value `meta` table (settings, weekly focus, backup timestamps, import snapshot). The v1→v2 upgrade adds `sessions` and fills `paused: false`; the v2→v3 upgrade adds `namazLogs`/`accounts` and fills `reminderAt`/`reminderTime` without touching existing rows. Phase 4 added only settings fields (`deskView`, `showDeskLabels`); Phase 5 adds `onboardingDone` and changes no table schema. Old v1–v4 backups still import.
+One `items` table with a `kind` discriminator (`task | deadline | habit | lecture | project | learning`) plus optional fields (`dueDate`, `projectId`, `nextStep`, `learningStatus`, `watched`, `scheduledFor`, `paused`, `reminderAt`, `reminderTime`, `repeatId`, `repeatMissedCount`). Separate `habitLogs` for daily ticks, `sessions` for focus/break history, `namazLogs` keyed by `YYYY-MM-DD:prayer`, `accounts` for AI tool metadata, and a key/value `meta` table (settings, weekly focus, backup timestamps, import snapshot). Phase 6 adds `recurrences`, `semesters`, `subjects`, `slots`, `attendance`, `assessments` and `semesterResults`; the v3→v4 upgrade creates them and fills the two repeat fields on existing items, and the schema-only v4→v5 upgrade adds the compound indexes used by the timetable and recurrence lookups. No rows are dropped or rewritten. Old v1–v5 backups still import.
 
 ## Design notes
 

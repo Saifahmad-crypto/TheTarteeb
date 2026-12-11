@@ -67,7 +67,7 @@ class TarteebDB extends Dexie {
     // items get two new nullable fields, everything else is brand new.
     this.version(4)
       .stores({
-        items: '++id, kind, projectId, dueDate, scheduledFor, done, createdAt',
+        items: '++id, kind, projectId, dueDate, scheduledFor, done, createdAt, repeatId',
         habitLogs: '++id, habitId, date, [habitId+date]',
         meta: 'key',
         sessions: '++id, category, linkedTaskId, projectId, startedAt, type, completed',
@@ -76,7 +76,7 @@ class TarteebDB extends Dexie {
         recurrences: '++id, active, type',
         semesters: '++id, isCurrent, createdAt',
         subjects: '++id, semesterId, archived, [semesterId+archived]',
-        slots: '++id, semesterId, subjectId, weekday',
+        slots: '++id, semesterId, subjectId, weekday, [semesterId+weekday]',
         attendance: '++id, semesterId, subjectId, date, [subjectId+date], [slotId+date]',
         assessments: '++id, semesterId, subjectId',
         semesterResults: '++id, semesterId, isManual'
@@ -90,6 +90,24 @@ class TarteebDB extends Dexie {
             if (typeof item.repeatMissedCount !== 'number') item.repeatMissedCount = 0
           })
       })
+
+    // Phase 6 schema-only fix: the compound indexes used by Timetable and the
+    // recurrence lookup must exist. No rows change; data is preserved.
+    this.version(5).stores({
+      items: '++id, kind, projectId, dueDate, scheduledFor, done, createdAt, repeatId',
+      habitLogs: '++id, habitId, date, [habitId+date]',
+      meta: 'key',
+      sessions: '++id, category, linkedTaskId, projectId, startedAt, type, completed',
+      namazLogs: 'id, date, prayer, status',
+      accounts: '++id, tool, status, resetAt, updatedAt',
+      recurrences: '++id, active, type',
+      semesters: '++id, isCurrent, createdAt',
+      subjects: '++id, semesterId, archived, [semesterId+archived]',
+      slots: '++id, semesterId, subjectId, weekday, [semesterId+weekday]',
+      attendance: '++id, semesterId, subjectId, date, [subjectId+date], [slotId+date]',
+      assessments: '++id, semesterId, subjectId',
+      semesterResults: '++id, semesterId, isManual'
+    })
   }
 }
 

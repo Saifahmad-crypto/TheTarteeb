@@ -33,7 +33,7 @@ export function TimetableTab() {
   const [editSlot, setEditSlot] = useState<Slot | null>(null)
   const { settings } = useSettings()
   const semester = useLiveQuery(() => getCurrentSemester(), [])
-  const subjects = useLiveQuery(() => getSubjects(), [])
+  const subjects = useLiveQuery(() => (semester ? getSubjects(semester.id) : []), [semester?.id])
   const slots = useLiveQuery(() => {
     if (!semester) return []
     return getSlotsForWeekday(semester.id ?? 0, day)
@@ -62,7 +62,8 @@ export function TimetableTab() {
             setEditSlot(null)
             setAddOpen(true)
           }}
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-accent text-white hover:bg-accent-hover focus-ring"
+          aria-label="Slot jodo"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-accent text-white hover:bg-accent-hover focus-ring"
         >
           <Plus size={16} weight="bold" />
         </button>
@@ -77,7 +78,7 @@ export function TimetableTab() {
               type="button"
               onClick={() => setDay(d.key)}
               className={cn(
-                'shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-medium transition-colors focus-ring',
+                'min-h-[44px] shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-medium transition-colors focus-ring',
                 active ? 'border-accent bg-accent-soft text-accent' : 'border-line text-muted hover:border-accent/50 hover:text-accent'
               )}
             >
@@ -115,7 +116,7 @@ export function TimetableTab() {
                   <button
                     type="button"
                     onClick={() => setEditSlot(slot)}
-                    className="grid h-7 w-7 place-items-center rounded-full text-muted hover:text-accent focus-ring"
+                    className="grid h-11 w-11 place-items-center rounded-full text-muted hover:text-accent focus-ring"
                     aria-label="Slot edit karo"
                   >
                     <X size={12} />
@@ -125,7 +126,7 @@ export function TimetableTab() {
                     onClick={() => {
                       if (slot.id != null) void deleteSlot(slot.id)
                     }}
-                    className="grid h-7 w-7 place-items-center rounded-full text-danger hover:bg-danger/10 focus-ring"
+                    className="grid h-11 w-11 place-items-center rounded-full text-danger hover:bg-danger/10 focus-ring"
                     aria-label="Slot delete karo"
                   >
                     <Trash size={12} />
@@ -180,12 +181,14 @@ export function SlotForm({ open, onClose, semesterId, subjectId, startTime, endT
   const [end, setEnd] = useState(endTime)
   const [roomVal, setRoom] = useState(room ?? '')
   const [busy, setBusy] = useState(false)
+  // Subjects load asynchronously; fall back to the first one until a pick is made.
+  const effectiveSubj = subj !== 0 ? subj : (subjects[0]?.id ?? 0)
 
   async function submit() {
-    if (!semesterId || !subj || !start || !end) return
+    if (!semesterId || !effectiveSubj || !start || !end) return
     setBusy(true)
     try {
-      await onSave({ subjectId: subj, startTime: start, endTime: end, room: roomVal || null })
+      await onSave({ subjectId: effectiveSubj, startTime: start, endTime: end, room: roomVal || null })
     } finally {
       setBusy(false)
     }
@@ -204,7 +207,7 @@ export function SlotForm({ open, onClose, semesterId, subjectId, startTime, endT
           <label className="block">
             <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">Subject</span>
             <select
-              value={subj}
+              value={effectiveSubj}
               onChange={(event) => setSubj(Number(event.target.value))}
               className={inputClass()}
             >
@@ -231,7 +234,7 @@ export function SlotForm({ open, onClose, semesterId, subjectId, startTime, endT
             <Button variant="ghost" onClick={onClose} disabled={busy}>
               {ACADEMICS.cancel}
             </Button>
-            <Button onClick={submit} disabled={busy || !subj || !start || !end}>
+            <Button onClick={submit} disabled={busy || !effectiveSubj || !start || !end}>
               {busy ? 'Save ho raha…' : ACADEMICS.save}
             </Button>
           </div>

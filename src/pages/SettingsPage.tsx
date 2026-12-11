@@ -371,7 +371,7 @@ export function SettingsPage() {
           <h2 className="mt-2 font-display text-[19px] leading-tight">Tarteeb</h2>
           <p className="mt-1 text-[12px] text-muted">tarteeb se sukoon</p>
           <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted">
-            <Info size={13} /> Phase 5 · v5.0.0 · local-first
+            <Info size={13} /> Phase 6 · v6.0.0 · local-first
           </p>
         </div>
         <div className="px-4 py-4">

@@ -66,26 +66,27 @@ export function planTarget(
   const pending = summary.pendingWeightage
   const earned = summary.earnedWeighted
   let requiredAverage: number | null = null
-  let achievable = true
-  let message = ''
+  let achievable: boolean
+  let message: string
 
   if (pending <= 0) {
     achievable = earned >= tgt
-    requiredAverage = null
     message = achievable
       ? 'Target pehle se poora ho chuka hai.'
       : 'Koi assessment baaki nahi — target haasil nahi ho sakta.'
   } else {
-    requiredAverage = ROUND_2(((tgt - earned) / pending) * 100)
-    if (requiredAverage > 100) {
+    const needed = ROUND_2(((tgt - earned) / pending) * 100)
+    if (needed > 100) {
       achievable = false
-      requiredAverage = null
       message = 'Target haasil nahi ho sakta — baki assessments se 100% bhi kam padega.'
-    } else if (requiredAverage <= 0) {
+    } else if (needed <= 0) {
+      achievable = true
       requiredAverage = 0
       message = 'Target pehle se haasil ho chuka hai; baki koi bhi marks le lo.'
     } else {
-      message = `Baki ${pending}% weightage me ${requiredAverage}% average chahiye.`
+      achievable = true
+      requiredAverage = needed
+      message = `Baki ${pending}% weightage me ${needed}% average chahiye.`
     }
   }
 

@@ -99,7 +99,8 @@ export function AajKiClassesCard({ onNavigate }: { onNavigate: (page: Page) => v
         <button
           type="button"
           onClick={() => onNavigate('academics')}
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/50 hover:text-accent focus-ring"
+          aria-label="Academics kholo"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/50 hover:text-accent focus-ring"
         >
           <Calendar size={15} weight="bold" />
         </button>
@@ -108,6 +109,7 @@ export function AajKiClassesCard({ onNavigate }: { onNavigate: (page: Page) => v
       <ul className="mt-3 divide-y divide-line border-t border-line">
         {todayClasses.map(({ slot, subject }, i) => {
           const marked = markedToday[String(slot.id)]
+          const slotId = slot.id ?? 0
           const subjectId = subject?.id ?? 0
           const isCurrent = i === currentIndex
           const isNext = i === nextIndex
@@ -134,8 +136,8 @@ export function AajKiClassesCard({ onNavigate }: { onNavigate: (page: Page) => v
                 <div className="flex shrink-0 items-center gap-1">
                   <button
                     type="button"
-                    onClick={() => void mark(slot.id, subjectId, 'present')}
-                    className="h-8 shrink-0 rounded-[2px] border border-success bg-transparent text-success px-2.5 text-[11px] transition-colors hover:bg-success/10 focus-ring disabled:opacity-40"
+                    onClick={() => void mark(slotId, subjectId, 'present')}
+                    className="h-11 shrink-0 rounded-[2px] border border-success bg-transparent text-success px-2.5 text-[11px] transition-colors hover:bg-success/10 focus-ring disabled:opacity-40"
                     disabled={marked != null}
                     aria-label={`${subject?.name} present`}
                   >
@@ -143,8 +145,8 @@ export function AajKiClassesCard({ onNavigate }: { onNavigate: (page: Page) => v
                   </button>
                   <button
                     type="button"
-                    onClick={() => void mark(slot.id, subjectId, 'absent')}
-                    className="h-8 shrink-0 rounded-[2px] border border-danger bg-transparent text-danger px-2.5 text-[11px] transition-colors hover:bg-danger/10 focus-ring disabled:opacity-40"
+                    onClick={() => void mark(slotId, subjectId, 'absent')}
+                    className="h-11 shrink-0 rounded-[2px] border border-danger bg-transparent text-danger px-2.5 text-[11px] transition-colors hover:bg-danger/10 focus-ring disabled:opacity-40"
                     disabled={marked != null}
                     aria-label={`${subject?.name} absent`}
                   >
@@ -152,8 +154,8 @@ export function AajKiClassesCard({ onNavigate }: { onNavigate: (page: Page) => v
                   </button>
                   <button
                     type="button"
-                    onClick={() => void mark(slot.id, subjectId, 'cancelled')}
-                    className="h-8 shrink-0 rounded-[2px] border border-muted bg-transparent text-muted px-2.5 text-[11px] transition-colors hover:bg-surface-2 focus-ring disabled:opacity-40"
+                    onClick={() => void mark(slotId, subjectId, 'cancelled')}
+                    className="h-11 shrink-0 rounded-[2px] border border-muted bg-transparent text-muted px-2.5 text-[11px] transition-colors hover:bg-surface-2 focus-ring disabled:opacity-40"
                     disabled={marked != null}
                     aria-label={`${subject?.name} cancelled`}
                   >
@@ -172,7 +174,7 @@ export function AajKiClassesCard({ onNavigate }: { onNavigate: (page: Page) => v
     const today = todayKey()
     const existing = await getAttendanceForDate(subjectId, today)
     if (existing) {
-      await updateAttendance(existing.id, { status, updatedAt: new Date().toISOString() })
+      await updateAttendance(existing.id ?? 0, { status, updatedAt: new Date().toISOString() })
     } else if (semester && subjectId > 0) {
       await addAttendance({
         semesterId: semester.id ?? 0,

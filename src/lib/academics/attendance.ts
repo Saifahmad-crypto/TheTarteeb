@@ -28,18 +28,16 @@ export function bunkInfo(attended: number, total: number, target: number): BunkI
   const tgt = Math.min(100, Math.max(0, Math.floor(target)))
   const percentage = tot === 0 ? null : ROUND_1((att / tot) * 100)
   const target100 = tgt === 100
-  let canMiss = 0
-  let mustAttend = 0
-  if (tot === 0) {
-    canMiss = 0
-    mustAttend = 0
-  } else if (target100) {
-    canMiss = 0
-    mustAttend = Math.max(0, tot - att)
-  } else {
-    canMiss = Math.max(0, Math.floor((att * 100) / tgt - tot))
-    mustAttend = Math.max(0, Math.ceil((tgt * tot - 100 * att) / (100 - tgt)))
-  }
+  const canMiss =
+    tot === 0 || target100
+      ? 0
+      : Math.max(0, Math.floor((att * 100) / tgt - tot))
+  const mustAttend =
+    tot === 0
+      ? 0
+      : target100
+        ? Math.max(0, tot - att)
+        : Math.max(0, Math.ceil((tgt * tot - 100 * att) / (100 - tgt)))
   const pct = percentage ?? 0
   const aboveTarget = pct > tgt
   const atTarget = pct === tgt

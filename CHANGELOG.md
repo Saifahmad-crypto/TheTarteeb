@@ -2,6 +2,18 @@
 
 All notable changes to Tarteeb. The app is local-first; no backend or account is involved.
 
+## Phase 6 — v6.0.0 (academics + recurring tasks)
+
+- **Academics screen** (More sheet + home card): Time Table / Attendance / Marks tabs, semester switcher, auto-created "Semester 1", old semesters read-only.
+- Subjects with code, type, credits, teacher, colour; per-subject attendance target (global default 75%).
+- Weekly timetable Mon–Sat (Sunday optional) with day tabs; "Aaj ki classes" home card with one-tap Present / Absent / Cancelled saved per date + slot; hidden when no timetable exists.
+- Attendance: attended/total/percentage (1 decimal), amber/red progress bar, bunk calculator (`canMiss`/`mustAttend` exact formulas), what-if calculator, manual past entry, per-subject history with delete, missed-mark prompt.
+- Marks: weighted assessments with pending weightage, target planner with "not achievable" case, SGPA from credits × grade points, CGPA across semesters (weighted, manual past entries), editable grade scale, percentage estimate (CGPA × 9.5 by default).
+- **Recurring tasks**: Daily / weekly weekdays / monthly date / every N days or weeks with optional end date; next occurrence is generated from the due date (not completion date), missed occurrences collapse with a counter, "only this / this and future / stop repeating" edit & delete, repeat icon in lists.
+- Dexie v5: seven new tables plus `repeatId`/`repeatMissedCount` on items; schema-only v5 fixes the compound indexes. Backup `schemaVersion` 6; v1–v5 backups still import.
+- New pure test suites (bunk/marks/SGPA/recurrence, 103 unit tests total), fake-indexeddb migration test (Phase 5 → Phase 6, nothing lost), extended Playwright smoke tests (academics flow, recurring completion, offline academics, backup includes new data).
+- Hinglish strings live in `src/features/academics/strings.ts` and `src/features/recurrence/strings.ts` for later translation.
+
 ## Phase 5 — v5.0.0 (hardening & launch readiness)
 
 - One-time, skippable 3-card first-run tutorial; replay from Settings.

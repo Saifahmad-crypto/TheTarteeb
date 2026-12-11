@@ -1,17 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Plus, X } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import {
+  addAttendance,
   addSubject,
   deleteAttendance,
   getCurrentSemester,
+  getSlotsForWeekday,
   getSubjects,
   updateSubject
 } from '../../db/actions'
 import { bunkInfo } from '../../lib/academics/attendance'
 import { useSettings } from '../../hooks/useSettings'
-import type { Subject } from '../../types'
+import { addDays, keyToDate, todayKey } from '../../lib/dates'
+import type { Slot, Subject } from '../../types'
 import { ACADEMICS } from './strings'
 import { SectionLabel } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
@@ -38,11 +41,14 @@ export function AttendanceTab() {
         <button
           type="button"
           onClick={() => setAddOpen(true)}
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-accent text-white hover:bg-accent-hover focus-ring"
+          aria-label={ACADEMICS.addSubject}
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-accent text-white hover:bg-accent-hover focus-ring"
         >
           <Plus size={16} weight="bold" />
         </button>
       </div>
+
+      {semester ? <MissedPrompt semesterId={semester.id ?? 0} /> : null}
 
       {activeSubjects.length === 0 ? (
         <div className="px-4 py-8 text-center">
@@ -77,6 +83,86 @@ export function AttendanceTab() {
   )
 }
 
+/** "Kal ki N classes mark nahi hui" — shown only inside the Attendance tab. */
+function MissedPrompt({ semesterId }: { semesterId: number }) {
+  const [open, setOpen] = useState(false)
+  const yesterday = addDays(todayKey(), -1)
+  const weekday = keyToDate(yesterday).getDay()
+  const slots = useLiveQuery(() => getSlotsForWeekday(semesterId, weekday), [semesterId, weekday])
+  const records = useLiveQuery(
+    () => db.attendance.where('date').equals(yesterday).toArray(),
+    [yesterday]
+  )
+  const subjects = useLiveQuery(() => getSubjects(semesterId), [semesterId])
+
+  if (!slots || !records) return null
+  const missing = slots.filter((slot) => !records.some((record) => record.slotId === slot.id))
+  if (missing.length === 0) return null
+
+  const text =
+    missing.length === 1
+      ? ACADEMICS.missedPromptOne
+      : ACADEMICS.missedPrompt.replace('{count}', String(missing.length))
+
+  async function mark(slot: Slot, status: 'present' | 'absent' | 'cancelled') {
+    const now = new Date().toISOString()
+    await addAttendance({
+      semesterId,
+      subjectId: slot.subjectId,
+      slotId: slot.id ?? null,
+      date: yesterday,
+      status,
+      markedAt: now,
+      updatedAt: now
+    })
+  }
+
+  return (
+    <div className="mx-4 rounded-[2px] border border-accent/40 bg-accent-soft px-3 py-2">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[12px] text-accent">{text}</p>
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          className="min-h-[44px] shrink-0 px-2 text-[11px] font-medium text-accent underline decoration-accent/40 underline-offset-4 focus-ring"
+        >
+          {open ? 'Band karo' : 'Mark karo'}
+        </button>
+      </div>
+      {open && (
+        <ul className="mt-1 space-y-2 pb-1">
+          {missing.map((slot) => {
+            const subject = subjects?.find((s) => s.id === slot.subjectId)
+            return (
+              <li key={slot.id} className="flex items-center justify-between gap-2">
+                <span className="min-w-0 truncate text-[11px] text-ink">
+                  {subject?.name ?? ACADEMICS.noData} · {slot.startTime}
+                </span>
+                <div className="flex shrink-0 gap-1">
+                  <button
+                    type="button"
+                    onClick={() => void mark(slot, 'present')}
+                    className="h-11 rounded-[2px] border border-success px-2 text-[11px] text-success focus-ring"
+                  >
+                    {ACADEMICS.markPresent}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void mark(slot, 'absent')}
+                    className="h-11 rounded-[2px] border border-danger px-2 text-[11px] text-danger focus-ring"
+                  >
+                    {ACADEMICS.markAbsent}
+                  </button>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 interface SubjectRowProps {
   subject: Subject
   defaultTarget: number
@@ -90,16 +176,17 @@ function SubjectRow({ subject, defaultTarget, onPress }: SubjectRowProps) {
   const [manualAtt, setManualAtt] = useState(subject.manualAttended)
   const [manualTot, setManualTot] = useState(subject.manualTotal)
 
-  useEffect(() => {
-    void loadRecords()
-  }, [subject.id ?? 0])
+  const subjectId = subject.id ?? 0
 
-  async function loadRecords() {
-    const sid = subject.id ?? 0
-    const all = await db.attendance.where('subjectId').equals(sid).toArray()
+  const loadRecords = useCallback(async () => {
+    const all = await db.attendance.where('subjectId').equals(subjectId).toArray()
     setRecords(all.map((r) => ({ id: r.id ?? 0, status: r.status, date: r.date })))
     setLoaded(true)
-  }
+  }, [subjectId])
+
+  useEffect(() => {
+    void loadRecords()
+  }, [loadRecords])
 
   const target = subject.attendanceTarget ?? defaultTarget
   const attended = records.filter((r) => r.status === 'present').length + manualAtt
@@ -162,8 +249,8 @@ function SubjectRow({ subject, defaultTarget, onPress }: SubjectRowProps) {
           <div className="space-y-2">
             <p className="text-[11px] uppercase tracking-[0.2em] text-muted">Manual entry (pehle ki classes)</p>
             <div className="flex gap-2">
-              <Input type="number" min={0} value={String(manualAtt)} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setManualAtt(Number(event.target.value) || 0)} className="w-24 h-10" />
-              <Input type="number" min={0} value={String(manualTot)} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setManualTot(Number(event.target.value) || 0)} className="w-24 h-10" />
+              <Input type="number" min={0} value={String(manualAtt)} aria-label={ACADEMICS.manualAttended} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setManualAtt(Number(event.target.value) || 0)} className="w-24 h-10" />
+              <Input type="number" min={0} value={String(manualTot)} aria-label={ACADEMICS.manualTotal} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setManualTot(Number(event.target.value) || 0)} className="w-24 h-10" />
             </div>
           </div>
           <div className="flex gap-2">
@@ -186,7 +273,8 @@ function SubjectRow({ subject, defaultTarget, onPress }: SubjectRowProps) {
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); void deleteRecord(r.id) }}
-                    className="text-[10px] text-muted hover:text-danger"
+                    aria-label="Attendance record delete karo"
+                    className="grid h-11 w-11 place-items-center text-muted hover:text-danger"
                   >
                     <X size={12} />
                   </button>

@@ -48,20 +48,30 @@ export function RepeatField({ value, onChange, disabled = false }: RepeatFieldPr
     }
   }, [value])
 
-  function clear() {
-    onChange(null)
-    setType('none')
-  }
-
   function build(): RepeatConfig | null {
     if (type === 'none') return null
+    return configFor(type)
+  }
+
+  /** Build a config for a type using the currently edited fields. */
+  function configFor(next: RepeatConfig['type']): RepeatConfig {
     return {
-      type,
+      type: next,
       interval: Math.max(1, interval),
-      weekdays: type === 'weekly' ? weekdays : [],
-      monthDay: type === 'monthly' ? (monthDay ? Number(monthDay) : null) : null,
+      weekdays: next === 'weekly' ? weekdays : [],
+      monthDay: next === 'monthly' ? (monthDay ? Number(monthDay) : null) : null,
       endDate: endDate || null
     }
+  }
+
+  /** Selecting a type applies it immediately so one tap is enough. */
+  function selectType(next: RepeatConfig['type']) {
+    setType(next)
+    if (next === 'none') {
+      onChange(null)
+      return
+    }
+    onChange(configFor(next))
   }
 
   function toggleWeekday(day: number) {
@@ -82,10 +92,7 @@ export function RepeatField({ value, onChange, disabled = false }: RepeatFieldPr
               key={opt.type}
               type="button"
               disabled={disabled}
-              onClick={() => {
-                setType(opt.type)
-                if (opt.type === 'none') clear()
-              }}
+              onClick={() => selectType(opt.type)}
               className={cn(
                 'flex items-center gap-2 rounded-[2px] border px-3 py-2 text-[12px] transition-colors disabled:opacity-50',
                 type === opt.type

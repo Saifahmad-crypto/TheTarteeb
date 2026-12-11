@@ -187,7 +187,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
   }
 
   async function saveRepeat() {
-    if (!item || !repeatValue) return
+    if (!item || !repeatValue || repeatValue.type === 'none') return
     setBusy(true)
     try {
       const now = new Date().toISOString()
@@ -262,7 +262,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
   }
 
   async function editFuture() {
-    if (!item || !item.repeatId || !repeatValue) return
+    if (!item || !item.repeatId || !repeatValue || repeatValue.type === 'none') return
     setBusy(true)
     const now = new Date().toISOString()
     await updateRecurrence(item.repeatId, {

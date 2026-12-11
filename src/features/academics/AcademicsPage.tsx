@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   Calendar,
@@ -16,10 +16,28 @@ import { TimetableTab } from './TimetableTab'
 import { AttendanceTab } from './AttendanceTab'
 import { MarksTab } from './MarksTab'
 
+/** One-time auto-created first semester, safe against StrictMode double runs. */
+let firstSemester: Promise<void> | null = null
+function ensureFirstSemester(): Promise<void> {
+  if (!firstSemester) {
+    firstSemester = (async () => {
+      const list = await getSemesters()
+      if (list.length === 0) await addSemester('Semester 1')
+    })().catch(() => {
+      firstSemester = null
+    })
+  }
+  return firstSemester
+}
+
 export function AcademicsPage() {
   const [tab, setTab] = useState<'timetable' | 'attendance' | 'marks'>('timetable')
   const [semesterMenuOpen, setSemesterMenuOpen] = useState(false)
   const semesters = useLiveQuery(() => getSemesters(), [])
+
+  useEffect(() => {
+    void ensureFirstSemester()
+  }, [])
 
   function startNewSemester() {
     const label = prompt(ACADEMICS.newSemester, `Semester ${(semesters?.length ?? 0) + 1}`)
@@ -38,7 +56,7 @@ export function AcademicsPage() {
           <button
             type="button"
             onClick={() => setSemesterMenuOpen(true)}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-ring"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-ring"
             aria-label="Semester chuno"
           >
             <GraduationCap size={16} weight="bold" />
@@ -58,7 +76,7 @@ export function AcademicsPage() {
                     setSemesterMenuOpen(false)
                   }}
                   className={cn(
-                    'shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-medium transition-colors focus-ring',
+                    'min-h-[44px] shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-medium transition-colors focus-ring',
                     sem.isCurrent ? 'border-accent bg-accent-soft text-accent' : 'border-line text-muted hover:border-accent/50 hover:text-accent'
                   )}
                 >
@@ -70,7 +88,7 @@ export function AcademicsPage() {
               <button
                 type="button"
                 onClick={() => setSemesterMenuOpen(true)}
-                className="shrink-0 px-3 py-1.5 rounded-full border border-dashed text-[11px] text-muted hover:border-accent/50 hover:text-accent focus-ring"
+                className="min-h-[44px] shrink-0 px-3 py-1.5 rounded-full border border-dashed text-[11px] text-muted hover:border-accent/50 hover:text-accent focus-ring"
               >
                 <Plus size={14} /> {ACADEMICS.startNewSemester}
               </button>
@@ -89,7 +107,7 @@ export function AcademicsPage() {
               type="button"
               onClick={() => setTab(key)}
               className={cn(
-                'shrink-0 px-4 py-2 rounded-[2px] border text-[12px] font-medium transition-colors focus-ring',
+                'min-h-[44px] shrink-0 px-4 py-2 rounded-[2px] border text-[12px] font-medium transition-colors focus-ring',
                 tab === key
                   ? 'border-accent bg-accent-soft text-accent'
                   : 'border-transparent text-muted hover:border-line hover:text-ink'

@@ -89,6 +89,23 @@ export async function completeItem(item: Item): Promise<void> {
     ...(item.kind === 'lecture' ? { watched: true } : {}),
     ...(item.kind === 'learning' ? { learningStatus: 'done' as LearningStatus } : {})
   })
+  // Recurring task? Schedule the next occurrence from the due date, not today.
+  if (item.repeatId != null && item.dueDate) {
+    const recurrence = await db.recurrences.get(item.repeatId)
+    if (recurrence?.active) {
+      const next = nextOccurrence(item.dueDate, recurrence)
+      if (next) {
+        await addItem(item.kind, item.title, {
+          note: item.note,
+          projectId: item.projectId,
+          dueDate: next,
+          reminderTime: recurrence.reminderTime,
+          repeatId: item.repeatId,
+          repeatMissedCount: 0
+        })
+      }
+    }
+  }
 }
 
 export async function reopenItem(item: Item): Promise<void> {
@@ -390,31 +407,11 @@ export async function deleteRecurrence(id: number): Promise<void> {
 }
 
 /**
- * Complete a recurring task occurrence: mark done, then create the next
- * occurrence from the due date (skipping past dates and respecting end date).
+ * Complete a recurring task occurrence. `completeItem` already schedules the
+ * next occurrence; this alias stays for call sites that read better with it.
  */
 export async function completeRecurringItem(item: Item): Promise<void> {
-  if (item.kind === 'habit' || item.done || !item.repeatId || !item.dueDate) {
-    await completeItem(item)
-    return
-  }
-  const recurrence = await db.recurrences.get(item.repeatId)
-  if (!recurrence || !recurrence.active) {
-    await completeItem(item)
-    return
-  }
   await completeItem(item)
-  const next = nextOccurrence(item.dueDate, recurrence)
-  if (next) {
-    await addItem(item.kind, item.title, {
-      note: item.note,
-      projectId: item.projectId,
-      dueDate: next,
-      reminderTime: recurrence.reminderTime,
-      repeatId: item.repeatId,
-      repeatMissedCount: 0
-    })
-  }
 }
 
 /**

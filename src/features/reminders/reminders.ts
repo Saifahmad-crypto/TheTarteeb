@@ -56,7 +56,7 @@ export interface ReminderBuckets {
 }
 
 export function reminderBuckets(items: Item[], now: Date = new Date()): ReminderBuckets {
-  const today = todayKey()
+  const today = dateKey(now)
   const entries = reminderEntries(items, now)
   return {
     overdue: entries.filter((entry) => entry.dueAt.getTime() <= now.getTime()),

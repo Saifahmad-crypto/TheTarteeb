@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Plus } from '@phosphor-icons/react'
 import { db } from '../../db/db'
@@ -44,7 +44,8 @@ export function MarksTab() {
         <button
           type="button"
           onClick={() => setAddOpen(true)}
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-accent text-white hover:bg-accent-hover focus-ring"
+          aria-label={ACADEMICS.addAssessment}
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-accent text-white hover:bg-accent-hover focus-ring"
         >
           <Plus size={16} weight="bold" />
         </button>
@@ -97,13 +98,10 @@ function SubjectMarksRow({ subject, onPress }: { subject: Subject; onPress: () =
   const [assessments, setAssessments] = useState<AssessmentUI[]>([])
   const [loaded, setLoaded] = useState(false)
 
-  useEffect(() => {
-    void loadAssessments()
-  }, [subject.id ?? 0])
+  const subjectId = subject.id ?? 0
 
-  async function loadAssessments() {
-    const sid = subject.id ?? 0
-    const all = await dbGetAssessments(sid)
+  const loadAssessments = useCallback(async () => {
+    const all = await dbGetAssessments(subjectId)
     setAssessments(
       all.map((a) => ({
         id: a.id ?? 0,
@@ -114,7 +112,11 @@ function SubjectMarksRow({ subject, onPress }: { subject: Subject; onPress: () =
       }))
     )
     setLoaded(true)
-  }
+  }, [subjectId])
+
+  useEffect(() => {
+    void loadAssessments()
+  }, [loadAssessments])
 
   if (!loaded) return null
 
