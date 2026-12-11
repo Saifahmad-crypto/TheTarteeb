@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useTranslation } from 'react-i18next'
 import { Clock, Plus, Trash, X } from '@phosphor-icons/react'
 import {
   addSlot,
@@ -11,23 +12,23 @@ import {
 } from '../../db/actions'
 import { useSettings } from '../../hooks/useSettings'
 import type { Slot, Subject } from '../../types'
-import { ACADEMICS } from './strings'
 import { SectionLabel } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
 import { cn } from '../../lib/cn'
 
-const DAYS: Array<{ key: number; label: string }> = [
-  { key: 1, label: 'Mo' },
-  { key: 2, label: 'Tu' },
-  { key: 3, label: 'We' },
-  { key: 4, label: 'Th' },
-  { key: 5, label: 'Fr' },
-  { key: 6, label: 'Sa' },
-  { key: 0, label: 'Su' }
+const DAYS: Array<{ key: number; labelKey: string }> = [
+  { key: 1, labelKey: 'academics.weekdaysShort.mo' },
+  { key: 2, labelKey: 'academics.weekdaysShort.tu' },
+  { key: 3, labelKey: 'academics.weekdaysShort.we' },
+  { key: 4, labelKey: 'academics.weekdaysShort.th' },
+  { key: 5, labelKey: 'academics.weekdaysShort.fr' },
+  { key: 6, labelKey: 'academics.weekdaysShort.sa' },
+  { key: 0, labelKey: 'academics.weekdaysShort.su' }
 ]
 
 export function TimetableTab() {
+  const { t } = useTranslation()
   const [day, setDay] = useState(new Date().getDay())
   const [addOpen, setAddOpen] = useState(false)
   const [editSlot, setEditSlot] = useState<Slot | null>(null)
@@ -47,14 +48,14 @@ export function TimetableTab() {
 
   const activeSubjects = subjects?.filter((s) => !s.archived) ?? []
   const daySlots = slots?.sort((a, b) => a.startTime.localeCompare(b.startTime)) ?? []
-  const dayLabel = DAYS.find((d) => d.key === day)?.label ?? ''
+  const dayLabel = DAYS.find((d) => d.key === day)?.labelKey ?? ''
 
   return (
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-3 px-4 pt-4">
         <div>
-          <SectionLabel>{ACADEMICS.tabTimetable}</SectionLabel>
-          <h2 className="mt-2 font-display text-[20px] leading-tight">{dayLabel}</h2>
+          <SectionLabel>{t('academics.tabTimetable')}</SectionLabel>
+          <h2 className="mt-2 font-display text-[20px] leading-tight">{dayLabel ? t(dayLabel) : ''}</h2>
         </div>
         <button
           type="button"
@@ -62,7 +63,7 @@ export function TimetableTab() {
             setEditSlot(null)
             setAddOpen(true)
           }}
-          aria-label="Slot jodo"
+          aria-label={t('academics.addSlotAria')}
           className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-accent text-white hover:bg-accent-hover focus-ring"
         >
           <Plus size={16} weight="bold" />
@@ -82,7 +83,7 @@ export function TimetableTab() {
                 active ? 'border-accent bg-accent-soft text-accent' : 'border-line text-muted hover:border-accent/50 hover:text-accent'
               )}
             >
-              {d.label}
+              {t(d.labelKey)}
             </button>
           )
         })}
@@ -91,7 +92,7 @@ export function TimetableTab() {
       {daySlots.length === 0 ? (
         <div className="px-4 py-8 text-center">
           <Clock size={22} className="mx-auto text-line" />
-          <p className="mt-2 text-sm text-muted">{ACADEMICS.noSlots}</p>
+          <p className="mt-2 text-sm text-muted">{t('academics.noSlots')}</p>
         </div>
       ) : (
         <div className="px-4">
@@ -105,11 +106,11 @@ export function TimetableTab() {
                   <span className="block text-[11px] font-mono text-muted">{slot.endTime}</span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] text-ink">{subject?.name ?? ACADEMICS.noData}</p>
+                  <p className="text-[13px] text-ink">{subject?.name ?? t('academics.empty')}</p>
                   <p className="mt-0.5 text-[11px] text-muted">
                     {subject?.code ? `${subject.code} • ` : ''}
-                    {subject?.type === 'lab' ? 'Lab • ' : ''}
-                    {slot.room ?? 'Room nahi'}
+                    {subject?.type === 'lab' ? `${t('academics.lab')} • ` : ''}
+                    {slot.room ?? t('academics.roomNone')}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
@@ -117,7 +118,7 @@ export function TimetableTab() {
                     type="button"
                     onClick={() => setEditSlot(slot)}
                     className="grid h-11 w-11 place-items-center rounded-full text-muted hover:text-accent focus-ring"
-                    aria-label="Slot edit karo"
+                    aria-label={t('academics.editSlotAria')}
                   >
                     <X size={12} />
                   </button>
@@ -127,7 +128,7 @@ export function TimetableTab() {
                       if (slot.id != null) void deleteSlot(slot.id)
                     }}
                     className="grid h-11 w-11 place-items-center rounded-full text-danger hover:bg-danger/10 focus-ring"
-                    aria-label="Slot delete karo"
+                    aria-label={t('academics.deleteSlotAria')}
                   >
                     <Trash size={12} />
                   </button>
@@ -176,6 +177,7 @@ interface SlotFormProps {
 }
 
 export function SlotForm({ open, onClose, semesterId, subjectId, startTime, endTime, room, slotId, subjects, onSave }: SlotFormProps) {
+  const { t } = useTranslation()
   const [subj, setSubj] = useState(subjectId ?? (subjects[0]?.id ?? 0))
   const [start, setStart] = useState(startTime)
   const [end, setEnd] = useState(endTime)
@@ -197,15 +199,15 @@ export function SlotForm({ open, onClose, semesterId, subjectId, startTime, endT
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label="Slot">
-      <button type="button" aria-label="Band karo" className="absolute inset-0 bg-scrim/40" onClick={onClose} />
+    <div className="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label={t('academics.slotAria')}>
+      <button type="button" aria-label={t('academics.closeAria')} className="absolute inset-0 bg-scrim/40" onClick={onClose} />
       <div className="relative z-10 w-full max-w-md animate-rise rounded-[3px] border border-line bg-surface shadow-paper mx-4 sm:mx-0">
         <div className="px-4 pt-4">
-          <SectionLabel>{slotId != null ? ACADEMICS.editSlot : ACADEMICS.addSlot}</SectionLabel>
+          <SectionLabel>{slotId != null ? t('academics.editSlot') : t('academics.addSlot')}</SectionLabel>
         </div>
         <div className="px-4 pb-4 space-y-4">
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">Subject</span>
+            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.subjectLabel')}</span>
             <select
               value={effectiveSubj}
               onChange={(event) => setSubj(Number(event.target.value))}
@@ -213,29 +215,29 @@ export function SlotForm({ open, onClose, semesterId, subjectId, startTime, endT
             >
               {subjects.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} ({s.code}) — {s.type === 'lab' ? 'Lab' : 'Theory'}
+                  {s.name} ({s.code}) — {s.type === 'lab' ? t('academics.typeLab') : t('academics.typeTheory')}
                 </option>
               ))}
             </select>
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{ACADEMICS.startTime}</span>
+            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.startTime')}</span>
             <Input type="time" value={start} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setStart(event.target.value)} />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{ACADEMICS.endTime}</span>
+            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.endTime')}</span>
             <Input type="time" value={end} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setEnd(event.target.value)} />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{ACADEMICS.room}</span>
-            <Input value={roomVal} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setRoom(event.target.value)} placeholder="Room number" />
+            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.room')}</span>
+            <Input value={roomVal} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setRoom(event.target.value)} placeholder={t('academics.roomPlaceholder')} />
           </label>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="ghost" onClick={onClose} disabled={busy}>
-              {ACADEMICS.cancel}
+              {t('academics.cancel')}
             </Button>
             <Button onClick={submit} disabled={busy || !effectiveSubj || !start || !end}>
-              {busy ? 'Save ho raha…' : ACADEMICS.save}
+              {busy ? t('academics.saveBusy') : t('academics.save')}
             </Button>
           </div>
         </div>

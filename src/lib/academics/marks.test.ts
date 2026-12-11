@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
+import i18n from '../../i18n'
 import { formatMarks, planTarget, summarizeMarks } from './marks'
+
+beforeAll(async () => {
+  await i18n.changeLanguage('hinglish')
+})
 
 describe('summarizeMarks', () => {
   it('weights each assessment by its weightage', () => {
@@ -84,5 +89,14 @@ describe('planTarget', () => {
     const zero = planTarget([], -10)
     expect(zero.target).toBe(0)
     expect(zero.achievable).toBe(true) // earned 0 >= 0
+  })
+
+  it('uses English target messages when the language changes', async () => {
+    await i18n.changeLanguage('en')
+    const plan = planTarget([{ obtained: 50, max: 50, weightage: 50 }], 80)
+    expect(plan.message).toContain('average across the remaining')
+    const done = planTarget([{ obtained: 85, max: 100, weightage: 100 }], 90)
+    expect(done.message).toBe('No assessments left — the target cannot be reached.')
+    await i18n.changeLanguage('hinglish')
   })
 })

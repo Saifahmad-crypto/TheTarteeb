@@ -1,4 +1,5 @@
 /** Pure marks / weighted-total / target-planner functions. Never NaN. */
+import i18n from '../../i18n'
 
 const ROUND_2 = (n: number) => Math.round(n * 100) / 100
 
@@ -72,21 +73,21 @@ export function planTarget(
   if (pending <= 0) {
     achievable = earned >= tgt
     message = achievable
-      ? 'Target pehle se poora ho chuka hai.'
-      : 'Koi assessment baaki nahi — target haasil nahi ho sakta.'
+      ? i18n.t('academics.marks.targetAlreadyMet')
+      : i18n.t('academics.marks.noAssessments')
   } else {
     const needed = ROUND_2(((tgt - earned) / pending) * 100)
     if (needed > 100) {
       achievable = false
-      message = 'Target haasil nahi ho sakta — baki assessments se 100% bhi kam padega.'
+      message = i18n.t('academics.marks.notAchievable')
     } else if (needed <= 0) {
       achievable = true
       requiredAverage = 0
-      message = 'Target pehle se haasil ho chuka hai; baki koi bhi marks le lo.'
+      message = i18n.t('academics.marks.alreadyAchieved')
     } else {
       achievable = true
       requiredAverage = needed
-      message = `Baki ${pending}% weightage me ${needed}% average chahiye.`
+      message = i18n.t('academics.marks.neededAverage', { weightage: pending, average: needed })
     }
   }
 

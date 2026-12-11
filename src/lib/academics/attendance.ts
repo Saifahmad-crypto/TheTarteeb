@@ -1,4 +1,5 @@
 /** Pure attendance / bunk calculator. Never throws, never NaN. */
+import i18n from '../../i18n'
 
 export interface BunkInfo {
   attended: number
@@ -73,9 +74,9 @@ export function formatPct(pct: number | null): string {
 }
 
 export function attendanceLabel(info: BunkInfo): string {
-  if (info.total === 0) return 'Abhi koi class nahi hui'
-  if (info.target100) return 'Target 100% — har class zaroori'
-  if (info.atTarget) return 'Target par ho'
-  if (info.aboveTarget) return `Target se upar ho`
-  return `Target se neeche ho`
+  if (info.total === 0) return i18n.t('academics.attendanceLabel.noClasses')
+  if (info.target100) return i18n.t('academics.attendanceLabel.target100')
+  if (info.atTarget) return i18n.t('academics.attendanceLabel.atTarget')
+  if (info.aboveTarget) return i18n.t('academics.attendanceLabel.above')
+  return i18n.t('academics.attendanceLabel.below')
 }

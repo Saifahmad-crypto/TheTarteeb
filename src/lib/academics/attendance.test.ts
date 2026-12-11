@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
+import i18n from '../../i18n'
 import { attendanceLabel, bunkInfo, formatPct, whatIf } from './attendance'
+
+beforeAll(async () => {
+  await i18n.changeLanguage('hinglish')
+})
 
 describe('bunkInfo', () => {
   it('never NaN and reports percentage to one decimal', () => {
@@ -64,6 +69,17 @@ describe('bunkInfo', () => {
     expect(info.percentage).toBeNull()
     expect(info.canMiss).toBe(0)
     expect(info.mustAttend).toBe(0)
+  })
+})
+
+describe('attendance labels in English', () => {
+  it('switches helper copy with the active language', async () => {
+    await i18n.changeLanguage('en')
+    expect(attendanceLabel(bunkInfo(0, 0, 75))).toBe('No classes yet')
+    expect(attendanceLabel(bunkInfo(75, 100, 75))).toBe('You are on target')
+    expect(attendanceLabel(bunkInfo(70, 100, 75))).toBe('You are below target')
+    expect(attendanceLabel(bunkInfo(8, 10, 100))).toBe('Target 100% — every class matters')
+    await i18n.changeLanguage('hinglish')
   })
 })
 
