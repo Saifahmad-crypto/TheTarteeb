@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ShieldWarning } from '@phosphor-icons/react'
 import type { Account, AccountStatus } from '../../types'
 import { addAccount, updateAccount, type AccountInput } from './db'
@@ -7,10 +8,10 @@ import { Modal } from '../../components/ui/Modal'
 import { Button } from '../../components/ui/Button'
 import { Input, inputClass } from '../../components/ui/Input'
 
-const STATUS_OPTIONS: Array<{ value: AccountStatus; label: string }> = [
-  { value: 'available', label: 'Available' },
-  { value: 'limit', label: 'Limit reached' },
-  { value: 'resetting', label: 'Resetting' }
+const STATUS_OPTIONS: Array<{ value: AccountStatus; labelKey: string }> = [
+  { value: 'available', labelKey: 'accounts.status.available' },
+  { value: 'limit', labelKey: 'accounts.status.limit' },
+  { value: 'resetting', labelKey: 'accounts.status.resetting' }
 ]
 
 interface AccountFormProps {
@@ -30,6 +31,7 @@ function toLocalInput(iso: string | null): string {
 }
 
 export function AccountForm({ open, account, onClose }: AccountFormProps) {
+  const { t } = useTranslation()
   const [tool, setTool] = useState('')
   const [label, setLabel] = useState('')
   const [identifier, setIdentifier] = useState('')
@@ -61,7 +63,7 @@ export function AccountForm({ open, account, onClose }: AccountFormProps) {
     event.preventDefault()
     const trimmedTool = tool.trim()
     if (!trimmedTool) {
-      setError('Tool ka naam likho (jaise ChatGPT, Claude, Cursor).')
+      setError(t('accounts.form.errorTool'))
       return
     }
     const secret = detectSecret([identifier, notes, plan, label, tool])
@@ -86,118 +88,121 @@ export function AccountForm({ open, account, onClose }: AccountFormProps) {
       else await addAccount(input)
       onClose()
     } catch {
-      setError('Save nahi ho paya. Dobara koshish karo.')
+      setError(t('accounts.form.errorSave'))
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={account ? 'Account edit' : 'Naya account'} subtitle={account?.tool}>
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={account ? t('accounts.form.editTitle') : t('accounts.form.newTitle')}
+      subtitle={account?.tool}
+    >
       <form onSubmit={submit} className="space-y-4">
         <div className="flex items-start gap-2 rounded-[2px] border border-accent/30 bg-accent/[0.06] px-3 py-2.5">
           <ShieldWarning size={15} className="mt-0.5 shrink-0 text-accent" />
-          <p className="text-[11px] leading-relaxed text-ink">
-            Sirf tool ka hisaab. Password, API key ya token kabhi yahan nahi daalna — Tarteeb unhe save nahi karta.
-          </p>
+          <p className="text-[11px] leading-relaxed text-ink">{t('accounts.form.warning')}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
-            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">Tool</span>
+            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('accounts.form.tool')}</span>
             <Input
               value={tool}
               onChange={(event) => setTool(event.target.value)}
-              placeholder="ChatGPT"
+              placeholder={t('accounts.form.toolPlaceholder')}
               maxLength={80}
-              aria-label="Tool name"
+              aria-label={t('accounts.form.toolAria')}
               required
             />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">Label</span>
+            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('accounts.form.label')}</span>
             <Input
               value={label}
               onChange={(event) => setLabel(event.target.value)}
-              placeholder="Personal"
+              placeholder={t('accounts.form.labelPlaceholder')}
               maxLength={80}
-              aria-label="Account label"
+              aria-label={t('accounts.form.labelAria')}
             />
           </label>
         </div>
 
         <label className="block">
-          <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">Email / username</span>
+          <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('accounts.form.email')}</span>
           <Input
             value={identifier}
             onChange={(event) => setIdentifier(event.target.value)}
-            placeholder="name@example.com"
+            placeholder={t('accounts.form.emailPlaceholder')}
             maxLength={160}
-            aria-label="Account email or username"
+            aria-label={t('accounts.form.emailAria')}
             autoComplete="off"
           />
         </label>
 
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
-            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">Plan</span>
+            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('accounts.form.plan')}</span>
             <Input
               value={plan}
               onChange={(event) => setPlan(event.target.value)}
-              placeholder="Free / Plus"
+              placeholder={t('accounts.form.planPlaceholder')}
               maxLength={80}
-              aria-label="Plan"
+              aria-label={t('accounts.form.planAria')}
             />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">Last used</span>
+            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('accounts.form.lastUsed')}</span>
             <input
               type="date"
               value={lastUsedAt}
               onChange={(event) => setLastUsedAt(event.target.value)}
               className={inputClass()}
-              aria-label="Last used date"
+              aria-label={t('accounts.form.lastUsedAria')}
             />
           </label>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
-            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">Status</span>
+            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('accounts.form.status')}</span>
             <select
               value={status}
               onChange={(event) => setStatus(event.target.value as AccountStatus)}
               className={inputClass()}
-              aria-label="Account status"
+              aria-label={t('accounts.form.statusAria')}
             >
               {STATUS_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {t(option.labelKey)}
                 </option>
               ))}
             </select>
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">Reset at</span>
+            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('accounts.form.reset')}</span>
             <input
               type="datetime-local"
               value={resetAt}
               onChange={(event) => setResetAt(event.target.value)}
               className={inputClass()}
-              aria-label="Reset date and time"
+              aria-label={t('accounts.form.resetAria')}
             />
           </label>
         </div>
 
         <label className="block">
-          <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">Notes</span>
+          <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('accounts.form.notes')}</span>
           <textarea
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
             rows={3}
             maxLength={1000}
-            placeholder="Kis kaam ke liye… (koi secret nahi)"
-            aria-label="Account notes"
+            placeholder={t('accounts.form.notesPlaceholder')}
+            aria-label={t('accounts.form.notesAria')}
             className="w-full rounded-[2px] border border-field-line bg-field px-3 py-2.5 text-[16px] text-ink placeholder:text-muted focus-ring sm:text-[15px]"
           />
         </label>
@@ -209,7 +214,7 @@ export function AccountForm({ open, account, onClose }: AccountFormProps) {
             onChange={(event) => setHideEmail(event.target.checked)}
             className="h-4 w-4 accent-accent"
           />
-          Email ko list me chhupao (tap karke dekh sakte ho)
+          {t('accounts.form.hideEmail')}
         </label>
 
         {error && (
@@ -220,14 +225,17 @@ export function AccountForm({ open, account, onClose }: AccountFormProps) {
 
         <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={onClose} disabled={busy}>
-            Cancel
+            {t('accounts.form.cancel')}
           </Button>
           <Button type="submit" disabled={busy}>
-            {busy ? 'Save ho raha…' : account ? 'Save changes' : 'Account add karo'}
+            {busy
+              ? t('common.saving')
+              : account
+                ? t('accounts.form.save')
+                : t('accounts.form.add')}
           </Button>
         </div>
       </form>
     </Modal>
   )
 }
-

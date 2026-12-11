@@ -1,6 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import type { Account } from '../../types'
+import i18n from '../../i18n'
 import { detectSecret, maskIdentifier, resetLabel, sortAccounts } from './accounts'
+
+beforeAll(async () => {
+  await i18n.changeLanguage('hinglish')
+})
 
 function account(overrides: Partial<Account> = {}): Account {
   return {
@@ -65,6 +70,13 @@ describe('reset labels', () => {
     expect(resetLabel('2026-12-10T09:00:00Z', now)).toBe('reset ho gaya')
     expect(resetLabel(null, now)).toBeNull()
     expect(resetLabel('not-a-date', now)).toBeNull()
+  })
+
+  it('uses English reset copy when the language changes', async () => {
+    await i18n.changeLanguage('en')
+    expect(resetLabel('2026-12-10T10:25:00Z', now)).toBe('resets in 25m')
+    expect(resetLabel('2026-12-10T09:00:00Z', now)).toBe('reset done')
+    await i18n.changeLanguage('hinglish')
   })
 })
 

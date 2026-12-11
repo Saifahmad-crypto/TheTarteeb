@@ -1,4 +1,5 @@
 import type { Account, AccountStatus } from '../../types'
+import i18n from '../../i18n'
 
 const SECRET_PATTERNS: RegExp[] = [
   /\bsk-[A-Za-z0-9_-]{12,}/,
@@ -23,13 +24,13 @@ export function detectSecret(values: Array<string | null | undefined>): string |
     const text = value.trim()
     if (!text) continue
     if (SECRET_PATTERNS.some((pattern) => pattern.test(text))) {
-      return 'Ye password ya API key jaisa lag raha hai. Isse save nahi karenge — password manager use karo.'
+      return i18n.t('accounts.secret.looksLikeKey')
     }
     for (const token of text.split(/\s+/)) {
       if (token.length < 32) continue
       if (!/^[A-Za-z0-9_\-+/=]+$/.test(token)) continue
       if (!/[A-Za-z]/.test(token) || !/\d/.test(token)) continue
-      return 'Ye lamba random string API key jaisa lag raha hai. Isse save nahi karenge.'
+      return i18n.t('accounts.secret.randomString')
     }
   }
   return null
@@ -75,15 +76,19 @@ export function resetLabel(resetAt: string | null, now: Date = new Date()): stri
   const target = new Date(resetAt)
   if (Number.isNaN(target.getTime())) return null
   const diff = target.getTime() - now.getTime()
-  if (diff <= 0) return 'reset ho gaya'
+  if (diff <= 0) return i18n.t('accounts.resetElapsed')
   const totalMinutes = Math.ceil(diff / 60_000)
-  if (totalMinutes < 60) return `resets in ${totalMinutes}m`
+  if (totalMinutes < 60) return i18n.t('accounts.resetMinutes', { count: totalMinutes })
   const totalHours = Math.floor(totalMinutes / 60)
   if (totalHours < 24) {
     const minutes = totalMinutes % 60
-    return minutes > 0 ? `resets in ${totalHours}h ${minutes}m` : `resets in ${totalHours}h`
+    return minutes > 0
+      ? i18n.t('accounts.resetHoursMinutes', { count: totalHours, minutes })
+      : i18n.t('accounts.resetHours', { count: totalHours })
   }
   const days = Math.floor(totalHours / 24)
   const hours = totalHours % 24
-  return hours > 0 ? `resets in ${days}d ${hours}h` : `resets in ${days}d`
+  return hours > 0
+    ? i18n.t('accounts.resetDaysHours', { count: days, hours })
+    : i18n.t('accounts.resetDays', { count: days })
 }
