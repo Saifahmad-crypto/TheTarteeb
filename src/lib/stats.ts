@@ -1,6 +1,7 @@
 import type { Item, Session } from '../types'
 import { addDays, dayDiff, isoToDateKey, keyToDate, streakFrom } from './dates'
-import { INTL_LOCALE } from './intl'
+import { INTL_LOCALE, plural } from './intl'
+import i18n from '../i18n'
 
 export interface WeekRange {
   start: string
@@ -178,9 +179,9 @@ export function formatMinutes(total: number): string {
   const minutes = Math.max(0, Math.round(total))
   const hours = Math.floor(minutes / 60)
   const rest = minutes % 60
-  if (hours === 0) return `${rest}m`
-  if (rest === 0) return `${hours}h`
-  return `${hours}h ${rest}m`
+  if (hours === 0) return i18n.t('common.minutesShort', { count: rest })
+  if (rest === 0) return i18n.t('common.hoursShort', { count: hours })
+  return i18n.t('common.hoursMinutesShort', { hours, minutes: rest })
 }
 
 export function formatDelta(delta: number): string {
@@ -214,34 +215,43 @@ export interface SummaryInput {
   namaz?: { marked: number; total: number; streak: number }
 }
 
-/** Plain rules-based Hinglish summary — no AI, no network. */
+/** Plain rules-based summary — no AI, no network. Templates come from i18n. */
 export function buildWeekSummary(input: SummaryInput): string {
   if (input.focusMinutes === 0 && input.doneCount === 0 && (input.namaz?.marked ?? 0) === 0) {
-    return 'Is hafte abhi koi focus ya done kaam nahi. Ek chhota session shuru karo.'
+    return i18n.t('summary.empty')
   }
 
   const parts: string[] = []
   if (input.focusMinutes > 0) {
-    parts.push(`Is hafte ${formatMinutes(input.focusMinutes)} focus kiya.`)
+    parts.push(i18n.t('summary.focus', { minutes: formatMinutes(input.focusMinutes) }))
   } else {
-    parts.push('Is hafte abhi focus start nahi hua.')
+    parts.push(i18n.t('summary.noFocus'))
   }
   const top = [...input.categories].sort((a, b) => b.minutes - a.minutes)[0]
   if (top && top.minutes > 0) {
-    parts.push(`Sabse zyada ${top.category} (${formatMinutes(top.minutes)}).`)
+    parts.push(i18n.t('summary.topCategory', { category: top.category, minutes: formatMinutes(top.minutes) }))
   }
-  if (input.bestDayLabel) parts.push(`Best din: ${input.bestDayLabel}.`)
+  if (input.bestDayLabel) parts.push(i18n.t('summary.bestDay', { day: input.bestDayLabel }))
   if (input.focusProjectTitle) {
-    parts.push(`${input.focusProjectTitle} par ${formatMinutes(input.focusProjectMinutes)} gaya.`)
+    parts.push(
+      i18n.t('summary.project', {
+        project: input.focusProjectTitle,
+        minutes: formatMinutes(input.focusProjectMinutes)
+      })
+    )
   }
-  if (input.doneCount > 0) parts.push(`${input.doneCount} kaam done hue.`)
+  if (input.doneCount > 0) parts.push(plural('summary.done', input.doneCount))
   if (input.namaz && input.namaz.marked > 0) {
     const { marked, total, streak } = input.namaz
-    parts.push(`Namaz ${marked}/${total} mark hui${streak > 0 ? `, ${streak} din ka streak` : ''}.`)
+    parts.push(
+      streak > 0
+        ? i18n.t('summary.namazStreak', { marked, total, count: streak })
+        : i18n.t('summary.namaz', { marked, total })
+    )
   }
   if (input.stuck.length > 0) {
     const first = input.stuck[0]
-    parts.push(`${first.title} ${first.days} din se atki hui hai.`)
+    parts.push(plural('summary.stuck', first.days, { title: first.title }))
   }
   return parts.join(' ')
 }

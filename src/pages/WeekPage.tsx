@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   CaretLeft,
   CaretRight,
@@ -19,12 +20,14 @@ import {
   startOfWeek,
   weekdayLong
 } from '../lib/stats'
+import { plural } from '../lib/intl'
 import { cn } from '../lib/cn'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { NamazWeekSection } from '../features/namaz/NamazWeekSection'
 import { LocalNote } from './HomePage'
 
 export function WeekPage() {
+  const { t } = useTranslation()
   const { settings } = useSettings()
   const [offset, setOffset] = useState(0)
   const base = startOfWeek(todayKey(), settings.weekStartsOn)
@@ -35,7 +38,7 @@ export function WeekPage() {
     return (
       <Card>
         <div className="px-4 py-10 text-center">
-          <p className="text-sm text-muted">Hisaab lag raha hai…</p>
+          <p className="text-sm text-muted">{t('week.loading')}</p>
         </div>
       </Card>
     )
@@ -43,6 +46,12 @@ export function WeekPage() {
 
   const hasFocus = stats.currentMinutes > 0
   const maxDay = Math.max(1, ...stats.daily.map((day) => day.minutes))
+  const headerLabel =
+    offset === 0
+      ? t('week.thisWeek')
+      : offset === -1
+        ? t('week.lastWeek')
+        : plural('week.weeksAgo', Math.abs(offset))
 
   return (
     <div className="space-y-4">
@@ -51,14 +60,14 @@ export function WeekPage() {
           <button
             type="button"
             onClick={() => setOffset((value) => value - 1)}
-            aria-label="Pichla hafta"
+            aria-label={t('week.prevWeek')}
             className="grid h-9 w-9 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring"
           >
             <CaretLeft size={16} />
           </button>
           <div className="min-w-0 text-center">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
-              {offset === 0 ? 'Is hafta' : offset === -1 ? 'Pichla hafta' : `${Math.abs(offset)} hafte pehle`}
+              {headerLabel}
             </p>
             <p className="mt-1 text-[13px] tabular-nums text-ink">
               {formatRange(stats.range.start, stats.range.end)}
@@ -68,7 +77,7 @@ export function WeekPage() {
             type="button"
             onClick={() => setOffset((value) => Math.min(0, value + 1))}
             disabled={offset >= 0}
-            aria-label="Agla hafta"
+            aria-label={t('week.nextWeek')}
             className="grid h-9 w-9 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring disabled:opacity-30"
           >
             <CaretRight size={16} />
@@ -80,14 +89,14 @@ export function WeekPage() {
             onClick={() => setOffset(0)}
             className="w-full border-t border-line py-2 text-[11px] uppercase tracking-[0.14em] text-accent transition-colors hover:bg-accent-soft focus-ring"
           >
-            Is hafte par wapas
+            {t('week.backToThisWeek')}
           </button>
         )}
       </Card>
 
       <Card className="rounded-[6px]">
         <div className="px-4 pt-4">
-          <SectionLabel>Hafte ka focus</SectionLabel>
+          <SectionLabel>{t('week.focusSection')}</SectionLabel>
           <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
             <p className="font-display text-[38px] font-bold leading-none tracking-[-0.04em]">
               {formatMinutes(stats.currentMinutes)}
@@ -102,13 +111,13 @@ export function WeekPage() {
                     : 'border-line text-muted'
               )}
             >
-              {formatDelta(stats.delta)} <span className="text-[10px] opacity-70">pichle hafte se</span>
+              {formatDelta(stats.delta)} <span className="text-[10px] opacity-70">{t('week.vsLastWeek')}</span>
             </span>
           </div>
           <p className="mt-2 text-[11px] text-muted">
             {stats.previousMinutes > 0
-              ? `Pichle hafte ${formatMinutes(stats.previousMinutes)} tha.`
-              : 'Pichle hafte koi focus session nahi tha.'}
+              ? t('week.previousHad', { minutes: formatMinutes(stats.previousMinutes) })
+              : t('week.noPrevious')}
           </p>
         </div>
 
@@ -137,7 +146,10 @@ export function WeekPage() {
               <span className="flex-1 bg-line" />
             </div>
             <p className="mt-1.5 text-[10px] text-muted">
-              Focus project {formatMinutes(stats.focusSplit.focus)} · baaki {formatMinutes(stats.focusSplit.other)}
+              {t('week.focusProjectSplit', {
+                focus: formatMinutes(stats.focusSplit.focus),
+                other: formatMinutes(stats.focusSplit.other)
+              })}
             </p>
           </div>
         )}
@@ -145,18 +157,18 @@ export function WeekPage() {
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>Roz ka focus</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">Kaunsa din sabse strong?</h2>
+          <SectionLabel>{t('week.dailySection')}</SectionLabel>
+          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('week.dailyHeading')}</h2>
         </div>
         {!hasFocus ? (
           <div className="px-4 py-8 text-center">
             <ChartBar size={22} className="mx-auto text-line" />
-            <p className="mt-2 text-sm text-muted">Is hafte abhi koi focus nahi.</p>
-            <p className="mt-0.5 text-[11px] text-muted">Focus tab se ek session shuru karo.</p>
+            <p className="mt-2 text-sm text-muted">{t('week.dailyEmpty')}</p>
+            <p className="mt-0.5 text-[11px] text-muted">{t('week.dailyEmptyHint')}</p>
           </div>
         ) : (
           <div className="px-3 pb-2 pt-4">
-            <svg viewBox="0 0 340 150" className="h-auto w-full" role="img" aria-label="Roz ka focus time">
+            <svg viewBox="0 0 340 150" className="h-auto w-full" role="img" aria-label={t('week.chartAria')}>
               {stats.daily.map((day, index) => {
                 const barHeight = (day.minutes / maxDay) * 96
                 const x = 12 + index * 46
@@ -202,18 +214,18 @@ export function WeekPage() {
                 )
               })}
             </svg>
-            <p className="px-1 pb-1 text-[10px] text-muted">Minutes · best din red me.</p>
+            <p className="px-1 pb-1 text-[10px] text-muted">{t('week.chartNote')}</p>
           </div>
         )}
       </Card>
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>Category breakdown</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">Waqt kahan gaya?</h2>
+          <SectionLabel>{t('week.categorySection')}</SectionLabel>
+          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('week.categoryHeading')}</h2>
         </div>
         {!hasFocus ? (
-          <div className="px-4 py-8 text-center text-sm text-muted">Data aane par yahan bars dikhenge.</div>
+          <div className="px-4 py-8 text-center text-sm text-muted">{t('week.categoryEmpty')}</div>
         ) : (
           <ul className="mt-4 space-y-3 px-4 pb-4">
             {stats.categories.map((category, index) => (
@@ -239,16 +251,16 @@ export function WeekPage() {
       <Card>
         <div className="flex items-center justify-between gap-3 px-4 pt-4">
           <div>
-            <SectionLabel>Done kaam</SectionLabel>
-            <h2 className="mt-2 font-display text-[19px] leading-tight">Is hafte ke ticks</h2>
+            <SectionLabel>{t('week.doneSection')}</SectionLabel>
+            <h2 className="mt-2 font-display text-[19px] leading-tight">{t('week.doneHeading')}</h2>
           </div>
           <span className="font-display text-[26px] leading-none text-accent">{stats.doneCount}</span>
         </div>
         {stats.doneGroups.length === 0 ? (
           <div className="px-4 py-8 text-center">
             <CheckCircle size={22} className="mx-auto text-line" />
-            <p className="mt-2 text-sm text-muted">Is hafte kuch done nahi hua.</p>
-            <p className="mt-0.5 text-[11px] text-muted">Aaj ke 3 me se ek tick karo.</p>
+            <p className="mt-2 text-sm text-muted">{t('week.doneEmpty')}</p>
+            <p className="mt-0.5 text-[11px] text-muted">{t('week.doneEmptyHint')}</p>
           </div>
         ) : (
           <div className="mt-4 divide-y divide-line border-t border-line">
@@ -275,11 +287,11 @@ export function WeekPage() {
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>Habit streaks</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">Roz ki chhoti jeet</h2>
+          <SectionLabel>{t('week.habitsSection')}</SectionLabel>
+          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('week.habitsHeading')}</h2>
         </div>
         {stats.habits.length === 0 ? (
-          <div className="px-4 py-8 text-center text-sm text-muted">Abhi koi habit nahi.</div>
+          <div className="px-4 py-8 text-center text-sm text-muted">{t('week.habitsEmpty')}</div>
         ) : (
           <ul className="mt-4 divide-y divide-line border-t border-line">
             {stats.habits.map((habit) => (
@@ -293,7 +305,7 @@ export function WeekPage() {
                     )}
                   >
                     <Flame size={12} weight={habit.streak > 0 ? 'fill' : 'regular'} />
-                    {habit.streak} din
+                    {plural('week.habitDays', habit.streak)}
                   </span>
                 </div>
                 <div className="mt-1.5 flex items-center gap-2">
@@ -312,13 +324,13 @@ export function WeekPage() {
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>Stuck projects</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">Kahan dhool jam rahi hai?</h2>
+          <SectionLabel>{t('week.stuckSection')}</SectionLabel>
+          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('week.stuckHeading')}</h2>
         </div>
         {stats.stuck.length === 0 ? (
           <div className="px-4 py-7 text-center">
             <p className="flex items-center justify-center gap-1.5 text-[12px] text-success">
-              <CheckCircle size={15} weight="fill" /> Koi project 7 din se atka nahi.
+              <CheckCircle size={15} weight="fill" /> {t('week.stuckEmpty')}
             </p>
           </div>
         ) : (
@@ -327,7 +339,7 @@ export function WeekPage() {
               <li key={project.id} className="flex items-center gap-2.5 px-4 py-3">
                 <WarningCircle size={15} className="shrink-0 text-accent" />
                 <p className="min-w-0 flex-1 truncate text-[13px] text-ink">{project.title}</p>
-                <span className="shrink-0 text-[11px] tabular-nums text-danger">{project.days} din</span>
+                <span className="shrink-0 text-[11px] tabular-nums text-danger">{plural('week.stuckDays', project.days)}</span>
               </li>
             ))}
           </ul>
@@ -336,10 +348,12 @@ export function WeekPage() {
 
       <Card className="border-accent/25 bg-accent-soft/60">
         <div className="px-4 py-4">
-          <SectionLabel>Chhota summary</SectionLabel>
+          <SectionLabel>{t('week.summarySection')}</SectionLabel>
           <p className="mt-2 text-[13px] leading-relaxed text-ink">{stats.summary}</p>
           <p className="mt-2 text-[10px] uppercase tracking-[0.14em] text-muted">
-            {settings.weekStartsOn === 1 ? 'Monday' : 'Sunday'} se shuru · rules-based, koi AI nahi
+            {t('week.summaryFooter', {
+              day: settings.weekStartsOn === 1 ? t('week.monday') : t('week.sunday')
+            })}
           </p>
         </div>
       </Card>

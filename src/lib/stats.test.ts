@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import type { Item, Session } from '../types'
+import i18n from '../i18n'
 import {
   bestDayIndex,
   buildWeekSummary,
@@ -173,6 +174,10 @@ describe('stuck projects', () => {
 })
 
 describe('formatting + summary', () => {
+  beforeAll(async () => {
+    await i18n.changeLanguage('hinglish')
+  })
+
   it('formats minutes and deltas', () => {
     expect(formatMinutes(0)).toBe('0m')
     expect(formatMinutes(45)).toBe('45m')
@@ -232,5 +237,25 @@ describe('formatting + summary', () => {
       namaz: { marked: 28, total: 35, streak: 4 }
     })
     expect(withNamaz).toContain('Namaz 28/35 mark hui, 4 din ka streak.')
+  })
+
+  it('builds English summaries for zero, one and many items', async () => {
+    await i18n.changeLanguage('en')
+    const base = {
+      focusMinutes: 60,
+      doneCount: 0,
+      categories: [],
+      bestDayLabel: null,
+      focusProjectTitle: null,
+      focusProjectMinutes: 0,
+      stuck: []
+    }
+    expect(
+      buildWeekSummary({ ...base, focusMinutes: 0 })
+    ).toBe('No focus or finished work this week yet. Start one small session.')
+    expect(buildWeekSummary({ ...base, doneCount: 1 })).toContain('1 thing got done.')
+    expect(buildWeekSummary({ ...base, doneCount: 3 })).toContain('3 things got done.')
+    expect(buildWeekSummary({ ...base, focusMinutes: 130 })).toContain('You focused for 2h 10m this week.')
+    await i18n.changeLanguage('hinglish')
   })
 })
