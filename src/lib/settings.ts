@@ -84,6 +84,7 @@ export const DEFAULT_SETTINGS: Settings = {
   deskView: true,
   showDeskLabels: false,
   onboardingDone: false,
+  language: 'en',
   academics: DEFAULT_ACADEMICS_SETTINGS
 }
 
@@ -192,6 +193,7 @@ export function normalizeSettings(raw: unknown): Settings {
     deskView: asBoolean(input.deskView, DEFAULT_SETTINGS.deskView),
     showDeskLabels: asBoolean(input.showDeskLabels, DEFAULT_SETTINGS.showDeskLabels),
     onboardingDone: asBoolean(input.onboardingDone, DEFAULT_SETTINGS.onboardingDone),
+    language: input.language === 'hinglish' ? 'hinglish' : DEFAULT_SETTINGS.language,
     academics: {
       defaultAttendanceTarget: clampInt(
         rawAcademics.defaultAttendanceTarget,

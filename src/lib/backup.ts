@@ -269,21 +269,23 @@ function normalizeAccount(raw: Partial<Account>): Account | null {
   }
 }
 
+import i18n from '../i18n'
+
 function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): ParsedBackup {
-  if (!raw || typeof raw !== 'object') throw new Error('File khaali ya kharab hai.')
+  if (!raw || typeof raw !== 'object') throw new Error(i18n.t('errors.backupEmpty'))
   const root = raw as Record<string, unknown>
-  if (root.app !== 'tarteeb') throw new Error('Ye Tarteeb ka backup nahi lagta. File badal nahi.')
+  if (root.app !== 'tarteeb') throw new Error(i18n.t('errors.backupForeign'))
 
   const nested = root.data && typeof root.data === 'object' ? (root.data as Record<string, unknown>) : null
   const legacy = nested == null
   const schemaVersion = Number(nested ? root.schemaVersion ?? root.version : root.version ?? 1)
   if (!Number.isInteger(schemaVersion) || schemaVersion < 1 || schemaVersion > SCHEMA_VERSION) {
-    throw new Error('Backup ka version samajh nahi aaya. File badal nahi.')
+    throw new Error(i18n.t('errors.backupVersion'))
   }
 
   const source = (nested ?? root) as Partial<BackupData>
   if (!Array.isArray(source.items) || !Array.isArray(source.habitLogs)) {
-    throw new Error('Backup adhura hai — items ya habit logs missing hain.')
+    throw new Error(i18n.t('errors.backupIncomplete'))
   }
 
   const items = source.items
@@ -349,7 +351,7 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
   }
 
   if (items.length === 0 && !options?.allowEmpty) {
-    throw new Error('Backup me koi item nahi mila. File import nahi hui.')
+    throw new Error(i18n.t('errors.backupNoItems'))
   }
 
   const settings = source.settings == null ? DEFAULT_SETTINGS : normalizeSettings(source.settings)
@@ -413,12 +415,12 @@ async function readFileJson(file: File): Promise<unknown> {
   try {
     text = await file.text()
   } catch {
-    throw new Error('File padhi nahi ja saki. Dobara chunno.')
+    throw new Error(i18n.t('errors.backupRead'))
   }
   try {
     return JSON.parse(text)
   } catch {
-    throw new Error('File JSON nahi hai. Sahi Tarteeb backup chunno.')
+    throw new Error(i18n.t('errors.backupJson'))
   }
 }
 
@@ -459,7 +461,7 @@ export async function hasImportSnapshot(): Promise<boolean> {
 
 export async function undoImport(): Promise<BackupCounts> {
   const row = await db.meta.get(SNAPSHOT_KEY)
-  if (!row) throw new Error('Undo snapshot nahi mila.')
+  if (!row) throw new Error(i18n.t('errors.undoMissing'))
   const raw = JSON.parse(row.value) as unknown
   const parsed = normalizePayload(raw, { allowEmpty: true })
   await writePayload(parsed, false)

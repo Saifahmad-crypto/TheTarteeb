@@ -1,3 +1,6 @@
+import i18n from '../i18n'
+import { formatDate, plural } from './intl'
+
 const DAY = 24 * 60 * 60 * 1000
 
 /** Local YYYY-MM-DD (never UTC — a planner day is a local day). */
@@ -34,11 +37,11 @@ export function lastNDays(n: number, end: string = todayKey()): string[] {
 
 export function deadlineLabel(due: string, today: string = todayKey()): string {
   const left = dayDiff(today, due)
-  if (left === 0) return 'Aaj'
-  if (left === 1) return 'Kal'
-  if (left > 1) return `${left} din baaki`
-  if (left === -1) return 'Kal chhoot gaya'
-  return `${Math.abs(left)} din late`
+  if (left === 0) return i18n.t('dates.today')
+  if (left === 1) return i18n.t('dates.tomorrow')
+  if (left > 1) return plural('dates.daysLeft', left)
+  if (left === -1) return i18n.t('dates.missedYesterday')
+  return plural('dates.daysLate', Math.abs(left))
 }
 
 export type Urgency = 'late' | 'soon' | 'week' | 'far'
@@ -52,24 +55,22 @@ export function deadlineUrgency(due: string, today: string = todayKey()): Urgenc
 }
 
 export function formatShort(key: string): string {
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
-    new Date(`${key}T00:00:00Z`)
-  )
+  return formatDate(new Date(`${key}T00:00:00Z`), { day: 'numeric', month: 'short', timeZone: 'UTC' })
 }
 
 export function formatHeaderDate(d: Date = new Date()): string {
-  return new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(d)
+  return formatDate(d, { weekday: 'short', day: 'numeric', month: 'short' })
 }
 
 export function dayHeading(key: string, today: string = todayKey()): string {
-  if (key === today) return 'Aaj'
-  if (key === addDays(today, -1)) return 'Kal'
-  if (key === addDays(today, -2)) return 'Parso'
+  if (key === today) return i18n.t('dates.today')
+  if (key === addDays(today, -1)) return i18n.t('dates.yesterday')
+  if (key === addDays(today, -2)) return i18n.t('dates.dayBeforeYesterday')
   return formatShort(key)
 }
 
 export function timeOf(iso: string): string {
-  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
+  return formatDate(new Date(iso), { hour: '2-digit', minute: '2-digit' })
 }
 
 export function isoToDateKey(iso: string): string {
@@ -94,9 +95,9 @@ export function streakFrom(dates: Set<string>, today: string = todayKey()): Stre
 }
 
 export function relativeBackupLabel(iso: string | null): string {
-  if (!iso) return 'Abhi tak koi backup nahi'
+  if (!iso) return i18n.t('dates.backupNever')
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / DAY)
-  if (days <= 0) return 'Aaj backup hua'
-  if (days === 1) return 'Kal backup hua'
-  return `${days} din pehle backup hua`
+  if (days <= 0) return i18n.t('dates.backupToday')
+  if (days === 1) return i18n.t('dates.backupYesterday')
+  return plural('dates.backupDaysAgo', days)
 }

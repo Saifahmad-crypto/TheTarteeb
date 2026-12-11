@@ -1,10 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Page } from './types'
 import { isPage } from './lib/routes'
 import { ensureFirstUse } from './db/actions'
 import { checkDatabase, type DatabaseHealth } from './db/health'
 import { requestPersistence } from './lib/storage'
 import { TimerProvider } from './hooks/useTimer'
+import { useSettings } from './hooks/useSettings'
+import { setLanguage } from './i18n'
 import { Header } from './components/layout/Header'
 import { BottomNav } from './components/layout/BottomNav'
 import { MoreSheet } from './components/layout/MoreSheet'
@@ -48,14 +51,25 @@ function readRoute(): AppRoute {
 }
 
 function RouteFallback() {
+  const { t } = useTranslation()
   return (
-    <div className="min-h-[45vh] animate-pulse" aria-busy="true" aria-label="Page load ho raha hai">
+    <div className="min-h-[45vh] animate-pulse" aria-busy="true" aria-label={t('common.loading')}>
       <div className="h-24 rounded-[3px] border border-line bg-surface-2/60" />
     </div>
   )
 }
 
+/** Keeps i18next and <html lang> in step with the saved setting. */
+function LanguageSync() {
+  const { settings, ready } = useSettings()
+  useEffect(() => {
+    if (ready) setLanguage(settings.language)
+  }, [ready, settings.language])
+  return null
+}
+
 export default function App() {
+  const { t } = useTranslation()
   const [route, setRoute] = useState<AppRoute>(readRoute)
   const [moreOpen, setMoreOpen] = useState(false)
   const [database, setDatabase] = useState<DatabaseHealth | null>(null)
@@ -90,18 +104,16 @@ export default function App() {
     void requestPersistence()
     void checkDatabase().then(setDatabase)
     void ensureFirstUse().catch(() => {
-      setDatabase({
-        available: false,
-        message: 'Data save nahi ho raha. IndexedDB available nahi hai. Private mode band karke dobara kholo.'
-      })
+      setDatabase({ available: false, message: '' })
     })
   }, [])
 
   return (
     <TimerProvider>
+      <LanguageSync />
       <div className="min-h-dvh">
         <Header page={page} onMore={() => setMoreOpen(true)} />
-        {database && !database.available && <DbWarning message={database.message} />}
+        {database && !database.available && <DbWarning message={t('errors.dbUnavailable')} />}
         <NamazPauseBanner />
         <main
           key={page}

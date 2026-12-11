@@ -3,13 +3,14 @@
   "private": true,
   "version": "6.0.0",
   "type": "module",
-  "description": "Tarteeb se sukoon — a local-first personal planner.",
+  "description": "Tarteeb-e-Sukoon — a local-first personal planner.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "eslint src --max-warnings=0",
+    "i18n:scan": "node scripts/check-hardcoded-strings.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -17,8 +18,10 @@
     "adhan": "^4.4.6",
     "dexie": "^4.0.10",
     "dexie-react-hooks": "^1.1.7",
+    "i18next": "^27.2.12",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "react-i18next": "^18.0.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

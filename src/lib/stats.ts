@@ -1,5 +1,6 @@
 import type { Item, Session } from '../types'
 import { addDays, dayDiff, isoToDateKey, keyToDate, streakFrom } from './dates'
+import { INTL_LOCALE } from './intl'
 
 export interface WeekRange {
   start: string
@@ -188,16 +189,16 @@ export function formatDelta(delta: number): string {
 }
 
 export function weekdayShort(key: string): string {
-  return new Intl.DateTimeFormat('en-GB', { weekday: 'short' }).format(keyToDate(key))
+  return new Intl.DateTimeFormat(INTL_LOCALE, { weekday: 'short' }).format(keyToDate(key))
 }
 
 export function weekdayLong(key: string): string {
-  return new Intl.DateTimeFormat('en-GB', { weekday: 'long' }).format(keyToDate(key))
+  return new Intl.DateTimeFormat(INTL_LOCALE, { weekday: 'long' }).format(keyToDate(key))
 }
 
 export function formatRange(start: string, end: string): string {
   const format = (key: string) =>
-    new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(keyToDate(key))
+    new Intl.DateTimeFormat(INTL_LOCALE, { day: 'numeric', month: 'short' }).format(keyToDate(key))
   return `${format(start)} – ${format(end)}`
 }
 

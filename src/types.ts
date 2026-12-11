@@ -1,5 +1,8 @@
 export type ItemKind = 'task' | 'deadline' | 'habit' | 'lecture' | 'project' | 'learning'
 
+/** App language. `hinglish` is Roman-script Hinglish. */
+export type AppLanguage = 'en' | 'hinglish'
+
 export type LearningStatus = 'queued' | 'active' | 'done'
 
 export interface Item {
@@ -143,6 +146,8 @@ export interface Settings {
   showDeskLabels: boolean
   /** First-run tutorial has been seen (or skipped). */
   onboardingDone: boolean
+  /** UI language. Missing on old settings/backups, normalized to English. */
+  language: AppLanguage
   /** Academics preferences. */
   academics: AcademicsSettings
 }
