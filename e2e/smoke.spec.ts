@@ -397,6 +397,24 @@ test('timetable is usable on a 360px phone (day tabs, no sideways scroll)', asyn
   expect(overflow).toBeLessThanOrEqual(1)
 })
 
+test('home quick strip and header home link work on a 360px phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await openApp(page)
+
+  await expect(page.getByRole('button', { name: /Aaj ke 3 · \d\/3/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Agla:/ })).toBeVisible()
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+  )
+  expect(overflow).toBeLessThanOrEqual(1)
+
+  await navigate(page, 'Later')
+  await page.getByRole('link', { name: 'Tarteeb, home jao' }).click()
+  await expect(page).toHaveURL(/#\/$/)
+  await expect(page.getByLabel('Brain dump')).toBeVisible()
+})
+
 test('pomodoro starts, pauses and resets', async ({ page }) => {
   await page.goto('/#/focus')
   await dismissOnboarding(page)

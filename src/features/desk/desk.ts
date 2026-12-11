@@ -44,17 +44,6 @@ export interface DeskBadgeInfo {
   deadlines: number
 }
 
-/**
- * Window tint by local hour. Morning light blue, afternoon pale,
- * evening warm orange, night navy.
- */
-export function windowTint(hour: number): { color: string; opacity: number } {
-  if (hour >= 5 && hour < 11) return { color: '#B9DFF5', opacity: 0.58 }
-  if (hour >= 11 && hour < 16) return { color: '#F6EBD2', opacity: 0.4 }
-  if (hour >= 16 && hour < 20) return { color: '#F0A057', opacity: 0.52 }
-  return { color: '#1B2344', opacity: 0.58 }
-}
-
 export interface DeskIcon {
   labelKey: string
   route: string

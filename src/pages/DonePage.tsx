@@ -9,7 +9,6 @@ import { dayHeading, isoToDateKey, timeOf } from '../lib/dates'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { KindChip } from '../components/ui/KindChip'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
-import { LocalNote } from './HomePage'
 
 export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
   const { t } = useTranslation()
@@ -111,8 +110,6 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
           </section>
         ))
       )}
-
-      <LocalNote />
 
       <ConfirmDialog
         open={toDelete != null}

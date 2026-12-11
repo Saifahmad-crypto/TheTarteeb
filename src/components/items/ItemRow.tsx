@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Bell, CalendarBlank, DotsThreeVertical, FolderSimple, Repeat, X } from '@phosphor-icons/react'
+import { Bell, CalendarBlank, Check, DotsThreeVertical, FolderSimple, Plus, Repeat, X } from '@phosphor-icons/react'
 import type { Item } from '../../types'
 import { completeItem, isActionable, scheduleToday, unscheduleToday } from '../../db/actions'
 import { deadlineLabel, deadlineUrgency, todayKey } from '../../lib/dates'
@@ -30,12 +30,20 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
   const project = projects.find((candidate) => candidate.id === item.projectId)
   const scheduledToday = item.scheduledFor === todayKey()
   const actionable = isActionable(item)
+  const showKind = item.kind !== 'task'
+  const hasMeta =
+    showKind ||
+    item.reminderTime != null ||
+    item.reminderAt != null ||
+    (project != null && context !== 'project') ||
+    (scheduledToday && context !== 'later' && context !== 'today') ||
+    item.repeatId != null
 
   return (
     <>
       <li
         className={cn(
-          'flex items-start gap-3 px-4 py-3',
+          'flex items-start gap-3 px-4 py-2.5',
           context === 'today' && 'border-l-2 !border-l-accent bg-field'
         )}
       >
@@ -44,24 +52,27 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
             done={false}
             label={t('items.complete')}
             onToggle={() => void completeItem(item)}
-            className="mt-0.5"
+            className="-ml-2"
           />
         ) : (
-          <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-[1px] bg-line" aria-hidden="true" />
+          <span className="mt-3.5 ml-2 h-1.5 w-1.5 shrink-0 rounded-xs bg-line" aria-hidden="true" />
         )}
 
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] leading-snug text-ink">{item.title}</p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              className="rounded-[2px] transition-colors hover:text-ink focus-ring"
-              aria-label={t('items.typeOrProject')}
-              title={t('items.typeOrProject')}
-            >
-              <KindChip kind={item.kind} />
-            </button>
+          <p className="text-[14px] leading-snug text-ink">{item.title}</p>
+          {hasMeta && (
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              {showKind && (
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(true)}
+                  className="rounded-xs transition-colors hover:text-ink focus-ring"
+                  aria-label={t('items.typeOrProject')}
+                  title={t('items.typeOrProject')}
+                >
+                  <KindChip kind={item.kind} />
+                </button>
+              )}
 
             {item.kind === 'deadline' && item.dueDate && (
               <span className={cn('inline-flex items-center gap-1 text-[11px]', URGENCY_CLASS[deadlineUrgency(item.dueDate)])}>
@@ -90,7 +101,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
               </span>
             )}
 
-            {scheduledToday && (
+            {scheduledToday && context !== 'later' && context !== 'today' && (
               <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-accent/90">
                 <span className="h-1.5 w-1.5 bg-accent" aria-hidden="true" /> {t('items.todayThree')}
               </span>
@@ -109,28 +120,41 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
                 {item.learningStatus === 'active' ? t('items.learningActive') : t('items.learningQueue')}
               </span>
             )}
-          </div>
+            </div>
+          )}
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
-          {context === 'later' && actionable && !scheduledToday && (
+          {context === 'later' && actionable && (
             <button
               type="button"
-              disabled={todayFull}
-              title={todayFull ? t('items.todayFull') : t('items.addToToday')}
-              onClick={() => void scheduleToday(item.id)}
-              className="h-8 rounded-[2px] border border-line px-2.5 text-[11px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-accent/50 hover:text-accent focus-ring disabled:opacity-30"
+              disabled={!scheduledToday && todayFull}
+              title={
+                scheduledToday
+                  ? t('items.removeFromToday')
+                  : todayFull
+                    ? t('items.todayFull')
+                    : t('items.addToToday')
+              }
+              onClick={() => void (scheduledToday ? unscheduleToday(item.id) : scheduleToday(item.id))}
+              className={cn(
+                'inline-flex h-9 items-center gap-1 rounded-full border px-2.5 text-[11px] font-medium transition-colors active:translate-y-px focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]',
+                scheduledToday
+                  ? 'border-accent bg-accent text-on-accent hover:bg-accent-hover'
+                  : 'border-accent/40 bg-accent/10 text-accent hover:border-accent/60 hover:bg-accent/15'
+              )}
             >
-              {t('items.today')}
+              {scheduledToday ? <Check size={12} weight="bold" /> : <Plus size={12} weight="bold" />}
+              <span>{scheduledToday ? t('items.inToday') : t('items.today')}</span>
             </button>
           )}
-          {(context === 'later' || context === 'today') && scheduledToday && (
+          {context === 'today' && scheduledToday && (
             <button
               type="button"
               onClick={() => void unscheduleToday(item.id)}
               title={t('items.removeFromToday')}
               aria-label={t('items.removeFromToday')}
-              className="grid h-8 w-8 place-items-center rounded-full text-accent/80 transition-colors hover:bg-surface-2 hover:text-accent focus-ring"
+              className="grid h-9 w-9 place-items-center rounded-full text-accent/80 transition-colors hover:bg-surface-2 hover:text-accent active:translate-y-px focus-ring"
             >
               <X size={15} />
             </button>
@@ -139,7 +163,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
             type="button"
             onClick={() => setMenuOpen(true)}
             aria-label={t('items.options')}
-            className="grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-ring"
+            className="grid h-9 w-9 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink active:translate-y-px focus-ring"
           >
             <DotsThreeVertical size={18} weight="bold" />
           </button>

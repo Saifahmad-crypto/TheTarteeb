@@ -24,7 +24,6 @@ import { plural } from '../lib/intl'
 import { cn } from '../lib/cn'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { NamazWeekSection } from '../features/namaz/NamazWeekSection'
-import { LocalNote } from './HomePage'
 
 export function WeekPage() {
   const { t } = useTranslation()
@@ -357,8 +356,6 @@ export function WeekPage() {
           </p>
         </div>
       </Card>
-
-      <LocalNote />
     </div>
   )
 }

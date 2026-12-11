@@ -111,6 +111,16 @@ export default function App() {
     window.scrollTo({ top: 0 })
   }, [])
 
+  const goHome = useCallback(() => {
+    setMoreOpen(false)
+    setSearchOpen(false)
+    if (page === 'home') {
+      window.scrollTo({ top: 0 })
+      return
+    }
+    navigate('home')
+  }, [navigate, page])
+
   useEffect(() => {
     const onHashChange = () => {
       setRoute(readRoute())
@@ -152,7 +162,7 @@ export default function App() {
     <TimerProvider>
       <LanguageSync />
       <div className="min-h-dvh">
-        <Header page={page} onMore={() => setMoreOpen(true)} onSearch={() => setSearchOpen(true)} />
+        <Header page={page} onHome={goHome} onMore={() => setMoreOpen(true)} onSearch={() => setSearchOpen(true)} />
         {database && !database.available && <DbWarning message={t('errors.dbUnavailable')} />}
         <NamazPauseBanner />
         <main

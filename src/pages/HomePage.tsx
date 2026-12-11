@@ -22,6 +22,7 @@ import { NamazAajCard } from '../features/namaz/NamazAajCard'
 import { AajKiClassesCard } from '../features/academics/AajKiClassesCard'
 import { RemindersBanner } from '../features/reminders/RemindersBanner'
 import { DeskScene } from '../features/desk/DeskScene'
+import { HomeQuickStrip } from '../components/home/HomeQuickStrip'
 import { DeferredSection } from '../components/ui/DeferredSection'
 
 const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000
@@ -41,7 +42,7 @@ function BackupBanner() {
   if (!due || dismissed) return null
 
   return (
-    <div className="flex items-center gap-3 rounded-[2px] border border-accent/35 bg-accent/[0.06] px-3.5 py-3">
+    <div className="flex items-center gap-3 rounded-xs border border-accent/35 bg-accent/[0.06] px-3.5 py-3">
       <DownloadSimple size={18} className="shrink-0 text-accent" />
       <div className="min-w-0 flex-1">
         <p className="text-[13px] text-ink">{t('home.backupBanner.title')}</p>
@@ -60,7 +61,7 @@ function BackupBanner() {
             setBusy(false)
           }
         }}
-        className="h-11 shrink-0 rounded-[2px] border border-accent/50 px-3 text-[11px] uppercase tracking-[0.12em] text-accent transition-colors hover:bg-accent/10 focus-ring disabled:opacity-50"
+        className="h-11 shrink-0 rounded-xs border border-accent/50 px-3 text-[11px] uppercase tracking-[0.12em] text-accent transition-colors hover:bg-accent/10 focus-ring disabled:opacity-50"
       >
         {busy ? '…' : t('home.backupBanner.export')}
       </button>
@@ -113,6 +114,13 @@ export function HomePage({
 
   const deskView = settings.deskView
 
+  function openToday() {
+    const target = document.getElementById('todays-three')
+    if (!target) return
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    target.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
+  }
+
   return (
     <>
       {deskView ? (
@@ -120,27 +128,27 @@ export function HomePage({
           <BrainDump highlight={shareHighlight} />
           <RemindersBanner />
 
-          <div className="grid gap-4 min-[900px]:grid-cols-[minmax(0,520px)_minmax(0,1fr)] min-[900px]:items-start">
-            <DeskScene
-              onNavigate={onNavigate}
-              labelsVisible={settings.showDeskLabels}
-              onToggleLabels={() => void updateSettings({ showDeskLabels: !settings.showDeskLabels })}
-            />
+          <HomeQuickStrip onNavigate={onNavigate} onOpenToday={openToday} />
 
-            <div className="space-y-4">
-              <TodaysThree onNavigate={onNavigate} />
-              <AajKiClassesCard onNavigate={onNavigate} />
-              <DeferredSection minHeight={300} label={t('home.deferred.deadlinesHabits')}>
-                <div className="grid gap-4 sm:grid-cols-2 min-[900px]:grid-cols-1">
-                  <DeadlinesCard onNavigate={onNavigate} />
-                  <HabitsCard />
-                </div>
-              </DeferredSection>
-              <DeferredSection minHeight={150} label={t('home.deferred.namaz')}>
-                <NamazAajCard onNavigate={onNavigate} />
-              </DeferredSection>
-            </div>
+          <DeskScene
+            onNavigate={onNavigate}
+            labelsVisible={settings.showDeskLabels}
+            onToggleLabels={() => void updateSettings({ showDeskLabels: !settings.showDeskLabels })}
+          />
+
+          <div id="todays-three">
+            <TodaysThree onNavigate={onNavigate} />
           </div>
+          <AajKiClassesCard onNavigate={onNavigate} />
+          <DeferredSection minHeight={300} label={t('home.deferred.deadlinesHabits')}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <DeadlinesCard onNavigate={onNavigate} />
+              <HabitsCard />
+            </div>
+          </DeferredSection>
+          <DeferredSection minHeight={150} label={t('home.deferred.namaz')}>
+            <NamazAajCard onNavigate={onNavigate} />
+          </DeferredSection>
 
           <DeferredSection minHeight={220} label={t('home.deferred.weekFocus')}>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -154,7 +162,6 @@ export function HomePage({
           <DeferredSection minHeight={90}>
             <BackupBanner />
           </DeferredSection>
-          <LocalNote />
         </div>
       ) : (
         <div className="space-y-4">
@@ -167,7 +174,9 @@ export function HomePage({
             <NamazAajCard onNavigate={onNavigate} />
           </DeferredSection>
           <BrainDump highlight={shareHighlight} />
-          <TodaysThree onNavigate={onNavigate} />
+          <div id="todays-three">
+            <TodaysThree onNavigate={onNavigate} />
+          </div>
           <AajKiClassesCard onNavigate={onNavigate} />
           <DeferredSection minHeight={320} label={t('home.deferred.deadlinesHabits')}>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -175,7 +184,6 @@ export function HomePage({
               <HabitsCard />
             </div>
           </DeferredSection>
-          <LocalNote />
         </div>
       )}
 

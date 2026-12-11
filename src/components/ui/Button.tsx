@@ -10,10 +10,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'border-accent bg-accent text-white hover:bg-accent-hover',
-  ghost: 'border-line bg-transparent text-ink hover:border-accent/50 hover:text-accent',
-  quiet: 'border-transparent bg-surface-2 text-muted hover:text-ink',
-  danger: 'border-danger/40 bg-transparent text-danger hover:bg-danger/10'
+  primary: 'border-accent bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-pressed',
+  ghost: 'border-line bg-transparent text-ink hover:border-accent/50 hover:text-accent active:bg-surface-2',
+  quiet: 'border-transparent bg-surface-2 text-muted hover:text-ink active:bg-line',
+  danger: 'border-danger/40 bg-transparent text-danger hover:bg-danger/10 active:bg-danger/15'
 }
 
 const SIZES: Record<Size, string> = {
@@ -26,7 +26,7 @@ export function Button({ variant = 'primary', size = 'md', className, type = 'bu
     <button
       type={type}
       className={cn(
-        'inline-flex items-center justify-center rounded-[2px] border font-medium transition-colors focus-ring disabled:cursor-not-allowed disabled:opacity-40',
+        'inline-flex items-center justify-center rounded-xs border font-medium transition-colors duration-fast ease-out active:translate-y-px focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]',
         VARIANTS[variant],
         SIZES[size],
         className

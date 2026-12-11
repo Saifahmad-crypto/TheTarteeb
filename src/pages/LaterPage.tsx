@@ -7,7 +7,6 @@ import { BrainDump } from '../components/home/BrainDump'
 import { ItemRow } from '../components/items/ItemRow'
 import { TypeMenu } from '../components/items/TypeMenu'
 import { Card, SectionLabel } from '../components/ui/Card'
-import { LocalNote } from './HomePage'
 
 export function LaterPage({ editItemId = null }: { editItemId?: number | null }) {
   const { t } = useTranslation()
@@ -108,8 +107,6 @@ export function LaterPage({ editItemId = null }: { editItemId?: number | null })
       {total === 0 && (
         <p className="px-1 text-[11px] leading-relaxed text-muted">{t('later.footer')}</p>
       )}
-
-      <LocalNote />
 
       <TypeMenu
         item={editItem ?? null}

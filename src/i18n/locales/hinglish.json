@@ -52,7 +52,8 @@
     "morePages": "More pages"
   },
   "header": {
-    "morePages": "More pages"
+    "morePages": "More pages",
+    "homeAria": "Tarteeb, home jao"
   },
   "more": {
     "title": "Aur kya kholna hai?",
@@ -128,6 +129,12 @@
       "optionsAria": "Habit options",
       "placeholder": "Nayi habit…",
       "add": "Add"
+    },
+    "quick": {
+      "groupAria": "Aaj ek nazar me",
+      "today": "Aaj ke 3 · {{count}}/3",
+      "next": "Agla: {{prayer}} {{time}} me",
+      "nextFallback": "Agli namaz"
     },
     "namazAaj": {
       "section": "Namaz aaj",
@@ -206,6 +213,7 @@
     "openTasks_other": "{{count}} open task",
     "noOpenTasks": "Koi open task nahi",
     "completeAria": "Project complete karo",
+    "complete": "Complete karo",
     "deleteAria": "Project delete karo",
     "nextStep": "Next step",
     "edit": "Badlo",
@@ -242,11 +250,13 @@
     "emptyActive": "Abhi kuch nahi chal raha.",
     "emptyActiveHint": "Queue se ek chunno aur shuru karo.",
     "queue": "Queue",
-    "placeholder": "Kya seekhna hai? Naya queue item…",
+    "placeholder": "Kya seekhna hai?",
     "addAria": "Learning add karo",
     "emptyQueue": "Abhi queue khali hai.",
     "emptyQueueActive": "Queue khali hai.",
     "emptyQueueHint": "Jab seekhna ho, upar add kar do.",
+    "emptyAll": "Abhi kuch nahi hai.",
+    "emptyAllHint": "Jo seekhna hai, upar add karo.",
     "status": "Queue",
     "start": "Shuru",
     "deleteAria": "Delete karo",
@@ -287,6 +297,7 @@
     "addToToday": "Aaj ke 3 me daalo",
     "todayFull": "Aaj ke 3 bhar gaye",
     "today": "Aaj",
+    "inToday": "Aaj me hai",
     "removeFromToday": "Aaj ke 3 se nikaalo",
     "options": "Options",
     "typeMenuTitle": "Isko kya banana hai?",

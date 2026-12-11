@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { CaretDown, FolderSimple, Pause, PencilSimple, Play, Plus, PushPin, Trash } from '@phosphor-icons/react'
+import { CaretDown, Check, FolderSimple, Pause, PencilSimple, Play, Plus, PushPin, Trash } from '@phosphor-icons/react'
 import { db } from '../db/db'
 import { addItem, completeItem, deleteProject, getMeta, setNextStep, updateItem } from '../db/actions'
 import type { Item } from '../types'
@@ -14,10 +14,8 @@ import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { Modal } from '../components/ui/Modal'
-import { TickButton } from '../components/ui/TickButton'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { ItemRow } from '../components/items/ItemRow'
-import { LocalNote } from './HomePage'
 
 function ProjectCard({
   project,
@@ -70,30 +68,37 @@ function ProjectCard({
 
   return (
     <>
-      <Card className={cn(highlighted && 'rounded-[6px] border-accent/40')}>
+      <Card className={cn(highlighted && 'rounded-lg border-accent/40')}>
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <SectionLabel>{t('items.kinds.project')}</SectionLabel>
-              {badge && (
-                <span className="rounded-[1px] bg-accent-soft px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-accent">
-                  {badge}
-                </span>
-              )}
-            </div>
-            <h2 className="mt-1.5 font-display text-[19px] leading-tight">{project.title}</h2>
-            <p className="mt-1 text-[11px] text-muted">
-              {tasks.length === 0 ? t('projects.noOpenTasks') : t('projects.openTasks', { count: tasks.length })}
-            </p>
+            {badge && (
+              <span className="mb-1.5 inline-flex rounded-xs bg-accent-soft px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-accent">
+                {badge}
+              </span>
+            )}
+            <h2 className="font-display text-[19px] leading-tight">{project.title}</h2>
+            {tasks.length > 0 && (
+              <p className="mt-1 text-[11px] text-muted">
+                {t('projects.openTasks', { count: tasks.length })}
+              </p>
+            )}
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            <TickButton done={false} label={t('projects.completeAria')} onToggle={() => void completeItem(project)} />
+            <button
+              type="button"
+              onClick={() => void completeItem(project)}
+              title={t('projects.completeAria')}
+              className="inline-flex h-9 items-center gap-1 rounded-full border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/50 hover:text-accent active:translate-y-px focus-ring"
+            >
+              <Check size={13} weight="bold" />
+              <span>{t('projects.complete')}</span>
+            </button>
             <button
               type="button"
               onClick={() => setConfirmDelete(true)}
               aria-label={t('projects.deleteAria')}
               title={t('projects.deleteAria')}
-              className="grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-danger focus-ring"
+              className="grid h-9 w-9 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-danger active:translate-y-px focus-ring"
             >
               <Trash size={16} />
             </button>
@@ -140,9 +145,7 @@ function ProjectCard({
             </div>
           ) : project.nextStep ? (
             <p className="mt-2 border-l-2 border-accent pl-3 text-[14px] leading-snug text-ink">{project.nextStep}</p>
-          ) : (
-            <p className="mt-2 text-[12px] text-muted">{t('projects.noNextStep')}</p>
-          )}
+          ) : null}
         </div>
 
         <ul className="divide-y divide-line border-t border-line">
@@ -167,7 +170,7 @@ function ProjectCard({
             <button
               type="submit"
               disabled={!newTask.trim()}
-              className="h-10 shrink-0 rounded-[2px] border border-accent bg-accent px-3 text-[13px] font-medium text-white focus-ring disabled:opacity-40"
+              className="h-10 shrink-0 rounded-xs border border-accent bg-accent px-3 text-[13px] font-medium text-on-accent transition-colors duration-fast ease-out hover:bg-accent-hover active:translate-y-px active:bg-accent-pressed focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]"
             >
               {t('projects.add')}
             </button>
@@ -276,7 +279,7 @@ export function ProjectsPage() {
           )}
 
           {pausedProjects.length > 0 && (
-            <details className="group rounded-[3px] border border-line bg-surface">
+            <details className="group rounded-sm border border-line bg-surface">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 focus-ring">
                 <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
                   <Pause size={12} /> {t('projects.paused', { count: pausedProjects.length })}
@@ -295,7 +298,7 @@ export function ProjectsPage() {
                     <button
                       type="button"
                       onClick={() => void updateItem(project.id, { paused: false })}
-                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[2px] border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring"
+                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xs border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring"
                     >
                       <Play size={11} /> {t('projects.unpause')}
                     </button>
@@ -306,8 +309,6 @@ export function ProjectsPage() {
           )}
         </>
       )}
-
-      <LocalNote />
 
       <Modal
         open={addOpen}

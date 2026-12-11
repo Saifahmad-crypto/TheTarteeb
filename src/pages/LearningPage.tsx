@@ -9,7 +9,6 @@ import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
-import { LocalNote } from './HomePage'
 
 export function LearningPage() {
   const { t } = useTranslation()
@@ -48,8 +47,8 @@ export function LearningPage() {
 
   return (
     <div className="space-y-5">
-      {active ? (
-        <Card className="rounded-[5px] border-success/40">
+      {active && (
+        <Card className="rounded-md border-success/40">
           <div className="px-4 pt-4">
             <SectionLabel>{t('learning.activeSection')}</SectionLabel>
             <h2 className="mt-2 font-display text-[22px] leading-tight">{active.title}</h2>
@@ -62,14 +61,6 @@ export function LearningPage() {
             <Button variant="ghost" onClick={() => void setLearningActive(null)}>
               {t('learning.stop')}
             </Button>
-          </div>
-        </Card>
-      ) : (
-        <Card>
-          <div className="px-4 py-7 text-center">
-            <BookOpen size={24} className="mx-auto text-line" />
-            <p className="mt-2 text-sm text-muted">{t('learning.emptyActive')}</p>
-            <p className="mt-0.5 text-[11px] text-muted">{t('learning.emptyActiveHint')}</p>
           </div>
         </Card>
       )}
@@ -92,16 +83,22 @@ export function LearningPage() {
             <button
               type="submit"
               disabled={!title.trim() || adding}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-[2px] border border-accent bg-accent text-white transition-opacity hover:bg-accent-hover focus-ring disabled:opacity-40"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-xs border border-accent bg-accent text-on-accent transition-colors duration-fast ease-out hover:bg-accent-hover active:translate-y-px active:bg-accent-pressed focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]"
               aria-label={t('learning.addAria')}
             >
               <Plus size={16} weight="bold" />
             </button>
           </form>
 
-          {queue.length === 0 ? (
+          {items.length === 0 ? (
+            <div className="px-4 py-7 text-center">
+              <BookOpen size={24} className="mx-auto text-line" />
+              <p className="mt-2 text-sm text-muted">{t('learning.emptyAll')}</p>
+              <p className="mt-0.5 text-[11px] text-muted">{t('learning.emptyAllHint')}</p>
+            </div>
+          ) : queue.length === 0 ? (
             <div className="px-4 py-6 text-center">
-              <p className="text-sm text-muted">{active ? t('learning.emptyQueueActive') : t('learning.emptyQueue')}</p>
+              <p className="text-sm text-muted">{t('learning.emptyQueueActive')}</p>
               <p className="mt-0.5 text-[11px] text-muted">{t('learning.emptyQueueHint')}</p>
             </div>
           ) : (
@@ -118,7 +115,7 @@ export function LearningPage() {
                   <button
                     type="button"
                     onClick={() => void setLearningActive(item.id)}
-                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[2px] border border-line px-2.5 text-[11px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-success/60 hover:text-success focus-ring"
+                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xs border border-line px-2.5 text-[11px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-success/60 hover:text-success focus-ring"
                   >
                     <Play size={11} weight="fill" /> {t('learning.start')}
                   </button>
@@ -138,8 +135,6 @@ export function LearningPage() {
       </section>
 
       <p className="px-1 text-[11px] leading-relaxed text-muted">{t('learning.footer')}</p>
-
-      <LocalNote />
 
       <ConfirmDialog
         open={toDelete != null}

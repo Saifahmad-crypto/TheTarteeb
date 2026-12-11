@@ -19,7 +19,6 @@ import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { TimerRing } from '../components/focus/TimerRing'
-import { LocalNote } from './HomePage'
 
 export function FocusPage({ presetCategory = null }: { presetCategory?: string | null }) {
   const { t } = useTranslation()
@@ -300,8 +299,6 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
           </ul>
         )}
       </Card>
-
-      <LocalNote />
 
       <ConfirmDialog
         open={savePrompt != null}

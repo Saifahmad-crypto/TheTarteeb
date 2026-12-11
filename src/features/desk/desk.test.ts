@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import deskSvg from '../../assets/tarteeb-desk.svg?raw'
 import { PAGES } from '../../lib/routes'
 import { normalizeSettings } from '../../lib/settings'
-import { DESK_ICONS, deskDestination, windowTint } from './desk'
+import { DESK_ICONS, deskDestination } from './desk'
 
 function svgRoutes(): string[] {
   return Array.from(deskSvg.matchAll(/data-route="([^"]+)"/g), (match) => match[1])
@@ -38,15 +38,10 @@ describe('desk hotspot routes', () => {
   it('keeps the SVG under 20 KB', () => {
     expect(new Blob([deskSvg]).size).toBeLessThan(20 * 1024)
   })
-})
 
-describe('window light', () => {
-  it('changes tint through the day', () => {
-    expect(windowTint(7).color).toBe('#B9DFF5')
-    expect(windowTint(13).color).toBe('#F6EBD2')
-    expect(windowTint(18).color).toBe('#F0A057')
-    expect(windowTint(23).color).toBe('#1B2344')
-    expect(windowTint(2).color).toBe('#1B2344')
+  it('keeps the window panes lavender', () => {
+    const panes = deskSvg.match(/fill="#B7A5D8"/g) ?? []
+    expect(panes).toHaveLength(2)
   })
 })
 

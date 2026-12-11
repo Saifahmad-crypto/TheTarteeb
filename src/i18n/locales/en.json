@@ -52,7 +52,8 @@
     "morePages": "More pages"
   },
   "header": {
-    "morePages": "More pages"
+    "morePages": "More pages",
+    "homeAria": "Tarteeb, go to home"
   },
   "more": {
     "title": "What else do you want to open?",
@@ -128,6 +129,12 @@
       "optionsAria": "Habit options",
       "placeholder": "New habit…",
       "add": "Add"
+    },
+    "quick": {
+      "groupAria": "Today at a glance",
+      "today": "Today's 3 · {{count}}/3",
+      "next": "Next: {{prayer}} in {{time}}",
+      "nextFallback": "Next prayer"
     },
     "namazAaj": {
       "section": "Prayer today",
@@ -206,6 +213,7 @@
     "openTasks_other": "{{count}} open tasks",
     "noOpenTasks": "No open tasks",
     "completeAria": "Complete project",
+    "complete": "Complete",
     "deleteAria": "Delete project",
     "nextStep": "Next step",
     "edit": "Change",
@@ -242,11 +250,13 @@
     "emptyActive": "Nothing in progress.",
     "emptyActiveHint": "Pick one from the queue and begin.",
     "queue": "Queue",
-    "placeholder": "What do you want to learn? Add to the queue…",
+    "placeholder": "What do you want to learn?",
     "addAria": "Add to learning queue",
     "emptyQueue": "The queue is empty.",
     "emptyQueueActive": "The queue is empty.",
     "emptyQueueHint": "When you are ready to learn, add it above.",
+    "emptyAll": "Nothing here yet.",
+    "emptyAllHint": "Add the first thing you want to learn above.",
     "status": "Queue",
     "start": "Start",
     "deleteAria": "Delete",
@@ -287,6 +297,7 @@
     "addToToday": "Add to Today's 3",
     "todayFull": "Today's 3 are full",
     "today": "Today",
+    "inToday": "In Today",
     "removeFromToday": "Remove from Today's 3",
     "options": "Options",
     "typeMenuTitle": "What should this become?",

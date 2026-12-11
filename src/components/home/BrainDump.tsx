@@ -37,7 +37,7 @@ export function BrainDump({
 
   return (
     <form onSubmit={submit} className="space-y-2">
-      <div className="field-shell flex items-center gap-3 rounded-[3px] border border-field-line bg-field px-4">
+      <div className="field-shell flex items-center gap-3 rounded-sm border border-field-line bg-field px-4">
         <PencilSimple size={18} className="shrink-0 text-muted" aria-hidden="true" />
         <input
           ref={inputRef}
@@ -53,13 +53,13 @@ export function BrainDump({
           type="submit"
           disabled={!value.trim() || adding}
           aria-label={t('home.brainDump.add')}
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-[2px] bg-accent text-white transition-opacity hover:bg-accent-hover focus-ring disabled:opacity-30"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-xs bg-accent text-on-accent transition-colors duration-fast ease-out hover:bg-accent-hover active:translate-y-px active:bg-accent-pressed focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]"
         >
           <ArrowElbowDownLeft size={18} weight="bold" />
         </button>
       </div>
       {highlight && (
-        <div className="animate-rise rounded-[2px] border border-accent/40 bg-accent-soft px-3 py-2">
+        <div className="animate-rise rounded-xs border border-accent/40 bg-accent-soft px-3 py-2">
           <p className="truncate text-[13px] text-ink">{highlight.title}</p>
         </div>
       )}

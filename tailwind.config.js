@@ -2,6 +2,45 @@
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
+    // Every spacing utility resolves through a CSS variable so a future
+    // theme can retune rhythm without component changes.
+    spacing: {
+      0: 'var(--space-0)',
+      px: 'var(--space-px)',
+      0.5: 'var(--space-0-5)',
+      1: 'var(--space-1)',
+      1.5: 'var(--space-1-5)',
+      2: 'var(--space-2)',
+      2.5: 'var(--space-2-5)',
+      3: 'var(--space-3)',
+      3.5: 'var(--space-3-5)',
+      4: 'var(--space-4)',
+      5: 'var(--space-5)',
+      6: 'var(--space-6)',
+      7: 'var(--space-7)',
+      8: 'var(--space-8)',
+      9: 'var(--space-9)',
+      10: 'var(--space-10)',
+      11: 'var(--space-11)',
+      12: 'var(--space-12)',
+      14: 'var(--space-14)',
+      16: 'var(--space-16)',
+      20: 'var(--space-20)',
+      24: 'var(--space-24)',
+      28: 'var(--space-28)',
+      32: 'var(--space-32)',
+      36: 'var(--space-36)',
+      40: 'var(--space-40)',
+      44: 'var(--space-44)',
+      48: 'var(--space-48)',
+      52: 'var(--space-52)',
+      56: 'var(--space-56)',
+      60: 'var(--space-60)',
+      64: 'var(--space-64)',
+      72: 'var(--space-72)',
+      80: 'var(--space-80)',
+      96: 'var(--space-96)'
+    },
     extend: {
       colors: {
         // All colors are CSS variables so a dark theme can be added later
@@ -15,18 +54,40 @@ export default {
         muted: 'rgb(var(--muted) / <alpha-value>)',
         accent: 'rgb(var(--accent) / <alpha-value>)',
         'accent-hover': 'rgb(var(--accent-hover) / <alpha-value>)',
+        'accent-pressed': 'rgb(var(--accent-pressed) / <alpha-value>)',
         'accent-soft': 'rgb(var(--accent-soft) / <alpha-value>)',
         success: 'rgb(var(--success) / <alpha-value>)',
         line: 'rgb(var(--line) / <alpha-value>)',
         danger: 'rgb(var(--danger) / <alpha-value>)',
-        scrim: 'rgb(var(--scrim) / <alpha-value>)'
+        scrim: 'rgb(var(--scrim) / <alpha-value>)',
+        'on-accent': 'rgb(var(--on-accent) / <alpha-value>)',
+        ring: 'rgb(var(--ring) / <alpha-value>)',
+        'scene-line': 'rgb(var(--scene-line) / <alpha-value>)',
+        chip: 'rgb(var(--chip-bg) / <alpha-value>)',
+        'chip-line': 'rgb(var(--chip-line) / <alpha-value>)',
+        tag: 'rgb(var(--tag-bg) / <alpha-value>)',
+        'tag-ink': 'rgb(var(--tag-ink) / <alpha-value>)'
+      },
+      borderRadius: {
+        xs: 'var(--radius-xs)',
+        sm: 'var(--radius-sm)',
+        md: 'var(--radius-md)',
+        lg: 'var(--radius-lg)',
+        xl: 'var(--radius-lg)',
+        full: 'var(--radius-pill)'
       },
       fontFamily: {
         display: ['Fraunces', 'Georgia', 'serif'],
         sans: ['"DM Sans"', 'system-ui', 'sans-serif']
       },
       boxShadow: {
-        paper: '0 1px 2px rgba(0,0,0,0.04)'
+        paper: '0 1px 2px rgb(var(--shadow) / 0.04)'
+      },
+      transitionTimingFunction: {
+        out: 'var(--ease-out)'
+      },
+      transitionDuration: {
+        fast: 'var(--dur-fast)'
       },
       keyframes: {
         tick: {

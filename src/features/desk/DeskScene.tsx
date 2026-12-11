@@ -28,7 +28,7 @@ import { todayKey } from '../../lib/dates'
 import { cn } from '../../lib/cn'
 import { useTimer } from '../../hooks/useTimer'
 import { useNamazDay } from '../namaz/useNamazDay'
-import { DESK_ICONS, deskDestination, windowTint, type DeskIcon } from './desk'
+import { DESK_ICONS, deskDestination, type DeskIcon } from './desk'
 import type { Page } from '../../types'
 
 interface DeskSceneProps {
@@ -63,25 +63,6 @@ const ICONS: Record<string, typeof ListChecks> = {
   '/accounts': IdentificationCard
 }
 
-function useWindowClock(): Date {
-  const [now, setNow] = useState(() => new Date())
-
-  useEffect(() => {
-    const tick = () => setNow(new Date())
-    const interval = window.setInterval(tick, 10 * 60_000)
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') tick()
-    }
-    document.addEventListener('visibilitychange', onVisible)
-    return () => {
-      window.clearInterval(interval)
-      document.removeEventListener('visibilitychange', onVisible)
-    }
-  }, [])
-
-  return now
-}
-
 function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(true)
@@ -96,7 +77,7 @@ function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) 
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between rounded-[2px] border border-line px-3 py-2 text-[11px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-ink focus-ring"
+        className="flex w-full items-center justify-between rounded-xs border border-line px-3 py-2 text-[11px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-ink focus-ring"
       >
         <span className="flex items-center gap-1.5">
           <ListChecks size={13} /> {t('desk.destinations')}
@@ -114,7 +95,7 @@ function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) 
                 type="button"
                 onClick={() => go(entry)}
                 aria-label={t('desk.openAria', { label: t(entry.labelKey) })}
-                className="flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-[2px] border border-line px-1 py-2 text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring"
+                className="flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-xs border border-line px-1 py-2 text-muted transition-colors hover:border-accent/40 hover:text-accent focus-ring"
               >
                 <Icon size={17} />
                 <span className="text-center text-[9px] leading-tight">{t(entry.labelKey)}</span>
@@ -187,7 +168,6 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
   const suppressResetRef = useRef<number | null>(null)
   const [heldRoute, setHeldRoute] = useState<string | null>(null)
   const today = todayKey()
-  const now = useWindowClock()
 
   const todayThree = useLiveQuery(async () => {
     const rows = await db.items.where('scheduledFor').equals(today).toArray()
@@ -205,7 +185,6 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
   const focusRunning = state.status === 'running' && state.phase === 'focus'
   const namazDay = useNamazDay()
   const prayerSoon = namazDay.next != null && namazDay.next.inMs > 0 && namazDay.next.inMs <= 15 * 60_000
-  const tint = windowTint(now.getHours())
 
   // Keep the long-press label on exactly one hotspot without touching the SVG source.
   useEffect(() => {
@@ -300,8 +279,12 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
         ref={sceneRef}
         role="group"
         aria-label={t('desk.sceneAria')}
-        className={cn('desk-scene relative mx-auto w-full overflow-hidden rounded-[6px] border border-[#EAEAEA] bg-white', labelsVisible && 'desk-labels-on')}
-        style={{ maxWidth: 'min(520px, calc((100dvh - 330px) * 0.75))', aspectRatio: '3 / 4' }}
+        className={cn('desk-scene relative mx-auto w-full overflow-hidden rounded-lg border border-scene-line bg-surface', labelsVisible && 'desk-labels-on')}
+        style={{
+          maxWidth: 'min(var(--scene-max-width), calc(var(--scene-max-height) * 0.75))',
+          maxHeight: 'var(--scene-max-height)',
+          aspectRatio: '3 / 4'
+        }}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerEnd}
         onPointerLeave={onPointerEnd}
@@ -313,19 +296,6 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
 
         {/* Live overlays. They never capture pointer events. */}
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div
-            className="absolute transition-colors duration-1000"
-            style={{
-              left: '59%',
-              top: '6.5%',
-              width: '35.33%',
-              height: '30.5%',
-              backgroundColor: tint.color,
-              opacity: tint.opacity,
-              mixBlendMode: 'multiply'
-            }}
-          />
-
           {focusRunning && <div className="desk-lamp-glow absolute" />}
 
           {prayerSoon && <span className="desk-prayer-dot absolute" />}
@@ -350,7 +320,7 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
           onClick={onToggleLabels}
           aria-pressed={labelsVisible}
           className={cn(
-            'inline-flex h-8 items-center gap-1.5 rounded-[2px] border px-2.5 text-[11px] transition-colors focus-ring',
+            'inline-flex h-8 items-center gap-1.5 rounded-xs border px-2.5 text-[11px] transition-colors focus-ring',
             labelsVisible
               ? 'border-accent/50 bg-accent-soft text-accent'
               : 'border-line text-muted hover:border-accent/40 hover:text-ink'

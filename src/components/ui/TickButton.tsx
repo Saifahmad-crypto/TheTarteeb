@@ -12,7 +12,7 @@ interface TickButtonProps {
   tone?: 'accent' | 'success'
 }
 
-/** Small circular tick with a soft "tick" pop before the item leaves the list. */
+/** Empty ring by default; fills red (or green) with a tick when completed. */
 export function TickButton({ done = false, onToggle, label, className, disabled, tone = 'accent' }: TickButtonProps) {
   const { t } = useTranslation()
   const [flash, setFlash] = useState(false)
@@ -48,22 +48,24 @@ export function TickButton({ done = false, onToggle, label, className, disabled,
       aria-pressed={done}
       aria-label={done ? t('done.reopen') : (label ?? t('items.complete'))}
       className={cn(
-        'grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-colors focus-ring disabled:opacity-40',
-        checked
-          ? tone === 'success'
-            ? 'border-success bg-success text-white'
-            : 'border-accent bg-accent text-white'
-          : tone === 'success'
-            ? 'border-field-line text-muted hover:border-success/60 hover:text-success'
-            : 'border-field-line text-muted hover:border-accent/60 hover:text-accent',
+        'grid h-11 w-11 shrink-0 place-items-center rounded-full transition-transform active:scale-95 focus-ring disabled:opacity-40',
         className
       )}
     >
-      {checked ? (
-        <Check weight="bold" size={16} className={cn(flash && !done && 'animate-tick')} />
-      ) : (
-        <span className="h-1.5 w-1.5 rounded-[1px] bg-current" aria-hidden="true" />
-      )}
+      <span
+        className={cn(
+          'grid h-[22px] w-[22px] place-items-center rounded-full border-2 transition-colors',
+          checked
+            ? tone === 'success'
+              ? 'border-success bg-success text-on-accent'
+              : 'border-accent bg-accent text-on-accent'
+            : tone === 'success'
+              ? 'border-muted/80 text-muted hover:border-success hover:text-success'
+              : 'border-muted/80 text-muted hover:border-accent hover:text-accent'
+        )}
+      >
+        {checked && <Check weight="bold" size={14} className={cn(flash && !done && 'animate-tick')} />}
+      </span>
     </button>
   )
 }
