@@ -34,6 +34,11 @@ async function seedItem(title = 'Round trip task'): Promise<void> {
     repeatMissedCount: 0,
     scheduledStart: null,
     durationMin: null,
+    habitScheduleType: null,
+    habitTargetPerWeek: null,
+    habitWeekdays: null,
+    pausedUntil: null,
+    archived: false,
     syllabusChapterId: null,
     createdAt: NOW,
     updatedAt: NOW
@@ -63,7 +68,10 @@ beforeEach(async () => {
     db.subtasks.clear(),
     db.tomorrowPlans.clear(),
     db.dailyNotes.clear(),
-    db.eveningReviews.clear()
+    db.eveningReviews.clear(),
+    db.moneyEntries.clear(),
+    db.moneyCategories.clear(),
+    db.moneyTemplates.clear()
   ])
 })
 
@@ -84,7 +92,7 @@ describe('backup export and import', () => {
       lastModifiedAt: string | null
       data: { items: Item[] }
     }
-    expect(payload.schemaVersion).toBe(14)
+    expect(payload.schemaVersion).toBe(15)
     expect(payload.lastModifiedAt).toBe(NOW)
     expect(payload.data.items[0].note).toBe('Keep this note')
 
@@ -173,6 +181,11 @@ describe('backup export and import', () => {
       repeatMissedCount: 0,
     scheduledStart: null,
     durationMin: null,
+    habitScheduleType: null,
+    habitTargetPerWeek: null,
+    habitWeekdays: null,
+    pausedUntil: null,
+    archived: false,
       syllabusChapterId: chapterId,
       createdAt: NOW,
       updatedAt: NOW
@@ -198,7 +211,7 @@ describe('backup export and import', () => {
         items: Item[]
       }
     }
-    expect(payload.schemaVersion).toBe(14)
+    expect(payload.schemaVersion).toBe(15)
     expect(payload.data.syllabusUnits).toHaveLength(1)
     expect(payload.data.syllabusChapters).toHaveLength(1)
     expect(payload.data.exams).toHaveLength(1)
@@ -273,6 +286,11 @@ describe('backup export and import', () => {
       repeatMissedCount: 0,
     scheduledStart: null,
     durationMin: null,
+    habitScheduleType: null,
+    habitTargetPerWeek: null,
+    habitWeekdays: null,
+    pausedUntil: null,
+    archived: false,
       syllabusChapterId: null,
       createdAt: NOW,
       updatedAt: NOW
@@ -312,7 +330,7 @@ describe('backup export and import', () => {
         eveningReviews: unknown[]
       }
     }
-    expect(payload.schemaVersion).toBe(14)
+    expect(payload.schemaVersion).toBe(15)
     expect(payload.data.tomorrowPlans).toHaveLength(1)
     expect(payload.data.dailyNotes).toHaveLength(1)
     expect(payload.data.eveningReviews).toHaveLength(1)
@@ -339,6 +357,98 @@ describe('backup export and import', () => {
     expect(reviews).toHaveLength(1)
     expect(reviews[0].done).toBe(true)
     expect((await db.meta.get('lastModifiedAt'))?.value).toBe(NOW)
+  })
+
+  it('round trips money categories, entries and templates', async () => {
+    await seedItem()
+    const categoryId = await db.moneyCategories.add({ name: 'Food', archived: false, order: 0 })
+    const templateId = await db.moneyTemplates.add({
+      amountPaise: 150000,
+      type: 'expense',
+      categoryId,
+      note: 'Mess fees',
+      cadence: 'monthly',
+      startDate: '2026-12-01',
+      paused: false,
+      createdAt: NOW,
+      updatedAt: NOW
+    })
+    await db.moneyEntries.add({
+      amountPaise: 125050,
+      type: 'expense',
+      categoryId,
+      date: '2026-12-02',
+      note: 'Lunch',
+      templateId,
+      occurrenceDate: '2026-12-01',
+      createdAt: NOW,
+      updatedAt: NOW
+    })
+    const habitId = await db.items.add({
+      id: 21,
+      kind: 'habit',
+      title: 'Guitar',
+      note: '',
+      projectId: null,
+      dueDate: null,
+      scheduledFor: null,
+      done: false,
+      completedAt: null,
+      nextStep: null,
+      watched: false,
+      learningStatus: null,
+      paused: false,
+      reminderAt: null,
+      reminderTime: null,
+      repeatId: null,
+      repeatMissedCount: 0,
+      syllabusChapterId: null,
+      scheduledStart: null,
+      durationMin: null,
+      habitScheduleType: 'weekly',
+      habitTargetPerWeek: 3,
+      habitWeekdays: null,
+      pausedUntil: null,
+      archived: false,
+      createdAt: NOW,
+      updatedAt: NOW
+    })
+    await db.habitLogs.add({ habitId, date: '2026-12-10', note: 'Felt good', status: 'skipped' })
+
+    const { file } = await buildBackupFile()
+    const payload = JSON.parse(await file.text()) as {
+      schemaVersion: number
+      data: {
+        moneyEntries: unknown[]
+        moneyCategories: unknown[]
+        moneyTemplates: unknown[]
+      }
+    }
+    expect(payload.schemaVersion).toBe(15)
+    expect(payload.data.moneyEntries).toHaveLength(1)
+    expect(payload.data.moneyCategories).toHaveLength(1)
+    expect(payload.data.moneyTemplates).toHaveLength(1)
+
+    await db.moneyEntries.clear()
+    await db.moneyCategories.clear()
+    await db.moneyTemplates.clear()
+    await db.habitLogs.clear()
+    await db.items.clear()
+
+    await importBackup(file)
+
+    const entries = await db.moneyEntries.toArray()
+    expect(entries).toHaveLength(1)
+    expect(entries[0].amountPaise).toBe(125050)
+    expect(entries[0].templateId).toBe(templateId)
+
+    const restoredHabit = await db.items.get(habitId)
+    expect(restoredHabit?.habitScheduleType).toBe('weekly')
+    expect(restoredHabit?.habitTargetPerWeek).toBe(3)
+
+    const restoredLog = (await db.habitLogs.where('habitId').equals(habitId).toArray())[0]
+    expect(restoredLog?.status).toBe('skipped')
+    expect(restoredLog?.note).toBe('Felt good')
   })
 
   it('imports older backups without lastModifiedAt', async () => {

@@ -68,6 +68,15 @@ const WhatsNewPage = lazy(() =>
 const TimelinePage = lazy(() =>
   import('./pages/TimelinePage').then((module) => ({ default: module.TimelinePage }))
 )
+const InsightsPage = lazy(() =>
+  import('./pages/InsightsPage').then((module) => ({ default: module.InsightsPage }))
+)
+const MoneyPage = lazy(() =>
+  import('./pages/MoneyPage').then((module) => ({ default: module.MoneyPage }))
+)
+const HabitDetailPage = lazy(() =>
+  import('./pages/HabitDetailPage').then((module) => ({ default: module.HabitDetailPage }))
+)
 const CommandPalette = lazy(() =>
   import('./components/command/CommandPalette').then((module) => ({ default: module.CommandPalette }))
 )
@@ -315,6 +324,11 @@ export default function App() {
                 {page === 'refresh' && <RefreshPage onNavigate={navigate} initialTab={route.category} />}
                 {page === 'whatsnew' && <WhatsNewPage />}
                 {page === 'timeline' && <TimelinePage onNavigate={navigate} />}
+                {page === 'insights' && <InsightsPage />}
+                {page === 'money' && <MoneyPage />}
+                {page === 'habit' && route.edit != null && (
+                  <HabitDetailPage habitId={route.edit} onBack={() => navigate('home')} />
+                )}
                 {page === 'accounts' && <AccountsPage />}
               </>
             )}

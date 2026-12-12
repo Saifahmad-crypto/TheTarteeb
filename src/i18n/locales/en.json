@@ -45,7 +45,10 @@
     "timeline": "Timeline",
     "eveningReview": "Evening Review",
     "consistency": "Consistency",
-    "refresh": "Refresh"
+    "refresh": "Refresh",
+    "insights": "Insights",
+    "money": "Money",
+    "habit": "Habit detail"
   },
   "nav": {
     "home": "Home",
@@ -56,7 +59,10 @@
     "mainNavigation": "Main navigation",
     "more": "More",
     "morePages": "More pages",
-    "timeline": "Timeline"
+    "timeline": "Timeline",
+    "insights": "Insights",
+    "money": "Money",
+    "habit": "Habit"
   },
   "header": {
     "morePages": "More pages",
@@ -91,7 +97,11 @@
     "whatsnew": "What's new",
     "whatsnewHint": "See recent changes",
     "timeline": "Timeline",
-    "timelineHint": "Your day at a glance"
+    "timelineHint": "Your day at a glance",
+    "insights": "Insights",
+    "insightsHint": "Best times, patterns, flow",
+    "money": "Money",
+    "moneyHint": "Kharcha-aamdani, month by month"
   },
   "home": {
     "brainDump": {
@@ -512,7 +522,7 @@
     },
     "aboutCard": {
       "section": "About",
-      "version": "v7.2.0 · local-first"
+      "version": "v7.3.0 · local-first"
     },
     "delete": {
       "heading": "Erase everything?",
@@ -958,7 +968,9 @@
       "namaz": "Prayer",
       "accounts": "Accounts",
       "refresh": "Refresh",
-      "timeline": "Timeline"
+      "timeline": "Timeline",
+      "insights": "Insights",
+      "money": "Money"
     },
     "hotspots": {
       "todayThree": "Today's 3",
@@ -1021,7 +1033,8 @@
     "shareNamaz": "Include namaz total",
     "shareNamazHint": "Show namaz prayers marked (x/35) on the card. Off by default for privacy.",
     "shareTaskTitles": "Include top task titles",
-    "shareTaskTitlesHint": "Show task titles on the card. Off by default for privacy."
+    "shareTaskTitlesHint": "Show task titles on the card. Off by default for privacy.",
+    "scheduledLine": "Scheduled: {{done}}/{{total}} blocks completed this week."
   },
   "summary": {
     "empty": "No focus or finished work this week yet. Start one small session.",
@@ -1626,5 +1639,111 @@
     "dayEnd": "Day ends at",
     "defaultBlock": "Default block length",
     "showHijri": "Show Hijri dates"
+  },
+  "habits": {
+    "detail": "Habit detail",
+    "notFound": "Habit not found.",
+    "schedule": "Schedule",
+    "everyDay": "Every day",
+    "timesWeek": "Times per week",
+    "weekdays": "Specific weekdays",
+    "scheduleDaily": "Every day",
+    "scheduleWeekly": "{{count}} times a week",
+    "scheduleWeekdays": "On selected weekdays",
+    "target": "Target",
+    "pauseUntil": "Paused until",
+    "pause": "Pause",
+    "resume": "Resume",
+    "pausedUntil": "Paused until {{date}}",
+    "skipped": "Skipped",
+    "done": "Done",
+    "currentStreak": "Current streak",
+    "longestStreak": "Longest streak",
+    "days": "{{count}} days",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "completion30": "Last 30 days",
+    "streakHelp": "Daily: consecutive scheduled days done or skipped. Weekly: consecutive weeks meeting the target. Weekday habits count only their scheduled days. Skips never break a streak.",
+    "last30": "Last 30 days",
+    "legend": "Tap a day to edit it. Skipped days keep the streak alive.",
+    "editHistory": "Edit history",
+    "editHistoryHint": "Backfill or fix any of the last 30 days.",
+    "noteToday": "Note for today",
+    "notePlaceholder": "Short note…",
+    "archive": "Archive habit",
+    "unarchive": "Restore habit",
+    "archiveHint": "Archiving hides the habit but keeps all history.",
+    "archived": "Archived",
+    "thisWeek": "{{done}}/{{target}} this week"
+  },
+  "insights": {
+    "section": "Insights",
+    "title": "Insights",
+    "intro": "Plain descriptions of your own data. No scores, no judgements.",
+    "range": "Range",
+    "range4w": "Last 4 weeks",
+    "range12w": "Last 12 weeks",
+    "rangeAll": "All time",
+    "includeNamaz": "Include namaz in insights",
+    "bestTimeTitle": "Best time of day",
+    "bestTimeText": "Most of your focus happens between {{from}} and {{to}}.",
+    "bestWeekdayTitle": "Best weekday",
+    "bestWeekdayText": "Most focus happens on {{focusDay}}. Most tasks finish on {{taskDay}}.",
+    "sessionTitle": "Sessions",
+    "sessionText": "Average session is {{avg}} minutes. {{finished}} of {{total}} sessions finished.",
+    "categoriesTitle": "Focus by category (4 weeks)",
+    "categoriesEmpty": "No focus sessions in the last 4 weeks.",
+    "plannedTitle": "Planned vs done",
+    "plannedText": "{{done}} of {{total}} scheduled blocks were completed ({{share}}%).",
+    "flowTitle": "Task flow",
+    "flowText": "On average, tasks take {{avg}} days from creation to done. {{waiting}} items have been waiting over 14 days.",
+    "namazTitle": "Prayers",
+    "namazText": "On time: {{ontime}}. Jamaat: {{jamaat}}. Qaza: {{qaza}}. Most marked: {{waqt}}.",
+    "needsMore": "Needs more data ({{have}}/{{need}}).",
+    "weekdaySun": "Sundays",
+    "weekdayMon": "Mondays",
+    "weekdayTue": "Tuesdays",
+    "weekdayWed": "Wednesdays",
+    "weekdayThu": "Thursdays",
+    "weekdayFri": "Fridays",
+    "weekdaySat": "Saturdays"
+  },
+  "money": {
+    "section": "Money",
+    "title": "Money",
+    "spent": "Spent",
+    "income": "Income",
+    "balance": "Balance",
+    "budgetLeft": "Budget used",
+    "dailyAverage": "Daily average: {{amount}}",
+    "addEntry": "Add entry",
+    "expense": "Expense",
+    "incomeType": "Income",
+    "type": "Type",
+    "amount": "Amount",
+    "note": "Note (optional)",
+    "add": "Add",
+    "entry": "Entry",
+    "categories": "Categories",
+    "newCategory": "New category",
+    "archive": "Archive",
+    "emptyMonth": "No entries this month.",
+    "exportCsv": "Export CSV",
+    "repeat": "Repeat / templates",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "addRepeat": "Add repeat",
+    "noTemplates": "No repeat templates yet.",
+    "pause": "Pause",
+    "resume": "Resume",
+    "repeatAdded": "{{count}} repeat entries added",
+    "currency": "Currency",
+    "monthlyBudget": "Monthly budget",
+    "clearBudget": "Clear budget",
+    "hideAmounts": "Hide amounts",
+    "show": "Show amounts",
+    "hide": "Hide amounts",
+    "settingsSection": "Money",
+    "backupWarning": "Heads up: the backup file also contains your money entries. Keep it private and only share it with yourself."
   }
 }

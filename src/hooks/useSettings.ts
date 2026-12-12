@@ -12,9 +12,16 @@ export function useSettings() {
   )
 
   async function updateSettings(patch: Partial<Settings>): Promise<void> {
-    const current = parseSettings(await getMeta(SETTINGS_KEY))
-    await setMeta(SETTINGS_KEY, JSON.stringify({ ...current, ...patch }))
+    // Serialize writes: concurrent read-modify-write cycles (e.g. picking a
+    // language then skipping onboarding) must not clobber each other.
+    settingsWriteChain = settingsWriteChain.then(async () => {
+      const current = parseSettings(await getMeta(SETTINGS_KEY))
+      await setMeta(SETTINGS_KEY, JSON.stringify({ ...current, ...patch }))
+    })
+    await settingsWriteChain
   }
 
   return { settings, updateSettings, ready: value !== undefined }
 }
+
+let settingsWriteChain: Promise<void> = Promise.resolve()

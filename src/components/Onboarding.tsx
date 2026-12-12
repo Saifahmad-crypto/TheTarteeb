@@ -68,14 +68,14 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
   const onLanguageStep = step === 0
   const card = CARDS[step - 1]
   const last = step === CARDS.length
-  const finish = () => {
+  const finish = async () => {
     try {
       localStorage.setItem('tarteeb.onboardingDone', '1')
     } catch {
       // localStorage may be blocked; the settings flag still persists.
     }
+    await updateSettings({ onboardingDone: true })
     onDone?.()
-    void updateSettings({ onboardingDone: true })
   }
 
   const pickLanguage = (language: AppLanguage) => {

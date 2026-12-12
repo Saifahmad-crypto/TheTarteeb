@@ -1,5 +1,5 @@
 import { db } from '../db/db'
-import type { Item, Subtask } from '../types'
+import type { Item, MoneyEntry, Subtask } from '../types'
 
 export type UndoableKind =
   | 'complete'
@@ -24,6 +24,10 @@ export interface UndoSnapshot {
   /** Habit logs / prayer marks restored by (habitId|date) / (date:prayer). */
   habitLogs?: Array<{ habitId: number; date: string; exists: boolean }>
   prayerMarks?: Array<{ key: string; status: string | null }>
+  /** Money entries to restore (by id; re-added when missing). */
+  moneyEntries?: MoneyEntry[]
+  /** Money entry ids created by the action that undo must remove. */
+  moneyCreatedIds?: number[]
 }
 
 /** Captures an item plus its subtasks for exact restore. */
@@ -36,7 +40,7 @@ export async function snapshotItem(itemId: number): Promise<UndoSnapshot | null>
 
 /** Restores a snapshot exactly: upserts items + subtasks, deletes created rows. */
 export async function restoreSnapshot(snapshot: UndoSnapshot): Promise<void> {
-  await db.transaction('rw', db.items, db.subtasks, async () => {
+  await db.transaction('rw', db.items, db.subtasks, db.moneyEntries, async () => {
     for (const id of snapshot.createdIds) {
       await db.subtasks.where('itemId').equals(id).delete()
       await db.items.delete(id)
@@ -46,6 +50,12 @@ export async function restoreSnapshot(snapshot: UndoSnapshot): Promise<void> {
     }
     for (const subtask of snapshot.subtasks) {
       await db.subtasks.put(subtask)
+    }
+    for (const id of snapshot.moneyCreatedIds ?? []) {
+      await db.moneyEntries.delete(id)
+    }
+    for (const entry of snapshot.moneyEntries ?? []) {
+      await db.moneyEntries.put(entry)
     }
   })
   // Habit undo: re-toggle the same habit for its logged date.

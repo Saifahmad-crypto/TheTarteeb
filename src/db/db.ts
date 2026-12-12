@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie'
-import type { Account, Attendance, Assessment, EveningReview, Exam, HabitLog, Item, Meta, NamazLog, Recurrence, Semester, SemesterResult, Session, Slot, Subject, Subtask, SyllabusChapter, SyllabusUnit, TomorrowPlan, DailyNote } from '../types'
+import type { Account, Attendance, Assessment, DailyNote, EveningReview, Exam, HabitLog, Item, Meta, MoneyCategory, MoneyEntry, MoneyTemplate, NamazLog, Recurrence, Semester, SemesterResult, Session, Slot, Subject, Subtask, SyllabusChapter, SyllabusUnit, TomorrowPlan } from '../types'
 
 class TarteebDB extends Dexie {
   items!: Table<Item, number>
@@ -22,6 +22,9 @@ class TarteebDB extends Dexie {
   tomorrowPlans!: Table<TomorrowPlan, number>
   dailyNotes!: Table<DailyNote, number>
   eveningReviews!: Table<EveningReview, number>
+  moneyEntries!: Table<MoneyEntry, number>
+  moneyCategories!: Table<MoneyCategory, number>
+  moneyTemplates!: Table<MoneyTemplate, number>
 
   constructor() {
     super('tarteeb')
@@ -283,6 +286,56 @@ class TarteebDB extends Dexie {
             const row = item as unknown as Record<string, unknown>
             if (!('scheduledStart' in row)) row.scheduledStart = null
             if (!('durationMin' in row)) row.durationMin = null
+          })
+      })
+
+    // Phase 14: habit upgrade + money tracker. Existing habits keep their
+    // logs and streaks; new money tables start empty (seeded in the UI).
+    this.version(12)
+      .stores({
+        items: '++id, kind, projectId, dueDate, scheduledFor, done, createdAt, repeatId',
+        habitLogs: '++id, habitId, date, [habitId+date]',
+        meta: 'key',
+        sessions: '++id, category, linkedTaskId, projectId, startedAt, type, completed',
+        namazLogs: 'id, date, prayer, status',
+        accounts: '++id, tool, status, resetAt, updatedAt',
+        recurrences: '++id, active, type',
+        semesters: '++id, isCurrent, createdAt',
+        subjects: '++id, semesterId, archived, [semesterId+archived]',
+        slots: '++id, semesterId, subjectId, weekday, [semesterId+weekday]',
+        attendance: '++id, semesterId, subjectId, date, [subjectId+date], [slotId+date]',
+        assessments: '++id, semesterId, subjectId',
+        semesterResults: '++id, semesterId, isManual',
+        syllabusUnits: '++id, subjectId, semesterId, [subjectId+order]',
+        syllabusChapters: '++id, unitId, subjectId, semesterId, status, [unitId+order], [subjectId+order]',
+        exams: '++id, subjectId, semesterId, date, [semesterId+date]',
+        subtasks: '++id, itemId, done, [itemId+order]',
+        tomorrowPlans: '++id, date, [date]',
+        dailyNotes: '++id, date, [date]',
+        eveningReviews: '++id, date, [date]',
+        moneyEntries: '++id, date, categoryId, templateId, [templateId+occurrenceDate]',
+        moneyCategories: '++id, archived, order',
+        moneyTemplates: '++id, paused, cadence'
+      })
+      .upgrade(async (tx) => {
+        await tx
+          .table<Item>('items')
+          .toCollection()
+          .modify((item) => {
+            const row = item as unknown as Record<string, unknown>
+            if (!('habitScheduleType' in row)) row.habitScheduleType = null
+            if (!('habitTargetPerWeek' in row)) row.habitTargetPerWeek = null
+            if (!('habitWeekdays' in row)) row.habitWeekdays = null
+            if (!('pausedUntil' in row)) row.pausedUntil = null
+            if (!('archived' in row)) row.archived = false
+          })
+        await tx
+          .table<HabitLog>('habitLogs')
+          .toCollection()
+          .modify((log) => {
+            const row = log as unknown as Record<string, unknown>
+            if (typeof row.status !== 'string') row.status = 'done'
+            if (typeof row.note !== 'string') row.note = ''
           })
       })
   }

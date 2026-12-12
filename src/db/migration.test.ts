@@ -94,8 +94,8 @@ async function seedPhase5(): Promise<void> {
   await old.table<Item>('items').bulkAdd(items)
 
   await old.table<HabitLog>('habitLogs').bulkAdd([
-    { habitId: 2, date: '2026-12-09' },
-    { habitId: 2, date: '2026-12-10' }
+    { habitId: 2, date: '2026-12-09', note: '', status: 'done' as const },
+    { habitId: 2, date: '2026-12-10', note: '', status: 'done' as const }
   ])
   await old.table<Meta>('meta').bulkAdd([
     { key: 'onboarded', value: '1' },
@@ -150,7 +150,7 @@ describe('Dexie migration v3 -> v5 (Phase 5 -> Phase 6)', () => {
 
     const { db } = await import('./db')
     await db.open()
-    expect(db.verno).toBe(11)
+    expect(db.verno).toBe(12)
 
     // Old rows survive untouched.
     const items = await db.items.toArray()
@@ -430,7 +430,7 @@ describe('Dexie migration v6 -> v7 (Phase 10a -> Phase 10b)', () => {
 
     const { db } = await import('./db')
     await db.open()
-    expect(db.verno).toBe(11)
+    expect(db.verno).toBe(12)
 
     // Old rows survive untouched.
     const items = await db.items.toArray()
@@ -470,5 +470,104 @@ describe('Dexie migration v6 -> v7 (Phase 10a -> Phase 10b)', () => {
     })
     expect(planId).toBeGreaterThan(0)
     expect(await db.tomorrowPlans.where('date').equals('2026-12-11').count()).toBe(1)
+  })
+})
+
+describe('Dexie migration v11 -> v12 (Phase 13 -> Phase 14)', () => {
+  afterEach(async () => {
+    const { db } = await import('./db')
+    await db.delete().catch(() => undefined)
+    await db.close()
+    Dexie.delete('tarteeb').catch(() => undefined)
+  })
+
+  async function seedPhase13(): Promise<void> {
+    const old = new Dexie('tarteeb')
+    old.version(11).stores({
+      items: '++id, kind, projectId, dueDate, scheduledFor, done, createdAt, repeatId',
+      habitLogs: '++id, habitId, date, [habitId+date]',
+      meta: 'key',
+      sessions: '++id, category, linkedTaskId, projectId, startedAt, type, completed',
+      namazLogs: 'id, date, prayer, status',
+      accounts: '++id, tool, status, resetAt, updatedAt',
+      recurrences: '++id, active, type',
+      semesters: '++id, isCurrent, createdAt',
+      subjects: '++id, semesterId, archived, [semesterId+archived]',
+      slots: '++id, semesterId, subjectId, weekday, [semesterId+weekday]',
+      attendance: '++id, semesterId, subjectId, date, [subjectId+date], [slotId+date]',
+      assessments: '++id, semesterId, subjectId',
+      semesterResults: '++id, semesterId, isManual',
+      syllabusUnits: '++id, subjectId, semesterId, [subjectId+order]',
+      syllabusChapters: '++id, unitId, subjectId, semesterId, status, [unitId+order], [subjectId+order]',
+      exams: '++id, subjectId, semesterId, date, [semesterId+date]',
+      subtasks: '++id, itemId, done, [itemId+order]',
+      tomorrowPlans: '++id, date, [date]',
+      dailyNotes: '++id, date, [date]',
+      eveningReviews: '++id, date, [date]'
+    })
+    await old.open()
+    await old.table('items').add({
+      id: 5,
+      kind: 'habit',
+      title: 'Quran',
+      note: '',
+      projectId: null,
+      dueDate: null,
+      scheduledFor: null,
+      done: false,
+      completedAt: null,
+      nextStep: null,
+      watched: false,
+      learningStatus: null,
+      paused: false,
+      reminderAt: null,
+      reminderTime: '05:30',
+      repeatId: null,
+      repeatMissedCount: 0,
+      syllabusChapterId: null,
+      scheduledStart: null,
+      durationMin: null,
+      createdAt: '2026-12-01T00:00:00.000Z',
+      updatedAt: '2026-12-01T00:00:00.000Z'
+    })
+    await old.table('habitLogs').bulkAdd([
+      { habitId: 5, date: '2026-12-10' },
+      { habitId: 5, date: '2026-12-11' },
+      { habitId: 5, date: '2026-12-12' }
+    ])
+    old.close()
+  }
+
+  it('keeps habits and their logs valid and creates empty money tables', async () => {
+    await seedPhase13()
+    const { db } = await import('./db')
+    await db.open()
+    expect(db.verno).toBe(12)
+
+    const habit = await db.items.get(5)
+    expect(habit?.habitScheduleType).toBeNull()
+    expect(habit?.archived).toBe(false)
+
+    const logs = await db.habitLogs.where('habitId').equals(5).toArray()
+    expect(logs).toHaveLength(3)
+    expect(logs.every((log) => log.status === 'done' && log.note === '')).toBe(true)
+
+    expect(await db.moneyEntries.count()).toBe(0)
+    expect(await db.moneyCategories.count()).toBe(0)
+    expect(await db.moneyTemplates.count()).toBe(0)
+
+    const categoryId = await db.moneyCategories.add({ name: 'Food', archived: false, order: 0 })
+    const entryId = await db.moneyEntries.add({
+      amountPaise: 50000,
+      type: 'expense',
+      categoryId,
+      date: '2026-12-12',
+      note: 'Lunch',
+      templateId: null,
+      occurrenceDate: null,
+      createdAt: '2026-12-12T10:00:00.000Z',
+      updatedAt: '2026-12-12T10:00:00.000Z'
+    })
+    expect(entryId).toBeGreaterThan(0)
   })
 })

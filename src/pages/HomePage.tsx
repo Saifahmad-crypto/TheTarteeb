@@ -141,7 +141,7 @@ export function HomePage({
           <DeferredSection minHeight={300} label={t('home.deferred.deadlinesHabits')}>
             <div className="grid gap-4 sm:grid-cols-2">
               <DeadlinesCard onNavigate={onNavigate} />
-              <HabitsCard />
+              <HabitsCard onOpenHabit={(id) => onNavigate('habit', { edit: id })} />
             </div>
           </DeferredSection>
           <DeferredSection minHeight={150} label={t('home.deferred.namaz')}>
@@ -181,7 +181,7 @@ export function HomePage({
           <DeferredSection minHeight={320} label={t('home.deferred.deadlinesHabits')}>
             <div className="grid gap-4 sm:grid-cols-2">
               <DeadlinesCard onNavigate={onNavigate} />
-              <HabitsCard />
+              <HabitsCard onOpenHabit={(id) => onNavigate('habit', { edit: id })} />
             </div>
           </DeferredSection>
         </div>

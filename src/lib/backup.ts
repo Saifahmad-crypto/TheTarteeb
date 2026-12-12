@@ -12,6 +12,9 @@ import type {
   ItemKind,
   LearningStatus,
   Meta,
+  MoneyCategory,
+  MoneyEntry,
+  MoneyTemplate,
   NamazKey,
   NamazLog,
   NamazStatus,
@@ -36,7 +39,7 @@ import { DEFAULT_SUBJECT_COLOR } from '../lib/subjectColors'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
 import { MAX_SUBTASKS } from '../features/subtasks/subtasks'
 
-const SCHEMA_VERSION = 14
+const SCHEMA_VERSION = 15
 const KINDS: ItemKind[] = ['task', 'deadline', 'habit', 'lecture', 'project', 'learning']
 const STATUSES: LearningStatus[] = ['queued', 'active', 'done']
 const SESSION_TYPES: Session['type'][] = ['focus', 'break']
@@ -71,6 +74,9 @@ export interface BackupData {
   tomorrowPlans: TomorrowPlan[]
   dailyNotes: DailyNote[]
   eveningReviews: EveningReview[]
+  moneyEntries: MoneyEntry[]
+  moneyCategories: MoneyCategory[]
+  moneyTemplates: MoneyTemplate[]
 }
 
 export interface BackupFile {
@@ -103,6 +109,9 @@ export interface BackupCounts {
   tomorrowPlans: number
   dailyNotes: number
   eveningReviews: number
+  moneyEntries: number
+  moneyCategories: number
+  moneyTemplates: number
 }
 
 export interface BackupPreview extends BackupCounts {
@@ -149,7 +158,7 @@ function filterSnapshotMeta(rows: Meta[]): Meta[] {
 }
 
 async function collectData(): Promise<BackupData> {
-  const [items, habitLogs, meta, sessions, namazLogs, accounts, recurrences, semesters, subjects, slots, attendance, assessments, semesterResults, syllabusUnits, syllabusChapters, exams, subtasks, tomorrowPlans, dailyNotes, eveningReviews] = await Promise.all([
+  const [items, habitLogs, meta, sessions, namazLogs, accounts, recurrences, semesters, subjects, slots, attendance, assessments, semesterResults, syllabusUnits, syllabusChapters, exams, subtasks, tomorrowPlans, dailyNotes, eveningReviews, moneyEntries, moneyCategories, moneyTemplates] = await Promise.all([
     db.items.toArray(),
     db.habitLogs.toArray(),
     db.meta.toArray(),
@@ -169,7 +178,10 @@ async function collectData(): Promise<BackupData> {
     db.subtasks.toArray(),
     db.tomorrowPlans.toArray(),
     db.dailyNotes.toArray(),
-    db.eveningReviews.toArray()
+    db.eveningReviews.toArray(),
+    db.moneyEntries.toArray(),
+    db.moneyCategories.toArray(),
+    db.moneyTemplates.toArray()
   ])
   const settings = normalizeSettings(
     (() => {
@@ -206,7 +218,10 @@ async function collectData(): Promise<BackupData> {
     subtasks,
     tomorrowPlans,
     dailyNotes,
-    eveningReviews
+    eveningReviews,
+    moneyEntries,
+    moneyCategories,
+    moneyTemplates
   }
 }
 
@@ -323,6 +338,15 @@ function normalizeItem(raw: Partial<Item>): Item | null {
         ? raw.scheduledStart
         : null,
     durationMin: raw.durationMin == null ? null : clampInt(raw.durationMin, 30, 5, 24 * 60),
+    habitScheduleType:
+      raw.habitScheduleType === 'weekly' || raw.habitScheduleType === 'weekdays' ? raw.habitScheduleType : raw.habitScheduleType === 'daily' ? 'daily' : null,
+    habitTargetPerWeek: raw.habitTargetPerWeek == null ? null : clampInt(raw.habitTargetPerWeek, 1, 1, 7),
+    habitWeekdays: Array.isArray(raw.habitWeekdays)
+      ? [...new Set(raw.habitWeekdays.filter((d): d is number => typeof d === 'number' && d >= 0 && d <= 6))].slice(0, 7)
+      : null,
+    pausedUntil:
+      typeof raw.pausedUntil === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.pausedUntil) ? raw.pausedUntil : null,
+    archived: raw.archived === true,
     createdAt: asString(raw.createdAt, new Date().toISOString()),
     updatedAt: asString(raw.updatedAt, new Date().toISOString())
   }
@@ -421,7 +445,13 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
         ids.has(Number(log.habitId)) &&
         typeof log.date === 'string'
     )
-    .map<HabitLog>((log) => ({ id: log.id, habitId: Number(log.habitId), date: log.date }))
+    .map<HabitLog>((log) => ({
+      id: log.id,
+      habitId: Number(log.habitId),
+      date: log.date,
+      note: typeof log.note === 'string' ? log.note.slice(0, 200) : '',
+      status: log.status === 'skipped' ? 'skipped' : 'done'
+    }))
 
   const sessions = (Array.isArray(source.sessions) ? source.sessions : [])
     .map((session) => normalizeSession(session as Partial<Session>, ids, projectIds))
@@ -518,6 +548,19 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
   const eveningReviews = (Array.isArray(source.eveningReviews) ? source.eveningReviews : [])
     .map((review) => normalizeEveningReview(review as Partial<EveningReview>))
     .filter((review): review is EveningReview => review != null && Number.isFinite(review.id!))
+  const moneyCategories = (Array.isArray(source.moneyCategories) ? source.moneyCategories : [])
+    .map((category) => normalizeMoneyCategory(category as Partial<MoneyCategory>))
+    .filter((category): category is MoneyCategory => category != null && Number.isFinite(category.id!))
+  const categoryIds = new Set(moneyCategories.map((category) => category.id!))
+  const moneyTemplatesRaw = (Array.isArray(source.moneyTemplates) ? source.moneyTemplates : [])
+    .map((template) => normalizeMoneyTemplate(template as Partial<MoneyTemplate>))
+    .filter((template): template is MoneyTemplate => template != null && Number.isFinite(template.id!))
+  const moneyTemplates = moneyTemplatesRaw.filter((template) => categoryIds.has(template.categoryId))
+  const templateIds = new Set(moneyTemplates.map((template) => template.id!))
+  const moneyEntries = (Array.isArray(source.moneyEntries) ? source.moneyEntries : [])
+    .map((entry) => normalizeMoneyEntry(entry as Partial<MoneyEntry>))
+    .filter((entry): entry is MoneyEntry => entry != null && Number.isFinite(entry.id!))
+    .filter((entry) => categoryIds.has(entry.categoryId) && (entry.templateId == null || templateIds.has(entry.templateId)))
   for (const item of items) {
     if (item.syllabusChapterId != null && !chapterIds.has(item.syllabusChapterId)) {
       item.syllabusChapterId = null
@@ -575,7 +618,10 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
       subtasks,
       tomorrowPlans,
       dailyNotes,
-      eveningReviews
+      eveningReviews,
+      moneyEntries,
+      moneyCategories,
+      moneyTemplates
     },
     counts: {
       items: items.length,
@@ -597,7 +643,10 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
       subtasks: subtasks.length,
       tomorrowPlans: tomorrowPlans.length,
       dailyNotes: dailyNotes.length,
-      eveningReviews: eveningReviews.length
+      eveningReviews: eveningReviews.length,
+      moneyEntries: moneyEntries.length,
+      moneyCategories: moneyCategories.length,
+      moneyTemplates: moneyTemplates.length
     },
     exportedAt,
     lastModifiedAt,
@@ -897,6 +946,54 @@ function normalizeEveningReview(raw: Partial<EveningReview>): EveningReview | nu
   }
 }
 
+function normalizeMoneyCategory(raw: Partial<MoneyCategory>): MoneyCategory | null {
+  if (!raw || typeof raw.name !== 'string' || !raw.name.trim()) return null
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    name: raw.name.trim().slice(0, 60),
+    archived: raw.archived === true,
+    order: Math.max(0, Math.floor(Number(raw.order) || 0))
+  }
+}
+
+function normalizeMoneyTemplate(raw: Partial<MoneyTemplate>): MoneyTemplate | null {
+  if (!raw || typeof raw.startDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.startDate)) return null
+  const amount = Math.floor(Number(raw.amountPaise) || 0)
+  const now = new Date().toISOString()
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    amountPaise: Math.max(0, amount),
+    type: raw.type === 'income' ? 'income' : 'expense',
+    categoryId: Number(raw.categoryId) || 0,
+    note: asString(raw.note).slice(0, 500),
+    cadence: raw.cadence === 'monthly' ? 'monthly' : 'weekly',
+    startDate: raw.startDate,
+    paused: raw.paused === true,
+    createdAt: asString(raw.createdAt, now),
+    updatedAt: asString(raw.updatedAt, now)
+  }
+}
+
+function normalizeMoneyEntry(raw: Partial<MoneyEntry>): MoneyEntry | null {
+  if (!raw || typeof raw.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date)) return null
+  const now = new Date().toISOString()
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    amountPaise: Math.max(0, Math.floor(Number(raw.amountPaise) || 0)),
+    type: raw.type === 'income' ? 'income' : 'expense',
+    categoryId: Number(raw.categoryId) || 0,
+    date: raw.date,
+    note: asString(raw.note).slice(0, 500),
+    templateId: raw.templateId == null ? null : Number(raw.templateId),
+    occurrenceDate:
+      typeof raw.occurrenceDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.occurrenceDate)
+        ? raw.occurrenceDate
+        : null,
+    createdAt: asString(raw.createdAt, now),
+    updatedAt: asString(raw.updatedAt, now)
+  }
+}
+
 function clampInt(value: unknown, fallback: number, min: number, max: number): number {
   const n = typeof value === 'number' ? value : Number(value)
   if (!Number.isFinite(n)) return fallback
@@ -939,7 +1036,10 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       db.subtasks,
       db.tomorrowPlans,
       db.dailyNotes,
-      db.eveningReviews
+      db.eveningReviews,
+      db.moneyEntries,
+      db.moneyCategories,
+      db.moneyTemplates
     ],
     async () => {
       await db.items.clear()
@@ -961,6 +1061,9 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       await db.tomorrowPlans.clear()
       await db.dailyNotes.clear()
       await db.eveningReviews.clear()
+      await db.moneyEntries.clear()
+      await db.moneyCategories.clear()
+      await db.moneyTemplates.clear()
       await db.meta.clear()
 
       await db.items.bulkAdd(data.items)
@@ -982,6 +1085,9 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       if (data.tomorrowPlans.length > 0) await db.tomorrowPlans.bulkAdd(data.tomorrowPlans)
       if (data.dailyNotes.length > 0) await db.dailyNotes.bulkAdd(data.dailyNotes)
       if (data.eveningReviews.length > 0) await db.eveningReviews.bulkAdd(data.eveningReviews)
+      if (data.moneyEntries.length > 0) await db.moneyEntries.bulkAdd(data.moneyEntries)
+      if (data.moneyCategories.length > 0) await db.moneyCategories.bulkAdd(data.moneyCategories)
+      if (data.moneyTemplates.length > 0) await db.moneyTemplates.bulkAdd(data.moneyTemplates)
       for (const row of metaRows) await db.meta.put(row)
       await db.meta.put({ key: 'settings', value: JSON.stringify(data.settings) })
       if (data.weeklyFocus?.projectId != null) {

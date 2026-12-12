@@ -118,7 +118,7 @@ export async function runSearch(query: string): Promise<SearchGroupResult[]> {
         key: `task-${item.id}`,
         group: 'tasks',
         title: item.title,
-        secondary: item.note,
+        secondary: [item.scheduledStart?.slice(11), item.note].filter(Boolean).join(' · '),
         page: 'later',
         editId: item.id
       })

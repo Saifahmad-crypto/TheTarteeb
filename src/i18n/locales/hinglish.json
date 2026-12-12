@@ -45,7 +45,10 @@
     "timeline": "Timeline",
     "eveningReview": "Evening Review",
     "consistency": "Consistency",
-    "refresh": "Refresh"
+    "refresh": "Refresh",
+    "insights": "Insights",
+    "money": "Paisaa",
+    "habit": "Habit detail"
   },
   "nav": {
     "home": "Ghar",
@@ -56,7 +59,10 @@
     "mainNavigation": "Main navigation",
     "more": "More",
     "morePages": "More pages",
-    "timeline": "Timeline"
+    "timeline": "Timeline",
+    "insights": "Insights",
+    "money": "Paisaa",
+    "habit": "Habit"
   },
   "header": {
     "morePages": "More pages",
@@ -91,7 +97,11 @@
     "whatsnew": "Naya kya hai",
     "whatsnewHint": "Haal ke changes dekho",
     "timeline": "Timeline",
-    "timelineHint": "Aapka din ek nazar me"
+    "timelineHint": "Aapka din ek nazar me",
+    "insights": "Insights",
+    "insightsHint": "Best waqt, patterns, flow",
+    "money": "Paisaa",
+    "moneyHint": "Kharcha-aamdani, mahine-dar-mahine"
   },
   "home": {
     "brainDump": {
@@ -512,7 +522,7 @@
     },
     "aboutCard": {
       "section": "About",
-      "version": "v7.2.0 · local-first"
+      "version": "v7.3.0 · local-first"
     },
     "delete": {
       "heading": "Sab kuch mitana?",
@@ -958,7 +968,9 @@
       "namaz": "Namaz",
       "accounts": "Accounts",
       "refresh": "Refresh",
-      "timeline": "Timeline"
+      "timeline": "Timeline",
+      "insights": "Insights",
+      "money": "Paisaa"
     },
     "hotspots": {
       "todayThree": "Aaj ke 3",
@@ -1021,7 +1033,8 @@
     "shareNamaz": "नमाज़ कुल शामिल करें",
     "shareNamazHint": "कार्ड पर मार्क की गई नमाज़ (x/35) दिखाएं। गोपनीयता के लिए डिफ़ॉल्ट बंद।",
     "shareTaskTitles": "शीर्ष कार्य शीर्षक शामिल करें",
-    "shareTaskTitlesHint": "कार्ड पर कार्य शीर्षक दिखाएं। गोपनीयता के लिए डिफ़ॉल्ट बंद।"
+    "shareTaskTitlesHint": "कार्ड पर कार्य शीर्षक दिखाएं। गोपनीयता के लिए डिफ़ॉल्ट बंद।",
+    "scheduledLine": "Scheduled: is hafte {{done}}/{{total}} blocks pure hue."
   },
   "summary": {
     "empty": "Is hafte abhi koi focus ya done kaam nahi. Ek chhota session shuru karo.",
@@ -1626,5 +1639,111 @@
     "dayEnd": "Din khatam hota hai",
     "defaultBlock": "Default block length",
     "showHijri": "Hijri dates dikhao"
+  },
+  "habits": {
+    "detail": "Habit ki detail",
+    "notFound": "Habit nahi mili.",
+    "schedule": "Schedule",
+    "everyDay": "Roz",
+    "timesWeek": "Hafte me kitni baar",
+    "weekdays": "Kuch din",
+    "scheduleDaily": "Roz",
+    "scheduleWeekly": "Hafte me {{count}} baar",
+    "scheduleWeekdays": "Chune hue dinon par",
+    "target": "Target",
+    "pauseUntil": "Is tak ruka hua hai",
+    "pause": "Pause karo",
+    "resume": "Wapas shuru karo",
+    "pausedUntil": "{{date}} tak ruka hua",
+    "skipped": "Chhod diya",
+    "done": "Ho gaya",
+    "currentStreak": "Abhi ki streak",
+    "longestStreak": "Sabse lambi streak",
+    "days": "{{count}} din",
+    "days_one": "{{count}} din",
+    "days_other": "{{count}} din",
+    "completion30": "Pichhle 30 din",
+    "streakHelp": "Roz: lagataar scheduled din (karke ya chhodkar). Hafte wala: lagataar hafte jinhone target pura kiya. Din-wala habit sirf apne din ginता hai. Chhodne se streak nahi tootti.",
+    "last30": "Pichhle 30 din",
+    "legend": "Kisi din ko edit karne ke liye tap karo. Chhode din streak ko zinda rakhte hain.",
+    "editHistory": "History edit karo",
+    "editHistoryHint": "Pichhle 30 din me se kuch bhi theek karo.",
+    "noteToday": "Aaj ka note",
+    "notePlaceholder": "Chhota note…",
+    "archive": "Habit archive karo",
+    "unarchive": "Habit wapas lao",
+    "archiveHint": "Archive habit ko chhupata hai par history mehfooz rehti hai.",
+    "archived": "Archive hai",
+    "thisWeek": "Is hafte {{done}}/{{target}}"
+  },
+  "insights": {
+    "section": "Insights",
+    "title": "Insights",
+    "intro": "Sirf aapke apne data ki seedhi baat. Koi score ya judgement nahi.",
+    "range": "Range",
+    "range4w": "Pichhle 4 hafte",
+    "range12w": "Pichhle 12 hafte",
+    "rangeAll": "Saara time",
+    "includeNamaz": "Insights me namaz shamil karo",
+    "bestTimeTitle": "Focus ka sabse achha waqt",
+    "bestTimeText": "Zyaada-tar focus {{from}} aur {{to}} ke beech hota hai.",
+    "bestWeekdayTitle": "Sabse achha din",
+    "bestWeekdayText": "Zyaada-tar focus {{focusDay}} ko hota hai. Zyaada-tar tasks {{taskDay}} ko pure hote hain.",
+    "sessionTitle": "Sessions",
+    "sessionText": "Average session {{avg}} minute ka hota hai. {{total}} me se {{finished}} sessions pure hue.",
+    "categoriesTitle": "Category ke hisaab se focus (4 hafte)",
+    "categoriesEmpty": "Pichhle 4 hafton me koi focus session nahi.",
+    "plannedTitle": "Plan vs kiya",
+    "plannedText": "Scheduled blocks me se {{done}}/{{total}} pure hue ({{share}}%).",
+    "flowTitle": "Tasks ka flow",
+    "flowText": "Average me task banne se pure hone me {{avg}} din lagte hain. {{waiting}} cheezein 14 din se zyada intezaar kar rahi hain.",
+    "namazTitle": "Namazein",
+    "namazText": "Waqt par: {{ontime}}. Jamaat: {{jamaat}}. Qaza: {{qaza}}. Sabse zyada mark: {{waqt}}.",
+    "needsMore": "Aur data chahiye ({{have}}/{{need}}).",
+    "weekdaySun": "Itwar",
+    "weekdayMon": "Somwar",
+    "weekdayTue": "Mangalwar",
+    "weekdayWed": "Budhwar",
+    "weekdayThu": "Guruvar",
+    "weekdayFri": "Shukrawar",
+    "weekdaySat": "Shaniwar"
+  },
+  "money": {
+    "section": "Paisaa",
+    "title": "Paisaa",
+    "spent": "Kharch",
+    "income": "Aamadni",
+    "balance": "Balance",
+    "budgetLeft": "Budget istemaal",
+    "dailyAverage": "Roz ka average: {{amount}}",
+    "addEntry": "Entry jodo",
+    "expense": "Kharcha",
+    "incomeType": "Aamadni",
+    "type": "Type",
+    "amount": "Amount",
+    "note": "Note (optional)",
+    "add": "Jodo",
+    "entry": "Entry",
+    "categories": "Categories",
+    "newCategory": "Nayi category",
+    "archive": "Archive",
+    "emptyMonth": "Is mahine koi entry nahi.",
+    "exportCsv": "CSV export karo",
+    "repeat": "Repeat / templates",
+    "weekly": "Har hafte",
+    "monthly": "Har mahine",
+    "addRepeat": "Repeat jodo",
+    "noTemplates": "Abhi koi repeat template nahi.",
+    "pause": "Pause",
+    "resume": "Resume",
+    "repeatAdded": "{{count}} repeat entries jud gayi",
+    "currency": "Currency",
+    "monthlyBudget": "Mahine ka budget",
+    "clearBudget": "Budget hatao",
+    "hideAmounts": "Amounts chhupao",
+    "show": "Amounts dikhao",
+    "hide": "Amounts chhupao",
+    "settingsSection": "Paisaa",
+    "backupWarning": "Dhyaan dein: backup file me aapki money entries bhi hoti hain. Ise private rakhein aur sirf khud ke saath share karein."
   }
 }

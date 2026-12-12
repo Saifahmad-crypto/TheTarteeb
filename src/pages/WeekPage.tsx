@@ -25,7 +25,25 @@ import { cn } from '../lib/cn'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { NamazWeekSection } from '../features/namaz/NamazWeekSection'
 import { WeeklyShareCard } from '../features/week/WeeklyShareCard'
+import { db } from '../db/db'
+import { useLiveQuery } from 'dexie-react-hooks'
 import type { Page } from '../types'
+
+function ScheduledLine({ weekStart, weekEnd }: { weekStart: string; weekEnd: string }) {
+  const { t } = useTranslation()
+  const items = useLiveQuery(() => db.items.toArray(), []) ?? []
+  const inWeek = items.filter((item) => {
+    const day = item.scheduledStart?.slice(0, 10)
+    return day != null && day >= weekStart && day <= weekEnd
+  })
+  if (inWeek.length === 0) return null
+  const done = inWeek.filter((item) => item.done).length
+  return (
+    <p className="mt-2 label-text text-muted">
+      {t('week.scheduledLine', { done, total: inWeek.length })}
+    </p>
+  )
+}
 
 export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) {
   const { t } = useTranslation()
@@ -365,6 +383,7 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
         <div className="px-4 py-4">
           <SectionLabel>{t('week.summarySection')}</SectionLabel>
           <p className="mt-2 label-text leading-relaxed text-ink">{stats.summary}</p>
+          <ScheduledLine weekStart={stats.range.start} weekEnd={stats.range.end} />
           <p className="mt-2 label-text uppercase tracking-label text-label">
             {t('week.summaryFooter', {
               day: settings.weekStartsOn === 1 ? t('week.monday') : t('week.sunday')

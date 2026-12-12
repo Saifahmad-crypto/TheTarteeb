@@ -8,6 +8,9 @@ import type {
   Item,
   ItemKind,
   LearningStatus,
+  MoneyCategory,
+  MoneyEntry,
+  MoneyTemplate,
   NewItem,
   Recurrence,
   Semester,
@@ -60,7 +63,12 @@ export function emptyItem(kind: ItemKind, title: string): NewItem {
     updatedAt: now,
     syllabusChapterId: null,
     scheduledStart: null,
-    durationMin: null
+    durationMin: null,
+    habitScheduleType: null,
+    habitTargetPerWeek: null,
+    habitWeekdays: null,
+    pausedUntil: null,
+    archived: false
   }
 }
 
@@ -198,7 +206,7 @@ export async function toggleHabit(habitId: number, date: string): Promise<void> 
     if (existing?.id != null) {
       await db.habitLogs.delete(existing.id)
     } else {
-      await db.habitLogs.add({ habitId, date })
+      await db.habitLogs.add({ habitId, date, note: '', status: 'done' })
     }
   })
   const { pushUndo, snapshotItem } = await import('../lib/undoService')
@@ -915,4 +923,168 @@ export async function getItemsForDate(date: string): Promise<Item[]> {
       item.dueDate === date ||
       item.scheduledFor === date
   )
+}
+
+/* ===================== Habit upgrade ===================== */
+
+export async function setHabitSchedule(
+  itemId: number,
+  schedule: Partial<Pick<Item, 'habitScheduleType' | 'habitTargetPerWeek' | 'habitWeekdays'>>
+): Promise<void> {
+  await db.items.update(itemId, { ...schedule, updatedAt: nowISO() })
+}
+
+export async function setHabitPausedUntil(itemId: number, pausedUntil: string | null): Promise<void> {
+  await db.items.update(itemId, { pausedUntil, updatedAt: nowISO() })
+}
+
+export async function archiveHabit(itemId: number): Promise<void> {
+  await db.items.update(itemId, { archived: true, updatedAt: nowISO() })
+}
+
+export async function unarchiveHabit(itemId: number): Promise<void> {
+  await db.items.update(itemId, { archived: false, updatedAt: nowISO() })
+}
+
+/** Upserts one day's log (done/skipped/note). Used for ticks and backfill. */
+export async function setHabitLogDay(
+  habitId: number,
+  date: string,
+  status: 'done' | 'skipped' | null,
+  note = ''
+): Promise<void> {
+  const existing = await db.habitLogs.where('[habitId+date]').equals([habitId, date]).first()
+  if (status == null) {
+    if (existing?.id != null) await db.habitLogs.delete(existing.id)
+    return
+  }
+  if (existing?.id != null) {
+    await db.habitLogs.update(existing.id, { status, note: note.trim().slice(0, 200) })
+  } else {
+    await db.habitLogs.add({ habitId, date, status, note: note.trim().slice(0, 200) })
+  }
+}
+
+/** Marks a day as skipped (rest/travel), or clears it when already skipped. */
+export async function toggleHabitSkipped(habitId: number, date: string): Promise<void> {
+  const existing = await db.habitLogs.where('[habitId+date]').equals([habitId, date]).first()
+  if (existing?.status === 'skipped') {
+    await db.habitLogs.delete(existing.id!)
+  } else if (existing?.id != null) {
+    await db.habitLogs.update(existing.id, { status: 'skipped' })
+  } else {
+    await db.habitLogs.add({ habitId, date, status: 'skipped', note: '' })
+  }
+}
+
+/* ===================== Money ===================== */
+
+export const DEFAULT_MONEY_CATEGORIES = [
+  'Food',
+  'Travel',
+  'Books and stationery',
+  'Recharge and internet',
+  'Subscriptions and tools',
+  'Fees',
+  'Fun',
+  'Other'
+] as const
+
+export async function ensureMoneyCategories(): Promise<MoneyCategory[]> {
+  let categories = await db.moneyCategories.toArray()
+  if (categories.length === 0) {
+    const rows = DEFAULT_MONEY_CATEGORIES.map((name, index) => ({
+      name,
+      archived: false,
+      order: index
+    }))
+    await db.moneyCategories.bulkAdd(rows)
+    categories = await db.moneyCategories.toArray()
+  }
+  return categories.sort((a, b) => a.order - b.order)
+}
+
+export async function addMoneyCategory(name: string): Promise<number> {
+  const existing = await db.moneyCategories.toArray()
+  const order = existing.reduce((max, c) => Math.max(max, c.order), -1) + 1
+  return db.moneyCategories.add({ name: name.trim().slice(0, 60), archived: false, order })
+}
+
+export async function renameMoneyCategory(id: number, name: string): Promise<void> {
+  await db.moneyCategories.update(id, { name: name.trim().slice(0, 60) })
+}
+
+export async function archiveMoneyCategory(id: number): Promise<void> {
+  await db.moneyCategories.update(id, { archived: true })
+}
+
+export async function addMoneyEntry(
+  entry: Omit<MoneyEntry, 'id' | 'createdAt' | 'updatedAt'>
+): Promise<number> {
+  const now = nowISO()
+  return db.moneyEntries.add({ ...entry, createdAt: now, updatedAt: now })
+}
+
+export async function updateMoneyEntry(id: number, patch: Partial<MoneyEntry>): Promise<void> {
+  await db.moneyEntries.update(id, { ...patch, updatedAt: nowISO() })
+}
+
+export async function deleteMoneyEntry(id: number): Promise<MoneyEntry | undefined> {
+  const row = await db.moneyEntries.get(id)
+  await db.moneyEntries.delete(id)
+  return row
+}
+
+export async function addMoneyTemplate(
+  template: Omit<MoneyTemplate, 'id' | 'createdAt' | 'updatedAt'>
+): Promise<number> {
+  const now = nowISO()
+  return db.moneyTemplates.add({ ...template, createdAt: now, updatedAt: now })
+}
+
+export async function updateMoneyTemplate(id: number, patch: Partial<MoneyTemplate>): Promise<void> {
+  await db.moneyTemplates.update(id, { ...patch, updatedAt: nowISO() })
+}
+
+export async function deleteMoneyTemplate(id: number): Promise<void> {
+  await db.moneyTemplates.delete(id)
+}
+
+/**
+ * Adds any due template occurrences that are missing. Idempotent by
+ * (templateId, occurrenceDate). Returns the created entries.
+ */
+export async function generateDueTemplateEntries(
+  today: string = todayKey()
+): Promise<MoneyEntry[]> {
+  const { templateOccurrences } = await import('../lib/money')
+  const templates = (await db.moneyTemplates.toArray()).filter((t) => !t.paused)
+  const created: MoneyEntry[] = []
+
+  for (const template of templates) {
+    if (template.id == null) continue
+    const occurrences = templateOccurrences(template.cadence, template.startDate, today)
+    for (const occurrenceDate of occurrences) {
+      const existing = await db.moneyEntries
+        .where('[templateId+occurrenceDate]')
+        .equals([template.id, occurrenceDate])
+        .first()
+      if (existing) continue
+      const now = nowISO()
+      const entry: MoneyEntry = {
+        amountPaise: template.amountPaise,
+        type: template.type,
+        categoryId: template.categoryId,
+        date: occurrenceDate,
+        note: template.note,
+        templateId: template.id,
+        occurrenceDate,
+        createdAt: now,
+        updatedAt: now
+      }
+      const id = await db.moneyEntries.add(entry)
+      created.push({ ...entry, id })
+    }
+  }
+  return created
 }

@@ -10,6 +10,8 @@ export const PALETTE_KEYWORDS: Record<string, string> = {
   'go-academics': 'academics timetable syllabus exams',
   'go-week': 'week hafta share card',
   'go-timeline': 'timeline din day schedule calendar',
+  'go-insights': 'insights patterns focus best time',
+  'go-money': 'money expense kharcha paise budget',
   'go-consistency': 'consistency heatmap',
   'go-refresh': 'refresh sounds metronome breaks',
   'go-accounts': 'accounts ai tools',

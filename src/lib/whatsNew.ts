@@ -98,6 +98,19 @@ export const WHATS_NEW: Array<{ version: string; en: string[]; hinglish: string[
       'Deadlines screen par month calendar.',
       'Drag ya keyboard se blocks schedule, move aur resize karo.'
     ]
+  },
+  {
+    version: '7.3.0',
+    en: [
+      'Habit upgrade: weekly targets, skip days, pauses and streaks.',
+      'Insights: your focus patterns, described plainly.',
+      'Money tracker: kharcha-aamdani, month view and repeat entries.'
+    ],
+    hinglish: [
+      'Habit upgrade: hafte ka target, skip din, pause aur streaks.',
+      'Insights: aapke focus patterns, seedhi baat me.',
+      'Paisaa tracker: kharcha-aamdani, month view aur repeat entries.'
+    ]
   }
 ]
 

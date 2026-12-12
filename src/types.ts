@@ -45,6 +45,16 @@ export interface Item {
   scheduledStart: string | null
   /** Time block length in minutes. null = not a block. */
   durationMin: number | null
+  /** Habit schedule: missing/null = every day (legacy default). */
+  habitScheduleType: 'daily' | 'weekly' | 'weekdays' | null
+  /** Weekly target count 1-7 (weekly habits). */
+  habitTargetPerWeek: number | null
+  /** Weekdays 0-6 for weekday habits. */
+  habitWeekdays: number[] | null
+  /** Habit paused until this YYYY-MM-DD (inclusive). */
+  pausedUntil: string | null
+  /** Archived habits stay recorded but leave the lists. */
+  archived: boolean
 }
 
 export type NewItem = Omit<Item, 'id' | 'repeatId' | 'repeatMissedCount'>
@@ -54,6 +64,10 @@ export interface HabitLog {
   habitId: number
   /** YYYY-MM-DD */
   date: string
+  /** Short per-day note (habit detail screen). */
+  note: string
+  /** 'done' | 'skipped'. Missing on old rows means 'done'. */
+  status: 'done' | 'skipped'
 }
 
 export interface Meta {
@@ -177,6 +191,10 @@ export interface Settings {
   lastSeenVersion: string | null
   /** Today timeline preferences. */
   timeline: TimelineSettings
+  /** Money tracker preferences. */
+  money: MoneySettings
+  /** Insights preferences. */
+  insights: InsightsSettings
 }
 
 export interface TimelineSettings {
@@ -242,6 +260,58 @@ export interface ShareCardSettings {
   cardTheme: 'light' | 'dark'
 }
 
+export interface MoneySettings {
+  /** ISO currency code, e.g. INR. */
+  currency: string
+  /** Monthly budget in paise (smallest unit), or null. */
+  monthlyBudgetPaise: number | null
+  /** Show amounts as dots until tapped. */
+  hideAmounts: boolean
+  /** Last-used category id. */
+  lastCategoryId: number | null
+}
+
+export interface InsightsSettings {
+  /** Include the neutral namaz card. */
+  includeNamaz: boolean
+}
+
+export interface MoneyEntry {
+  id?: number
+  /** Integer smallest unit (paise) — never fractional. */
+  amountPaise: number
+  type: 'expense' | 'income'
+  categoryId: number
+  /** YYYY-MM-DD */
+  date: string
+  note: string
+  templateId: number | null
+  occurrenceDate: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface MoneyCategory {
+  id?: number
+  name: string
+  archived: boolean
+  order: number
+}
+
+export interface MoneyTemplate {
+  id?: number
+  amountPaise: number
+  type: 'expense' | 'income'
+  categoryId: number
+  note: string
+  cadence: 'weekly' | 'monthly'
+  /** YYYY-MM-DD anchor (first occurrence). */
+  startDate: string
+  paused: boolean
+  createdAt: string
+  updatedAt: string
+}
+
 export interface WeeklyFocus {
   /** YYYY-MM-DD (week start) */
   weekStart: string
@@ -288,6 +358,9 @@ export type Page =
   | 'refresh'
   | 'whatsnew'
   | 'timeline'
+  | 'insights'
+  | 'money'
+  | 'habit'
 
 export type SubjectType = 'theory' | 'lab'
 

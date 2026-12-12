@@ -1,41 +1,44 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { DotsThreeVertical, Flame, Plus } from '@phosphor-icons/react'
+import { DotsThreeVertical, Flame, MoonStars, Pause, Plus } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { addItem, toggleHabit } from '../../db/actions'
 import type { Item } from '../../types'
-import { formatShort, lastNDays, streakFrom, todayKey } from '../../lib/dates'
+import { formatShort, lastNDays, todayKey } from '../../lib/dates'
+import { habitStreaks, habitSchedule } from '../../lib/habits'
+import { useSettings } from '../../hooks/useSettings'
 import { cn } from '../../lib/cn'
 import { Card, SectionLabel } from '../ui/Card'
 import { Input } from '../ui/Input'
 import { TickButton } from '../ui/TickButton'
 import { TypeMenu } from '../items/TypeMenu'
 
-export function HabitsCard() {
+export function HabitsCard({ onOpenHabit }: { onOpenHabit?: (habitId: number) => void }) {
   const { t } = useTranslation()
   const today = todayKey()
   const week = useMemo(() => lastNDays(7, today), [today])
   const [adding, setAdding] = useState(false)
   const [title, setTitle] = useState('')
   const [menuHabit, setMenuHabit] = useState<Item | null>(null)
+  const { settings } = useSettings()
 
   const habits = useLiveQuery(async () => {
     const rows = await db.items.toArray()
     return rows
-      .filter((item) => item.kind === 'habit' && !item.done)
+      .filter((item) => item.kind === 'habit' && !item.done && !item.archived)
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
   }, []) ?? []
 
   const logsQuery = useLiveQuery(() => db.habitLogs.toArray(), [])
   const logs = useMemo(() => logsQuery ?? [], [logsQuery])
 
-  const datesByHabit = useMemo(() => {
-    const map = new Map<number, Set<string>>()
+  const logsByHabit = useMemo(() => {
+    const map = new Map<number, typeof logs>()
     for (const log of logs) {
-      const set = map.get(log.habitId) ?? new Set<string>()
-      set.add(log.date)
-      map.set(log.habitId, set)
+      const list = map.get(log.habitId) ?? []
+      list.push(log)
+      map.set(log.habitId, list)
     }
     return map
   }, [logs])
@@ -76,9 +79,14 @@ export function HabitsCard() {
         ) : (
           <ul className="mt-3 divide-y divide-line border-t border-line">
             {habits.map((habit) => {
-              const dates = datesByHabit.get(habit.id) ?? new Set<string>()
-              const { streak } = streakFrom(dates, today)
-              const tickedToday = dates.has(today)
+              const habitLogs = logsByHabit.get(habit.id) ?? []
+              const streaks = habitStreaks(habit, habitLogs, { today, weekStartsOn: settings.weekStartsOn })
+              const streak = streaks.current
+              const tickedToday = habitLogs.some((log) => log.date === today && log.status !== 'skipped')
+              const skippedToday = habitLogs.some((log) => log.date === today && log.status === 'skipped')
+              const paused = habit.pausedUntil != null && habit.pausedUntil >= today
+              const schedule = habitSchedule(habit)
+              const target = habit.habitTargetPerWeek ?? 3
               return (
                 <li key={habit.id} className="flex items-center gap-3 px-4 py-3">
                   <TickButton
@@ -88,25 +96,47 @@ export function HabitsCard() {
                     onToggle={() => void toggleHabit(habit.id, today)}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm leading-snug text-ink">{habit.title}</p>
-                    <div className="mt-1.5 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onOpenHabit?.(habit.id)}
+                      className="truncate text-sm leading-snug text-ink focus-ring rounded-xs text-left"
+                    >
+                      {habit.title}
+                    </button>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
                       <div className="flex items-center gap-1">
                         {week.map((day) => {
-                          const on = dates.has(day)
+                          const log = habitLogs.find((entry) => entry.date === day)
+                          const on = log?.status === 'done'
+                          const skippedDay = log?.status === 'skipped'
                           return (
                             <span
                               key={day}
-                              title={`${formatShort(day)}${on ? t('home.habits.tickTitle') : ''}`}
+                              title={`${formatShort(day)}${on ? t('home.habits.tickTitle') : skippedDay ? t('habits.skipped') : ''}`}
                               className={cn(
                                 'h-[7px] w-[7px] rounded-[1px] transition-colors',
-                                on ? 'bg-success' : 'bg-line/70',
+                                on ? 'bg-success' : skippedDay ? 'bg-accent/40' : 'bg-line/70',
                                 day === today && 'ring-1 ring-accent/50 ring-offset-1 ring-offset-surface'
                               )}
                             />
                           )
                         })}
                       </div>
-                      <span className="label-text text-muted">{t('home.habits.week')}</span>
+                      {schedule === 'weekly' ? (
+                        <span className="label-text tabular-nums text-muted">{t('habits.thisWeek', { done: streaks.thisWeek, target })}</span>
+                      ) : (
+                        <span className="label-text text-muted">{t('home.habits.week')}</span>
+                      )}
+                      {skippedToday && (
+                        <span className="inline-flex items-center gap-0.5 label-text text-accent-text">
+                          <MoonStars size={11} /> {t('habits.skipped')}
+                        </span>
+                      )}
+                      {paused && (
+                        <span className="inline-flex items-center gap-0.5 label-text text-muted">
+                          <Pause size={11} /> {t('habits.pausedUntil', { date: formatShort(habit.pausedUntil!) })}
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">

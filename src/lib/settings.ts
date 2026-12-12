@@ -3,7 +3,9 @@ import type {
   AcademicsSettings,
   AmbientId,
   CalculationMethodKey,
+  InsightsSettings,
   MetronomePreset,
+  MoneySettings,
   NamazSettings,
   PrayerAdjustments,
   RefreshSettings,
@@ -99,6 +101,17 @@ export const DEFAULT_SHARE_CARD_SETTINGS: ShareCardSettings = {
   cardTheme: 'light'
 }
 
+export const DEFAULT_MONEY_SETTINGS: MoneySettings = {
+  currency: 'INR',
+  monthlyBudgetPaise: null,
+  hideAmounts: false,
+  lastCategoryId: null
+}
+
+export const DEFAULT_INSIGHTS_SETTINGS: InsightsSettings = {
+  includeNamaz: false
+}
+
 export const DEFAULT_REFRESH_SETTINGS: RefreshSettings = {
   ambient: {
     mix: { rain: 60, brown: 60, white: 50, pink: 50, fan: 50, wind: 50 },
@@ -150,7 +163,9 @@ export const DEFAULT_SETTINGS: Settings = {
     snapMinutes: 15,
     defaultBlockMinutes: 30,
     showHijri: false
-  }
+  },
+  money: DEFAULT_MONEY_SETTINGS,
+  insights: DEFAULT_INSIGHTS_SETTINGS
 }
 
 function clampInt(value: unknown, fallback: number, min: number, max: number): number {
@@ -330,7 +345,33 @@ export function normalizeSettings(raw: unknown): Settings {
       typeof input.lastSeenVersion === 'string' && input.lastSeenVersion.trim()
         ? input.lastSeenVersion.slice(0, 32)
         : null,
-    timeline: normalizeTimelineSettings(input.timeline)
+    timeline: normalizeTimelineSettings(input.timeline),
+    money: normalizeMoneySettings(input.money),
+    insights: normalizeInsightsSettings(input.insights)
+  }
+}
+
+function normalizeMoneySettings(raw: unknown): MoneySettings {
+  const input = (raw && typeof raw === 'object' ? raw : {}) as Partial<MoneySettings>
+  const currency =
+    typeof input.currency === 'string' && /^[A-Z]{3}$/.test(input.currency.toUpperCase())
+      ? input.currency.toUpperCase()
+      : DEFAULT_MONEY_SETTINGS.currency
+  return {
+    currency,
+    monthlyBudgetPaise:
+      input.monthlyBudgetPaise == null
+        ? null
+        : clampInt(input.monthlyBudgetPaise, 0, 0, 1_000_000_000_000),
+    hideAmounts: asBoolean(input.hideAmounts, DEFAULT_MONEY_SETTINGS.hideAmounts),
+    lastCategoryId: input.lastCategoryId == null ? null : Number(input.lastCategoryId)
+  }
+}
+
+function normalizeInsightsSettings(raw: unknown): InsightsSettings {
+  const input = (raw && typeof raw === 'object' ? raw : {}) as Partial<InsightsSettings>
+  return {
+    includeNamaz: asBoolean(input.includeNamaz, DEFAULT_INSIGHTS_SETTINGS.includeNamaz)
   }
 }
 

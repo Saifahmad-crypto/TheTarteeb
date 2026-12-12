@@ -19,7 +19,10 @@ export const PAGES: Page[] = [
   'consistency',
   'refresh',
   'whatsnew',
-  'timeline'
+  'timeline',
+  'insights',
+  'money',
+  'habit'
 ]
 
 export function isPage(value: string): value is Page {

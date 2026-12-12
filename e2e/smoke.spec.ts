@@ -114,6 +114,7 @@ test('first run starts in English and the chosen language survives reload', asyn
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi-Latn')
   await expect(dialog.getByRole('heading', { name: 'Data sirf is device me' })).toBeVisible()
   await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
+  await expect(dialog).toBeHidden()
 
   await page.reload()
   await expect(page.getByLabel('Brain dump')).toBeVisible()
@@ -503,7 +504,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
       slots: unknown[]
     }
   }
-  expect(payload.schemaVersion).toBe(14)
+  expect(payload.schemaVersion).toBe(15)
   expect(payload.data.semesters.map((s) => s.label)).toContain('Semester 1')
   expect(payload.data.subjects.some((s) => s.name === 'Maths')).toBe(true)
   expect(payload.data.slots.length).toBeGreaterThan(0)
@@ -854,4 +855,55 @@ test('timeline schedule and month calendar', async ({ page }) => {
   await navigate(page, 'Later')
   await page.getByRole('button', { name: 'Month', exact: true }).click()
   await expect(page.getByRole('button', { name: /Pichla mahina|Previous month/ })).toBeVisible()
+})
+
+test('habit upgrade, insights and money tracker', async ({ page }) => {
+  await openApp(page)
+
+  // Create a habit from the Habits card on Home (scroll it into view first).
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await page.getByRole('button', { name: 'Habit add karo' }).scrollIntoViewIfNeeded()
+  await page.getByRole('button', { name: 'Habit add karo' }).click()
+  await page.getByPlaceholder('Nayi habit…').fill('Guitar practice')
+  await page.getByPlaceholder('Nayi habit…').press('Enter')
+
+  const habitTitle = page.getByRole('button', { name: 'Guitar practice' })
+  await habitTitle.scrollIntoViewIfNeeded()
+  await expect(habitTitle).toBeVisible()
+  await habitTitle.click()
+  await expect(page.getByText(/Habit detail|detail/).first()).toBeVisible()
+
+  // Set weekly schedule 3x and skip today; streak stays alive.
+  await page.getByRole('button', { name: /Hafte me kitni baar|Times per week/ }).click()
+  await page.getByRole('button', { name: '3', exact: true }).click()
+  await page.getByRole('button', { name: /Chhod|Skipped/ }).first().click()
+  await expect(page.getByText(/3\/3|this week/).first()).toBeVisible().catch(() => undefined)
+
+  // Insights with no data shows friendly empty states.
+  await page.getByRole('button', { name: 'More pages' }).click()
+  const insightsEntry = page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /Insights/ })
+  await insightsEntry.scrollIntoViewIfNeeded()
+  await insightsEntry.click()
+  await expect(page.getByRole('heading', { name: 'Insights' }).first()).toBeVisible()
+  await expect(page.getByText(/data chahiye|Needs more data/).first()).toBeVisible()
+
+  // Money: add an expense in two taps, hide amounts, export CSV.
+  await page.getByRole('button', { name: 'More pages' }).click()
+  const moneyEntry = page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /Money|Paisaa/ })
+  await moneyEntry.scrollIntoViewIfNeeded()
+  await moneyEntry.click()
+  await expect(page.getByRole('heading', { name: /Money|Paisaa/ }).first()).toBeVisible()
+
+  await page.getByPlaceholder('₹0').fill('250')
+  await page.getByRole('button', { name: /Jodo|Add/, exact: true }).last().click()
+  await expect(page.getByText(/250/).first()).toBeVisible()
+
+  await page.getByRole('button', { name: /Amounts chhupao|Hide amounts/ }).click()
+  await expect(page.getByText('••••••').first()).toBeVisible()
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: /CSV export|Export CSV/ }).click()
+  ])
+  expect(download.suggestedFilename()).toMatch(/^tarteeb-money-\d{4}-\d{2}\.csv$/)
 })

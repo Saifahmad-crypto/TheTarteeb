@@ -47,6 +47,7 @@ import { AcademicsRemindersCard } from '../components/settings/AcademicsReminder
 import { VoiceSettingsCard } from '../components/settings/VoiceSettingsCard'
 import { ShareCardSettingsCard } from '../components/settings/ShareCardSettingsCard'
 import { TimelineSettingsCard } from '../components/settings/TimelineSettingsCard'
+import { MoneySettingsCard } from '../components/settings/MoneySettingsCard'
 
 type Busy = 'export' | 'import' | 'preview' | 'persist' | 'delete' | 'undo' | null
 
@@ -446,6 +447,8 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
       <ShareCardSettingsCard />
 
       <TimelineSettingsCard />
+
+      <MoneySettingsCard />
 
       <Card>
         <div className="px-4 pt-4">

@@ -2,6 +2,14 @@
 
 All notable changes to Tarteeb. The app is local-first; no backend or account is involved.
 
+## Phase 14 — habit upgrade, Insights, Money tracker
+
+- **Habit upgrade** — schedule types (daily / X×week / weekdays), skip days without breaking streaks, pause until a date, archive instead of delete. Pure streak engine with documented rules; 30-day completion excludes skips. Detail screen with last-30-days editing, notes and backfill. Home shows "2/3 this week" for weekly habits.
+- **Insights** — descriptive cards only (best time/weekday, session length, categories, planned-vs-done, task flow) with "Needs more data" states and a range switcher. Namaz excluded by default; optional neutral prayer card. No scores, no judgements.
+- **Money** — private expense tracker: integer paise, INR formatting (lakh grouping), categories, hide-amounts, two-tap add with Undo, month view with calm budget tone, repeat templates generated idempotently, CSV export with BOM. Never searched, never on the share card or Insights; backup screen warns backups contain money too.
+- **Data** — settings gain `money` and `insights`; items gain habit schedule fields; `HabitLog` gains status/note. Dexie v12 adds money tables and backfills habit fields (existing streaks stay valid); backup `schemaVersion` 15.
+- **Tests** — habit streaks for every schedule type, insights thresholds, money maths/CSV/idempotence, migration from Phase 13 data, backup round trip, Playwright habit/insights/money flows. Scans clean; contrast 330 pairs 0 AA failures.
+
 ## Phase 13 — today timeline, month calendar
 
 - **Data** — items gain optional `scheduledStart` (local "YYYY-MM-DDTHH:MM") and `durationMin`; deadline (due) and time block (when) are separate. Recurring scheduling is per occurrence. Settings add timeline day start/end, snap, default block and Hijri. Dexie v11 backfills to null; backup `schemaVersion` 14.

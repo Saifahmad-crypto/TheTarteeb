@@ -25,6 +25,11 @@ function item(overrides: Partial<Item> = {}): Item {
     repeatMissedCount: 0,
     scheduledStart: null,
     durationMin: null,
+    habitScheduleType: null,
+    habitTargetPerWeek: null,
+    habitWeekdays: null,
+    pausedUntil: null,
+    archived: false,
     syllabusChapterId: null,
     createdAt: '2026-12-01T00:00:00.000Z',
     updatedAt: '2026-12-01T00:00:00.000Z',
@@ -33,7 +38,7 @@ function item(overrides: Partial<Item> = {}): Item {
 }
 
 function habitLog(habitId: number, date: string): HabitLog {
-  return { id: habitId, habitId, date }
+  return { id: habitId, habitId, date, note: '', status: 'done' as const }
 }
 
 function namazLog(date: string, prayer: string): NamazLog {
