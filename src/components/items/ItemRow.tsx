@@ -59,7 +59,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
         )}
 
         <div className="min-w-0 flex-1">
-          <p className="selectable text-[14px] leading-snug text-ink">{item.title}</p>
+          <p className="selectable text-sm leading-snug text-ink">{item.title}</p>
           {hasMeta && (
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
               {showKind && (
@@ -75,39 +75,39 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
               )}
 
             {item.kind === 'deadline' && item.dueDate && (
-              <span className={cn('inline-flex items-center gap-1 text-[11px]', URGENCY_CLASS[deadlineUrgency(item.dueDate)])}>
+              <span className={cn('inline-flex items-center gap-1 label-text', URGENCY_CLASS[deadlineUrgency(item.dueDate)])}>
                 <CalendarBlank size={12} />
                 {deadlineLabel(item.dueDate)}
               </span>
             )}
 
             {item.reminderTime && (
-              <span className="inline-flex items-center gap-1 text-[11px] text-muted">
+              <span className="inline-flex items-center gap-1 label-text text-muted">
                 <Bell size={12} />
                 {t('items.dailyReminder', { time: item.reminderTime })}
               </span>
             )}
             {item.reminderAt && (
-              <span className="inline-flex items-center gap-1 text-[11px] text-muted">
+              <span className="inline-flex items-center gap-1 label-text text-muted">
                 <Bell size={12} />
                 {formatReminderWhen(new Date(item.reminderAt))}
               </span>
             )}
 
             {project && context !== 'project' && (
-              <span className="inline-flex max-w-[15rem] items-center gap-1 text-[11px] text-muted">
+              <span className="inline-flex max-w-[15rem] items-center gap-1 label-text text-muted">
                 <FolderSimple size={12} className="shrink-0" />
                 <span className="truncate">{project.title}</span>
               </span>
             )}
 
             {scheduledToday && context !== 'later' && context !== 'today' && (
-              <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-accent-text/90">
+              <span className="inline-flex items-center gap-1.5 label-text uppercase tracking-label text-accent-text/90">
                 <span className="h-1.5 w-1.5 bg-accent" aria-hidden="true" /> {t('items.todayThree')}
               </span>
             )}
             {item.repeatId != null && (
-              <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.14em] text-accent-text/90">
+              <span className="inline-flex items-center gap-1 label-text uppercase tracking-label text-accent-text/90">
                 <Repeat size={10} className="shrink-0" />{' '}
                 {item.repeatMissedCount > 0
                   ? t('recurrence.missed', { count: item.repeatMissedCount })
@@ -116,7 +116,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
             )}
 
             {item.kind === 'learning' && (
-              <span className={cn('text-[10px] uppercase tracking-[0.14em]', item.learningStatus === 'active' ? 'text-success' : 'text-muted')}>
+              <span className={cn('label-text uppercase tracking-label', item.learningStatus === 'active' ? 'text-success' : 'text-muted')}>
                 {item.learningStatus === 'active' ? t('items.learningActive') : t('items.learningQueue')}
               </span>
             )}
@@ -138,7 +138,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
               }
               onClick={() => void (scheduledToday ? unscheduleToday(item.id) : scheduleToday(item.id))}
               className={cn(
-                'inline-flex h-9 items-center gap-1 rounded-full border px-2.5 text-[11px] font-medium transition-colors active:translate-y-px focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]',
+                'inline-flex h-9 items-center gap-1 rounded-full border px-2.5 label-text font-medium transition-colors active:translate-y-px focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]',
                 scheduledToday
                   ? 'border-accent bg-accent text-on-accent hover:bg-accent-hover'
                   : 'border-accent/40 bg-accent/10 text-accent-text hover:border-accent/60 hover:bg-accent/15'

@@ -104,12 +104,12 @@ export function AccountForm({ open, account, onClose }: AccountFormProps) {
       <form onSubmit={submit} className="space-y-4">
         <div className="flex items-start gap-2 rounded-[2px] border border-accent/30 bg-accent/[0.06] px-3 py-2.5">
           <ShieldWarning size={15} className="mt-0.5 shrink-0 text-accent-text" />
-          <p className="text-[11px] leading-relaxed text-ink">{t('accounts.form.warning')}</p>
+          <p className="label-text leading-relaxed text-ink">{t('accounts.form.warning')}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
-            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('accounts.form.tool')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('accounts.form.tool')}</span>
             <Input
               value={tool}
               onChange={(event) => setTool(event.target.value)}
@@ -120,7 +120,7 @@ export function AccountForm({ open, account, onClose }: AccountFormProps) {
             />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('accounts.form.label')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('accounts.form.label')}</span>
             <Input
               value={label}
               onChange={(event) => setLabel(event.target.value)}
@@ -132,7 +132,7 @@ export function AccountForm({ open, account, onClose }: AccountFormProps) {
         </div>
 
         <label className="block">
-          <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('accounts.form.email')}</span>
+          <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('accounts.form.email')}</span>
           <Input
             value={identifier}
             onChange={(event) => setIdentifier(event.target.value)}
@@ -145,7 +145,7 @@ export function AccountForm({ open, account, onClose }: AccountFormProps) {
 
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
-            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('accounts.form.plan')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('accounts.form.plan')}</span>
             <Input
               value={plan}
               onChange={(event) => setPlan(event.target.value)}
@@ -155,7 +155,7 @@ export function AccountForm({ open, account, onClose }: AccountFormProps) {
             />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('accounts.form.lastUsed')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('accounts.form.lastUsed')}</span>
             <input
               type="date"
               value={lastUsedAt}
@@ -168,7 +168,7 @@ export function AccountForm({ open, account, onClose }: AccountFormProps) {
 
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
-            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('accounts.form.status')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('accounts.form.status')}</span>
             <select
               value={status}
               onChange={(event) => setStatus(event.target.value as AccountStatus)}
@@ -183,7 +183,7 @@ export function AccountForm({ open, account, onClose }: AccountFormProps) {
             </select>
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('accounts.form.reset')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('accounts.form.reset')}</span>
             <input
               type="datetime-local"
               value={resetAt}
@@ -195,7 +195,7 @@ export function AccountForm({ open, account, onClose }: AccountFormProps) {
         </div>
 
         <label className="block">
-          <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('accounts.form.notes')}</span>
+          <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('accounts.form.notes')}</span>
           <textarea
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
@@ -203,11 +203,11 @@ export function AccountForm({ open, account, onClose }: AccountFormProps) {
             maxLength={1000}
             placeholder={t('accounts.form.notesPlaceholder')}
             aria-label={t('accounts.form.notesAria')}
-            className="w-full rounded-[2px] border border-field-line bg-field px-3 py-2.5 text-[16px] text-ink placeholder:text-placeholder focus-ring sm:text-[15px]"
+            className="w-full rounded-[2px] border border-field-line bg-field px-3 py-2.5 text-base text-ink placeholder:text-placeholder focus-ring sm:text-[0.9375rem]"
           />
         </label>
 
-        <label className="flex items-center gap-2 text-[12px] text-ink">
+        <label className="flex items-center gap-2 text-xs text-ink">
           <input
             type="checkbox"
             checked={hideEmail}
@@ -218,7 +218,7 @@ export function AccountForm({ open, account, onClose }: AccountFormProps) {
         </label>
 
         {error && (
-          <p role="alert" className="rounded-[2px] border border-danger/35 bg-danger/[0.06] px-3 py-2 text-[12px] text-danger">
+          <p role="alert" className="rounded-[2px] border border-danger/35 bg-danger/[0.06] px-3 py-2 text-xs text-danger">
             {error}
           </p>
         )}

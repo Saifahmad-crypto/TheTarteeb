@@ -40,7 +40,7 @@ export function MarksTab() {
       <div className="flex items-start justify-between gap-3 px-4 pt-4">
         <div>
           <SectionLabel>{t('academics.tabMarks')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[20px] leading-tight">{t('academics.tabMarks')}</h2>
+          <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('academics.tabMarks')}</h2>
         </div>
         <button
           type="button"
@@ -56,7 +56,7 @@ export function MarksTab() {
         <div className="px-4 py-8 text-center">
           <div className="mx-auto text-line" aria-hidden="true" />
           <p className="mt-2 text-sm text-muted">{t('academics.marks.noSubject')}</p>
-          <p className="mt-0.5 text-[11px] text-muted">{t('academics.marks.noSubjectHint')}</p>
+          <p className="mt-0.5 label-text text-muted">{t('academics.marks.noSubjectHint')}</p>
         </div>
       ) : (
         <div className="px-4 space-y-3">
@@ -86,7 +86,7 @@ export function MarksTab() {
         <button
           type="button"
           onClick={() => setShowSgpa(!showSgpa)}
-          className="text-[12px] text-muted underline decoration-line underline-offset-4 hover:text-accent-text focus-ring"
+          className="text-xs text-muted underline decoration-line underline-offset-4 hover:text-accent-text focus-ring"
         >
           {showSgpa ? t('academics.marks.hideSgpa') : t('academics.marks.showSgpa')}
         </button>
@@ -130,14 +130,14 @@ function SubjectMarksRow({ subject, onPress }: { subject: Subject; onPress: () =
     <div className="rounded-[2px] border border-line px-4 py-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1 hover:bg-surface-2 cursor-pointer" onClick={onPress} role="button" tabIndex={0}>
-          <p className="selectable text-[13px] text-ink">{subject.name}</p>
-          <p className="mt-0.5 text-[11px] text-muted">{subject.code}</p>
+          <p className="selectable label-text text-ink">{subject.name}</p>
+          <p className="mt-0.5 label-text text-muted">{subject.code}</p>
         </div>
         <div className="text-right">
-          <p className="text-[15px] font-display font-bold text-ink">
+          <p className="text-[0.9375rem] font-display font-bold text-ink">
             {summary.percentage == null ? '—' : summary.percentage.toFixed(1) + '%'}
           </p>
-          <p className="text-[10px] text-muted">
+          <p className="label-text text-muted">
             {t('academics.marks.weighted', {
               earned: summary.earnedWeighted.toFixed(1),
               total: summary.totalWeightage.toFixed(0)
@@ -146,7 +146,7 @@ function SubjectMarksRow({ subject, onPress }: { subject: Subject; onPress: () =
         </div>
       </div>
       {summary.pendingWeightage > 0 && (
-        <p className="mt-1 text-[11px] text-muted">
+        <p className="mt-1 label-text text-muted">
           {t('academics.marks.pending', { weightage: summary.pendingWeightage.toFixed(0) })}
         </p>
       )}
@@ -199,20 +199,20 @@ export function AssessmentForm({ open, onClose, onSave }: AssessmentFormProps) {
         </div>
         <div className="px-4 pb-4 space-y-4">
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.marks.assessmentName')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('academics.marks.assessmentName')}</span>
             <Input value={name} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setName(event.target.value)} autoFocus maxLength={100} />
           </label>
           <div className="grid grid-cols-3 gap-3">
             <label className="block">
-              <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.marks.obtained')}</span>
+              <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('academics.marks.obtained')}</span>
               <Input type="number" min={0} value={obtained} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setObtained(event.target.value)} />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.marks.maxMarks')}</span>
+              <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('academics.marks.maxMarks')}</span>
               <Input type="number" min={0} value={max} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setMax(event.target.value)} />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.marks.weightage')}</span>
+              <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('academics.marks.weightage')}</span>
               <Input type="number" min={0} max={100} value={weightage} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setWeightage(event.target.value)} />
             </label>
           </div>
@@ -268,15 +268,15 @@ export function SgpaSection({ subjects, academics }: SgpaSectionProps) {
       <div className="px-4 space-y-3">
         <div className="grid grid-cols-2 gap-4">
           <div className="rounded-[2px] border border-line p-3">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-muted">{t('academics.marks.totalCredits')}</p>
-            <p className="text-[18px] font-display font-bold text-ink">{sgpaRes.totalCredits}</p>
+            <p className="label-text uppercase tracking-label text-label">{t('academics.marks.totalCredits')}</p>
+            <p className="text-[1.125rem] font-display font-bold text-ink">{sgpaRes.totalCredits}</p>
           </div>
           <div className="rounded-[2px] border border-line p-3">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-muted">SGPA</p>
-            <p className="text-[18px] font-display font-bold text-accent-text">{formatSgpa(sgpaRes.sgpa)}</p>
+            <p className="label-text uppercase tracking-label text-label">SGPA</p>
+            <p className="text-[1.125rem] font-display font-bold text-accent-text">{formatSgpa(sgpaRes.sgpa)}</p>
           </div>
         </div>
-        <p className="mt-1 text-[11px] text-muted">{t('academics.marks.onlyGraded')}</p>
+        <p className="mt-1 label-text text-muted">{t('academics.marks.onlyGraded')}</p>
       </div>
 
       <div className="border-t border-line pt-4 px-4">
@@ -285,19 +285,19 @@ export function SgpaSection({ subjects, academics }: SgpaSectionProps) {
         <div className="px-4 space-y-3">
           <div className="grid grid-cols-2 gap-4">
             <div className="rounded-[2px] border border-line p-3">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-muted">{t('academics.marks.totalCredits')}</p>
-              <p className="text-[18px] font-display font-bold text-ink">{cgpaRes.totalCredits}</p>
+              <p className="label-text uppercase tracking-label text-label">{t('academics.marks.totalCredits')}</p>
+              <p className="text-[1.125rem] font-display font-bold text-ink">{cgpaRes.totalCredits}</p>
             </div>
             <div className="rounded-[2px] border border-line p-3">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-muted">CGPA</p>
-              <p className="text-[18px] font-display font-bold text-accent-text">{formatCgpa(cgpaRes.cgpa)}</p>
+              <p className="label-text uppercase tracking-label text-label">CGPA</p>
+              <p className="text-[1.125rem] font-display font-bold text-accent-text">{formatCgpa(cgpaRes.cgpa)}</p>
             </div>
             <div className="rounded-[2px] border border-line p-3">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-muted">{t('academics.marks.percentage')}</p>
-              <p className="text-[18px] font-display font-bold text-accent-text">{formatPercentage(cgpaRes.percentage)}</p>
+              <p className="label-text uppercase tracking-label text-label">{t('academics.marks.percentage')}</p>
+              <p className="text-[1.125rem] font-display font-bold text-accent-text">{formatPercentage(cgpaRes.percentage)}</p>
             </div>
           </div>
-          <p className="mt-1 text-[11px] text-muted">
+          <p className="mt-1 label-text text-muted">
             {t('academics.marks.estimateNote', {
               label: t('academics.marks.estimateLabel'),
               multiplier: academics.percentageMultiplier

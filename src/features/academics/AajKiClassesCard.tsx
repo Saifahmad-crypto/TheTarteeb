@@ -57,7 +57,7 @@ export function AajKiClassesCard({ onNavigate }: { onNavigate: (page: Page) => v
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div>
             <SectionLabel>{t('academics.tabTimetable')}</SectionLabel>
-            <h2 className="mt-2 font-display text-[19px] leading-tight">{t('academics.todayClasses')}</h2>
+            <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('academics.todayClasses')}</h2>
           </div>
           <button
             type="button"
@@ -70,7 +70,7 @@ export function AajKiClassesCard({ onNavigate }: { onNavigate: (page: Page) => v
         <div className="px-4 py-8 text-center">
           <Clock size={22} className="mx-auto text-line" />
           <p className="mt-2 text-sm text-muted">{t('academics.noClassesToday')}</p>
-          <p className="mt-0.5 text-[11px] text-muted">{t('academics.noTimetable')}</p>
+          <p className="mt-0.5 label-text text-muted">{t('academics.noTimetable')}</p>
         </div>
       </Card>
     )
@@ -95,7 +95,7 @@ export function AajKiClassesCard({ onNavigate }: { onNavigate: (page: Page) => v
       <div className="flex items-start justify-between gap-3 px-4 pt-4">
         <div>
           <SectionLabel>{t('academics.tabTimetable')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('academics.todayClasses')}</h2>
+          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('academics.todayClasses')}</h2>
         </div>
         <button
           type="button"
@@ -121,8 +121,8 @@ export function AajKiClassesCard({ onNavigate }: { onNavigate: (page: Page) => v
           return (
             <li key={slot.id} className="flex items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
-                <p className="text-[14px] leading-snug text-ink">{subject?.name ?? t('academics.empty')}</p>
-                <p className={cn('mt-0.5 text-[11px]', isCurrent ? 'text-accent-text' : 'text-muted')}>
+                <p className="text-sm leading-snug text-ink">{subject?.name ?? t('academics.empty')}</p>
+                <p className={cn('mt-0.5 label-text', isCurrent ? 'text-accent-text' : 'text-muted')}>
                   {slot.startTime} – {slot.endTime}
                   {slot.room && ` • ${slot.room}`}
                   {isCurrent && <span className="ml-1 text-xs font-medium text-accent-text">{t('academics.attendance.current')}</span>}
@@ -132,13 +132,13 @@ export function AajKiClassesCard({ onNavigate }: { onNavigate: (page: Page) => v
               </div>
 
               {passed ? (
-                <span className="text-[11px] text-muted shrink-0">{marked}</span>
+                <span className="label-text text-muted shrink-0">{marked}</span>
               ) : (
                 <div className="flex shrink-0 items-center gap-1">
                   <button
                     type="button"
                     onClick={() => void mark(slotId, subjectId, 'present')}
-                    className="h-11 shrink-0 rounded-[2px] border border-success bg-transparent text-success px-2.5 text-[11px] transition-colors hover:bg-success/10 focus-ring disabled:opacity-40"
+                    className="h-11 shrink-0 rounded-[2px] border border-success bg-transparent text-success px-2.5 label-text transition-colors hover:bg-success/10 focus-ring disabled:opacity-40"
                     disabled={marked != null}
                     aria-label={t('academics.attendance.presentAria', { subject: subject?.name ?? '' })}
                   >
@@ -147,7 +147,7 @@ export function AajKiClassesCard({ onNavigate }: { onNavigate: (page: Page) => v
                   <button
                     type="button"
                     onClick={() => void mark(slotId, subjectId, 'absent')}
-                    className="h-11 shrink-0 rounded-[2px] border border-danger bg-transparent text-danger px-2.5 text-[11px] transition-colors hover:bg-danger/10 focus-ring disabled:opacity-40"
+                    className="h-11 shrink-0 rounded-[2px] border border-danger bg-transparent text-danger px-2.5 label-text transition-colors hover:bg-danger/10 focus-ring disabled:opacity-40"
                     disabled={marked != null}
                     aria-label={t('academics.attendance.absentAria', { subject: subject?.name ?? '' })}
                   >
@@ -156,7 +156,7 @@ export function AajKiClassesCard({ onNavigate }: { onNavigate: (page: Page) => v
                   <button
                     type="button"
                     onClick={() => void mark(slotId, subjectId, 'cancelled')}
-                    className="h-11 shrink-0 rounded-[2px] border border-muted bg-transparent text-muted px-2.5 text-[11px] transition-colors hover:bg-surface-2 focus-ring disabled:opacity-40"
+                    className="h-11 shrink-0 rounded-[2px] border border-muted bg-transparent text-muted px-2.5 label-text transition-colors hover:bg-surface-2 focus-ring disabled:opacity-40"
                     disabled={marked != null}
                     aria-label={t('academics.attendance.cancelledAria', { subject: subject?.name ?? '' })}
                   >

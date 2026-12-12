@@ -47,11 +47,11 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
           <button
             type="button"
             onClick={() => onNavigate('week')}
-            className="inline-flex items-center gap-1 text-[11px] text-ink transition-colors hover:text-accent-text focus-ring"
+            className="inline-flex items-center gap-1 label-text text-ink transition-colors hover:text-accent-text focus-ring"
           >
             <ChartBar size={12} /> {t('done.week')}
           </button>
-          <span className="text-[11px] tabular-nums text-muted">{t('done.count', { count: done.length })}</span>
+          <span className="label-text tabular-nums text-muted">{t('done.count', { count: done.length })}</span>
         </div>
       </div>
 
@@ -59,7 +59,7 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
         <Card>
           <div className="px-4 py-10 text-center">
             <p className="font-display text-lg">{t('done.empty')}</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted">{t('done.emptyHint')}</p>
+            <p className="mt-1 label-text leading-relaxed text-muted">{t('done.emptyHint')}</p>
           </div>
         </Card>
       ) : (
@@ -67,7 +67,7 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
           <section key={key}>
             <div className="mb-2 flex items-center justify-between gap-3">
               <SectionLabel>{dayHeading(key)}</SectionLabel>
-              <span className="text-[10px] tabular-nums text-muted">{items.length}</span>
+              <span className="label-text tabular-nums text-muted">{items.length}</span>
             </div>
             <Card>
               <ul className="divide-y divide-line">
@@ -77,10 +77,10 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
                       <Check size={13} weight="bold" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="selectable truncate text-[14px] leading-snug text-muted line-through decoration-line">{item.title}</p>
+                      <p className="selectable truncate text-sm leading-snug text-muted line-through decoration-line">{item.title}</p>
                       <div className="mt-1 flex items-center gap-2.5">
                         <KindChip kind={item.kind} />
-                        <span className="text-[10px] tabular-nums text-muted">
+                        <span className="label-text tabular-nums text-muted">
                           {item.completedAt ? timeOf(item.completedAt) : ''}
                         </span>
                       </div>

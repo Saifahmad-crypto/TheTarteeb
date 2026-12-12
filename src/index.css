@@ -56,13 +56,24 @@
     --scene-filter: none;
     --placeholder: 107 107 107;
     --disabled-ink: 107 107 107;
+    --label: 74 74 74; /* #4A4A4A readable labels, ~8.9:1 on white */
     --chip-bg: 253 236 238;
     --chip-line: 214 40 57;
     --tag-bg: 247 247 247;
-    --tag-ink: 107 107 107;
+    --tag-ink: 74 74 74; /* same readable ink as labels */
     --button-disabled-opacity: 0.55;
     --scene-max-height: 52dvh;
     --scene-max-width: 520px;
+
+    /* Type scale. rem keeps Android/Chrome font scaling working to 130%. */
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --label-size: 0.8125rem;
+    --label-tracking: 0.06em;
+    --label-weight: 600;
 
     /* Spacing scale (kept in variables so themes can retune rhythm). */
     --space-0: 0px;
@@ -142,10 +153,11 @@
     --scene-filter: brightness(0.9);
     --placeholder: 154 154 154; /* #9A9A9A */
     --disabled-ink: 138 138 138; /* #8A8A8A */
+    --label: 199 199 199; /* #C7C7C7 readable labels, ~12:1 on #0E0E0E */
     --chip-bg: 48 17 19;
     --chip-line: 255 77 87;
     --tag-bg: 26 26 26;
-    --tag-ink: 154 154 154;
+    --tag-ink: 199 199 199;
 
     /* Native checkbox/radio/range tint in dark only; light keeps OS default. */
     accent-color: rgb(var(--accent));
@@ -194,6 +206,8 @@
   body {
     min-height: 100dvh;
     background-color: rgb(var(--bg));
+    font-size: var(--text-base);
+    line-height: 1.5;
     @apply font-sans text-ink antialiased;
   }
 
@@ -207,6 +221,37 @@
     @apply font-display;
     font-optical-sizing: auto;
     letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+
+  h4 {
+    line-height: 1.2;
+  }
+
+  /* Dark mode gets one weight step for Fraunces headings only. */
+  [data-theme='dark'] h1,
+  [data-theme='dark'] h2,
+  [data-theme='dark'] h3,
+  [data-theme='dark'] h4 {
+    font-weight: 600;
+  }
+
+  /* Eyebrow and tag labels: never smaller than 13px, readable in both themes. */
+  .label-text {
+    font-size: var(--label-size);
+    line-height: 1.35;
+  }
+
+  .label-text.uppercase {
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+  }
+
+  .eyebrow {
+    font-size: var(--label-size);
+    line-height: 1.35;
+    letter-spacing: var(--label-tracking);
+    font-weight: var(--label-weight);
   }
 
   ::selection {

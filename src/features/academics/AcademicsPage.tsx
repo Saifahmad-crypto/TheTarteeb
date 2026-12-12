@@ -52,7 +52,7 @@ export function AcademicsPage() {
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div>
             <SectionLabel>{t('academics.title')}</SectionLabel>
-            <h2 className="mt-2 font-display text-[20px] leading-tight">{t('academics.title')}</h2>
+            <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('academics.title')}</h2>
           </div>
           <button
             type="button"
@@ -65,7 +65,7 @@ export function AcademicsPage() {
         </div>
 
         <div className="px-4 space-y-2 border-t border-line pt-4">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-muted">{t('academics.semester')}</p>
+          <p className="label-text uppercase tracking-label text-label">{t('academics.semester')}</p>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {semesters ? (
               semesters.map((sem) => (
@@ -77,11 +77,11 @@ export function AcademicsPage() {
                     setSemesterMenuOpen(false)
                   }}
                   className={cn(
-                    'min-h-[44px] shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-medium transition-colors focus-ring',
+                    'min-h-[44px] shrink-0 px-3 py-1.5 rounded-full border label-text font-medium transition-colors focus-ring',
                     sem.isCurrent ? 'border-accent bg-accent-soft text-accent-text' : 'border-line text-muted hover:border-accent/50 hover:text-accent-text'
                   )}
                 >
-                  {sem.label} {sem.isCurrent && <span className="text-[10px] uppercase tracking-wider text-accent-text">{t('academics.currentBadge')}</span>}
+                  {sem.label} {sem.isCurrent && <span className="label-text uppercase tracking-wider text-accent-text">{t('academics.currentBadge')}</span>}
                 </button>
               ))
             ) : null}
@@ -89,7 +89,7 @@ export function AcademicsPage() {
               <button
                 type="button"
                 onClick={() => setSemesterMenuOpen(true)}
-                className="min-h-[44px] shrink-0 px-3 py-1.5 rounded-full border border-dashed text-[11px] text-muted hover:border-accent/50 hover:text-accent-text focus-ring"
+                className="min-h-[44px] shrink-0 px-3 py-1.5 rounded-full border border-dashed label-text text-muted hover:border-accent/50 hover:text-accent-text focus-ring"
               >
                 <Plus size={14} /> {t('academics.startNewSemester')}
               </button>
@@ -108,7 +108,7 @@ export function AcademicsPage() {
               type="button"
               onClick={() => setTab(key)}
               className={cn(
-                'min-h-[44px] shrink-0 px-4 py-2 rounded-[2px] border text-[12px] font-medium transition-colors focus-ring',
+                'min-h-[44px] shrink-0 px-4 py-2 rounded-[2px] border text-xs font-medium transition-colors focus-ring',
                 tab === key
                   ? 'border-accent bg-accent-soft text-accent-text'
                   : 'border-transparent text-muted hover:border-line hover:text-ink'
@@ -135,7 +135,7 @@ export function AcademicsPage() {
               <h3 className="font-display text-lg leading-tight">{t('academics.semesterDialogTitle')}</h3>
             </div>
             <div className="px-5 py-4 space-y-4">
-              <p className="text-[12px] text-muted">{t('academics.semesterDialogBody')}</p>
+              <p className="text-xs text-muted">{t('academics.semesterDialogBody')}</p>
               <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <Button variant="ghost" onClick={() => setSemesterMenuOpen(false)}>
                   {t('academics.cancel')}

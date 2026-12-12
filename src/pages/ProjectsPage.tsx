@@ -72,13 +72,13 @@ function ProjectCard({
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div className="min-w-0">
             {badge && (
-              <span className="mb-1.5 inline-flex rounded-xs bg-accent-soft px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-accent-text">
+              <span className="mb-1.5 inline-flex rounded-xs bg-accent-soft px-1.5 py-0.5 label-text font-semibold uppercase tracking-label text-accent-text">
                 {badge}
               </span>
             )}
-            <h2 className="selectable font-display text-[19px] leading-tight">{project.title}</h2>
+            <h2 className="selectable font-display text-[1.1875rem] leading-tight">{project.title}</h2>
             {tasks.length > 0 && (
-              <p className="mt-1 text-[11px] text-muted">
+              <p className="mt-1 label-text text-muted">
                 {t('projects.openTasks', { count: tasks.length })}
               </p>
             )}
@@ -88,7 +88,7 @@ function ProjectCard({
               type="button"
               onClick={() => void completeItem(project)}
               title={t('projects.completeAria')}
-              className="inline-flex h-9 items-center gap-1 rounded-full border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/50 hover:text-accent-text active:translate-y-px focus-ring"
+              className="inline-flex h-9 items-center gap-1 rounded-full border border-line px-2.5 label-text text-muted transition-colors hover:border-accent/50 hover:text-accent-text active:translate-y-px focus-ring"
             >
               <Check size={13} weight="bold" />
               <span>{t('projects.complete')}</span>
@@ -107,7 +107,7 @@ function ProjectCard({
 
         <div className="mt-3 border-t border-line px-4 py-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-accent-text/80">
+            <span className="inline-flex items-center gap-1.5 label-text uppercase tracking-label text-accent-text/80">
               <PushPin size={12} weight="fill" /> {t('projects.nextStep')}
             </span>
             {!editing && (
@@ -117,7 +117,7 @@ function ProjectCard({
                   setStep(project.nextStep ?? '')
                   setEditing(true)
                 }}
-                className="inline-flex items-center gap-1 text-[11px] text-muted transition-colors hover:text-ink focus-ring"
+                className="inline-flex items-center gap-1 label-text text-muted transition-colors hover:text-ink focus-ring"
               >
                 <PencilSimple size={12} />
                 {project.nextStep ? t('projects.edit') : t('projects.pin')}
@@ -144,7 +144,7 @@ function ProjectCard({
               </Button>
             </div>
           ) : project.nextStep ? (
-              <p className="selectable mt-2 border-l-2 border-accent pl-3 text-[14px] leading-snug text-ink">{project.nextStep}</p>
+              <p className="selectable mt-2 border-l-2 border-accent pl-3 text-sm leading-snug text-ink">{project.nextStep}</p>
           ) : null}
         </div>
 
@@ -153,7 +153,7 @@ function ProjectCard({
             <ItemRow key={task.id} item={task} projects={projects} context="project" />
           ))}
           {tasks.length === 0 && !adding && (
-            <li className="px-4 py-3 text-[12px] text-muted">{t('projects.startTask')}</li>
+            <li className="px-4 py-3 text-xs text-muted">{t('projects.startTask')}</li>
           )}
         </ul>
 
@@ -170,7 +170,7 @@ function ProjectCard({
             <button
               type="submit"
               disabled={!newTask.trim()}
-              className="h-10 shrink-0 rounded-xs border border-accent bg-accent px-3 text-[13px] font-medium text-on-accent transition-colors duration-fast ease-out hover:bg-accent-hover active:translate-y-px active:bg-accent-pressed focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]"
+              className="h-10 shrink-0 rounded-xs border border-accent bg-accent px-3 label-text font-medium text-on-accent transition-colors duration-fast ease-out hover:bg-accent-hover active:translate-y-px active:bg-accent-pressed focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]"
             >
               {t('projects.add')}
             </button>
@@ -179,7 +179,7 @@ function ProjectCard({
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="flex w-full items-center gap-2 border-t border-line px-4 py-3 text-[12px] text-muted transition-colors hover:text-accent-text focus-ring"
+            className="flex w-full items-center gap-2 border-t border-line px-4 py-3 text-xs text-muted transition-colors hover:text-accent-text focus-ring"
           >
             <Plus size={14} /> {t('projects.addTask')}
           </button>
@@ -255,7 +255,7 @@ export function ProjectsPage() {
           <div className="px-4 py-10 text-center">
             <FolderSimple size={24} className="mx-auto text-line" />
             <p className="mt-2 text-sm text-muted">{t('projects.empty')}</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted">{t('projects.emptyHint')}</p>
+            <p className="mt-1 label-text leading-relaxed text-muted">{t('projects.emptyHint')}</p>
             <Button size="sm" className="mt-4" onClick={() => setAddOpen(true)}>
               <Plus size={14} /> {t('projects.first')}
             </Button>
@@ -275,13 +275,13 @@ export function ProjectsPage() {
           ))}
 
           {activeProjects.length === 0 && (
-            <p className="px-1 text-[11px] text-muted">{t('projects.pausedEmpty')}</p>
+            <p className="px-1 label-text text-muted">{t('projects.pausedEmpty')}</p>
           )}
 
           {pausedProjects.length > 0 && (
             <details className="group rounded-sm border border-line bg-surface">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 focus-ring">
-                <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+                <span className="inline-flex items-center gap-2 label-text font-semibold uppercase tracking-label text-muted">
                   <Pause size={12} /> {t('projects.paused', { count: pausedProjects.length })}
                 </span>
                 <CaretDown size={14} className="text-muted transition-transform group-open:rotate-180" />
@@ -290,15 +290,15 @@ export function ProjectsPage() {
                 {pausedProjects.map((project) => (
                   <li key={project.id} className="flex items-center gap-3 px-4 py-3">
                     <div className="min-w-0 flex-1">
-                      <p className="selectable truncate text-[13px] text-ink">{project.title}</p>
-                      <p className="selectable mt-0.5 truncate text-[11px] text-muted">
+                      <p className="selectable truncate label-text text-ink">{project.title}</p>
+                      <p className="selectable mt-0.5 truncate label-text text-muted">
                         {project.nextStep ?? t('projects.nextStepMissing')}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => void updateItem(project.id, { paused: false })}
-                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xs border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring"
+                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xs border border-line px-2.5 label-text text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring"
                     >
                       <Play size={11} /> {t('projects.unpause')}
                     </button>
@@ -318,7 +318,7 @@ export function ProjectsPage() {
       >
         <form onSubmit={submit} className="space-y-4">
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('projects.name')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('projects.name')}</span>
             <Input
               value={title}
               onChange={(event) => setTitle(event.target.value)}
@@ -328,7 +328,7 @@ export function ProjectsPage() {
             />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('projects.nextStepOptional')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('projects.nextStepOptional')}</span>
             <Input
               value={step}
               onChange={(event) => setStep(event.target.value)}

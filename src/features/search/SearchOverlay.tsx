@@ -185,7 +185,7 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
             placeholder={t('search.placeholder')}
             autoComplete="off"
             enterKeyHint="search"
-            className="h-11 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-placeholder"
+            className="h-11 min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-placeholder"
           />
           <button
             type="button"
@@ -202,14 +202,14 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
             <div className="px-3 py-10 text-center">
               <MagnifyingGlass size={26} className="mx-auto text-muted/70" aria-hidden="true" />
               <p className="mt-3 text-sm text-ink">{t('search.emptyTitle')}</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-muted">{t('search.emptyBody')}</p>
+              <p className="mt-1 label-text leading-relaxed text-muted">{t('search.emptyBody')}</p>
             </div>
           )}
 
           {debounced.trim() && !searching && totals === 0 && (
             <div className="px-3 py-10 text-center">
               <p className="text-sm text-ink">{t('search.noResults', { query: debounced.trim() })}</p>
-              <p className="mt-1 text-[11px] text-muted">{t('search.noResultsHint')}</p>
+              <p className="mt-1 label-text text-muted">{t('search.noResultsHint')}</p>
             </div>
           )}
 
@@ -222,7 +222,7 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
                 const hidden = entry.results.length - shown.length
                 return (
                   <div key={entry.group}>
-                    <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">
+                    <p className="px-3 pb-1 label-text font-semibold uppercase tracking-label text-muted">
                       {t(`search.groups.${entry.group}`)}
                     </p>
                     <ul>
@@ -244,11 +244,11 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
                             >
                               <Icon size={16} className="mt-0.5 shrink-0 text-muted" aria-hidden="true" />
                               <span className="min-w-0 flex-1">
-                                <span className="selectable block truncate text-[13px] text-ink">
+                                <span className="selectable block truncate label-text text-ink">
                                   <Highlighted text={result.title} query={debounced} />
                                 </span>
                                 {result.secondary && (
-                                  <span className="selectable mt-0.5 block truncate text-[11px] text-muted">
+                                  <span className="selectable mt-0.5 block truncate label-text text-muted">
                                     <Highlighted text={result.secondary} query={debounced} />
                                   </span>
                                 )}
@@ -268,7 +268,7 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
                             return next
                           })
                         }
-                        className="ml-3 mt-1 rounded-[2px] px-2 py-1 text-[11px] text-accent-text hover:bg-accent-soft focus-ring"
+                        className="ml-3 mt-1 rounded-[2px] px-2 py-1 label-text text-accent-text hover:bg-accent-soft focus-ring"
                       >
                         {t('search.showMore', { count: hidden })}
                       </button>

@@ -62,7 +62,7 @@ export function WeeklyFocusCard({ onNavigate, onPick }: WeeklyFocusCardProps) {
             <button
               type="button"
               onClick={onPick}
-              className="shrink-0 text-[11px] text-muted transition-colors hover:text-accent-text focus-ring"
+              className="shrink-0 label-text text-muted transition-colors hover:text-accent-text focus-ring"
             >
               {t('weeklyFocus.change')}
             </button>
@@ -71,14 +71,14 @@ export function WeeklyFocusCard({ onNavigate, onPick }: WeeklyFocusCardProps) {
 
         {project ? (
           <>
-            <h2 className="selectable mt-2 font-display text-[24px] leading-tight">{project.title}</h2>
+            <h2 className="selectable mt-2 font-display text-[1.5rem] leading-tight">{project.title}</h2>
             {project.nextStep ? (
-              <p className="selectable mt-2 flex items-start gap-2 border-l-2 border-accent pl-3 text-[14px] leading-snug text-ink">
+              <p className="selectable mt-2 flex items-start gap-2 border-l-2 border-accent pl-3 text-sm leading-snug text-ink">
                 <PushPin size={13} weight="fill" className="mt-1 shrink-0 text-accent-text" />
                 {project.nextStep}
               </p>
             ) : (
-              <p className="mt-2 text-[12px] text-muted">{t('weeklyFocus.pinNextStep')}</p>
+              <p className="mt-2 text-xs text-muted">{t('weeklyFocus.pinNextStep')}</p>
             )}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Button size="sm" onClick={startFocus}>
@@ -87,7 +87,7 @@ export function WeeklyFocusCard({ onNavigate, onPick }: WeeklyFocusCardProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('projects')}
-                className="inline-flex items-center gap-1 text-[11px] text-muted transition-colors hover:text-ink focus-ring"
+                className="inline-flex items-center gap-1 label-text text-muted transition-colors hover:text-ink focus-ring"
               >
                 <FolderSimple size={12} /> {t('weeklyFocus.openProject')}
               </button>
@@ -95,16 +95,16 @@ export function WeeklyFocusCard({ onNavigate, onPick }: WeeklyFocusCardProps) {
           </>
         ) : projects.length === 0 ? (
           <>
-            <h2 className="mt-2 font-display text-[22px] leading-tight">{t('weeklyFocus.createFirstHeading')}</h2>
-            <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{t('weeklyFocus.createFirstBody')}</p>
+            <h2 className="mt-2 font-display text-[1.375rem] leading-tight">{t('weeklyFocus.createFirstHeading')}</h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted">{t('weeklyFocus.createFirstBody')}</p>
             <Button size="sm" className="mt-3" onClick={() => onNavigate('projects')}>
               <FolderSimple size={13} /> {t('weeklyFocus.createProject')}
             </Button>
           </>
         ) : (
           <>
-            <h2 className="mt-2 font-display text-[22px] leading-tight">{t('weeklyFocus.chooseHeading')}</h2>
-            <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{t('weeklyFocus.chooseBody')}</p>
+            <h2 className="mt-2 font-display text-[1.375rem] leading-tight">{t('weeklyFocus.chooseHeading')}</h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted">{t('weeklyFocus.chooseBody')}</p>
             <Button size="sm" className="mt-3" onClick={onPick}>
               <PushPin size={13} /> {t('weeklyFocus.chooseFocus')}
             </Button>
@@ -113,11 +113,11 @@ export function WeeklyFocusCard({ onNavigate, onPick }: WeeklyFocusCardProps) {
       </div>
 
       <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5">
-        <p className="text-[10px] uppercase tracking-[0.16em] text-muted">{t('weeklyFocus.weekLabel')}</p>
+        <p className="label-text uppercase tracking-label text-label">{t('weeklyFocus.weekLabel')}</p>
         <button
           type="button"
           onClick={() => onNavigate('week')}
-          className="inline-flex items-center gap-1 text-[11px] text-ink transition-colors hover:text-accent-text focus-ring"
+          className="inline-flex items-center gap-1 label-text text-ink transition-colors hover:text-accent-text focus-ring"
         >
           {t('weeklyFocus.summaryLink')} <ArrowRight size={12} />
         </button>

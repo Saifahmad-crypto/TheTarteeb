@@ -47,7 +47,7 @@ export function BrainDump({
           enterKeyHint="done"
           placeholder={t('home.brainDump.placeholder')}
           aria-label={t('home.brainDump.aria')}
-          className="h-14 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-placeholder"
+          className="h-14 min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-placeholder"
         />
         <button
           type="submit"
@@ -60,10 +60,10 @@ export function BrainDump({
       </div>
       {highlight && (
         <div className="animate-rise rounded-xs border border-accent/40 bg-accent-soft px-3 py-2">
-          <p className="selectable truncate text-[13px] text-ink">{highlight.title}</p>
+          <p className="selectable truncate label-text text-ink">{highlight.title}</p>
         </div>
       )}
-      <p className="px-1 text-[11px] leading-relaxed text-muted">
+      <p className="px-1 label-text leading-relaxed text-muted">
         {t('home.brainDump.hint')}
         {inboxCount > 0 && <span className="ml-1 text-muted">{t('home.brainDump.inbox', { count: inboxCount })}</span>}
       </p>

@@ -51,8 +51,8 @@ export function LearningPage() {
         <Card className="rounded-md border-success/40">
           <div className="px-4 pt-4">
             <SectionLabel>{t('learning.activeSection')}</SectionLabel>
-            <h2 className="selectable mt-2 font-display text-[22px] leading-tight">{active.title}</h2>
-            <p className="mt-1.5 text-[11px] text-muted">{t('learning.activeHint')}</p>
+            <h2 className="selectable mt-2 font-display text-[1.375rem] leading-tight">{active.title}</h2>
+            <p className="mt-1.5 label-text text-muted">{t('learning.activeHint')}</p>
           </div>
           <div className="mt-4 flex items-center gap-2 border-t border-line px-4 py-3">
             <Button className="flex-1" onClick={() => void completeItem(active)}>
@@ -68,7 +68,7 @@ export function LearningPage() {
       <section>
         <div className="mb-2 flex items-center justify-between gap-3">
           <SectionLabel>{t('learning.queue')}</SectionLabel>
-          <span className="text-[11px] tabular-nums text-muted">{queue.length}</span>
+          <span className="label-text tabular-nums text-muted">{queue.length}</span>
         </div>
 
         <Card>
@@ -94,12 +94,12 @@ export function LearningPage() {
             <div className="px-4 py-7 text-center">
               <BookOpen size={24} className="mx-auto text-line" />
               <p className="mt-2 text-sm text-muted">{t('learning.emptyAll')}</p>
-              <p className="mt-0.5 text-[11px] text-muted">{t('learning.emptyAllHint')}</p>
+              <p className="mt-0.5 label-text text-muted">{t('learning.emptyAllHint')}</p>
             </div>
           ) : queue.length === 0 ? (
             <div className="px-4 py-6 text-center">
               <p className="text-sm text-muted">{t('learning.emptyQueueActive')}</p>
-              <p className="mt-0.5 text-[11px] text-muted">{t('learning.emptyQueueHint')}</p>
+              <p className="mt-0.5 label-text text-muted">{t('learning.emptyQueueHint')}</p>
             </div>
           ) : (
             <ul className="divide-y divide-line">
@@ -109,13 +109,13 @@ export function LearningPage() {
                     <BookOpen size={15} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14px] leading-snug text-ink">{item.title}</p>
-                    <span className="mt-0.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('learning.status')}</span>
+                    <p className="truncate text-sm leading-snug text-ink">{item.title}</p>
+                    <span className="mt-0.5 block label-text uppercase tracking-label text-label">{t('learning.status')}</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => void setLearningActive(item.id)}
-                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xs border border-line px-2.5 text-[11px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-success/60 hover:text-success focus-ring"
+                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xs border border-line px-2.5 label-text uppercase tracking-label text-label transition-colors hover:border-success/60 hover:text-success focus-ring"
                   >
                     <Play size={11} weight="fill" /> {t('learning.start')}
                   </button>
@@ -134,7 +134,7 @@ export function LearningPage() {
         </Card>
       </section>
 
-      <p className="px-1 text-[11px] leading-relaxed text-muted">{t('learning.footer')}</p>
+      <p className="px-1 label-text leading-relaxed text-muted">{t('learning.footer')}</p>
 
       <ConfirmDialog
         open={toDelete != null}

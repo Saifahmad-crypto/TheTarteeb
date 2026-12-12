@@ -29,7 +29,7 @@ export function HomeQuickStrip({
       <button
         type="button"
         onClick={onOpenToday}
-        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-chip-line/30 bg-chip px-3 text-[12px] font-medium text-accent-text transition-colors hover:border-chip-line/60 hover:bg-accent-soft active:bg-accent/15 focus-ring"
+        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-chip-line/30 bg-chip px-3 text-xs font-medium text-accent-text transition-colors hover:border-chip-line/60 hover:bg-accent-soft active:bg-accent/15 focus-ring"
       >
         <ListChecks size={14} aria-hidden="true" />
         <span>{t('home.quick.today', { count })}</span>
@@ -38,7 +38,7 @@ export function HomeQuickStrip({
       <button
         type="button"
         onClick={() => onNavigate('namaz')}
-        className="inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[12px] text-ink transition-colors hover:border-accent/40 hover:text-accent-text active:bg-surface-2 focus-ring"
+        className="inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-xs text-ink transition-colors hover:border-accent/40 hover:text-accent-text active:bg-surface-2 focus-ring"
       >
         <MoonStars size={14} className="shrink-0 text-accent-text" aria-hidden="true" />
         <span className="truncate">

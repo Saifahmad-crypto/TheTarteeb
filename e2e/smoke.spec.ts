@@ -272,6 +272,59 @@ test('foreign or corrupt backup is rejected without changing data', async ({ pag
   await expect(page.getByText('Safe task')).toBeVisible()
 })
 
+test('backup and move shares, previews both counts and fits 360px at 130%', async ({ page }, testInfo) => {
+  await openApp(page)
+  await page.getByLabel('Brain dump').fill('Backup page task')
+  await page.getByLabel('Brain dump').press('Enter')
+
+  await page.getByRole('button', { name: 'More pages' }).click()
+  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Settings/ }).click()
+  await page.getByRole('button', { name: 'Backup & move' }).click()
+  await expect(page.getByRole('heading', { name: 'Data ko safe tarike se le jao' })).toBeVisible()
+
+  // Desktop Chromium cannot open a share sheet in tests, so force the
+  // documented fallback and verify the file still arrives.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true })
+  })
+  await page.getByRole('button', { name: 'Share backup' }).click()
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('dialog').getByRole('button', { name: 'Share', exact: true }).click()
+  ])
+  expect(download.suggestedFilename()).toMatch(/^tarteeb-backup-\d{4}-\d{2}-\d{2}-\d{4}\.json$/)
+  const backupPath = testInfo.outputPath('shared-backup.json')
+  await download.saveAs(backupPath)
+
+  // The confirmation compares this device with the file before replacing.
+  await page.locator('input[type="file"]').setInputFiles(backupPath)
+  const preview = page.getByRole('dialog', { name: 'Import preview' })
+  await expect(preview).toBeVisible()
+  await expect(preview.getByText('Yeh device')).toBeVisible()
+  await expect(preview.getByText('Is device me last change:')).toBeVisible()
+  await preview.getByRole('button', { name: 'Nahi, wapas' }).click()
+
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.addStyleTag({ content: 'html { font-size: 130%; }' })
+
+  const metrics = await page.evaluate(() => {
+    const parse = (selector: string) => {
+      const element = document.querySelector(selector)
+      return element ? Number.parseFloat(getComputedStyle(element).fontSize) : 0
+    }
+    return {
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      body: parse('body'),
+      nav: parse('nav button span:last-child'),
+      label: parse('.label-text')
+    }
+  })
+  expect(metrics.overflow).toBeLessThanOrEqual(1)
+  expect(metrics.body).toBeGreaterThanOrEqual(20.7)
+  expect(metrics.nav).toBeGreaterThanOrEqual(15.5)
+  expect(metrics.label).toBeGreaterThanOrEqual(16.8)
+})
+
 test('recurring task completes into the next occurrence', async ({ page }) => {
   await openApp(page)
 

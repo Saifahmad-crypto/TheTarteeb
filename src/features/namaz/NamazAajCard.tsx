@@ -31,7 +31,7 @@ export function NamazAajCard({ onNavigate }: { onNavigate: (page: Page) => void 
         <div className="min-w-0 flex-1">
           <SectionLabel>{t('home.namazAaj.section')}</SectionLabel>
           {day.next ? (
-            <p className="mt-1 text-[13px] text-ink">
+            <p className="mt-1 label-text text-ink">
               {day.next.slot.label}{' '}
               <span className="text-muted">· {formatPrayerTime(day.next.at, settings.namaz)}</span>
               <span className="ml-1.5 text-accent-text">
@@ -39,7 +39,7 @@ export function NamazAajCard({ onNavigate }: { onNavigate: (page: Page) => void 
               </span>
             </p>
           ) : (
-            <p className="mt-1 text-[13px] text-muted">{t('home.namazAaj.fallback')}</p>
+            <p className="mt-1 label-text text-muted">{t('home.namazAaj.fallback')}</p>
           )}
           <div className="mt-2 flex items-center gap-1.5">
             {day.today.slots.map((slot) => (
@@ -49,17 +49,17 @@ export function NamazAajCard({ onNavigate }: { onNavigate: (page: Page) => void 
                 className={`h-[7px] w-[7px] rounded-[1px] ${prayerStatusClass(marks.get(slot.key)?.status ?? null)}`}
               />
             ))}
-            <span className="ml-1 text-[10px] tabular-nums text-muted">{marked}/5</span>
+            <span className="ml-1 label-text tabular-nums text-muted">{marked}/5</span>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <span className="hidden text-[10px] uppercase tracking-[0.14em] text-muted sm:inline">
+          <span className="hidden label-text uppercase tracking-label text-label sm:inline">
             {settings.namaz.locationLabel.split(',')[0]}
           </span>
           <ArrowRight size={13} className="text-muted" />
         </div>
       </button>
-      <div className="flex items-center gap-1.5 border-t border-line px-4 py-2 text-[10px] text-muted">
+      <div className="flex items-center gap-1.5 border-t border-line px-4 py-2 label-text text-muted">
         <MapPin size={10} /> {settings.namaz.locationLabel}
         {!day.next && <span className="ml-auto">{t('home.namazAaj.check')}</span>}
       </div>

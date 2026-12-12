@@ -77,7 +77,7 @@ function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) 
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between rounded-xs border border-line px-3 py-2 text-[11px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-ink focus-ring"
+        className="flex w-full items-center justify-between rounded-xs border border-line px-3 py-2 label-text uppercase tracking-label text-label transition-colors hover:text-ink focus-ring"
       >
         <span className="flex items-center gap-1.5">
           <ListChecks size={13} /> {t('desk.destinations')}
@@ -98,7 +98,7 @@ function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) 
                 className="flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-xs border border-line px-1 py-2 text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring"
               >
                 <Icon size={17} />
-                <span className="text-center text-[9px] leading-tight">{t(entry.labelKey)}</span>
+                <span className="text-center label-text leading-tight">{t(entry.labelKey)}</span>
               </button>
             )
           })}
@@ -322,7 +322,7 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
           onClick={onToggleLabels}
           aria-pressed={labelsVisible}
           className={cn(
-            'inline-flex h-8 items-center gap-1.5 rounded-xs border px-2.5 text-[11px] transition-colors focus-ring',
+            'inline-flex h-8 items-center gap-1.5 rounded-xs border px-2.5 label-text transition-colors focus-ring',
             labelsVisible
               ? 'border-accent/50 bg-accent-soft text-accent-text'
               : 'border-line text-muted hover:border-accent/40 hover:text-ink'
@@ -330,7 +330,7 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
         >
           <Tag size={12} /> {t(labelsVisible ? 'desk.labelsHide' : 'desk.labelsShow')}
         </button>
-        <span className="text-[10px] text-muted">{t('desk.hint')}</span>
+        <span className="label-text text-muted">{t('desk.hint')}</span>
       </div>
 
       <IconGrid onNavigate={onNavigate} />

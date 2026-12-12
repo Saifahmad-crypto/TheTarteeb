@@ -65,10 +65,10 @@ export function WeekPage() {
             <CaretLeft size={16} />
           </button>
           <div className="min-w-0 text-center">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
+            <p className="label-text font-semibold uppercase tracking-label text-muted">
               {headerLabel}
             </p>
-            <p className="mt-1 text-[13px] tabular-nums text-ink">
+            <p className="mt-1 label-text tabular-nums text-ink">
               {formatRange(stats.range.start, stats.range.end)}
             </p>
           </div>
@@ -86,7 +86,7 @@ export function WeekPage() {
           <button
             type="button"
             onClick={() => setOffset(0)}
-            className="w-full border-t border-line py-2 text-[11px] uppercase tracking-[0.14em] text-accent-text transition-colors hover:bg-accent-soft focus-ring"
+            className="w-full border-t border-line py-2 label-text uppercase tracking-label text-accent-text transition-colors hover:bg-accent-soft focus-ring"
           >
             {t('week.backToThisWeek')}
           </button>
@@ -102,7 +102,7 @@ export function WeekPage() {
             </p>
             <span
               className={cn(
-                'inline-flex items-center gap-1 rounded-[2px] border px-2 py-1 text-[11px] tabular-nums',
+                'inline-flex items-center gap-1 rounded-[2px] border px-2 py-1 label-text tabular-nums',
                 stats.delta > 0
                   ? 'border-success/40 bg-success/[0.07] text-success'
                   : stats.delta < 0
@@ -110,10 +110,10 @@ export function WeekPage() {
                     : 'border-line text-muted'
               )}
             >
-              {formatDelta(stats.delta)} <span className="week-delta-label text-[10px]">{t('week.vsLastWeek')}</span>
+              {formatDelta(stats.delta)} <span className="week-delta-label label-text">{t('week.vsLastWeek')}</span>
             </span>
           </div>
-          <p className="mt-2 text-[11px] text-muted">
+          <p className="mt-2 label-text text-muted">
             {stats.previousMinutes > 0
               ? t('week.previousHad', { minutes: formatMinutes(stats.previousMinutes) })
               : t('week.noPrevious')}
@@ -123,11 +123,11 @@ export function WeekPage() {
         {stats.focusProject && (
           <div className="mt-4 border-t border-line px-4 py-3">
             <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] text-ink">
+              <span className="inline-flex min-w-0 items-center gap-1.5 label-text text-ink">
                 <PushPin size={12} weight="fill" className="shrink-0 text-accent-text" />
                 <span className="truncate">{stats.focusProject.title}</span>
               </span>
-              <span className="shrink-0 text-[11px] tabular-nums text-muted">
+              <span className="shrink-0 label-text tabular-nums text-muted">
                 {formatMinutes(stats.focusSplit.focus)}
               </span>
             </div>
@@ -144,7 +144,7 @@ export function WeekPage() {
               />
               <span className="flex-1 bg-line" />
             </div>
-            <p className="mt-1.5 text-[10px] text-muted">
+            <p className="mt-1.5 label-text text-muted">
               {t('week.focusProjectSplit', {
                 focus: formatMinutes(stats.focusSplit.focus),
                 other: formatMinutes(stats.focusSplit.other)
@@ -157,13 +157,13 @@ export function WeekPage() {
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('week.dailySection')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('week.dailyHeading')}</h2>
+          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('week.dailyHeading')}</h2>
         </div>
         {!hasFocus ? (
           <div className="px-4 py-8 text-center">
             <ChartBar size={22} className="mx-auto text-line" />
             <p className="mt-2 text-sm text-muted">{t('week.dailyEmpty')}</p>
-            <p className="mt-0.5 text-[11px] text-muted">{t('week.dailyEmptyHint')}</p>
+            <p className="mt-0.5 label-text text-muted">{t('week.dailyEmptyHint')}</p>
           </div>
         ) : (
           <div className="px-3 pb-2 pt-4">
@@ -212,7 +212,7 @@ export function WeekPage() {
                 )
               })}
             </svg>
-            <p className="px-1 pb-1 text-[10px] text-muted">{t('week.chartNote')}</p>
+            <p className="px-1 pb-1 label-text text-muted">{t('week.chartNote')}</p>
           </div>
         )}
       </Card>
@@ -220,7 +220,7 @@ export function WeekPage() {
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('week.categorySection')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('week.categoryHeading')}</h2>
+          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('week.categoryHeading')}</h2>
         </div>
         {!hasFocus ? (
           <div className="px-4 py-8 text-center text-sm text-muted">{t('week.categoryEmpty')}</div>
@@ -228,7 +228,7 @@ export function WeekPage() {
           <ul className="mt-4 space-y-3 px-4 pb-4">
             {stats.categories.map((category, index) => (
               <li key={category.category}>
-                <div className="flex items-center justify-between gap-3 text-[12px]">
+                <div className="flex items-center justify-between gap-3 text-xs">
                   <span className="min-w-0 truncate text-ink">{category.category}</span>
                   <span className="shrink-0 tabular-nums text-muted">
                     {formatMinutes(category.minutes)} · {category.percent}%
@@ -250,26 +250,26 @@ export function WeekPage() {
         <div className="flex items-center justify-between gap-3 px-4 pt-4">
           <div>
             <SectionLabel>{t('week.doneSection')}</SectionLabel>
-            <h2 className="mt-2 font-display text-[19px] leading-tight">{t('week.doneHeading')}</h2>
+            <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('week.doneHeading')}</h2>
           </div>
-          <span className="font-display text-[26px] leading-none text-accent-text">{stats.doneCount}</span>
+          <span className="font-display text-[1.625rem] leading-none text-accent-text">{stats.doneCount}</span>
         </div>
         {stats.doneGroups.length === 0 ? (
           <div className="px-4 py-8 text-center">
             <CheckCircle size={22} className="mx-auto text-line" />
             <p className="mt-2 text-sm text-muted">{t('week.doneEmpty')}</p>
-            <p className="mt-0.5 text-[11px] text-muted">{t('week.doneEmptyHint')}</p>
+            <p className="mt-0.5 label-text text-muted">{t('week.doneEmptyHint')}</p>
           </div>
         ) : (
           <div className="mt-4 divide-y divide-line border-t border-line">
             {stats.doneGroups.map((group) => (
               <div key={group.key} className="px-4 py-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
+                <p className="label-text font-semibold uppercase tracking-label text-muted">
                   {weekdayLong(group.key)} · {formatShort(group.key)}
                 </p>
                 <ul className="mt-2 space-y-1.5">
                   {group.items.map((item) => (
-                    <li key={item.id} className="flex items-center gap-2 text-[13px] text-ink">
+                    <li key={item.id} className="flex items-center gap-2 label-text text-ink">
                       <Check size={12} weight="bold" className="shrink-0 text-success" />
                       <span className="min-w-0 truncate">{item.title}</span>
                     </li>
@@ -286,7 +286,7 @@ export function WeekPage() {
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('week.habitsSection')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('week.habitsHeading')}</h2>
+          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('week.habitsHeading')}</h2>
         </div>
         {stats.habits.length === 0 ? (
           <div className="px-4 py-8 text-center text-sm text-muted">{t('week.habitsEmpty')}</div>
@@ -295,10 +295,10 @@ export function WeekPage() {
             {stats.habits.map((habit) => (
               <li key={habit.id} className="px-4 py-3">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="min-w-0 truncate text-[13px] text-ink">{habit.title}</p>
+                  <p className="min-w-0 truncate label-text text-ink">{habit.title}</p>
                   <span
                     className={cn(
-                      'inline-flex shrink-0 items-center gap-1 text-[11px] tabular-nums',
+                      'inline-flex shrink-0 items-center gap-1 label-text tabular-nums',
                       habit.streak > 0 ? 'text-accent-text' : 'text-muted'
                     )}
                   >
@@ -310,7 +310,7 @@ export function WeekPage() {
                   <div className="h-1.5 flex-1 overflow-hidden rounded-[1px] bg-surface-2">
                     <div className="h-full bg-accent" style={{ width: `${habit.percent}%` }} />
                   </div>
-                  <span className="w-[64px] shrink-0 text-right text-[10px] tabular-nums text-muted">
+                  <span className="w-[64px] shrink-0 text-right label-text tabular-nums text-muted">
                     {habit.ticked}/7 · {habit.percent}%
                   </span>
                 </div>
@@ -323,11 +323,11 @@ export function WeekPage() {
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('week.stuckSection')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('week.stuckHeading')}</h2>
+          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('week.stuckHeading')}</h2>
         </div>
         {stats.stuck.length === 0 ? (
           <div className="px-4 py-7 text-center">
-            <p className="flex items-center justify-center gap-1.5 text-[12px] text-success">
+            <p className="flex items-center justify-center gap-1.5 text-xs text-success">
               <CheckCircle size={15} weight="fill" /> {t('week.stuckEmpty')}
             </p>
           </div>
@@ -336,8 +336,8 @@ export function WeekPage() {
             {stats.stuck.map((project) => (
               <li key={project.id} className="flex items-center gap-2.5 px-4 py-3">
                 <WarningCircle size={15} className="shrink-0 text-accent-text" />
-                <p className="min-w-0 flex-1 truncate text-[13px] text-ink">{project.title}</p>
-                <span className="shrink-0 text-[11px] tabular-nums text-danger">{plural('week.stuckDays', project.days)}</span>
+                <p className="min-w-0 flex-1 truncate label-text text-ink">{project.title}</p>
+                <span className="shrink-0 label-text tabular-nums text-danger">{plural('week.stuckDays', project.days)}</span>
               </li>
             ))}
           </ul>
@@ -347,8 +347,8 @@ export function WeekPage() {
       <Card className="border-accent/25 bg-accent-soft/60">
         <div className="px-4 py-4">
           <SectionLabel>{t('week.summarySection')}</SectionLabel>
-          <p className="mt-2 text-[13px] leading-relaxed text-ink">{stats.summary}</p>
-          <p className="mt-2 text-[10px] uppercase tracking-[0.14em] text-muted">
+          <p className="mt-2 label-text leading-relaxed text-ink">{stats.summary}</p>
+          <p className="mt-2 label-text uppercase tracking-label text-label">
             {t('week.summaryFooter', {
               day: settings.weekStartsOn === 1 ? t('week.monday') : t('week.sunday')
             })}

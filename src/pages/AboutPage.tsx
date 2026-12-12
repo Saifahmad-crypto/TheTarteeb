@@ -12,41 +12,41 @@ export function AboutPage() {
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('about.section')}</SectionLabel>
-          <h1 className="mt-2 font-display text-[26px] leading-tight">{t('about.heading')}</h1>
+          <h1 className="mt-2 font-display text-[1.625rem] leading-tight">{t('about.heading')}</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">{t('about.body')}</p>
         </div>
         <div className="mt-4 flex items-start gap-2.5 border-t border-line px-4 py-4">
           <LockSimple size={16} className="mt-0.5 shrink-0 text-success" />
-          <p className="text-[12px] leading-relaxed text-muted">{t('about.localBody')}</p>
+          <p className="text-xs leading-relaxed text-muted">{t('about.localBody')}</p>
         </div>
       </Card>
 
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('about.privacySection')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('about.privacyHeading')}</h2>
+          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('about.privacyHeading')}</h2>
           <ul className="mt-3 space-y-2">
             {NOT_COLLECTED_KEYS.map((key) => (
-              <li key={key} className="flex items-start gap-2 text-[12px] leading-relaxed text-muted">
+              <li key={key} className="flex items-start gap-2 text-xs leading-relaxed text-muted">
                 <ShieldCheck size={14} className="mt-0.5 shrink-0 text-success" />
                 {t(`about.notCollected.${key}`)}
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-[11px] leading-relaxed text-muted">{t('about.analytics')}</p>
+          <p className="mt-3 label-text leading-relaxed text-muted">{t('about.analytics')}</p>
         </div>
         <div className="px-4 py-4">
           <LocalNote />
-          <p className="mt-3 text-[11px] leading-relaxed text-muted">{t('share.installNote')}</p>
+          <p className="mt-3 label-text leading-relaxed text-muted">{t('share.installNote')}</p>
         </div>
       </Card>
 
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('about.backupSection')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('about.backupHeading')}</h2>
-          <p className="mt-2 text-[12px] leading-relaxed text-muted">{t('about.backupBody')}</p>
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[11px] text-muted">
+          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('about.backupHeading')}</h2>
+          <p className="mt-2 text-xs leading-relaxed text-muted">{t('about.backupBody')}</p>
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 label-text text-muted">
             <span className="inline-flex items-center gap-1.5">
               <DownloadSimple size={13} /> {t('about.backupFile')}
             </span>
@@ -57,7 +57,7 @@ export function AboutPage() {
         </div>
       </Card>
 
-      <p className="px-1 text-center text-[10px] uppercase tracking-[0.18em] text-muted">
+      <p className="px-1 text-center label-text uppercase tracking-label text-label">
         {t('about.footer')}
       </p>
     </div>

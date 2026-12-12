@@ -68,9 +68,9 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
         <div className="flex items-start justify-between gap-4 px-4 pt-4">
           <div>
             <SectionLabel>{t('home.todayThree.section')}</SectionLabel>
-            <h2 className="mt-2 font-display text-[21px] leading-tight">{t('home.todayThree.heading')}</h2>
+            <h2 className="mt-2 font-display text-[1.3125rem] leading-tight">{t('home.todayThree.heading')}</h2>
           </div>
-          <span className="shrink-0 font-display text-[26px] leading-none text-accent-text">
+          <span className="shrink-0 font-display text-[1.625rem] leading-none text-accent-text">
             {items.length}
             <span className="text-sm text-muted">/3</span>
           </span>
@@ -91,18 +91,18 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
                   <Plus size={15} />
                 </span>
                 <span className="text-sm text-muted">{t('home.todayThree.pick')}</span>
-                <span className="ml-auto text-[10px] uppercase tracking-[0.16em] text-muted">{t('home.todayThree.fromLater')}</span>
+                <span className="ml-auto label-text uppercase tracking-label text-label">{t('home.todayThree.fromLater')}</span>
               </button>
             </li>
           ))}
         </ul>
 
         <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3">
-          <p className="text-[11px] text-muted">{t('home.todayThree.footer')}</p>
+          <p className="label-text text-muted">{t('home.todayThree.footer')}</p>
           <button
             type="button"
             onClick={() => onNavigate('later')}
-            className="inline-flex items-center gap-1 text-[12px] text-ink transition-colors hover:text-accent-text focus-ring"
+            className="inline-flex items-center gap-1 text-xs text-ink transition-colors hover:text-accent-text focus-ring"
           >
             {t('home.todayThree.seeAll')} <ArrowRight size={12} />
           </button>
@@ -123,7 +123,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
         {candidates.length === 0 ? (
           <div className="border border-line px-4 py-6 text-center">
             <p className="text-sm text-muted">{t('home.todayThree.empty')}</p>
-            <p className="mt-1 text-[11px] text-muted">{t('home.todayThree.emptyHint')}</p>
+            <p className="mt-1 label-text text-muted">{t('home.todayThree.emptyHint')}</p>
           </div>
         ) : (
           <ul className="divide-y divide-line border border-line">
@@ -143,7 +143,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
                     <span className="mt-1 flex flex-wrap items-center gap-2">
                       <KindChip kind={item.kind} />
                       {item.kind === 'deadline' && item.dueDate && (
-                        <span className={cn('text-[10px]', URGENCY_CLASS[deadlineUrgency(item.dueDate)])}>
+                        <span className={cn('label-text', URGENCY_CLASS[deadlineUrgency(item.dueDate)])}>
                           {deadlineLabel(item.dueDate)}
                         </span>
                       )}
@@ -155,7 +155,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
           </ul>
         )}
         {items.length >= 3 && (
-          <p className="mt-3 flex items-center gap-1.5 text-[11px] text-success">
+          <p className="mt-3 flex items-center gap-1.5 label-text text-success">
             <Check size={13} weight="bold" /> {t('home.todayThree.fullSuccess')}
           </p>
         )}

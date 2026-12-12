@@ -17,8 +17,8 @@ function EntryRow({ entry, overdue }: { entry: ReminderEntry; overdue: boolean }
         className={overdue ? 'mt-1 shrink-0 text-accent-text' : 'mt-1 shrink-0 text-muted'}
       />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[13px] text-ink">{entry.item.title}</p>
-        <p className="mt-0.5 text-[10px] uppercase tracking-[0.12em] text-muted">
+        <p className="truncate label-text text-ink">{entry.item.title}</p>
+        <p className="mt-0.5 label-text uppercase tracking-label text-label">
           {formatReminderWhen(entry.dueAt)}
           {entry.daily ? t('reminders.dailySuffix') : ''}
         </p>
@@ -70,7 +70,7 @@ export function RemindersBanner() {
 
       {overdue.length > 0 && (
         <div className="mt-3">
-          <p className="px-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-text">
+          <p className="px-4 label-text font-semibold uppercase tracking-label text-accent-text">
             {t('reminders.overdue', { count: overdue.length })}
           </p>
           <ul className="mt-1 divide-y divide-line border-y border-line">
@@ -83,7 +83,7 @@ export function RemindersBanner() {
 
       {today.length > 0 && (
         <div className={overdue.length > 0 ? 'mt-3 pb-2' : 'mt-3 pb-2'}>
-          <p className="px-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
+          <p className="px-4 label-text font-semibold uppercase tracking-label text-muted">
             {t('reminders.today', { count: today.length })}
           </p>
           <ul className="mt-1 divide-y divide-line border-y border-line">

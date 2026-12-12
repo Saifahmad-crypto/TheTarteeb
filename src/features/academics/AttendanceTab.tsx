@@ -39,7 +39,7 @@ export function AttendanceTab() {
       <div className="flex items-start justify-between gap-3 px-4 pt-4">
         <div>
           <SectionLabel>{t('academics.tabAttendance')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[20px] leading-tight">{t('academics.tabAttendance')}</h2>
+          <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('academics.tabAttendance')}</h2>
         </div>
         <button
           type="button"
@@ -57,7 +57,7 @@ export function AttendanceTab() {
         <div className="px-4 py-8 text-center">
           <div className="mx-auto text-line" aria-hidden="true" />
           <p className="mt-2 text-sm text-muted">{t('academics.attendance.noSubject')}</p>
-          <p className="mt-0.5 text-[11px] text-muted">{t('academics.attendance.noSubjectHint')}</p>
+          <p className="mt-0.5 label-text text-muted">{t('academics.attendance.noSubjectHint')}</p>
         </div>
       ) : (
         <div className="px-4 space-y-3">
@@ -121,11 +121,11 @@ function MissedPrompt({ semesterId }: { semesterId: number }) {
   return (
     <div className="mx-4 rounded-[2px] border border-accent/40 bg-accent-soft px-3 py-2">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[12px] text-accent-text">{text}</p>
+        <p className="text-xs text-accent-text">{text}</p>
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
-          className="min-h-[44px] shrink-0 px-2 text-[11px] font-medium text-accent-text underline decoration-accent-text/40 underline-offset-4 focus-ring"
+          className="min-h-[44px] shrink-0 px-2 label-text font-medium text-accent-text underline decoration-accent-text/40 underline-offset-4 focus-ring"
         >
           {open ? t('academics.attendance.close') : t('academics.attendance.mark')}
         </button>
@@ -136,21 +136,21 @@ function MissedPrompt({ semesterId }: { semesterId: number }) {
             const subject = subjects?.find((s) => s.id === slot.subjectId)
             return (
               <li key={slot.id} className="flex items-center justify-between gap-2">
-                <span className="min-w-0 truncate text-[11px] text-ink">
+                <span className="min-w-0 truncate label-text text-ink">
                   {subject?.name ?? t('academics.empty')} · {slot.startTime}
                 </span>
                 <div className="flex shrink-0 gap-1">
                   <button
                     type="button"
                     onClick={() => void mark(slot, 'present')}
-                    className="h-11 rounded-[2px] border border-success px-2 text-[11px] text-success focus-ring"
+                    className="h-11 rounded-[2px] border border-success px-2 label-text text-success focus-ring"
                   >
                     {t('academics.attendance.present')}
                   </button>
                   <button
                     type="button"
                     onClick={() => void mark(slot, 'absent')}
-                    className="h-11 rounded-[2px] border border-danger px-2 text-[11px] text-danger focus-ring"
+                    className="h-11 rounded-[2px] border border-danger px-2 label-text text-danger focus-ring"
                   >
                     {t('academics.attendance.absent')}
                   </button>
@@ -218,14 +218,14 @@ function SubjectRow({ subject, defaultTarget, onPress }: SubjectRowProps) {
     <div className="rounded-[2px] border border-line px-4 py-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1 hover:bg-surface-2 cursor-pointer" onClick={onPress} role="button" tabIndex={0} onKeyDown={(e: React.KeyboardEvent) => e.key === 'Enter' && onPress()}>
-          <p className="selectable text-[13px] text-ink">{subject.name}</p>
-          <p className="mt-0.5 text-[11px] text-muted">{subject.code} • {subject.type === 'lab' ? t('academics.typeLab') : t('academics.typeTheory')}</p>
+          <p className="selectable label-text text-ink">{subject.name}</p>
+          <p className="mt-0.5 label-text text-muted">{subject.code} • {subject.type === 'lab' ? t('academics.typeLab') : t('academics.typeTheory')}</p>
         </div>
         <div className="text-right">
-          <p className={cn('text-[15px] font-display font-bold', pctColor)}>
+          <p className={cn('text-[0.9375rem] font-display font-bold', pctColor)}>
             {info.percentage == null ? '—' : info.percentage.toFixed(1) + '%'}
           </p>
-          <p className="text-[10px] text-muted">{info.attended}/{info.total}</p>
+          <p className="label-text text-muted">{info.attended}/{info.total}</p>
         </div>
       </div>
       <div className="mt-2 h-2 w-full bg-surface-2 rounded-full overflow-hidden">
@@ -237,7 +237,7 @@ function SubjectRow({ subject, defaultTarget, onPress }: SubjectRowProps) {
           }}
         />
       </div>
-      <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
+      <div className="mt-2 flex items-center justify-between gap-2 label-text">
         <span className="text-muted">
           {info.canMiss > 0
             ? t('academics.attendance.canMiss', { count: info.canMiss })
@@ -248,7 +248,7 @@ function SubjectRow({ subject, defaultTarget, onPress }: SubjectRowProps) {
         <button
           type="button"
           onClick={() => setEditOpen(true)}
-          className="text-[11px] text-muted underline decoration-line underline-offset-4 hover:text-accent-text focus-ring"
+          className="label-text text-muted underline decoration-line underline-offset-4 hover:text-accent-text focus-ring"
         >
           {t('academics.attendance.editHistory')}
         </button>
@@ -257,7 +257,7 @@ function SubjectRow({ subject, defaultTarget, onPress }: SubjectRowProps) {
       {editOpen && (
         <div className="mt-3 space-y-3 border-t border-line pt-3">
           <div className="space-y-2">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-muted">{t('academics.manualEntry')}</p>
+            <p className="label-text uppercase tracking-label text-label">{t('academics.manualEntry')}</p>
             <div className="flex gap-2">
               <Input type="number" min={0} value={String(manualAtt)} aria-label={t('academics.manualAttended')} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setManualAtt(Number(event.target.value) || 0)} className="w-24 h-10" />
               <Input type="number" min={0} value={String(manualTot)} aria-label={t('academics.manualTotal')} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setManualTot(Number(event.target.value) || 0)} className="w-24 h-10" />
@@ -272,10 +272,10 @@ function SubjectRow({ subject, defaultTarget, onPress }: SubjectRowProps) {
             </Button>
           </div>
           <div className="space-y-2">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-muted">{t('academics.attendance.history')}</p>
+            <p className="label-text uppercase tracking-label text-label">{t('academics.attendance.history')}</p>
             <ul className="max-h-40 overflow-y-auto space-y-1">
               {records.map((r) => (
-                <li key={`${r.date}-${r.status}`} className="flex items-center justify-between gap-2 px-2 py-1 text-[11px]">
+                <li key={`${r.date}-${r.status}`} className="flex items-center justify-between gap-2 px-2 py-1 label-text">
                   <span>{r.date}</span>
                   <span className={cn('text-xs font-medium', r.status === 'present' ? 'text-success' : r.status === 'absent' ? 'text-danger' : 'text-muted')}>
                     {r.status === 'present'
@@ -366,44 +366,44 @@ export function SubjectForm({ open, onClose, subject, onSave }: SubjectFormProps
         </div>
         <div className="px-4 pb-4 space-y-4">
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.subjectName')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('academics.subjectName')}</span>
             <Input value={name} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setName(event.target.value)} autoFocus maxLength={100} />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.shortCode')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('academics.shortCode')}</span>
             <Input value={code} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setCode(event.target.value)} maxLength={20} />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.type')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('academics.type')}</span>
             <select value={type} onChange={(event: React.ChangeEvent<HTMLSelectElement>) => setType(event.target.value as 'theory' | 'lab')} className={inputClass()}>
               <option value="theory">{t('academics.typeTheory')}</option>
               <option value="lab">{t('academics.typeLab')}</option>
             </select>
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.credits')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('academics.credits')}</span>
             <Input type="number" min={0} max={10} value={credits} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setCredits(event.target.value)} className="w-20" />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.teacher')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('academics.teacher')}</span>
             <Input value={teacher} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setTeacher(event.target.value)} maxLength={100} />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.color')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('academics.color')}</span>
             <Input type="color" value={color} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setColor(event.target.value)} className="h-10 w-20 cursor-pointer" />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.attendanceTarget')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('academics.attendanceTarget')}</span>
             <Input type="number" min={1} max={100} value={target} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setTarget(event.target.value)} className="w-20" />
-            <span className="text-[10px] text-muted">{t('academics.targetGlobalDefault')}</span>
+            <span className="label-text text-muted">{t('academics.targetGlobalDefault')}</span>
           </label>
           <div className="flex gap-2">
             <label className="block flex-1">
-              <span className="mb-1 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.manualAttended')}</span>
+              <span className="mb-1 block label-text uppercase tracking-label text-label">{t('academics.manualAttended')}</span>
               <Input type="number" min={0} value={manualAtt} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setManualAtt(event.target.value)} className="w-full h-10" />
             </label>
             <label className="block flex-1">
-              <span className="mb-1 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.manualTotal')}</span>
+              <span className="mb-1 block label-text uppercase tracking-label text-label">{t('academics.manualTotal')}</span>
               <Input type="number" min={0} value={manualTot} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setManualTot(event.target.value)} className="w-full h-10" />
             </label>
           </div>
@@ -422,7 +422,7 @@ export function SubjectForm({ open, onClose, subject, onSave }: SubjectFormProps
 
   function inputClass(className?: string): string {
     return cn(
-      'h-11 w-full rounded-[2px] border border-field-line bg-field px-3 text-[16px] text-ink placeholder:text-placeholder focus-ring sm:text-[15px]',
+      'h-11 w-full rounded-[2px] border border-field-line bg-field px-3 text-base text-ink placeholder:text-placeholder focus-ring sm:text-[0.9375rem]',
       className
     )
   }

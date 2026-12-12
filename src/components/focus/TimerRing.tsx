@@ -47,13 +47,13 @@ export function TimerRing({ phase, remainingMs, targetMs, category }: TimerRingP
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted">
+        <p className="label-text font-semibold uppercase tracking-label text-muted">
           {phaseLabel(phase)}
         </p>
         <p className="mt-2 font-display text-[54px] font-bold leading-none tabular-nums tracking-[-0.04em]">
           {formatClock(remainingMs)}
         </p>
-        <p className="mt-3 max-w-[180px] truncate text-[13px] text-ink">{title}</p>
+        <p className="mt-3 max-w-[180px] truncate label-text text-ink">{title}</p>
       </div>
     </div>
   )

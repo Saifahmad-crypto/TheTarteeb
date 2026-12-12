@@ -31,6 +31,7 @@ const ProjectsPage = lazy(() => import('./pages/ProjectsPage').then((module) => 
 const LearningPage = lazy(() => import('./pages/LearningPage').then((module) => ({ default: module.LearningPage })))
 const DonePage = lazy(() => import('./pages/DonePage').then((module) => ({ default: module.DonePage })))
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((module) => ({ default: module.SettingsPage })))
+const BackupPage = lazy(() => import('./pages/BackupPage').then((module) => ({ default: module.BackupPage })))
 const AboutPage = lazy(() => import('./pages/AboutPage').then((module) => ({ default: module.AboutPage })))
 const NamazPage = lazy(() =>
   import('./features/namaz/NamazPage').then((module) => ({ default: module.NamazPage }))
@@ -206,7 +207,8 @@ export default function App() {
                 {page === 'projects' && <ProjectsPage />}
                 {page === 'learning' && <LearningPage />}
                 {page === 'done' && <DonePage onNavigate={navigate} />}
-                {page === 'settings' && <SettingsPage />}
+                {page === 'settings' && <SettingsPage onNavigate={navigate} />}
+                {page === 'backup' && <BackupPage />}
                 {page === 'about' && <AboutPage />}
                 {page === 'academics' && <AcademicsPage />}
                 {page === 'namaz' && <NamazPage onNavigate={navigate} />}

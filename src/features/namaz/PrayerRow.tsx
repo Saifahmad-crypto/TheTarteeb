@@ -49,15 +49,15 @@ export function PrayerRow({ label, time, status, current = false, onOpen }: Pray
         )}
       >
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 text-[14px] leading-snug text-ink">
+          <p className="flex items-center gap-1.5 text-sm leading-snug text-ink">
             {label}
             {current && <span className="h-1.5 w-1.5 bg-accent" aria-hidden="true" />}
           </p>
-          <p className="mt-0.5 text-[12px] tabular-nums text-muted">{time}</p>
+          <p className="mt-0.5 text-xs tabular-nums text-muted">{time}</p>
         </div>
         <span
           className={cn(
-            'shrink-0 rounded-[2px] border px-2 py-1 text-[10px] uppercase tracking-[0.1em]',
+            'shrink-0 rounded-[2px] border px-2 py-1 label-text uppercase tracking-label',
             statusChipClass(status)
           )}
         >

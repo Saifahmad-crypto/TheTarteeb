@@ -57,7 +57,7 @@ export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
       >
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-accent-text">Tarteeb</p>
+            <p className="label-text font-semibold uppercase tracking-label text-accent-text">Tarteeb</p>
             <h2 className="mt-1 font-display text-xl leading-tight">{t('more.title')}</h2>
           </div>
           <button
@@ -96,17 +96,17 @@ export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
                     <Icon size={17} weight={active ? 'fill' : 'regular'} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[14px] text-ink">{t(`more.${target}`)}</span>
-                    <span className="mt-0.5 block text-[11px] text-muted">{t(`more.${target}Hint`)}</span>
+                    <span className="block text-sm text-ink">{t(`more.${target}`)}</span>
+                    <span className="mt-0.5 block label-text text-muted">{t(`more.${target}Hint`)}</span>
                   </span>
-                  {active && <span className="text-[10px] uppercase tracking-[0.14em] text-accent-text">{t('more.active')}</span>}
+                  {active && <span className="label-text uppercase tracking-label text-accent-text">{t('more.active')}</span>}
                 </button>
               </li>
             )
           })}
         </ul>
 
-        <p className="flex items-center gap-1.5 px-5 pt-3 text-[10px] text-muted">
+        <p className="flex items-center gap-1.5 px-5 pt-3 label-text text-muted">
           <Books size={11} /> {t('more.footer')}
         </p>
       </div>

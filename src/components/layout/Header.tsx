@@ -39,7 +39,7 @@ export function Header({ page, onHome, onMore, onSearch }: HeaderProps) {
                   Tarteeb
                 </h1>
               </a>
-              <p className="mt-2 text-[13px] text-muted">
+              <p className="mt-2 label-text text-muted">
                 {t('common.tagline')} <span className="mx-1.5 text-line">/</span> {formatHeaderDate()}
               </p>
             </>
@@ -54,11 +54,11 @@ export function Header({ page, onHome, onMore, onSearch }: HeaderProps) {
                 aria-label={t('header.homeAria')}
                 className="group -mx-1 -mt-1 inline-flex min-h-11 items-center rounded-xs px-1 focus-ring"
               >
-                <span className="text-[10px] font-semibold uppercase tracking-[0.26em] text-accent-text decoration-accent-text decoration-2 underline-offset-4 group-hover:underline group-focus-visible:underline">
+                <span className="label-text font-semibold uppercase tracking-label text-accent-text decoration-accent-text decoration-2 underline-offset-4 group-hover:underline group-focus-visible:underline">
                   Tarteeb
                 </span>
               </a>
-              <h1 className="font-display text-[32px] font-bold leading-none tracking-[-0.03em]">{t(`pages.${page}`)}</h1>
+              <h1 className="font-display text-[2rem] font-bold leading-none tracking-[-0.03em]">{t(`pages.${page}`)}</h1>
             </>
           )}
         </div>

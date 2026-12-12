@@ -20,9 +20,9 @@ export function ReminderToaster() {
         >
           <BellRinging size={17} className="mt-0.5 shrink-0 text-accent-text" />
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-medium text-ink">{t('reminders.toastTitle')}</p>
-            <p className="selectable mt-0.5 truncate text-[12px] text-ink/90">{toast.title}</p>
-            <p className="mt-0.5 text-[10px] text-muted">{toast.when}</p>
+            <p className="label-text font-medium text-ink">{t('reminders.toastTitle')}</p>
+            <p className="selectable mt-0.5 truncate text-xs text-ink/90">{toast.title}</p>
+            <p className="mt-0.5 label-text text-muted">{toast.when}</p>
           </div>
           <button
             type="button"

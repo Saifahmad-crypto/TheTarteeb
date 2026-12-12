@@ -355,7 +355,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
           </div>
 
           <div>
-            <p className="mb-2 text-[10px] uppercase tracking-[0.2em] text-muted">{t('items.reminder')}</p>
+            <p className="mb-2 label-text uppercase tracking-label text-label">{t('items.reminder')}</p>
             <button
               type="button"
               disabled={busy}
@@ -379,13 +379,13 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                       })
                     : t('items.remindMe')}
               </span>
-              {hasReminder && <span className="text-[10px] uppercase tracking-wider text-accent-text">{t('items.on')}</span>}
+              {hasReminder && <span className="label-text uppercase tracking-wider text-accent-text">{t('items.on')}</span>}
             </button>
             {hasReminder && (
               <button
                 type="button"
                 onClick={addToCalendar}
-                className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-muted transition-colors hover:text-accent-text focus-ring"
+                className="mt-2 inline-flex items-center gap-1.5 label-text text-muted transition-colors hover:text-accent-text focus-ring"
               >
                 <DownloadSimple size={12} /> {t('items.addToCalendar')}
               </button>
@@ -396,7 +396,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
             <div>
               {projectList.length > 0 && (
                 <>
-                  <p className="mb-2 text-[10px] uppercase tracking-[0.2em] text-muted">{t('items.projectSection')}</p>
+                  <p className="mb-2 label-text uppercase tracking-label text-label">{t('items.projectSection')}</p>
                   <div className="divide-y divide-line border border-line">
                     {projectList.map((project) => (
                       <button
@@ -413,7 +413,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                           <FolderSimple size={16} className="shrink-0 text-muted" />
                           <span className="selectable truncate">{project.title}</span>
                         </span>
-                        {item.projectId === project.id && <span className="text-[10px] uppercase tracking-wider">{t('items.active')}</span>}
+                        {item.projectId === project.id && <span className="label-text uppercase tracking-wider">{t('items.active')}</span>}
                       </button>
                     ))}
                   </div>
@@ -434,7 +434,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
 
           {(item.kind === 'task' || item.kind === 'deadline') && (
             <div>
-              <p className="mb-2 text-[10px] uppercase tracking-[0.2em] text-muted">
+              <p className="mb-2 label-text uppercase tracking-label text-label">
                 {t('recurrence.repeat')}
               </p>
               <button
@@ -467,7 +467,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                   type="button"
                   disabled={busy}
                   onClick={() => setStep('repeat-scope')}
-                  className="mt-2 text-[11px] text-muted underline decoration-line underline-offset-4 hover:text-accent-text focus-ring"
+                  className="mt-2 label-text text-muted underline decoration-line underline-offset-4 hover:text-accent-text focus-ring"
                 >
                   {item.repeatMissedCount > 0
                     ? t('recurrence.missed', { count: item.repeatMissedCount })
@@ -506,7 +506,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
         <div className="space-y-4">
           {item.kind === 'habit' ? (
             <label className="block">
-              <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">
+              <span className="mb-1.5 block label-text uppercase tracking-label text-label">
                 {t('items.habitReminderTime')}
               </span>
               <input
@@ -519,7 +519,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
             </label>
           ) : (
             <label className="block">
-              <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">
+              <span className="mb-1.5 block label-text uppercase tracking-label text-label">
                 {t('items.reminderWhen')}
               </span>
               <input
@@ -532,7 +532,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
             </label>
           )}
 
-          <p className="text-[11px] leading-relaxed text-muted">{t('items.reminderNote')}</p>
+          <p className="label-text leading-relaxed text-muted">{t('items.reminderNote')}</p>
 
           <div className="flex flex-wrap gap-2">
             <Button
@@ -558,7 +558,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
             <button
               type="button"
               onClick={() => setStep('types')}
-              className="text-[12px] text-muted underline decoration-line underline-offset-4 hover:text-ink focus-ring"
+              className="text-xs text-muted underline decoration-line underline-offset-4 hover:text-ink focus-ring"
             >
               {t('common.back')}
             </button>
@@ -566,7 +566,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
               <button
                 type="button"
                 onClick={() => void clearReminder()}
-                className="text-[12px] text-muted transition-colors hover:text-danger focus-ring"
+                className="text-xs text-muted transition-colors hover:text-danger focus-ring"
               >
                 {t('items.reminderRemove')}
               </button>
@@ -578,7 +578,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
       {step === 'reminder' && showNotifHelp && (
         <div className="space-y-4">
           <p className="text-sm leading-relaxed text-ink">{t('items.reminderSaved')}</p>
-          <p className="text-[12px] leading-relaxed text-muted">{t('items.reminderSavedBody')}</p>
+          <p className="text-xs leading-relaxed text-muted">{t('items.reminderSavedBody')}</p>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="ghost" onClick={() => finishNotificationIntro(false)}>
               {t('items.inAppOnly')}
@@ -631,7 +631,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
               {t('recurrence.stopRepeating')}
             </Button>
           </div>
-          <p className="text-[11px] leading-relaxed text-muted">{t('recurrence.stopConfirm')}</p>
+          <p className="label-text leading-relaxed text-muted">{t('recurrence.stopConfirm')}</p>
           <div className="flex justify-end">
             <Button variant="ghost" onClick={() => setStep('types')} disabled={busy}>
               {t('common.back')}

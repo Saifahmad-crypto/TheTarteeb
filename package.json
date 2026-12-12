@@ -12,6 +12,7 @@
     "lint": "eslint src --max-warnings=0",
     "i18n:scan": "node scripts/check-hardcoded-strings.mjs",
     "colors:scan": "node scripts/check-hardcoded-colors.mjs",
+    "text:scan": "node scripts/check-small-text.mjs",
     "contrast:check": "node scripts/check-contrast.mjs",
     "test:e2e": "playwright test"
   },

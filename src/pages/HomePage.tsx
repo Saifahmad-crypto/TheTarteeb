@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { DownloadSimple, LockSimple, X } from '@phosphor-icons/react'
 import { db } from '../db/db'
 import { getMeta, setMeta } from '../db/actions'
-import { exportBackup } from '../lib/backup'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
 import { startOfWeek } from '../lib/stats'
 import { relativeBackupLabel, todayKey } from '../lib/dates'
@@ -24,13 +23,13 @@ import { RemindersBanner } from '../features/reminders/RemindersBanner'
 import { DeskScene } from '../features/desk/DeskScene'
 import { HomeQuickStrip } from '../components/home/HomeQuickStrip'
 import { DeferredSection } from '../components/ui/DeferredSection'
+import { ShareBackupButton } from '../components/backup/ShareBackupButton'
 
 const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000
 const DISMISS_FOR = 3 * 24 * 60 * 60 * 1000
 
-function BackupBanner() {
+function BackupBanner({ onNavigate }: { onNavigate: Navigate }) {
   const { t } = useTranslation()
-  const [busy, setBusy] = useState(false)
   const lastBackup = useLiveQuery(() => getMeta('lastBackupAt'), [])
   const firstUse = useLiveQuery(() => getMeta('firstUseAt'), [])
   const dismissedAt = useLiveQuery(() => getMeta('backupBannerDismissedAt'), [])
@@ -42,37 +41,32 @@ function BackupBanner() {
   if (!due || dismissed) return null
 
   return (
-    <div className="flex items-center gap-3 rounded-xs border border-accent/35 bg-accent/[0.06] px-3.5 py-3">
-      <DownloadSimple size={18} className="shrink-0 text-accent-text" />
-      <div className="min-w-0 flex-1">
-        <p className="text-[13px] text-ink">{t('home.backupBanner.title')}</p>
-        <p className="mt-0.5 text-[11px] text-muted">
-          {t('home.backupBanner.body', { label: relativeBackupLabel(lastBackup ?? null) })}
-        </p>
+    <div className="rounded-xs border border-accent/35 bg-accent/[0.06] px-3.5 py-3">
+      <div className="flex items-start gap-3">
+        <DownloadSimple size={18} className="mt-0.5 shrink-0 text-accent-text" />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-ink">{t('home.backupBanner.title')}</p>
+          <p className="mt-0.5 label-text text-muted">
+            {t('home.backupBanner.body', { label: relativeBackupLabel(lastBackup ?? null) })}
+          </p>
+          <button
+            type="button"
+            onClick={() => onNavigate('backup')}
+            className="mt-1 label-text font-medium text-accent-text underline-offset-4 hover:underline focus-ring"
+          >
+            {t('home.backupBanner.open')}
+          </button>
+        </div>
+        <button
+          type="button"
+          aria-label={t('home.backupBanner.dismiss')}
+          onClick={() => void setMeta('backupBannerDismissedAt', new Date().toISOString())}
+          className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
+        >
+          <X size={16} />
+        </button>
       </div>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true)
-          try {
-            await exportBackup()
-          } finally {
-            setBusy(false)
-          }
-        }}
-        className="h-11 shrink-0 rounded-xs border border-accent/50 px-3 text-[11px] uppercase tracking-[0.12em] text-accent-text transition-colors hover:bg-accent/10 focus-ring disabled:opacity-50"
-      >
-        {busy ? '…' : t('home.backupBanner.export')}
-      </button>
-      <button
-        type="button"
-        aria-label={t('home.backupBanner.dismiss')}
-        onClick={() => void setMeta('backupBannerDismissedAt', new Date().toISOString())}
-        className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
-      >
-        <X size={16} />
-      </button>
+      <ShareBackupButton showStatus={false} className="mt-2" />
     </div>
   )
 }
@@ -82,7 +76,7 @@ export function LocalNote() {
   return (
     <div className="flex items-start gap-2.5 border-t border-line pt-4">
       <LockSimple size={14} className="mt-0.5 shrink-0 text-success" />
-      <p className="text-[11px] leading-relaxed text-muted">{t('home.localNote')}</p>
+      <p className="label-text leading-relaxed text-muted">{t('home.localNote')}</p>
     </div>
   )
 }
@@ -160,7 +154,7 @@ export function HomePage({
             <WeeklySummaryBanner onNavigate={onNavigate} />
           </DeferredSection>
           <DeferredSection minHeight={90}>
-            <BackupBanner />
+            <BackupBanner onNavigate={onNavigate} />
           </DeferredSection>
         </div>
       ) : (
@@ -168,7 +162,7 @@ export function HomePage({
           <WeeklyFocusCard onNavigate={onNavigate} onPick={() => setPickerOpen(true)} />
           <WeeklySummaryBanner onNavigate={onNavigate} />
           <RemindersBanner />
-          <BackupBanner />
+          <BackupBanner onNavigate={onNavigate} />
           <FocusShortcut onNavigate={onNavigate} />
           <DeferredSection minHeight={150} label={t('home.deferred.namaz')}>
             <NamazAajCard onNavigate={onNavigate} />

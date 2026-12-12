@@ -23,8 +23,8 @@ export function UpdatePrompt() {
           <ArrowsClockwise size={18} weight="bold" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-medium text-ink">{t('pwa.title')}</p>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-muted">{t('pwa.body')}</p>
+          <p className="label-text font-medium text-ink">{t('pwa.title')}</p>
+          <p className="mt-0.5 label-text leading-relaxed text-muted">{t('pwa.body')}</p>
           <div className="mt-2.5 flex items-center gap-2">
             <Button size="sm" onClick={() => void updateServiceWorker(true)}>
               {t('pwa.update')}

@@ -18,15 +18,15 @@ export function WeeklySummaryBanner({ onNavigate }: { onNavigate: (page: Page) =
           <CalendarDots size={18} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-medium text-ink">{t('weeklySummary.title')}</p>
-          <p className="mt-0.5 text-[11px] text-muted">
+          <p className="label-text font-medium text-ink">{t('weeklySummary.title')}</p>
+          <p className="mt-0.5 label-text text-muted">
             {sessions != null && sessions > 0 ? t('weeklySummary.body') : t('weeklySummary.firstWeek')}
           </p>
         </div>
         <button
           type="button"
           onClick={() => onNavigate('week')}
-          className="inline-flex shrink-0 items-center gap-1 text-[12px] text-accent-text transition-colors hover:text-accent-text-hover focus-ring"
+          className="inline-flex shrink-0 items-center gap-1 text-xs text-accent-text transition-colors hover:text-accent-text-hover focus-ring"
         >
           {t('weeklySummary.view')} <ArrowRight size={12} />
         </button>

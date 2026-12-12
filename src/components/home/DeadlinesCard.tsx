@@ -56,7 +56,7 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div>
             <SectionLabel>{t('home.deadlines.section')}</SectionLabel>
-            <h2 className="mt-2 font-display text-[19px] leading-tight">{t('home.deadlines.heading')}</h2>
+            <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('home.deadlines.heading')}</h2>
           </div>
           <button
             type="button"
@@ -72,7 +72,7 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
           <div className="px-4 py-8 text-center">
             <CalendarBlank size={22} className="mx-auto text-line" />
             <p className="mt-2 text-sm text-muted">{t('home.deadlines.empty')}</p>
-            <p className="mt-0.5 text-[11px] text-muted">{t('home.deadlines.emptyHint')}</p>
+            <p className="mt-0.5 label-text text-muted">{t('home.deadlines.emptyHint')}</p>
           </div>
         ) : (
           <ul className="mt-3 divide-y divide-line border-t border-line">
@@ -80,8 +80,8 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
               <li key={deadline.id} className="flex items-center gap-3 px-4 py-3">
                 <TickButton done={false} label={t('items.complete')} onToggle={() => void completeItem(deadline)} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] leading-snug text-ink">{deadline.title}</p>
-                  <p className={cn('mt-0.5 text-[11px]', deadline.dueDate ? URGENCY_CLASS[deadlineUrgency(deadline.dueDate)] : 'text-muted')}>
+                  <p className="truncate text-sm leading-snug text-ink">{deadline.title}</p>
+                  <p className={cn('mt-0.5 label-text', deadline.dueDate ? URGENCY_CLASS[deadlineUrgency(deadline.dueDate)] : 'text-muted')}>
                     {deadline.dueDate ? `${formatShort(deadline.dueDate)} · ${deadlineLabel(deadline.dueDate)}` : t('home.deadlines.noDate')}
                   </p>
                 </div>
@@ -91,7 +91,7 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
         )}
 
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-line px-4 py-3">
-          <p className="text-[11px] text-muted">
+          <p className="label-text text-muted">
             {deadlines.length > 3
               ? t('home.deadlines.more', { count: deadlines.length - 3 })
               : t('home.deadlines.total', { count: deadlines.length })}
@@ -99,7 +99,7 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
           <button
             type="button"
             onClick={() => onNavigate('later')}
-            className="inline-flex items-center gap-1 text-[12px] text-ink transition-colors hover:text-accent-text focus-ring"
+            className="inline-flex items-center gap-1 text-xs text-ink transition-colors hover:text-accent-text focus-ring"
           >
             {t('home.deadlines.seeAll')} <ArrowRight size={12} />
           </button>
@@ -114,7 +114,7 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
       >
         <form onSubmit={submit} className="space-y-4">
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('home.deadlines.what')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('home.deadlines.what')}</span>
             <Input
               value={title}
               onChange={(event) => setTitle(event.target.value)}
@@ -124,7 +124,7 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
             />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('home.deadlines.lastDay')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('home.deadlines.lastDay')}</span>
             <Input type="date" value={due} onChange={(event) => setDue(event.target.value)} />
           </label>
           <Button type="submit" className="w-full" disabled={!title.trim() || !due || saving}>

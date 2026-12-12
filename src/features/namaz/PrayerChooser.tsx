@@ -36,11 +36,11 @@ export function PrayerChooser({ open, label, dateLabel, current, onClose, onPick
             >
               <Icon size={17} className={current === status ? 'text-accent-text' : 'text-muted'} />
               <span className="min-w-0 flex-1">
-                <span className="block text-[14px] text-ink">{t(labelKey)}</span>
-                <span className="mt-0.5 block text-[11px] text-muted">{t(hintKey)}</span>
+                <span className="block text-sm text-ink">{t(labelKey)}</span>
+                <span className="mt-0.5 block label-text text-muted">{t(hintKey)}</span>
               </span>
               {current === status && (
-                <span className="text-[10px] uppercase tracking-[0.12em] text-accent-text">{t('namaz.chooser.active')}</span>
+                <span className="label-text uppercase tracking-label text-accent-text">{t('namaz.chooser.active')}</span>
               )}
             </button>
           </li>
@@ -50,7 +50,7 @@ export function PrayerChooser({ open, label, dateLabel, current, onClose, onPick
         <button
           type="button"
           onClick={() => onPick(null)}
-          className="mt-3 inline-flex items-center gap-1.5 text-[12px] text-muted transition-colors hover:text-danger focus-ring"
+          className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-danger focus-ring"
         >
           <X size={13} /> {t('namaz.chooser.remove')}
         </button>

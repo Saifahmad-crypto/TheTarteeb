@@ -1,0 +1,174 @@
+import 'fake-indexeddb/auto'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { db } from '../db/db'
+import {
+  buildBackupFile,
+  importBackup,
+  isBackupOlder,
+  previewBackup,
+  shareBackup,
+  undoImport
+} from './backup'
+import type { Item } from '../types'
+
+const NOW = '2026-05-01T10:00:00.000Z'
+
+async function seedItem(title = 'Round trip task'): Promise<void> {
+  const item: Item = {
+    id: 1,
+    kind: 'task',
+    title,
+    note: 'Keep this note',
+    projectId: null,
+    dueDate: null,
+    scheduledFor: null,
+    done: false,
+    completedAt: null,
+    nextStep: null,
+    watched: false,
+    learningStatus: null,
+    paused: false,
+    reminderAt: null,
+    reminderTime: null,
+    repeatId: null,
+    repeatMissedCount: 0,
+    createdAt: NOW,
+    updatedAt: NOW
+  }
+  await db.items.add(item)
+}
+
+beforeEach(async () => {
+  await db.open()
+  await Promise.all([
+    db.items.clear(),
+    db.habitLogs.clear(),
+    db.meta.clear(),
+    db.sessions.clear(),
+    db.namazLogs.clear(),
+    db.accounts.clear(),
+    db.recurrences.clear(),
+    db.semesters.clear(),
+    db.subjects.clear(),
+    db.slots.clear(),
+    db.attendance.clear(),
+    db.assessments.clear(),
+    db.semesterResults.clear()
+  ])
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe('backup export and import', () => {
+  it('round trips items, notes and lastModifiedAt', async () => {
+    await seedItem()
+    await db.meta.put({ key: 'lastModifiedAt', value: NOW })
+
+    const { file, filename } = await buildBackupFile()
+    expect(filename).toMatch(/^tarteeb-backup-\d{4}-\d{2}-\d{2}\.json$/)
+
+    const payload = JSON.parse(await file.text()) as {
+      schemaVersion: number
+      lastModifiedAt: string | null
+      data: { items: Item[] }
+    }
+    expect(payload.schemaVersion).toBe(8)
+    expect(payload.lastModifiedAt).toBe(NOW)
+    expect(payload.data.items[0].note).toBe('Keep this note')
+
+    await db.items.clear()
+    await db.meta.clear()
+    const result = await importBackup(file)
+
+    expect(result.items).toBe(1)
+    const restored = await db.items.toArray()
+    expect(restored[0].title).toBe('Round trip task')
+    expect(restored[0].note).toBe('Keep this note')
+    expect((await db.meta.get('lastModifiedAt'))?.value).toBe(NOW)
+  })
+
+  it('imports older backups without lastModifiedAt', async () => {
+    await seedItem()
+    const { file } = await buildBackupFile()
+    const current = JSON.parse(await file.text()) as {
+      exportedAt: string
+      data: Record<string, unknown>
+    }
+    const legacy = new File(
+      [
+        JSON.stringify({
+          app: 'tarteeb',
+          version: 7,
+          exportedAt: current.exportedAt,
+          ...current.data
+        })
+      ],
+      'old-backup.json',
+      { type: 'application/json' }
+    )
+
+    const preview = await previewBackup(legacy)
+    expect(preview.legacy).toBe(true)
+    expect(preview.lastModifiedAt).toBeNull()
+
+    await importBackup(legacy)
+    expect((await db.meta.get('lastModifiedAt'))?.value).toBe(current.exportedAt)
+  })
+
+  it('undoes an import once', async () => {
+    await seedItem('Before import')
+    const { file } = await buildBackupFile()
+
+    await db.items.clear()
+    await seedItem('After import source')
+    await importBackup(file)
+    expect((await db.items.toArray())[0].title).toBe('Before import')
+
+    await undoImport()
+    expect((await db.items.toArray())[0].title).toBe('After import source')
+  })
+
+  it('compares backup time with the device last change', () => {
+    expect(isBackupOlder('2026-05-01T10:00:00.000Z', '2026-05-02T10:00:00.000Z')).toBe(true)
+    expect(isBackupOlder('2026-05-02T10:00:00.000Z', '2026-05-01T10:00:00.000Z')).toBe(false)
+    expect(isBackupOlder('2026-05-02T10:00:00.000Z', null)).toBe(false)
+  })
+})
+
+describe('share fallback', () => {
+  function stubDownloadEnvironment() {
+    const click = vi.fn()
+    const link = { href: '', download: '', style: {}, click, remove: vi.fn() }
+    vi.stubGlobal('document', {
+      createElement: () => link,
+      body: { appendChild: vi.fn() }
+    })
+    vi.stubGlobal('URL', { createObjectURL: () => 'blob:backup', revokeObjectURL: vi.fn() })
+    vi.stubGlobal('window', { setTimeout: (fn: () => void) => fn() })
+    return click
+  }
+
+  it('downloads when file sharing is unsupported', async () => {
+    await seedItem()
+    const click = stubDownloadEnvironment()
+    vi.stubGlobal('navigator', { canShare: () => false })
+
+    const result = await shareBackup()
+    expect(result.outcome).toBe('downloaded')
+    expect(click).toHaveBeenCalledTimes(1)
+  })
+
+  it('treats a cancelled share as a download, not an error', async () => {
+    await seedItem()
+    const click = stubDownloadEnvironment()
+    const share = vi.fn().mockRejectedValue(Object.assign(new Error('cancelled'), { name: 'AbortError' }))
+    vi.stubGlobal('navigator', { canShare: () => true, share })
+
+    const result = await shareBackup()
+    expect(share).toHaveBeenCalledTimes(1)
+    expect(result.outcome).toBe('downloaded')
+    expect(click).toHaveBeenCalledTimes(1)
+  })
+})

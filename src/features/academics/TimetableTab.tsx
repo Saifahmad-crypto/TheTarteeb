@@ -55,7 +55,7 @@ export function TimetableTab() {
       <div className="flex items-start justify-between gap-3 px-4 pt-4">
         <div>
           <SectionLabel>{t('academics.tabTimetable')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[20px] leading-tight">{dayLabel ? t(dayLabel) : ''}</h2>
+          <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{dayLabel ? t(dayLabel) : ''}</h2>
         </div>
         <button
           type="button"
@@ -79,7 +79,7 @@ export function TimetableTab() {
               type="button"
               onClick={() => setDay(d.key)}
               className={cn(
-                'min-h-[44px] shrink-0 px-3 py-1.5 rounded-full border text-[11px] font-medium transition-colors focus-ring',
+                'min-h-[44px] shrink-0 px-3 py-1.5 rounded-full border label-text font-medium transition-colors focus-ring',
                 active ? 'border-accent bg-accent-soft text-accent-text' : 'border-line text-muted hover:border-accent/50 hover:text-accent-text'
               )}
             >
@@ -101,13 +101,13 @@ export function TimetableTab() {
             return (
               <div key={slot.id} className="flex items-center gap-3 rounded-[2px] border border-line px-3 py-2.5">
                 <div className="w-16 shrink-0 text-center">
-                  <span className="block text-[11px] font-mono text-muted">{slot.startTime}</span>
-                  <span className="block text-[11px] font-mono text-muted">–</span>
-                  <span className="block text-[11px] font-mono text-muted">{slot.endTime}</span>
+                  <span className="block label-text font-mono text-muted">{slot.startTime}</span>
+                  <span className="block label-text font-mono text-muted">–</span>
+                  <span className="block label-text font-mono text-muted">{slot.endTime}</span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="selectable text-[13px] text-ink">{subject?.name ?? t('academics.empty')}</p>
-                  <p className="mt-0.5 text-[11px] text-muted">
+                  <p className="selectable label-text text-ink">{subject?.name ?? t('academics.empty')}</p>
+                  <p className="mt-0.5 label-text text-muted">
                     {subject?.code ? `${subject.code} • ` : ''}
                     {subject?.type === 'lab' ? `${t('academics.lab')} • ` : ''}
                     {slot.room ?? t('academics.roomNone')}
@@ -207,7 +207,7 @@ export function SlotForm({ open, onClose, semesterId, subjectId, startTime, endT
         </div>
         <div className="px-4 pb-4 space-y-4">
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.subjectLabel')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('academics.subjectLabel')}</span>
             <select
               value={effectiveSubj}
               onChange={(event) => setSubj(Number(event.target.value))}
@@ -221,15 +221,15 @@ export function SlotForm({ open, onClose, semesterId, subjectId, startTime, endT
             </select>
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.startTime')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('academics.startTime')}</span>
             <Input type="time" value={start} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setStart(event.target.value)} />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.endTime')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('academics.endTime')}</span>
             <Input type="time" value={end} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setEnd(event.target.value)} />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted">{t('academics.room')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('academics.room')}</span>
             <Input value={roomVal} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setRoom(event.target.value)} placeholder={t('academics.roomPlaceholder')} />
           </label>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -247,7 +247,7 @@ export function SlotForm({ open, onClose, semesterId, subjectId, startTime, endT
 
   function inputClass(className?: string): string {
     return cn(
-      'h-11 w-full rounded-[2px] border border-field-line bg-field px-3 text-[16px] text-ink placeholder:text-placeholder focus-ring sm:text-[15px]',
+      'h-11 w-full rounded-[2px] border border-field-line bg-field px-3 text-base text-ink placeholder:text-placeholder focus-ring sm:text-[0.9375rem]',
       className
     )
   }

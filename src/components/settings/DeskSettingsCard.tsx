@@ -11,8 +11,8 @@ export function DeskSettingsCard() {
     <Card>
       <div className="px-4 pt-4">
         <SectionLabel>{t('deskSettings.section')}</SectionLabel>
-        <h2 className="mt-2 font-display text-[19px] leading-tight">{t('deskSettings.heading')}</h2>
-        <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{t('deskSettings.body')}</p>
+        <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('deskSettings.heading')}</h2>
+        <p className="mt-1.5 text-xs leading-relaxed text-muted">{t('deskSettings.body')}</p>
       </div>
       <div className="mt-3 divide-y divide-line border-t border-line">
         <Toggle

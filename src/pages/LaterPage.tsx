@@ -54,13 +54,13 @@ export function LaterPage({ editItemId = null }: { editItemId?: number | null })
       <section>
         <div className="mb-2 flex items-center justify-between gap-3">
           <SectionLabel>{t('later.section')}</SectionLabel>
-          <span className="text-[11px] tabular-nums text-muted">{tasks.length}</span>
+          <span className="label-text tabular-nums text-muted">{tasks.length}</span>
         </div>
         <Card>
           {tasks.length === 0 ? (
             <div className="px-4 py-8 text-center">
               <p className="text-sm text-muted">{t('later.empty')}</p>
-              <p className="mt-0.5 text-[11px] text-muted">{t('later.emptyHint')}</p>
+              <p className="mt-0.5 label-text text-muted">{t('later.emptyHint')}</p>
             </div>
           ) : (
             <ul className="divide-y divide-line">
@@ -76,7 +76,7 @@ export function LaterPage({ editItemId = null }: { editItemId?: number | null })
         <section>
           <div className="mb-2 flex items-center justify-between gap-3">
             <SectionLabel>{t('later.deadlines')}</SectionLabel>
-            <span className="text-[11px] tabular-nums text-muted">{deadlines.length}</span>
+            <span className="label-text tabular-nums text-muted">{deadlines.length}</span>
           </div>
           <Card>
             <ul className="divide-y divide-line">
@@ -92,7 +92,7 @@ export function LaterPage({ editItemId = null }: { editItemId?: number | null })
         <section>
           <div className="mb-2 flex items-center justify-between gap-3">
             <SectionLabel>{t('later.lectures')}</SectionLabel>
-            <span className="text-[11px] tabular-nums text-muted">{lectures.length}</span>
+            <span className="label-text tabular-nums text-muted">{lectures.length}</span>
           </div>
           <Card>
             <ul className="divide-y divide-line">
@@ -105,7 +105,7 @@ export function LaterPage({ editItemId = null }: { editItemId?: number | null })
       )}
 
       {total === 0 && (
-        <p className="px-1 text-[11px] leading-relaxed text-muted">{t('later.footer')}</p>
+        <p className="px-1 label-text leading-relaxed text-muted">{t('later.footer')}</p>
       )}
 
       <TypeMenu

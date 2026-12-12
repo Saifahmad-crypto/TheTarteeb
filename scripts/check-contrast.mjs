@@ -29,6 +29,7 @@ const ROUTES = [
   'academics',
   'accounts',
   'settings',
+  'backup',
   'about'
 ]
 

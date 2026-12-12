@@ -23,6 +23,7 @@ import type {
 } from '../types'
 import { todayKey } from '../lib/dates'
 import { setMeta } from '../db/actions'
+import { pauseLastModifiedTracking, resumeLastModifiedTracking } from '../db/lastModified'
 import { DEFAULT_SETTINGS, normalizeSettings } from '../lib/settings'
 import { DEFAULT_SUBJECT_COLOR } from '../lib/subjectColors'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
@@ -59,6 +60,8 @@ export interface BackupFile {
   app: 'tarteeb'
   schemaVersion: number
   exportedAt: string
+  /** Last user-data change. Missing in old backups. */
+  lastModifiedAt: string | null
   data: BackupData
 }
 
@@ -82,6 +85,7 @@ export interface BackupPreview extends BackupCounts {
   file: File
   fileName: string
   exportedAt: string
+  lastModifiedAt: string | null
   schemaVersion: number
   legacy: boolean
 }
@@ -90,8 +94,30 @@ interface ParsedBackup {
   data: BackupData
   counts: BackupCounts
   exportedAt: string
+  lastModifiedAt: string | null
   schemaVersion: number
   legacy: boolean
+}
+
+function lastModifiedFromMeta(rows: Meta[]): string | null {
+  return nullableIso(rows.find((entry) => entry.key === 'lastModifiedAt')?.value ?? null)
+}
+
+/** True when the backup was exported before this device's last data change. */
+export function isBackupOlder(exportedAt: string, deviceLastModifiedAt: string | null): boolean {
+  if (!deviceLastModifiedAt) return false
+  const backupTime = new Date(exportedAt).getTime()
+  const deviceTime = new Date(deviceLastModifiedAt).getTime()
+  if (!Number.isFinite(backupTime) || !Number.isFinite(deviceTime)) return false
+  return backupTime < deviceTime
+}
+
+function pad(value: number): string {
+  return String(value).padStart(2, '0')
+}
+
+export function backupShareFilename(date = new Date()): string {
+  return `tarteeb-backup-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}.json`
 }
 
 function filterSnapshotMeta(rows: Meta[]): Meta[] {
@@ -146,27 +172,75 @@ async function collectData(): Promise<BackupData> {
   }
 }
 
-export async function exportBackup(): Promise<string> {
+async function buildPayload(): Promise<BackupFile> {
   const data = await collectData()
-  const payload: BackupFile = {
+  return {
     app: 'tarteeb',
     schemaVersion: SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
+    lastModifiedAt: lastModifiedFromMeta(data.meta),
     data
   }
+}
+
+/** Builds the same JSON export used by Download, without touching the DOM. */
+export async function buildBackupFile(
+  filename = `tarteeb-backup-${todayKey()}.json`
+): Promise<{ file: File; filename: string }> {
+  const payload = await buildPayload()
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
+  return { file: new File([blob], filename, { type: 'application/json' }), filename }
+}
+
+function downloadFile(file: File): void {
+  const url = URL.createObjectURL(file)
   const link = document.createElement('a')
-  const filename = `tarteeb-backup-${todayKey()}.json`
   link.href = url
-  link.download = filename
+  link.download = file.name
   link.style.display = 'none'
   document.body.appendChild(link)
   link.click()
   link.remove()
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+async function markBackupDone(): Promise<void> {
   await setMeta('lastBackupAt', new Date().toISOString())
+}
+
+/** Existing download behaviour, kept for Settings and the error boundary. */
+export async function exportBackup(): Promise<string> {
+  const { file, filename } = await buildBackupFile()
+  downloadFile(file)
+  await markBackupDone()
   return filename
+}
+
+/**
+ * Shares a timestamped backup file. Anything other than a completed share
+ * (unsupported, cancelled or failed) falls back to a normal download.
+ * A cancelled share is never treated as an error.
+ */
+export async function shareBackup(): Promise<{ outcome: 'shared' | 'downloaded'; filename: string }> {
+  const { file } = await buildBackupFile(backupShareFilename())
+  const canShareFiles =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.canShare === 'function' &&
+    navigator.canShare({ files: [file] })
+
+  if (canShareFiles && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ files: [file], title: file.name })
+      await markBackupDone()
+      return { outcome: 'shared', filename: file.name }
+    } catch {
+      // Cancelled or failed: fall through to the download fallback.
+    }
+  }
+
+  downloadFile(file)
+  await markBackupDone()
+  return { outcome: 'downloaded', filename: file.name }
 }
 
 function asString(value: unknown, fallback = ''): string {
@@ -359,6 +433,8 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
   const metaArray = (Array.isArray(source.meta) ? source.meta : []).filter(
     (entry): entry is Meta => !!entry && typeof entry.key === 'string' && typeof entry.value === 'string'
   )
+  const lastModifiedAt =
+    nullableIso(root.lastModifiedAt) ?? lastModifiedFromMeta(metaArray)
   const weeklyFocus =
     source.weeklyFocus == null
       ? parseWeeklyFocus(metaArray.find((entry) => entry.key === 'weeklyFocus')?.value ?? null)
@@ -406,6 +482,7 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
       semesterResults: semesterResults.length
     },
     exportedAt,
+    lastModifiedAt,
     schemaVersion,
     legacy
   }
@@ -431,6 +508,7 @@ export async function previewBackup(file: File): Promise<BackupPreview> {
     file,
     fileName: file.name,
     exportedAt: parsed.exportedAt,
+    lastModifiedAt: parsed.lastModifiedAt,
     schemaVersion: parsed.schemaVersion,
     legacy: parsed.legacy,
     ...parsed.counts
@@ -443,6 +521,7 @@ async function saveImportSnapshot(): Promise<void> {
     app: 'tarteeb',
     schemaVersion: SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
+    lastModifiedAt: lastModifiedFromMeta(data.meta),
     data
   }
   await db.meta.put({ key: SNAPSHOT_KEY, value: JSON.stringify(snapshot) })
@@ -451,8 +530,13 @@ async function saveImportSnapshot(): Promise<void> {
 
 export async function importBackup(file: File): Promise<BackupCounts> {
   const parsed = normalizePayload(await readFileJson(file))
-  await saveImportSnapshot()
-  await writePayload(parsed, true)
+  pauseLastModifiedTracking()
+  try {
+    await saveImportSnapshot()
+    await writePayload(parsed, true)
+  } finally {
+    resumeLastModifiedTracking()
+  }
   return parsed.counts
 }
 
@@ -465,9 +549,14 @@ export async function undoImport(): Promise<BackupCounts> {
   if (!row) throw new Error(i18n.t('errors.undoMissing'))
   const raw = JSON.parse(row.value) as unknown
   const parsed = normalizePayload(raw, { allowEmpty: true })
-  await writePayload(parsed, false)
-  await db.meta.delete(SNAPSHOT_KEY)
-  await db.meta.delete(SNAPSHOT_AT_KEY)
+  pauseLastModifiedTracking()
+  try {
+    await writePayload(parsed, false)
+    await db.meta.delete(SNAPSHOT_KEY)
+    await db.meta.delete(SNAPSHOT_AT_KEY)
+  } finally {
+    resumeLastModifiedTracking()
+  }
   return parsed.counts
 }
 
@@ -663,6 +752,10 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       if (snapshotAt) await db.meta.put(snapshotAt)
       await db.meta.put({ key: 'lastImportAt', value: new Date().toISOString() })
       await db.meta.put({ key: 'lastBackupAt', value: exportedAt })
+      await db.meta.put({
+        key: 'lastModifiedAt',
+        value: parsed.lastModifiedAt ?? exportedAt
+      })
     }
   )
 }

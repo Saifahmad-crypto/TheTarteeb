@@ -25,7 +25,7 @@ function AdjustRow({
   const { t } = useTranslation()
   return (
     <li className="flex items-center justify-between gap-3 px-4 py-2.5">
-      <span className="text-[13px] text-ink">{PRAYER_LABELS[prayer]}</span>
+      <span className="label-text text-ink">{PRAYER_LABELS[prayer]}</span>
       <div className="flex items-center gap-1.5">
         <button
           type="button"
@@ -36,7 +36,7 @@ function AdjustRow({
         >
           <Minus size={13} />
         </button>
-        <span className="w-12 text-center text-[13px] tabular-nums text-ink">
+        <span className="w-12 text-center label-text tabular-nums text-ink">
           {value > 0 ? `+${value}` : value} min
         </span>
         <button
@@ -147,8 +147,8 @@ export function NamazSettingsCard() {
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('namaz.settings.section')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('namaz.settings.heading')}</h2>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{t('namaz.settings.body')}</p>
+          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('namaz.settings.heading')}</h2>
+          <p className="mt-1.5 text-xs leading-relaxed text-muted">{t('namaz.settings.body')}</p>
         </div>
 
         <div className="mt-3 flex flex-wrap gap-2 px-4">
@@ -156,7 +156,7 @@ export function NamazSettingsCard() {
             type="button"
             onClick={useGeolocation}
             disabled={geoBusy}
-            className="inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring disabled:opacity-50"
+            className="inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-2.5 label-text text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring disabled:opacity-50"
           >
             <Crosshair size={12} /> {t('namaz.settings.myLocation')}
           </button>
@@ -165,8 +165,8 @@ export function NamazSettingsCard() {
             onClick={() => patch({ locationMode: 'city' })}
             className={
               namaz.locationMode === 'city'
-                ? 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-accent bg-accent-soft px-2.5 text-[11px] text-accent-text focus-ring'
-                : 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring'
+                ? 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-accent bg-accent-soft px-2.5 label-text text-accent-text focus-ring'
+                : 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-2.5 label-text text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring'
             }
           >
             <MapPin size={12} /> {t('namaz.settings.city')}
@@ -176,22 +176,22 @@ export function NamazSettingsCard() {
             onClick={() => patch({ locationMode: 'manual' })}
             className={
               namaz.locationMode === 'manual'
-                ? 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-accent bg-accent-soft px-2.5 text-[11px] text-accent-text focus-ring'
-                : 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-2.5 text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring'
+                ? 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-accent bg-accent-soft px-2.5 label-text text-accent-text focus-ring'
+                : 'inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-2.5 label-text text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring'
             }
           >
             {t('namaz.settings.latLong')}
           </button>
         </div>
 
-        <p className="mt-2 px-4 text-[11px] text-muted">
+        <p className="mt-2 px-4 label-text text-muted">
           {t('namaz.settings.current', { label: namaz.locationLabel, timezone: namaz.timezone })}
         </p>
-        {geoTarget && <p className="mt-1 px-4 text-[11px] leading-relaxed text-muted">{geoTarget}</p>}
+        {geoTarget && <p className="mt-1 px-4 label-text leading-relaxed text-muted">{geoTarget}</p>}
 
         <div className="mt-3 space-y-3 border-t border-line px-4 py-4">
           <label className="block">
-            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('namaz.settings.city')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('namaz.settings.city')}</span>
             <select
               value={namaz.cityId}
               onChange={(event) => pickCity(event.target.value)}
@@ -208,7 +208,7 @@ export function NamazSettingsCard() {
 
           <div className="grid grid-cols-2 gap-2">
             <label className="block">
-              <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('namaz.settings.latitude')}</span>
+              <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('namaz.settings.latitude')}</span>
               <Input
                 inputMode="decimal"
                 value={manualLat}
@@ -218,7 +218,7 @@ export function NamazSettingsCard() {
               />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('namaz.settings.longitude')}</span>
+              <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('namaz.settings.longitude')}</span>
               <Input
                 inputMode="decimal"
                 value={manualLng}
@@ -231,7 +231,7 @@ export function NamazSettingsCard() {
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
             <label className="block flex-1">
-              <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('namaz.settings.timezone')}</span>
+              <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('namaz.settings.timezone')}</span>
               <select
                 value={namaz.timezone}
                 onChange={(event) => patch({ timezone: event.target.value })}
@@ -253,7 +253,7 @@ export function NamazSettingsCard() {
 
         <div className="grid grid-cols-1 gap-3 border-t border-line px-4 py-4 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('namaz.settings.method')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('namaz.settings.method')}</span>
             <select
               value={namaz.method}
               onChange={(event) => patch({ method: event.target.value as CalculationMethodKey })}
@@ -268,7 +268,7 @@ export function NamazSettingsCard() {
             </select>
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('namaz.settings.asr')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('namaz.settings.asr')}</span>
             <select
               value={namaz.madhab}
               onChange={(event) => patch({ madhab: event.target.value as NamazMadhab })}
@@ -280,7 +280,7 @@ export function NamazSettingsCard() {
             </select>
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">{t('namaz.settings.timeFormat')}</span>
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('namaz.settings.timeFormat')}</span>
             <select
               value={namaz.timeFormat}
               onChange={(event) => patch({ timeFormat: event.target.value === '24h' ? '24h' : '12h' })}
@@ -292,7 +292,7 @@ export function NamazSettingsCard() {
             </select>
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-muted">
+            <span className="mb-1.5 block label-text uppercase tracking-label text-label">
               {t('namaz.settings.icsReminder')}
             </span>
             <Input
@@ -311,7 +311,7 @@ export function NamazSettingsCard() {
         </div>
 
         <div className="border-t border-line">
-          <p className="px-4 pt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
+          <p className="px-4 pt-3 label-text font-semibold uppercase tracking-label text-muted">
             {t('namaz.settings.adjustHeading')}
           </p>
           <ul className="mt-1 divide-y divide-line">
@@ -326,7 +326,7 @@ export function NamazSettingsCard() {
               />
             ))}
           </ul>
-          <p className="px-4 pb-3 pt-2 text-[11px] leading-relaxed text-muted">
+          <p className="px-4 pb-3 pt-2 label-text leading-relaxed text-muted">
             {t('namaz.settings.adjustHint')}
           </p>
         </div>
@@ -356,8 +356,8 @@ export function NamazSettingsCard() {
       <Card>
         <div className="px-4 py-4">
           <SectionLabel>{t('namaz.settings.calendarSection')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('namaz.settings.calendarHeading')}</h2>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{t('namaz.settings.calendarBody')}</p>
+          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('namaz.settings.calendarHeading')}</h2>
+          <p className="mt-1.5 text-xs leading-relaxed text-muted">{t('namaz.settings.calendarBody')}</p>
           <Button
             variant="ghost"
             size="sm"

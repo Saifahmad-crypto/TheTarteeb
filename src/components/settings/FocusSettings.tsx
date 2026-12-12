@@ -39,9 +39,9 @@ function NumberField({
 
   return (
     <label className="block">
-      <span className="mb-1.5 flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.14em] text-muted">
+      <span className="mb-1.5 flex items-center justify-between gap-2 label-text uppercase tracking-label text-label">
         {label}
-        {suffix && <span className="normal-case tracking-normal text-[10px]">{suffix}</span>}
+        {suffix && <span className="normal-case tracking-normal label-text">{suffix}</span>}
       </span>
       <input
         type="number"
@@ -77,8 +77,8 @@ function Toggle({
   return (
     <label className="flex cursor-pointer items-center justify-between gap-4 px-4 py-3">
       <span className="min-w-0">
-        <span className="block text-[13px] text-ink">{label}</span>
-        <span className="mt-0.5 block text-[11px] text-muted">{description}</span>
+        <span className="block label-text text-ink">{label}</span>
+        <span className="mt-0.5 block label-text text-muted">{description}</span>
       </span>
       <span
         className={
@@ -194,7 +194,7 @@ export function FocusSettings() {
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('focus.settings.section')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('focus.settings.heading')}</h2>
+          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('focus.settings.heading')}</h2>
         </div>
         <div className="grid grid-cols-2 gap-3 px-4 py-4">
           <NumberField
@@ -245,13 +245,13 @@ export function FocusSettings() {
           />
           <label className="flex items-center justify-between gap-4 px-4 py-3">
             <span className="min-w-0">
-              <span className="block text-[13px] text-ink">{t('focus.settings.weekStart')}</span>
-              <span className="mt-0.5 block text-[11px] text-muted">{t('focus.settings.weekStartHint')}</span>
+              <span className="block label-text text-ink">{t('focus.settings.weekStart')}</span>
+              <span className="mt-0.5 block label-text text-muted">{t('focus.settings.weekStartHint')}</span>
             </span>
             <select
               value={settings.weekStartsOn}
               onChange={(event) => void updateSettings({ weekStartsOn: Number(event.target.value) })}
-              className="h-9 shrink-0 rounded-[2px] border border-field-line bg-field px-2 text-[14px] text-ink focus-ring"
+              className="h-9 shrink-0 rounded-[2px] border border-field-line bg-field px-2 text-sm text-ink focus-ring"
               aria-label={t('focus.settings.weekStart')}
             >
               <option value={1}>{t('focus.settings.monday')}</option>
@@ -264,8 +264,8 @@ export function FocusSettings() {
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('focus.settings.categoriesSection')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('focus.settings.categoriesHeading')}</h2>
-          <p className="mt-1 text-[11px] text-muted">{t('focus.settings.categoriesHint')}</p>
+          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('focus.settings.categoriesHeading')}</h2>
+          <p className="mt-1 label-text text-muted">{t('focus.settings.categoriesHint')}</p>
         </div>
         <ul className="mt-3 divide-y divide-line border-t border-line">
           {settings.categories.map((category, index) => (
@@ -297,7 +297,7 @@ export function FocusSettings() {
             type="button"
             onClick={addCategory}
             disabled={!newCategory.trim()}
-            className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[2px] border border-accent bg-accent px-3 text-[12px] font-medium text-on-accent transition-colors hover:bg-accent-hover focus-ring disabled:opacity-40"
+            className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[2px] border border-accent bg-accent px-3 text-xs font-medium text-on-accent transition-colors hover:bg-accent-hover focus-ring disabled:opacity-40"
           >
             <Plus size={13} weight="bold" /> {t('common.add')}
           </button>

@@ -73,7 +73,8 @@ export default {
         chip: 'rgb(var(--chip-bg) / <alpha-value>)',
         'chip-line': 'rgb(var(--chip-line) / <alpha-value>)',
         tag: 'rgb(var(--tag-bg) / <alpha-value>)',
-        'tag-ink': 'rgb(var(--tag-ink) / <alpha-value>)'
+        'tag-ink': 'rgb(var(--tag-ink) / <alpha-value>)',
+        label: 'rgb(var(--label) / <alpha-value>)'
       },
       borderRadius: {
         xs: 'var(--radius-xs)',
@@ -86,6 +87,12 @@ export default {
       fontFamily: {
         display: ['Fraunces', 'Georgia', 'serif'],
         sans: ['"DM Sans"', 'system-ui', 'sans-serif']
+      },
+      fontSize: {
+        '2xs': ['0.75rem', { lineHeight: '1.4' }]
+      },
+      letterSpacing: {
+        label: 'var(--label-tracking)'
       },
       boxShadow: {
         paper: '0 1px 2px rgb(var(--shadow) / 0.04)'

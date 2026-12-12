@@ -1,0 +1,270 @@
+import { useRef, useState, type DragEvent } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useTranslation } from 'react-i18next'
+import {
+  ArrowCounterClockwise,
+  DownloadSimple,
+  Info,
+  ShieldCheck,
+  UploadSimple,
+  WarningCircle
+} from '@phosphor-icons/react'
+import { db } from '../db/db'
+import { getMeta } from '../db/actions'
+import {
+  exportBackup,
+  hasImportSnapshot,
+  importBackup,
+  previewBackup,
+  undoImport,
+  type BackupPreview
+} from '../lib/backup'
+import { relativeBackupLabel } from '../lib/dates'
+import { Card, SectionLabel } from '../components/ui/Card'
+import { Button } from '../components/ui/Button'
+import { ConfirmDialog } from '../components/ui/ConfirmDialog'
+import { BackupPreviewDialog, type DeviceCounts } from '../components/backup/BackupPreviewDialog'
+import { ShareBackupButton } from '../components/backup/ShareBackupButton'
+import { cn } from '../lib/cn'
+
+type Busy = 'export' | 'preview' | 'import' | 'undo' | null
+
+const EMPTY_COUNTS: DeviceCounts = {
+  tasks: 0,
+  sessions: 0,
+  namazLogs: 0,
+  subjects: 0,
+  accounts: 0
+}
+
+export function BackupPage() {
+  const { t } = useTranslation()
+  const [busy, setBusy] = useState<Busy>(null)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const [preview, setPreview] = useState<BackupPreview | null>(null)
+  const [confirmUndo, setConfirmUndo] = useState(false)
+  const [dragging, setDragging] = useState(false)
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  const lastBackup = useLiveQuery(() => getMeta('lastBackupAt'), [])
+  const lastModified = useLiveQuery(() => getMeta('lastModifiedAt'), [])
+  const undoAvailable = useLiveQuery(() => hasImportSnapshot(), []) ?? false
+  const deviceCounts = useLiveQuery(async () => {
+    const [tasks, sessions, namazLogs, subjects, accounts] = await Promise.all([
+      db.items.where('kind').equals('task').count(),
+      db.sessions.count(),
+      db.namazLogs.count(),
+      db.subjects.count(),
+      db.accounts.count()
+    ])
+    return { tasks, sessions, namazLogs, subjects, accounts }
+  }, []) ?? EMPTY_COUNTS
+
+  function flash(text: string) {
+    setMessage(text)
+    setError('')
+  }
+
+  async function handleDownload() {
+    setBusy('export')
+    setError('')
+    try {
+      const filename = await exportBackup()
+      flash(t('settings.messages.exportOk', { filename }))
+    } catch {
+      setError(t('settings.messages.exportFail'))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function handlePickFile(file: File) {
+    setBusy('preview')
+    setError('')
+    setPreview(null)
+    try {
+      setPreview(await previewBackup(file))
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : t('errors.backupRead'))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function handleImport() {
+    if (!preview) return
+    setBusy('import')
+    try {
+      const result = await importBackup(preview.file)
+      flash(
+        t('settings.messages.importOk', {
+          items: result.items,
+          sessions: result.sessions,
+          namazLogs: result.namazLogs,
+          accounts: result.accounts
+        })
+      )
+      setPreview(null)
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : t('settings.messages.importFail'))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function handleUndo() {
+    setBusy('undo')
+    try {
+      const result = await undoImport()
+      flash(t('settings.messages.undoOk', { items: result.items }))
+      setConfirmUndo(false)
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : t('settings.messages.undoFail'))
+      setConfirmUndo(false)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function handleDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault()
+    setDragging(false)
+    const file = event.dataTransfer.files?.[0]
+    if (file) await handlePickFile(file)
+  }
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <div className="px-4 pt-4">
+          <SectionLabel>{t('backup.section')}</SectionLabel>
+          <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('backup.heading')}</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{t('backup.body')}</p>
+          <p className="mt-2 text-sm leading-relaxed text-ink">
+            {t('backup.last', { label: relativeBackupLabel(lastBackup ?? null) })}
+          </p>
+        </div>
+
+        <div className="mt-4 grid gap-2 px-4 sm:grid-cols-2">
+          <ShareBackupButton className="sm:col-span-2" />
+          <Button variant="ghost" onClick={() => void handleDownload()} disabled={busy != null}>
+            <DownloadSimple size={16} />
+            {busy === 'export' ? t('settings.backup.exporting') : t('backup.download')}
+          </Button>
+          <Button variant="ghost" onClick={() => fileRef.current?.click()} disabled={busy != null}>
+            <UploadSimple size={16} />
+            {busy === 'preview' ? t('settings.backup.checking') : t('backup.import')}
+          </Button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0] ?? null
+              if (file) void handlePickFile(file)
+              event.target.value = ''
+            }}
+          />
+        </div>
+
+        <div
+          className={cn(
+            'mx-4 mt-2 rounded-[2px] border border-dashed px-4 py-4 text-center transition-colors',
+            dragging ? 'border-accent bg-accent-soft/50' : 'border-line bg-surface-2/40'
+          )}
+          onDragOver={(event) => {
+            event.preventDefault()
+            setDragging(true)
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(event) => void handleDrop(event)}
+        >
+          <p className="text-sm text-ink">{t('backup.drop')}</p>
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            disabled={busy != null}
+            className="mt-1 label-text text-accent-text underline underline-offset-4 focus-ring disabled:opacity-50"
+          >
+            {t('backup.chooseFile')}
+          </button>
+        </div>
+
+        {message && (
+          <p className="mx-4 mt-3 label-text leading-relaxed text-success" role="status" aria-live="polite">
+            {message}
+          </p>
+        )}
+        {error && (
+          <p className="mx-4 mt-3 flex items-start gap-2 label-text leading-relaxed text-danger" role="alert">
+            <WarningCircle size={16} className="mt-0.5 shrink-0" weight="fill" />
+            {error}
+          </p>
+        )}
+
+        {undoAvailable && (
+          <div className="mt-4 flex flex-col gap-2 border-t border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-2">
+              <ShieldCheck size={16} className="mt-0.5 shrink-0 text-success" />
+              <p className="label-text leading-relaxed text-muted">{t('settings.backup.undoAvailable')}</p>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => setConfirmUndo(true)} disabled={busy != null}>
+              <ArrowCounterClockwise size={14} /> {t('settings.backup.undo')}
+            </Button>
+          </div>
+        )}
+      </Card>
+
+      <p className="flex gap-2 rounded-[2px] border border-line bg-surface-2/50 px-3.5 py-3 label-text leading-relaxed text-muted">
+        <Info size={15} className="mt-0.5 shrink-0" />
+        {t('backup.privacyBody')}
+      </p>
+
+      <Card>
+        <div className="px-4 py-4">
+          <SectionLabel>{t('backup.moveSection')}</SectionLabel>
+          <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('backup.moveHeading')}</h2>
+          <ol className="mt-3 space-y-2.5 text-sm leading-relaxed text-ink">
+            <li className="flex gap-2.5">
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-semibold text-accent-text">1</span>
+              {t('backup.step1')}
+            </li>
+            <li className="flex gap-2.5">
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-semibold text-accent-text">2</span>
+              {t('backup.step2')}
+            </li>
+            <li className="flex gap-2.5">
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-semibold text-accent-text">3</span>
+              {t('backup.step3')}
+            </li>
+          </ol>
+          <p className="mt-3 border-t border-line pt-3 label-text leading-relaxed text-muted">
+            {t('backup.notSync')}
+          </p>
+        </div>
+      </Card>
+
+      <BackupPreviewDialog
+        preview={preview}
+        deviceCounts={deviceCounts}
+        deviceLastModifiedAt={lastModified ?? null}
+        busy={busy === 'import'}
+        onClose={() => setPreview(null)}
+        onConfirm={() => void handleImport()}
+      />
+
+      <ConfirmDialog
+        open={confirmUndo}
+        onClose={() => setConfirmUndo(false)}
+        onConfirm={() => void handleUndo()}
+        title={t('settings.confirmUndo.title')}
+        body={t('settings.confirmUndo.body')}
+        confirmLabel={t('settings.confirmUndo.confirm')}
+        tone="danger"
+        busy={busy === 'undo'}
+      />
+    </div>
+  )
+}

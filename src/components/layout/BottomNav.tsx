@@ -39,7 +39,7 @@ export function BottomNav({ page, onNavigate }: BottomNavProps) {
             >
               {active && <span className="absolute inset-x-0 top-0 mx-auto h-[2px] w-8 bg-accent" aria-hidden="true" />}
               <Icon size={20} weight={active ? 'fill' : 'regular'} />
-              <span className="max-w-full truncate text-[9px] leading-tight tracking-wide">{t(`nav.${key}`)}</span>
+              <span className={cn('max-w-full truncate text-xs leading-tight', active ? 'font-semibold' : 'font-medium')}>{t(`nav.${key}`)}</span>
             </button>
           )
         })}

@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowCounterClockwise,
+  ArrowRight,
   BookOpenText,
   CheckCircle,
   CloudArrowDown,
@@ -34,7 +35,7 @@ import type { AppLanguage, ThemePreference } from '../types'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
-import { Modal } from '../components/ui/Modal'
+import { BackupPreviewDialog } from '../components/backup/BackupPreviewDialog'
 import { FocusSettings } from '../components/settings/FocusSettings'
 import { DeskSettingsCard } from '../components/settings/DeskSettingsCard'
 import { NamazSettingsCard } from '../features/namaz/NamazSettingsCard'
@@ -56,7 +57,7 @@ const THEME_OPTIONS: Array<{ value: ThemePreference; labelKey: string }> = [
   { value: 'system', labelKey: 'settings.theme.system' }
 ]
 
-export function SettingsPage() {
+export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => void }) {
   const { t } = useTranslation()
   const [info, setInfo] = useState<StorageInfo | null>(null)
   const [busy, setBusy] = useState<Busy>(null)
@@ -68,18 +69,6 @@ export function SettingsPage() {
   const fileRef = useRef<HTMLInputElement>(null)
   const { settings, updateSettings } = useSettings()
 
-  function countRows(backup: BackupPreview): Array<{ label: string; value: number }> {
-    return [
-      { label: t('settings.preview.tasks'), value: backup.tasks },
-      { label: t('settings.preview.sessions'), value: backup.sessions },
-      { label: t('settings.preview.namaz'), value: backup.namazLogs },
-      { label: t('settings.preview.accounts'), value: backup.accounts },
-      { label: t('settings.preview.subjects'), value: backup.subjects },
-      { label: t('settings.preview.attendance'), value: backup.attendance },
-      { label: t('settings.preview.recurring'), value: backup.recurrences }
-    ]
-  }
-
   const itemCount = useLiveQuery(() => db.items.count(), []) ?? 0
   const tickCount = useLiveQuery(() => db.habitLogs.count(), []) ?? 0
   const sessionCount = useLiveQuery(() => db.sessions.count(), []) ?? 0
@@ -89,7 +78,18 @@ export function SettingsPage() {
   const attendanceCount = useLiveQuery(() => db.attendance.count(), []) ?? 0
   const recurrenceCount = useLiveQuery(() => db.recurrences.count(), []) ?? 0
   const lastBackup = useLiveQuery(() => getMeta('lastBackupAt'), [])
+  const lastModified = useLiveQuery(() => getMeta('lastModifiedAt'), [])
   const undoAvailable = useLiveQuery(() => hasImportSnapshot(), []) ?? false
+  const deviceCounts = useLiveQuery(async () => {
+    const [tasks, sessions, namazLogs, subjects, accounts] = await Promise.all([
+      db.items.where('kind').equals('task').count(),
+      db.sessions.count(),
+      db.namazLogs.count(),
+      db.subjects.count(),
+      db.accounts.count()
+    ])
+    return { tasks, sessions, namazLogs, subjects, accounts }
+  }, []) ?? { tasks: 0, sessions: 0, namazLogs: 0, subjects: 0, accounts: 0 }
   const { canInstall, install } = useInstallPrompt()
 
   useEffect(() => {
@@ -205,8 +205,8 @@ export function SettingsPage() {
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('settings.language.section')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[20px] leading-tight">{t('settings.language.heading')}</h2>
-          <p className="mt-2 text-[12px] leading-relaxed text-muted">{t('settings.language.body')}</p>
+          <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('settings.language.heading')}</h2>
+          <p className="mt-2 text-xs leading-relaxed text-muted">{t('settings.language.body')}</p>
         </div>
         <div className="mt-4 grid gap-2 px-4 pb-4">
           {LANGUAGE_OPTIONS.map((option) => {
@@ -222,10 +222,10 @@ export function SettingsPage() {
                 }`}
               >
                 <span>
-                  <span className="block text-[14px] font-medium">{t(option.labelKey)}</span>
-                  <span className="mt-0.5 block text-[11px] text-muted">{t(option.hintKey)}</span>
+                  <span className="block text-sm font-medium">{t(option.labelKey)}</span>
+                  <span className="mt-0.5 block label-text text-muted">{t(option.hintKey)}</span>
                 </span>
-                {active && <span className="text-[10px] uppercase tracking-[0.14em] text-accent-text">{t('settings.language.active')}</span>}
+                {active && <span className="label-text uppercase tracking-label text-accent-text">{t('settings.language.active')}</span>}
               </button>
             )
           })}
@@ -235,8 +235,8 @@ export function SettingsPage() {
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('settings.theme.section')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[20px] leading-tight">{t('settings.theme.heading')}</h2>
-          <p className="mt-2 text-[12px] leading-relaxed text-muted">{t('settings.theme.body')}</p>
+          <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('settings.theme.heading')}</h2>
+          <p className="mt-2 text-xs leading-relaxed text-muted">{t('settings.theme.body')}</p>
         </div>
         <div className="px-4 pb-4 pt-4">
           <div
@@ -252,7 +252,7 @@ export function SettingsPage() {
                   type="button"
                   onClick={() => chooseTheme(option.value)}
                   aria-pressed={active}
-                  className={`focus-ring h-10 rounded-xs border text-[13px] font-medium transition-colors ${
+                  className={`focus-ring h-10 rounded-xs border label-text font-medium transition-colors ${
                     active
                       ? 'border-accent bg-accent-soft text-ink'
                       : 'border-transparent text-muted hover:text-ink'
@@ -263,15 +263,15 @@ export function SettingsPage() {
               )
             })}
           </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-muted">{t('settings.theme.hint')}</p>
+          <p className="mt-2 label-text leading-relaxed text-muted">{t('settings.theme.hint')}</p>
         </div>
       </Card>
 
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('settings.data.section')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[20px] leading-tight">{t('settings.data.heading')}</h2>
-          <p className="mt-2 text-[12px] leading-relaxed text-muted">{t('settings.data.body')}</p>
+          <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('settings.data.heading')}</h2>
+          <p className="mt-2 text-xs leading-relaxed text-muted">{t('settings.data.body')}</p>
         </div>
         <div className="mt-4 grid grid-cols-3 divide-x divide-y divide-line border-t border-line text-center">
           {[
@@ -287,21 +287,21 @@ export function SettingsPage() {
           ].map((row) => (
             <div key={row.label} className="px-2 py-3">
               <p className="font-display text-lg text-ink">{row.value}</p>
-              <p className="text-[10px] uppercase tracking-[0.16em] text-muted">{row.label}</p>
+              <p className="label-text uppercase tracking-label text-label">{row.label}</p>
             </div>
           ))}
         </div>
       </Card>
 
       {message && (
-        <div className="flex items-start gap-2 rounded-[2px] border border-success/35 bg-success/[0.07] px-3 py-2.5 text-[12px] text-ink" role="status">
+        <div className="flex items-start gap-2 rounded-[2px] border border-success/35 bg-success/[0.07] px-3 py-2.5 text-xs text-ink" role="status">
           <CheckCircle size={16} className="mt-0.5 shrink-0 text-success" />
           {message}
         </div>
       )}
 
       {error && (
-        <div className="flex items-start gap-2 rounded-[2px] border border-danger/35 bg-danger/[0.07] px-3 py-2.5 text-[12px] text-ink" role="alert">
+        <div className="flex items-start gap-2 rounded-[2px] border border-danger/35 bg-danger/[0.07] px-3 py-2.5 text-xs text-ink" role="alert">
           <WarningCircle size={16} className="mt-0.5 shrink-0 text-danger" weight="fill" />
           {error}
         </div>
@@ -310,14 +310,17 @@ export function SettingsPage() {
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('settings.backup.section')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('settings.backup.heading')}</h2>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('settings.backup.heading')}</h2>
+          <p className="mt-1.5 text-xs leading-relaxed text-muted">
             {t('settings.backup.last', { label: relativeBackupLabel(lastBackup ?? null) })}
           </p>
-          <p className="mt-2 text-[11px] leading-relaxed text-muted">{t('settings.backup.note')}</p>
+          <p className="mt-2 label-text leading-relaxed text-muted">{t('settings.backup.note')}</p>
         </div>
         <div className="flex flex-col gap-2 px-4 py-4 sm:flex-row">
-          <Button className="flex-1" onClick={() => void handleExport()} disabled={busy != null}>
+          <Button className="flex-1 sm:order-3" onClick={() => onNavigate('backup')} disabled={busy != null}>
+            <ArrowRight size={16} /> {t('settings.backup.move')}
+          </Button>
+          <Button variant="ghost" className="flex-1" onClick={() => void handleExport()} disabled={busy != null}>
             <DownloadSimple size={16} /> {busy === 'export' ? t('settings.backup.exporting') : t('settings.backup.export')}
           </Button>
           <Button variant="ghost" className="flex-1" onClick={() => fileRef.current?.click()} disabled={busy != null}>
@@ -339,7 +342,7 @@ export function SettingsPage() {
           <div className="flex flex-col gap-2 border-t border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-2">
               <ShieldCheck size={15} className="mt-0.5 shrink-0 text-success" />
-              <p className="text-[11px] leading-relaxed text-muted">{t('settings.backup.undoAvailable')}</p>
+              <p className="label-text leading-relaxed text-muted">{t('settings.backup.undoAvailable')}</p>
             </div>
             <Button variant="ghost" size="sm" onClick={() => setConfirmUndo(true)} disabled={busy != null}>
               <ArrowCounterClockwise size={14} /> {t('settings.backup.undo')}
@@ -348,7 +351,7 @@ export function SettingsPage() {
         )}
       </Card>
 
-      <p className="flex gap-2 rounded-[2px] border border-line bg-surface-2/50 px-3.5 py-3 text-[11px] leading-relaxed text-muted">
+      <p className="flex gap-2 rounded-[2px] border border-line bg-surface-2/50 px-3.5 py-3 label-text leading-relaxed text-muted">
         <Info size={14} className="mt-0.5 shrink-0" />
         {t('share.installNote')}
       </p>
@@ -368,11 +371,11 @@ export function SettingsPage() {
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('settings.storage.section')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('settings.storage.heading')}</h2>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('settings.storage.heading')}</h2>
+          <p className="mt-1.5 text-xs leading-relaxed text-muted">
             {info?.persisted ? t('settings.storage.locked') : t('settings.storage.notLocked')}
           </p>
-          <div className="mt-2 space-y-1.5 text-[11px] text-muted">
+          <div className="mt-2 space-y-1.5 label-text text-muted">
             <p className="flex flex-wrap items-center gap-1.5">
               <HardDrives size={13} /> {t('settings.storage.used', { used: formatBytes(info?.usage ?? null) })}
               {info?.quota != null && <span className="text-line">·</span>}
@@ -400,12 +403,12 @@ export function SettingsPage() {
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('settings.install.section')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('settings.install.heading')}</h2>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{t('settings.install.body')}</p>
+          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('settings.install.heading')}</h2>
+          <p className="mt-1.5 text-xs leading-relaxed text-muted">{t('settings.install.body')}</p>
         </div>
         <div className="px-4 py-4">
           {isStandalone() ? (
-            <p className="flex items-center gap-1.5 text-[12px] text-success">
+            <p className="flex items-center gap-1.5 text-xs text-success">
               <CheckCircle size={15} weight="fill" /> {t('settings.install.installed')}
             </p>
           ) : canInstall ? (
@@ -413,7 +416,7 @@ export function SettingsPage() {
               <CloudArrowDown size={14} /> {t('settings.install.install')}
             </Button>
           ) : (
-            <p className="text-[11px] text-muted">{t('settings.install.manual')}</p>
+            <p className="label-text text-muted">{t('settings.install.manual')}</p>
           )}
         </div>
       </Card>
@@ -421,8 +424,8 @@ export function SettingsPage() {
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('settings.tutorial.section')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">{t('settings.tutorial.heading')}</h2>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{t('settings.tutorial.body')}</p>
+          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('settings.tutorial.heading')}</h2>
+          <p className="mt-1.5 text-xs leading-relaxed text-muted">{t('settings.tutorial.body')}</p>
         </div>
         <div className="flex flex-wrap gap-2 px-4 py-4">
           <Button variant="ghost" size="sm" onClick={() => void updateSettings({ onboardingDone: false })}>
@@ -430,7 +433,7 @@ export function SettingsPage() {
           </Button>
           <a
             href="#/about"
-            className="focus-ring inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-3 text-[13px] font-medium text-ink transition-colors hover:border-accent/50 hover:text-accent-text"
+            className="focus-ring inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-3 label-text font-medium text-ink transition-colors hover:border-accent/50 hover:text-accent-text"
           >
             <Info size={14} /> {t('settings.tutorial.about')}
           </a>
@@ -440,9 +443,9 @@ export function SettingsPage() {
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('settings.aboutCard.section')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[19px] leading-tight">Tarteeb</h2>
-          <p className="mt-1 text-[12px] text-muted">{t('common.tagline')}</p>
-          <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted">
+          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">Tarteeb</h2>
+          <p className="mt-1 text-xs text-muted">{t('common.tagline')}</p>
+          <p className="mt-2 flex items-center gap-1.5 label-text text-muted">
             <Info size={13} /> {t('settings.aboutCard.version')}
           </p>
         </div>
@@ -453,8 +456,8 @@ export function SettingsPage() {
 
       <Card className="border-danger/25">
         <div className="px-4 pt-4">
-          <h2 className="font-display text-[17px] text-ink">{t('settings.delete.heading')}</h2>
-          <p className="mt-1 text-[11px] leading-relaxed text-muted">{t('settings.delete.body')}</p>
+          <h2 className="font-display text-[1.0625rem] text-ink">{t('settings.delete.heading')}</h2>
+          <p className="mt-1 label-text leading-relaxed text-muted">{t('settings.delete.body')}</p>
         </div>
         <div className="px-4 py-4">
           <Button variant="danger" size="sm" onClick={() => setConfirmDelete(true)} disabled={busy != null}>
@@ -463,49 +466,14 @@ export function SettingsPage() {
         </div>
       </Card>
 
-      <Modal
-        open={preview != null}
+      <BackupPreviewDialog
+        preview={preview}
+        deviceCounts={deviceCounts}
+        deviceLastModifiedAt={lastModified ?? null}
+        busy={busy === 'import'}
         onClose={() => setPreview(null)}
-        title={t('settings.preview.title')}
-        subtitle={preview?.fileName}
-      >
-        {preview && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-2">
-              {countRows(preview).map((row) => (
-                <div key={row.label} className="rounded-[2px] border border-line px-3 py-2.5">
-                  <p className="font-display text-xl leading-none text-ink">{row.value}</p>
-                  <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-muted">{row.label}</p>
-                </div>
-              ))}
-            </div>
-            <div className="space-y-1 text-[11px] leading-relaxed text-muted">
-              <p>
-                {t('settings.preview.file')} <span className="text-ink">{preview.fileName}</span>
-              </p>
-              <p>
-                {t('settings.preview.schema', { version: preview.schemaVersion })}
-                {preview.legacy ? t('settings.preview.legacy') : ''} ·{' '}
-                {new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' }).format(
-                  new Date(preview.exportedAt)
-                )}
-              </p>
-              <p>{t('settings.preview.totalItems', { items: preview.items, ticks: preview.habitLogs })}</p>
-            </div>
-            <p className="border border-danger/30 bg-danger/[0.06] px-3 py-2 text-[11px] leading-relaxed text-ink">
-              {t('settings.preview.warning')}
-            </p>
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <Button variant="ghost" onClick={() => setPreview(null)} disabled={busy === 'import'}>
-                {t('settings.preview.cancel')}
-              </Button>
-              <Button onClick={() => void handleImport()} disabled={busy === 'import'}>
-                {busy === 'import' ? t('settings.preview.importing') : t('settings.preview.confirm')}
-              </Button>
-            </div>
-          </div>
-        )}
-      </Modal>
+        onConfirm={() => void handleImport()}
+      />
 
       <ConfirmDialog
         open={confirmUndo}

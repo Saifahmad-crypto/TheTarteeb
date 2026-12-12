@@ -35,12 +35,12 @@ export function AcademicsSettingsCard() {
         <SectionLabel>
           <GraduationCap size={14} className="shrink-0" /> {t('academics.settings.section')}
         </SectionLabel>
-        <h2 className="mt-2 font-display text-[19px] leading-tight">{t('academics.settings.heading')}</h2>
-        <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{t('academics.settings.body')}</p>
+        <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('academics.settings.heading')}</h2>
+        <p className="mt-1.5 text-xs leading-relaxed text-muted">{t('academics.settings.body')}</p>
       </div>
       <div className="px-4 py-4 space-y-3">
         <label className="block space-y-1">
-          <span className="text-[11px] uppercase tracking-[0.16em] text-muted">
+          <span className="label-text uppercase tracking-label text-label">
             {t('academics.settings.defaultTarget')}
           </span>
           <div className="flex items-center gap-2">
@@ -62,10 +62,10 @@ export function AcademicsSettingsCard() {
             onChange={(e) => setShowSunday(e.target.checked)}
             className="rounded border-line text-accent-text focus-ring"
           />
-          <span className="text-[11px] text-ink/90">{t('academics.settings.showSunday')}</span>
+          <span className="label-text text-ink/90">{t('academics.settings.showSunday')}</span>
         </label>
         <label className="block space-y-1">
-          <span className="text-[11px] uppercase tracking-[0.16em] text-muted">
+          <span className="label-text uppercase tracking-label text-label">
             {t('academics.settings.multiplier')}
           </span>
           <div className="flex items-center gap-2">

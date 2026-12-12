@@ -9,8 +9,8 @@ export function Toggle({ label, description, checked, onChange }: ToggleProps) {
   return (
     <label className="flex cursor-pointer items-center justify-between gap-4 px-4 py-3">
       <span className="min-w-0">
-        <span className="block text-[13px] text-ink">{label}</span>
-        <span className="mt-0.5 block text-[11px] leading-relaxed text-muted">{description}</span>
+        <span className="block label-text text-ink">{label}</span>
+        <span className="mt-0.5 block label-text leading-relaxed text-muted">{description}</span>
       </span>
       <span
         className={

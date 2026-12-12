@@ -36,7 +36,7 @@ export function WeeklyFocusPicker({ open, weekStart, onClose }: WeeklyFocusPicke
       {projects.length === 0 ? (
         <div className="border border-line px-4 py-6 text-center">
           <p className="text-sm text-muted">{t('weeklyPicker.empty')}</p>
-          <p className="mt-1 text-[11px] text-muted">{t('weeklyPicker.emptyHint')}</p>
+          <p className="mt-1 label-text text-muted">{t('weeklyPicker.emptyHint')}</p>
         </div>
       ) : (
         <ul className="max-h-[50dvh] divide-y divide-line overflow-y-auto border border-line">
@@ -52,7 +52,7 @@ export function WeeklyFocusPicker({ open, weekStart, onClose }: WeeklyFocusPicke
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="selectable block truncate text-sm text-ink">{project.title}</span>
-                  <span className="mt-0.5 block truncate text-[11px] text-muted">
+                  <span className="mt-0.5 block truncate label-text text-muted">
                     {project.nextStep ?? t('weeklyPicker.pinMissing')}
                   </span>
                 </span>

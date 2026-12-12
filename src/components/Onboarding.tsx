@@ -93,7 +93,7 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
     >
       <div className="w-full max-w-md rounded-[6px] border border-line bg-surface p-5 shadow-paper">
         <div className="flex items-start justify-between gap-4">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink">
+          <p className="label-text font-semibold uppercase tracking-label text-ink">
             {t('onboarding.indicator', { step: step + 1, total })}
           </p>
           <button
@@ -111,7 +111,7 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
             <p className="mt-3 grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent-text">
               <LockSimple size={24} weight="bold" />
             </p>
-            <h2 className="mt-4 font-display text-[24px] leading-tight">{t('onboarding.language.title')}</h2>
+            <h2 className="mt-4 font-display text-[1.5rem] leading-tight">{t('onboarding.language.title')}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">{t('onboarding.language.body')}</p>
             <div className="mt-4 grid gap-2">
               {LANGUAGE_OPTIONS.map((option) => {
@@ -126,10 +126,10 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
                     }`}
                   >
                     <span>
-                      <span className="block text-[14px] font-medium">{t(option.labelKey)}</span>
-                      <span className="mt-0.5 block text-[11px] text-muted">{t(option.hintKey)}</span>
+                      <span className="block text-sm font-medium">{t(option.labelKey)}</span>
+                      <span className="mt-0.5 block label-text text-muted">{t(option.hintKey)}</span>
                     </span>
-                    {active && <span className="text-[10px] uppercase tracking-[0.14em] text-accent-text">{t('settings.language.active')}</span>}
+                    {active && <span className="label-text uppercase tracking-label text-accent-text">{t('settings.language.active')}</span>}
                   </button>
                 )
               })}
@@ -140,7 +140,7 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
             <p className="mt-3 grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent-text">
               <card.Icon size={24} weight="bold" />
             </p>
-            <h2 className="mt-4 font-display text-[24px] leading-tight">{t(card.titleKey)}</h2>
+            <h2 className="mt-4 font-display text-[1.5rem] leading-tight">{t(card.titleKey)}</h2>
             <p className="mt-2 min-h-[72px] text-sm leading-relaxed text-muted">{t(card.bodyKey)}</p>
           </>
         )}

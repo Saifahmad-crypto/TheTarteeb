@@ -55,7 +55,7 @@ export function HabitsCard() {
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div>
             <SectionLabel>{t('home.habits.section')}</SectionLabel>
-            <h2 className="mt-2 font-display text-[19px] leading-tight">{t('home.habits.heading')}</h2>
+            <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('home.habits.heading')}</h2>
           </div>
           <button
             type="button"
@@ -71,7 +71,7 @@ export function HabitsCard() {
           <div className="px-4 py-8 text-center">
             <Flame size={22} className="mx-auto text-line" />
             <p className="mt-2 text-sm text-muted">{t('home.habits.empty')}</p>
-            <p className="mt-0.5 text-[11px] text-muted">{t('home.habits.emptyHint')}</p>
+            <p className="mt-0.5 label-text text-muted">{t('home.habits.emptyHint')}</p>
           </div>
         ) : (
           <ul className="mt-3 divide-y divide-line border-t border-line">
@@ -88,7 +88,7 @@ export function HabitsCard() {
                     onToggle={() => void toggleHabit(habit.id, today)}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14px] leading-snug text-ink">{habit.title}</p>
+                    <p className="truncate text-sm leading-snug text-ink">{habit.title}</p>
                     <div className="mt-1.5 flex items-center gap-2">
                       <div className="flex items-center gap-1">
                         {week.map((day) => {
@@ -106,13 +106,13 @@ export function HabitsCard() {
                           )
                         })}
                       </div>
-                      <span className="text-[10px] text-muted">{t('home.habits.week')}</span>
+                      <span className="label-text text-muted">{t('home.habits.week')}</span>
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <span
                       className={cn(
-                        'inline-flex items-center gap-1 text-[12px] tabular-nums',
+                        'inline-flex items-center gap-1 text-xs tabular-nums',
                         streak > 0 ? 'text-accent-text' : 'text-muted'
                       )}
                       title={t('home.habits.streak')}
@@ -148,7 +148,7 @@ export function HabitsCard() {
             <button
               type="submit"
               disabled={!title.trim()}
-              className="h-10 shrink-0 rounded-[2px] border border-accent bg-accent px-3 text-[13px] font-medium text-on-accent focus-ring disabled:opacity-40"
+              className="h-10 shrink-0 rounded-[2px] border border-accent bg-accent px-3 label-text font-medium text-on-accent focus-ring disabled:opacity-40"
             >
               {t('home.habits.add')}
             </button>

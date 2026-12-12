@@ -193,6 +193,7 @@ export type Page =
   | 'learning'
   | 'done'
   | 'settings'
+  | 'backup'
   | 'namaz'
   | 'accounts'
   | 'about'

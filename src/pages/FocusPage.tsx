@@ -96,10 +96,10 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
         >
           <CheckCircle size={20} weight="fill" className="shrink-0 text-accent-text" />
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-medium text-ink">
+            <p className="label-text font-medium text-ink">
               {completion.type === 'focus' ? t('focus.completion.focus') : t('focus.completion.break')}
             </p>
-            <p className="mt-0.5 text-[11px] text-muted">
+            <p className="mt-0.5 label-text text-muted">
               {completion.type === 'focus'
                 ? t('focus.completion.focusBody', {
                     minutes: completion.minutes,
@@ -111,7 +111,7 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
           <button
             type="button"
             onClick={dismissCompletion}
-            className="shrink-0 text-[11px] uppercase tracking-[0.12em] text-accent-text transition-colors hover:text-accent-text-hover focus-ring"
+            className="shrink-0 label-text uppercase tracking-label text-accent-text transition-colors hover:text-accent-text-hover focus-ring"
           >
             {t('focus.ok')}
           </button>
@@ -122,11 +122,11 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div>
             <SectionLabel>{t('focus.pomodoro')}</SectionLabel>
-            <h2 className="mt-2 font-display text-[21px] leading-tight">
+            <h2 className="mt-2 font-display text-[1.3125rem] leading-tight">
               {isBreak ? t('focus.breakHeading') : t('focus.focusHeading')}
             </h2>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[2px] border border-line px-2 py-1 text-[10px] uppercase tracking-[0.14em] text-muted">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[2px] border border-line px-2 py-1 label-text uppercase tracking-label text-label">
             <Timer size={12} /> {t('focus.todayMinutes', { time: formatMinutes(todayMinutes) })}
           </span>
         </div>
@@ -152,7 +152,7 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
                   onClick={() => setCategory(category)}
                   aria-pressed={selected}
                   className={cn(
-                    'h-8 rounded-[2px] border px-2.5 text-[12px] transition-colors focus-ring disabled:opacity-50',
+                    'h-8 rounded-[2px] border px-2.5 text-xs transition-colors focus-ring disabled:opacity-50',
                     selected
                       ? 'border-accent bg-accent-soft text-accent-text'
                       : 'border-line text-muted hover:border-accent/40 hover:text-ink'
@@ -165,7 +165,7 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
           </div>
 
           <label className="mt-3 block">
-            <span className="mb-1.5 flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-muted">
+            <span className="mb-1.5 flex items-center gap-1.5 label-text uppercase tracking-label text-label">
               <LinkSimple size={12} /> {t('focus.link')}
             </span>
             <select
@@ -183,7 +183,7 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
                   setLink({ linkedTaskId: null, projectId: null })
                 }
               }}
-              className="h-10 w-full rounded-[2px] border border-field-line bg-field px-3 text-[16px] text-ink focus-ring disabled:opacity-60 sm:text-[14px]"
+              className="h-10 w-full rounded-[2px] border border-field-line bg-field px-3 text-base text-ink focus-ring disabled:opacity-60 sm:text-sm"
             >
               <option value="">{t('focus.noLink')}</option>
               {tasks.length > 0 && (
@@ -245,7 +245,7 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
           )}
         </div>
 
-        <p className="border-t border-line px-4 py-3 text-[11px] leading-relaxed text-muted">
+        <p className="border-t border-line px-4 py-3 label-text leading-relaxed text-muted">
           {isBreak
             ? t('focus.breakLength', {
                 minutes: state.phase === 'long' ? settings.longBreakMinutes : settings.shortBreakMinutes
@@ -261,12 +261,12 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
       <Card>
         <div className="flex items-center justify-between gap-3 px-4 pt-4">
           <SectionLabel>{t('focus.todaySessions')}</SectionLabel>
-          <span className="text-[11px] tabular-nums text-muted">{formatMinutes(todayMinutes)}</span>
+          <span className="label-text tabular-nums text-muted">{formatMinutes(todayMinutes)}</span>
         </div>
         {todaySessions.length === 0 ? (
           <div className="px-4 py-8 text-center">
             <p className="text-sm text-muted">{t('focus.empty')}</p>
-            <p className="mt-0.5 text-[11px] text-muted">{t('focus.emptyHint')}</p>
+            <p className="mt-0.5 label-text text-muted">{t('focus.emptyHint')}</p>
           </div>
         ) : (
           <ul className="mt-3 divide-y divide-line border-t border-line">
@@ -284,14 +284,14 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
                   <CheckCircle size={14} weight={session.completed ? 'fill' : 'regular'} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] text-ink">{session.category}</p>
-                  <p className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-muted">
+                  <p className="truncate text-sm text-ink">{session.category}</p>
+                  <p className="mt-0.5 label-text uppercase tracking-label text-label">
                     {timeOf(session.startedAt)}
                     <span className="mx-1.5 text-line">/</span>
                     {session.completed ? t('focus.complete') : t('focus.savedEarly')}
                   </p>
                 </div>
-                <span className="shrink-0 text-[12px] tabular-nums text-muted">
+                <span className="shrink-0 text-xs tabular-nums text-muted">
                   {session.durationMinutes} min
                 </span>
               </li>
