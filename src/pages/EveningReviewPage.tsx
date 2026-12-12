@@ -8,11 +8,14 @@ import {
   deleteItem,
   unscheduleToday,
   setEveningReviewDone,
-  saveTomorrowPlan
+  saveTomorrowPlan,
+  scheduleItemBlock
 } from '../db/actions'
 import { todayKey, addDays } from '../lib/dates'
+import { parseTimeToMin } from '../lib/timeline'
 import { suggestTop3 } from '../lib/suggestions'
 import { cn } from '../lib/cn'
+import { useSettings } from '../hooks/useSettings'
 import type { Item, Page } from '../types'
 import { SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
@@ -20,11 +23,13 @@ import { inputClass } from '../components/ui/Input'
 
 export function EveningReviewPage({ onNavigate }: { onNavigate: (page: Page) => void }) {
   const { t } = useTranslation()
+  const { settings } = useSettings()
   const today = todayKey()
   const [step, setStep] = useState<'recap' | 'dump' | 'tomorrow' | 'note'>('recap')
   const [note, setNote] = useState('')
   const [deleting, setDeleting] = useState<number | null>(null)
   const [picks, setPicks] = useState<Set<number>>(new Set())
+  const [scheduleOnTimeline, setScheduleOnTimeline] = useState(false)
 
   const doneItems = useLiveQuery(async () => {
     const rows = await db.items.toArray()
@@ -149,6 +154,17 @@ export function EveningReviewPage({ onNavigate }: { onNavigate: (page: Page) => 
   async function saveTomorrowPicks(ids: number[]): Promise<void> {
     const unique = [...new Set(ids)].slice(0, 3)
     await saveTomorrowPlan(addDays(today, 1), unique)
+    if (scheduleOnTimeline && unique.length > 0) {
+      const dayStart = parseTimeToMin(settings.timeline.dayStart) ?? 300
+      for (let i = 0; i < unique.length; i += 1) {
+        await scheduleItemBlock(
+          unique[i],
+          addDays(today, 1),
+          dayStart + i * settings.timeline.defaultBlockMinutes,
+          settings.timeline.defaultBlockMinutes
+        )
+      }
+    }
   }
 
   async function saveDailyNote() {
@@ -382,6 +398,16 @@ export function EveningReviewPage({ onNavigate }: { onNavigate: (page: Page) => 
                 </ul>
               )}
             </div>
+
+            <label className="flex min-h-[44px] items-center gap-2 label-text text-ink">
+              <input
+                type="checkbox"
+                checked={scheduleOnTimeline}
+                onChange={(event) => setScheduleOnTimeline(event.target.checked)}
+                className="h-4 w-4 accent-accent"
+              />
+              {t('eveningReview.scheduleOnTimeline')}
+            </label>
 
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-2">
               <Button

@@ -32,6 +32,8 @@ async function seedItem(title = 'Round trip task'): Promise<void> {
     reminderTime: null,
     repeatId: null,
     repeatMissedCount: 0,
+    scheduledStart: null,
+    durationMin: null,
     syllabusChapterId: null,
     createdAt: NOW,
     updatedAt: NOW
@@ -82,7 +84,7 @@ describe('backup export and import', () => {
       lastModifiedAt: string | null
       data: { items: Item[] }
     }
-    expect(payload.schemaVersion).toBe(13)
+    expect(payload.schemaVersion).toBe(14)
     expect(payload.lastModifiedAt).toBe(NOW)
     expect(payload.data.items[0].note).toBe('Keep this note')
 
@@ -169,6 +171,8 @@ describe('backup export and import', () => {
       reminderTime: null,
       repeatId: null,
       repeatMissedCount: 0,
+    scheduledStart: null,
+    durationMin: null,
       syllabusChapterId: chapterId,
       createdAt: NOW,
       updatedAt: NOW
@@ -194,7 +198,7 @@ describe('backup export and import', () => {
         items: Item[]
       }
     }
-    expect(payload.schemaVersion).toBe(13)
+    expect(payload.schemaVersion).toBe(14)
     expect(payload.data.syllabusUnits).toHaveLength(1)
     expect(payload.data.syllabusChapters).toHaveLength(1)
     expect(payload.data.exams).toHaveLength(1)
@@ -267,6 +271,8 @@ describe('backup export and import', () => {
       reminderTime: null,
       repeatId: null,
       repeatMissedCount: 0,
+    scheduledStart: null,
+    durationMin: null,
       syllabusChapterId: null,
       createdAt: NOW,
       updatedAt: NOW
@@ -306,7 +312,7 @@ describe('backup export and import', () => {
         eveningReviews: unknown[]
       }
     }
-    expect(payload.schemaVersion).toBe(13)
+    expect(payload.schemaVersion).toBe(14)
     expect(payload.data.tomorrowPlans).toHaveLength(1)
     expect(payload.data.dailyNotes).toHaveLength(1)
     expect(payload.data.eveningReviews).toHaveLength(1)

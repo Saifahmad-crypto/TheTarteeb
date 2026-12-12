@@ -85,6 +85,19 @@ export const WHATS_NEW: Array<{ version: string; en: string[]; hinglish: string[
       'Ctrl+K command palette aur keyboard shortcuts.',
       'Update ke baad shaant "What’s new" note.'
     ]
+  },
+  {
+    version: '7.2.0',
+    en: [
+      'Today timeline: classes, prayer times and tasks on one day.',
+      'Month calendar on the Deadlines screen.',
+      'Schedule, move and resize blocks with drag or keyboard.'
+    ],
+    hinglish: [
+      'Today timeline: classes, namaz ke waqt aur tasks ek din par.',
+      'Deadlines screen par month calendar.',
+      'Drag ya keyboard se blocks schedule, move aur resize karo.'
+    ]
   }
 ]
 

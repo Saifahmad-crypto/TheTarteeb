@@ -65,6 +65,9 @@ const RefreshPage = lazy(() =>
 const WhatsNewPage = lazy(() =>
   import('./pages/WhatsNewPage').then((module) => ({ default: module.WhatsNewPage }))
 )
+const TimelinePage = lazy(() =>
+  import('./pages/TimelinePage').then((module) => ({ default: module.TimelinePage }))
+)
 const CommandPalette = lazy(() =>
   import('./components/command/CommandPalette').then((module) => ({ default: module.CommandPalette }))
 )
@@ -298,7 +301,7 @@ export default function App() {
                 {page === 'home' && <HomePage onNavigate={navigate} shareHighlight={share.highlight} />}
                 {page === 'focus' && <FocusPage presetCategory={route.category} onNavigate={navigate} />}
                 {page === 'week' && <WeekPage onNavigate={navigate} />}
-                {page === 'later' && <LaterPage editItemId={route.edit} />}
+                {page === 'later' && <LaterPage editItemId={route.edit} onNavigate={navigate} />}
                 {page === 'projects' && <ProjectsPage />}
                 {page === 'learning' && <LearningPage />}
                 {page === 'done' && <DonePage onNavigate={navigate} />}
@@ -311,6 +314,7 @@ export default function App() {
                 {page === 'consistency' && <ConsistencyPage onNavigate={navigate} />}
                 {page === 'refresh' && <RefreshPage onNavigate={navigate} initialTab={route.category} />}
                 {page === 'whatsnew' && <WhatsNewPage />}
+                {page === 'timeline' && <TimelinePage onNavigate={navigate} />}
                 {page === 'accounts' && <AccountsPage />}
               </>
             )}

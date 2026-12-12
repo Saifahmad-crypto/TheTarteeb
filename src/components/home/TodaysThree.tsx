@@ -116,6 +116,13 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
             )}
             <button
               type="button"
+              onClick={() => onNavigate('timeline')}
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-line px-2.5 label-text text-ink transition-colors hover:border-accent/40 hover:text-accent-text focus-ring"
+            >
+              {t('nav.timeline')}
+            </button>
+            <button
+              type="button"
               onClick={() => onNavigate('later')}
               className="inline-flex items-center gap-1 text-xs text-ink transition-colors hover:text-accent-text focus-ring"
             >

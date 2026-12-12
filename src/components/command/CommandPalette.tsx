@@ -13,7 +13,7 @@ import { cn } from '../../lib/cn'
 type ActionId =
   | 'add-note'
   | 'go-home' | 'go-later' | 'go-projects' | 'go-learning' | 'go-done'
-  | 'go-focus' | 'go-namaz' | 'go-academics' | 'go-week' | 'go-consistency'
+  | 'go-focus' | 'go-namaz' | 'go-academics' | 'go-week' | 'go-consistency' | 'go-timeline'
   | 'go-refresh' | 'go-accounts' | 'go-settings'
   | 'start-focus' | 'evening-review' | 'share-backup' | 'switch-theme' | 'switch-language'
 
@@ -42,6 +42,7 @@ const NAV_ACTIONS: Array<{ id: ActionId; page: Page; labelKey: string }> = [
   { id: 'go-namaz', page: 'namaz', labelKey: 'nav.namaz' },
   { id: 'go-academics', page: 'academics', labelKey: 'nav.academics' },
   { id: 'go-week', page: 'week', labelKey: 'nav.week' },
+  { id: 'go-timeline', page: 'timeline', labelKey: 'nav.timeline' },
   { id: 'go-consistency', page: 'consistency', labelKey: 'more.consistency' },
   { id: 'go-refresh', page: 'refresh', labelKey: 'more.refresh' },
   { id: 'go-accounts', page: 'accounts', labelKey: 'nav.accounts' },

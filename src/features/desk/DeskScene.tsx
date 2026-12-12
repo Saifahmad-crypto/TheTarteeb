@@ -13,6 +13,7 @@ import {
   CalendarBlank,
   CaretDown,
   ChartBar,
+  Clock,
   Guitar,
   IdentificationCard,
   Laptop,
@@ -65,7 +66,8 @@ const ICONS: Record<string, typeof ListChecks> = {
   '/projects': Laptop,
   '/namaz': MoonStars,
   '/accounts': IdentificationCard,
-  '/refresh': SpeakerHigh
+  '/refresh': SpeakerHigh,
+  '/timeline': Clock
 }
 
 function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) {

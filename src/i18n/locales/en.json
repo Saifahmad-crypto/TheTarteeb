@@ -41,7 +41,11 @@
     "accounts": "Accounts",
     "about": "About",
     "academics": "Academics",
-    "whatsnew": "What's new"
+    "whatsnew": "What's new",
+    "timeline": "Timeline",
+    "eveningReview": "Evening Review",
+    "consistency": "Consistency",
+    "refresh": "Refresh"
   },
   "nav": {
     "home": "Home",
@@ -51,7 +55,8 @@
     "done": "Done",
     "mainNavigation": "Main navigation",
     "more": "More",
-    "morePages": "More pages"
+    "morePages": "More pages",
+    "timeline": "Timeline"
   },
   "header": {
     "morePages": "More pages",
@@ -84,7 +89,9 @@
     "refresh": "Refresh",
     "refreshHint": "Sounds, breaks, metronome",
     "whatsnew": "What's new",
-    "whatsnewHint": "See recent changes"
+    "whatsnewHint": "See recent changes",
+    "timeline": "Timeline",
+    "timelineHint": "Your day at a glance"
   },
   "home": {
     "brainDump": {
@@ -505,7 +512,7 @@
     },
     "aboutCard": {
       "section": "About",
-      "version": "Phase 6 · v6.0.0 · local-first"
+      "version": "v7.2.0 · local-first"
     },
     "delete": {
       "heading": "Erase everything?",
@@ -950,7 +957,8 @@
       "projects": "Projects",
       "namaz": "Prayer",
       "accounts": "Accounts",
-      "refresh": "Refresh"
+      "refresh": "Refresh",
+      "timeline": "Timeline"
     },
     "hotspots": {
       "todayThree": "Today's 3",
@@ -1424,7 +1432,8 @@
     "oneLinePlaceholder": "Today was…",
     "saveNote": "Save",
     "finish": "Finish review",
-    "skip": "Skip for today"
+    "skip": "Skip for today",
+    "scheduleOnTimeline": "Schedule on tomorrow’s timeline"
   },
   "heatmap": {
     "title": "Consistency",
@@ -1578,5 +1587,44 @@
     "title": "What's new",
     "history": "What's new history",
     "gotIt": "Got it"
+  },
+  "timeline": {
+    "section": "Timeline",
+    "hint": "Tap + to add, drag blocks to move",
+    "prevDay": "Previous day",
+    "nextDay": "Next day",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "allDay": "All day",
+    "free": "Free {{time}}",
+    "overlaps": "Overlaps {{what}}",
+    "announce": "Block from {{start}} to {{end}}",
+    "addAt": "Add at {{time}}",
+    "tray": "Unscheduled",
+    "trayEmpty": "Nothing waiting.",
+    "trayHint": "Long-press a task, then drop it on the grid.",
+    "fromYesterday": "from yesterday",
+    "pickTask": "Pick a task for {{time}}",
+    "createHere": "Create a new task here",
+    "newTaskPrompt": "Task name",
+    "startFocus": "Start focus",
+    "markDone": "Mark done",
+    "unschedule": "Unschedule",
+    "viewToggle": "Deadline view",
+    "list": "List",
+    "month": "Month",
+    "agenda": "Agenda",
+    "agendaEmpty": "Nothing in the next 14 days.",
+    "showGrid": "Show calendar",
+    "cellAria": "{{date}}, {{count}} items",
+    "scheduled": "Scheduled",
+    "classesCount": "{{count}} classes",
+    "namazCount": "Namaz marked: {{count}}/5",
+    "openTimeline": "Open timeline",
+    "settingsSection": "Timeline",
+    "dayStart": "Day starts at",
+    "dayEnd": "Day ends at",
+    "defaultBlock": "Default block length",
+    "showHijri": "Show Hijri dates"
   }
 }

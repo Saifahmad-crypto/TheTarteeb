@@ -22,6 +22,8 @@ function item(overrides: Partial<Item> = {}): Item {
     reminderTime: null,
     repeatId: null,
     repeatMissedCount: 0,
+    scheduledStart: null,
+    durationMin: null,
     syllabusChapterId: null,
     createdAt: '2026-12-01T00:00:00.000Z',
     updatedAt: '2026-12-01T00:00:00.000Z',

@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Books, CalendarDots, Clock, GearSix, GraduationCap, Info, MoonStars, SpeakerHigh, SquaresFour, Timer, X } from '@phosphor-icons/react'
+import { Books, CalendarDots, CalendarBlank, Clock, GearSix, GraduationCap, Info, MoonStars, SpeakerHigh, SquaresFour, Timer, X } from '@phosphor-icons/react'
 import type { Page } from '../../types'
 import { cn } from '../../lib/cn'
 
 const MORE_ITEMS: Array<{ page: Page; Icon: typeof Timer }> = [
   { page: 'focus', Icon: Timer },
   { page: 'week', Icon: CalendarDots },
+  { page: 'timeline', Icon: CalendarBlank },
   { page: 'namaz', Icon: MoonStars },
   { page: 'consistency', Icon: Clock },
   { page: 'refresh', Icon: SpeakerHigh },
@@ -48,7 +49,7 @@ export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={t('more.dialogLabel')}>
       <button type="button" aria-label={t('common.close')} className="absolute inset-0 bg-overlay" onClick={onClose} />
       <div
-        className="ui-chrome relative z-10 w-full max-w-2xl animate-rise rounded-t-[8px] border border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+16px)] shadow-paper sm:max-w-md sm:rounded-[4px]"
+        className="ui-chrome relative z-10 flex max-h-[85dvh] w-full max-w-2xl animate-rise flex-col rounded-t-[8px] border border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+16px)] shadow-paper sm:max-w-md sm:rounded-[4px]"
         onTouchStart={(event) => {
           startY.current = event.touches[0]?.clientY ?? null
         }}
@@ -73,7 +74,7 @@ export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
           </button>
         </div>
 
-        <ul className="divide-y divide-line">
+        <ul className="max-h-[60vh] divide-y divide-line overflow-y-auto">
           {MORE_ITEMS.map(({ page: target, Icon }) => {
             const active = page === target
             return (

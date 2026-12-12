@@ -41,7 +41,11 @@
     "accounts": "Accounts",
     "about": "About",
     "academics": "Academics",
-    "whatsnew": "Naya kya hai"
+    "whatsnew": "Naya kya hai",
+    "timeline": "Timeline",
+    "eveningReview": "Evening Review",
+    "consistency": "Consistency",
+    "refresh": "Refresh"
   },
   "nav": {
     "home": "Ghar",
@@ -51,7 +55,8 @@
     "done": "Done",
     "mainNavigation": "Main navigation",
     "more": "More",
-    "morePages": "More pages"
+    "morePages": "More pages",
+    "timeline": "Timeline"
   },
   "header": {
     "morePages": "More pages",
@@ -84,7 +89,9 @@
     "refresh": "Refresh",
     "refreshHint": "Awaazein, breaks, metronome",
     "whatsnew": "Naya kya hai",
-    "whatsnewHint": "Haal ke changes dekho"
+    "whatsnewHint": "Haal ke changes dekho",
+    "timeline": "Timeline",
+    "timelineHint": "Aapka din ek nazar me"
   },
   "home": {
     "brainDump": {
@@ -505,7 +512,7 @@
     },
     "aboutCard": {
       "section": "About",
-      "version": "Phase 6 · v6.0.0 · local-first"
+      "version": "v7.2.0 · local-first"
     },
     "delete": {
       "heading": "Sab kuch mitana?",
@@ -950,7 +957,8 @@
       "projects": "Projects",
       "namaz": "Namaz",
       "accounts": "Accounts",
-      "refresh": "Refresh"
+      "refresh": "Refresh",
+      "timeline": "Timeline"
     },
     "hotspots": {
       "todayThree": "Aaj ke 3",
@@ -1424,7 +1432,8 @@
     "oneLinePlaceholder": "Aaj tha…",
     "saveNote": "Save karo",
     "finish": "Review khatam karo",
-    "skip": "Aaj ke liye skip karo"
+    "skip": "Aaj ke liye skip karo",
+    "scheduleOnTimeline": "Kal ki timeline par schedule karo"
   },
   "heatmap": {
     "title": "निरंतरता",
@@ -1578,5 +1587,44 @@
     "title": "Naya kya hai",
     "history": "Naye updates ki list",
     "gotIt": "Samajh gaya"
+  },
+  "timeline": {
+    "section": "Timeline",
+    "hint": "Add karne ke liye + dabao, move ke liye block kheencho",
+    "prevDay": "Pichla din",
+    "nextDay": "Agla din",
+    "prevMonth": "Pichla mahina",
+    "nextMonth": "Agla mahina",
+    "allDay": "Poore din",
+    "free": "Khali {{time}}",
+    "overlaps": "{{what}} se overlap",
+    "announce": "Block {{start}} se {{end}} tak",
+    "addAt": "{{time}} par jodo",
+    "tray": "Unscheduled",
+    "trayEmpty": "Kuch intezaar me nahi.",
+    "trayHint": "Task ko long-press karo, phir grid par drop karo.",
+    "fromYesterday": "kal se",
+    "pickTask": "{{time}} ke liye task chuno",
+    "createHere": "Yahan naya task banao",
+    "newTaskPrompt": "Task ka naam",
+    "startFocus": "Focus shuru karo",
+    "markDone": "Complete karo",
+    "unschedule": "Unschedule karo",
+    "viewToggle": "Deadline view",
+    "list": "List",
+    "month": "Month",
+    "agenda": "Agenda",
+    "agendaEmpty": "Agle 14 din me kuch nahi.",
+    "showGrid": "Calendar dikhao",
+    "cellAria": "{{date}}, {{count}} cheezein",
+    "scheduled": "Scheduled",
+    "classesCount": "{{count}} classes",
+    "namazCount": "Namaz mark: {{count}}/5",
+    "openTimeline": "Timeline kholo",
+    "settingsSection": "Timeline",
+    "dayStart": "Din shuru hota hai",
+    "dayEnd": "Din khatam hota hai",
+    "defaultBlock": "Default block length",
+    "showHijri": "Hijri dates dikhao"
   }
 }

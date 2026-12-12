@@ -2,6 +2,15 @@
 
 All notable changes to Tarteeb. The app is local-first; no backend or account is involved.
 
+## Phase 13 — today timeline, month calendar
+
+- **Data** — items gain optional `scheduledStart` (local "YYYY-MM-DDTHH:MM") and `durationMin`; deadline (due) and time block (when) are separate. Recurring scheduling is per occurrence. Settings add timeline day start/end, snap, default block and Hijri. Dexie v11 backfills to null; backup `schemaVersion` 14.
+- **Timeline** (`/timeline`, lazy) — day view with prev/next/Today, now-line, all-day strip; prayer markers, timetable classes, scheduled task blocks and past focus sessions; side-by-side overlaps, "Overlaps X" notes, free-gap chips.
+- **Scheduling** — tray of unscheduled tasks; long-press drag or tap-a-slot; move/resize with 15-min snap and edge auto-scroll; pointer events only; keyboard (arrows/Shift+arrows/Enter/Delete) with `aria-live`; yesterday's leftovers return to the tray; undo for every change.
+- **Month calendar** — `List | Month` on Deadlines; week-start grid, swipe months, icon+count indicators, optional Hijri, day sheet with exams/deadlines/scheduled/classes/namaz and "Open timeline"; agenda mode for the next 14 days.
+- **Integration** — Timeline in Today's 3, More, palette and desk grid; evening review can schedule tomorrow's picks; search shows scheduled times; Hafta scheduled line.
+- **Tests** — pure timeline (24) and month-grid (12) suites, migration from Phase 12 data, Playwright schedule/undo/month flow in both themes. Scans clean.
+
 ## Phase 12 — smart quick add, swipe + undo, keyboard shortcuts + palette, What's new
 
 - **Smart quick add** — pure parser for the brain dump (EN + Hinglish): relative days, weekdays, "next week", "in N days", explicit dates, times (incl. "5 baje" only with a period word), repeats, `#project` tags. Deadline / recurring task / project item as appropriate; title cleaned, empty-title fallback. Live preview chip under the input (× keeps plain note). Setting to disable. Global "+" sheet on other screens (`n` on laptop); Android share target stays plain.

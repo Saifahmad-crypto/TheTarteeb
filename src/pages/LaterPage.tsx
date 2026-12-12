@@ -7,11 +7,21 @@ import { BrainDump } from '../components/home/BrainDump'
 import { ItemRow } from '../components/items/ItemRow'
 import { TypeMenu } from '../components/items/TypeMenu'
 import { Card, SectionLabel } from '../components/ui/Card'
+import { MonthCalendar } from '../components/calendar/MonthCalendar'
+import { cn } from '../lib/cn'
+import type { Page } from '../types'
 
-export function LaterPage({ editItemId = null }: { editItemId?: number | null }) {
+export function LaterPage({
+  editItemId = null,
+  onNavigate
+}: {
+  editItemId?: number | null
+  onNavigate?: (page: Page) => void
+}) {
   const { t } = useTranslation()
   const today = todayKey()
   const [editingId, setEditingId] = useState<number | null>(editItemId)
+  const [deadlineView, setDeadlineView] = useState<'list' | 'month'>('list')
 
   useEffect(() => {
     if (editItemId != null) setEditingId(editItemId)
@@ -72,21 +82,37 @@ export function LaterPage({ editItemId = null }: { editItemId?: number | null })
         </Card>
       </section>
 
-      {deadlines.length > 0 && (
-        <section>
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <SectionLabel>{t('later.deadlines')}</SectionLabel>
+      <section>
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <SectionLabel>{t('later.deadlines')}</SectionLabel>
+          <div className="flex items-center gap-2">
             <span className="label-text tabular-nums text-muted">{deadlines.length}</span>
+            <div className="flex rounded-full border border-line p-0.5" role="group" aria-label={t('timeline.viewToggle')}>
+              <button type="button" onClick={() => setDeadlineView('list')} aria-pressed={deadlineView === 'list'} className={cn('min-h-[36px] rounded-full px-2.5 label-text focus-ring', deadlineView === 'list' ? 'bg-accent-soft text-accent-text' : 'text-muted')}>
+                {t('timeline.list')}
+              </button>
+              <button type="button" onClick={() => setDeadlineView('month')} aria-pressed={deadlineView === 'month'} className={cn('min-h-[36px] rounded-full px-2.5 label-text focus-ring', deadlineView === 'month' ? 'bg-accent-soft text-accent-text' : 'text-muted')}>
+                {t('timeline.month')}
+              </button>
+            </div>
           </div>
-          <Card>
-            <ul className="divide-y divide-line">
-              {deadlines.map((item) => (
-                <ItemRow key={item.id} item={item} projects={projects} context="later" todayFull={todayFull} />
-              ))}
-            </ul>
+        </div>
+        {deadlineView === 'list' ? (
+          deadlines.length > 0 && (
+            <Card>
+              <ul className="divide-y divide-line">
+                {deadlines.map((item) => (
+                  <ItemRow key={item.id} item={item} projects={projects} context="later" todayFull={todayFull} />
+                ))}
+              </ul>
+            </Card>
+          )
+        ) : (
+          <Card className="p-3">
+            <MonthCalendar onNavigate={onNavigate} />
           </Card>
-        </section>
-      )}
+        )}
+      </section>
 
       {lectures.length > 0 && (
         <section>

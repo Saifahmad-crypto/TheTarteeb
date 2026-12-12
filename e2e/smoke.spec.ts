@@ -503,7 +503,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
       slots: unknown[]
     }
   }
-  expect(payload.schemaVersion).toBe(13)
+  expect(payload.schemaVersion).toBe(14)
   expect(payload.data.semesters.map((s) => s.label)).toContain('Semester 1')
   expect(payload.data.subjects.some((s) => s.name === 'Maths')).toBe(true)
   expect(payload.data.slots.length).toBeGreaterThan(0)
@@ -730,11 +730,11 @@ test('consistency heatmap and weekly share card', async ({ page }) => {
   // More → Consistency.
   await page.getByRole('button', { name: 'More pages' }).click()
   await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /Consistency|निरंतरता/ }).click()
-  await expect(page.getByRole('heading', { name: /Consistency|निरंतरता/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Consistency|निरंतरता/ }).first()).toBeVisible()
 
   // Generate a share card from the week screen (download fallback in tests).
   await page.getByRole('button', { name: 'More pages' }).click()
-  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /Hafta|Week/ }).click()
+  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /Hafta|Week/ }).click({ force: true })
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: /Share card|कार्ड साझा/ }).first().click()
@@ -769,7 +769,9 @@ test('refresh: sounds, metronome and parked thought', async ({ page }) => {
 
   // Park a thought during a running focus session.
   await page.getByRole('button', { name: 'More pages' }).click()
-  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Focus/ }).click()
+  const focusEntry = page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Focus/ })
+  await focusEntry.scrollIntoViewIfNeeded()
+  await focusEntry.click()
   await page.getByRole('button', { name: /focus shuru|Focus shuru|Shuru karo/i }).first().click()
   await page.getByPlaceholder('Dimaag me kya hai…').fill('Call the electrician')
   await page.getByRole('button', { name: 'Park', exact: true }).click()
@@ -827,4 +829,29 @@ test('smart quick add, swipe complete with undo, and command palette', async ({ 
   await expect(palette.getByRole('option', { name: 'Settings' })).toHaveCount(0)
   await palette.getByRole('combobox').press('Enter')
   await expect(page.getByRole('heading', { name: /Later|Baad me/ })).toBeVisible()
+})
+
+test('timeline schedule and month calendar', async ({ page }) => {
+  await openApp(page)
+
+  // More → Timeline.
+  await page.getByRole('button', { name: 'More pages' }).click()
+  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Timeline/ }).click()
+  await expect(page.getByRole('heading', { name: 'Timeline' })).toBeVisible()
+
+  // Tap the first "+" slot and create a task there.
+  page.once('dialog', (dialog) => void dialog.accept('Slot task'))
+  await page.getByRole('button', { name: /par jodo|Add at/ }).first().click()
+  await page.getByRole('button', { name: /naya task|Create a new task/ }).click()
+
+  // The task is now a scheduled block.
+  await expect(page.getByRole('button', { name: /Slot task/ }).first()).toBeVisible()
+
+  // Undo the schedule through the toast.
+  await page.getByRole('button', { name: 'Undo', exact: true }).click()
+
+  // Month calendar on the Deadlines screen.
+  await navigate(page, 'Later')
+  await page.getByRole('button', { name: 'Month', exact: true }).click()
+  await expect(page.getByRole('button', { name: /Pichla mahina|Previous month/ })).toBeVisible()
 })

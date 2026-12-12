@@ -10,6 +10,7 @@ import type {
   Settings,
   ShareCardSettings,
   ThemePreference,
+  TimelineSettings,
   VoiceSettings
 } from '../types'
 import { CITIES, DEFAULT_CITY_ID, findCity } from '../features/namaz/cities'
@@ -142,7 +143,14 @@ export const DEFAULT_SETTINGS: Settings = {
   quickAdd: { smartParsing: true },
   shortcuts: { enabled: true },
   swipe: { haptics: true },
-  lastSeenVersion: null
+  lastSeenVersion: null,
+  timeline: {
+    dayStart: '05:00',
+    dayEnd: '23:00',
+    snapMinutes: 15,
+    defaultBlockMinutes: 30,
+    showHijri: false
+  }
 }
 
 function clampInt(value: unknown, fallback: number, min: number, max: number): number {
@@ -321,7 +329,26 @@ export function normalizeSettings(raw: unknown): Settings {
     lastSeenVersion:
       typeof input.lastSeenVersion === 'string' && input.lastSeenVersion.trim()
         ? input.lastSeenVersion.slice(0, 32)
-        : null
+        : null,
+    timeline: normalizeTimelineSettings(input.timeline)
+  }
+}
+
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
+
+function normalizeTimelineSettings(raw: unknown): TimelineSettings {
+  const input = (raw && typeof raw === 'object' ? raw : {}) as Partial<TimelineSettings>
+  const def = DEFAULT_SETTINGS.timeline
+  const dayStart = typeof input.dayStart === 'string' && TIME_PATTERN.test(input.dayStart) ? input.dayStart : def.dayStart
+  let dayEnd = typeof input.dayEnd === 'string' && TIME_PATTERN.test(input.dayEnd) ? input.dayEnd : def.dayEnd
+  // End must be after start; otherwise fall back.
+  if (dayEnd <= dayStart) dayEnd = def.dayEnd
+  return {
+    dayStart,
+    dayEnd,
+    snapMinutes: [5, 10, 15, 30].includes(Number(input.snapMinutes)) ? Number(input.snapMinutes) : def.snapMinutes,
+    defaultBlockMinutes: clampInt(input.defaultBlockMinutes, def.defaultBlockMinutes, 5, 240),
+    showHijri: asBoolean(input.showHijri, def.showHijri)
   }
 }
 

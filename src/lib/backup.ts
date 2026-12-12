@@ -36,7 +36,7 @@ import { DEFAULT_SUBJECT_COLOR } from '../lib/subjectColors'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
 import { MAX_SUBTASKS } from '../features/subtasks/subtasks'
 
-const SCHEMA_VERSION = 13
+const SCHEMA_VERSION = 14
 const KINDS: ItemKind[] = ['task', 'deadline', 'habit', 'lecture', 'project', 'learning']
 const STATUSES: LearningStatus[] = ['queued', 'active', 'done']
 const SESSION_TYPES: Session['type'][] = ['focus', 'break']
@@ -318,6 +318,11 @@ function normalizeItem(raw: Partial<Item>): Item | null {
     repeatId: raw.repeatId == null ? null : Number(raw.repeatId),
     repeatMissedCount: Math.max(0, Math.floor(Number(raw.repeatMissedCount) || 0)),
     syllabusChapterId: raw.syllabusChapterId == null ? null : Number(raw.syllabusChapterId),
+    scheduledStart:
+      typeof raw.scheduledStart === 'string' && /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/.test(raw.scheduledStart)
+        ? raw.scheduledStart
+        : null,
+    durationMin: raw.durationMin == null ? null : clampInt(raw.durationMin, 30, 5, 24 * 60),
     createdAt: asString(raw.createdAt, new Date().toISOString()),
     updatedAt: asString(raw.updatedAt, new Date().toISOString())
   }

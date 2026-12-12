@@ -58,7 +58,9 @@ export function emptyItem(kind: ItemKind, title: string): NewItem {
     reminderTime: null,
     createdAt: now,
     updatedAt: now,
-    syllabusChapterId: null
+    syllabusChapterId: null,
+    scheduledStart: null,
+    durationMin: null
   }
 }
 
@@ -883,3 +885,34 @@ export async function setEveningReviewAddIcs(value: boolean): Promise<void> {
   await setMeta('eveningReviewAddIcs', value ? 'true' : 'false')
 }
 
+
+/* ===================== Timeline scheduling ===================== */
+
+export async function scheduleItemBlock(
+  id: number,
+  date: string,
+  startMin: number,
+  durationMin: number
+): Promise<void> {
+  const hh = String(Math.floor(startMin / 60)).padStart(2, '0')
+  const mm = String(startMin % 60).padStart(2, '0')
+  await db.items.update(id, {
+    scheduledStart: `${date}T${hh}:${mm}`,
+    durationMin: Math.max(15, Math.round(durationMin)),
+    updatedAt: nowISO()
+  })
+}
+
+export async function unscheduleItemBlock(id: number): Promise<void> {
+  await db.items.update(id, { scheduledStart: null, durationMin: null, updatedAt: nowISO() })
+}
+
+export async function getItemsForDate(date: string): Promise<Item[]> {
+  const rows = await db.items.toArray()
+  return rows.filter(
+    (item) =>
+      (item.scheduledStart?.slice(0, 10) === date) ||
+      item.dueDate === date ||
+      item.scheduledFor === date
+  )
+}

@@ -249,6 +249,42 @@ class TarteebDB extends Dexie {
       dailyNotes: '++id, date, [date]',
       eveningReviews: '++id, date, [date]'
     })
+
+    // Phase 13: today timeline + month calendar. Items gain two optional time
+    // block fields; existing rows are backfilled to null.
+    this.version(11)
+      .stores({
+        items: '++id, kind, projectId, dueDate, scheduledFor, done, createdAt, repeatId',
+        habitLogs: '++id, habitId, date, [habitId+date]',
+        meta: 'key',
+        sessions: '++id, category, linkedTaskId, projectId, startedAt, type, completed',
+        namazLogs: 'id, date, prayer, status',
+        accounts: '++id, tool, status, resetAt, updatedAt',
+        recurrences: '++id, active, type',
+        semesters: '++id, isCurrent, createdAt',
+        subjects: '++id, semesterId, archived, [semesterId+archived]',
+        slots: '++id, semesterId, subjectId, weekday, [semesterId+weekday]',
+        attendance: '++id, semesterId, subjectId, date, [subjectId+date], [slotId+date]',
+        assessments: '++id, semesterId, subjectId',
+        semesterResults: '++id, semesterId, isManual',
+        syllabusUnits: '++id, subjectId, semesterId, [subjectId+order]',
+        syllabusChapters: '++id, unitId, subjectId, semesterId, status, [unitId+order], [subjectId+order]',
+        exams: '++id, subjectId, semesterId, date, [semesterId+date]',
+        subtasks: '++id, itemId, done, [itemId+order]',
+        tomorrowPlans: '++id, date, [date]',
+        dailyNotes: '++id, date, [date]',
+        eveningReviews: '++id, date, [date]'
+      })
+      .upgrade(async (tx) => {
+        await tx
+          .table<Item>('items')
+          .toCollection()
+          .modify((item) => {
+            const row = item as unknown as Record<string, unknown>
+            if (!('scheduledStart' in row)) row.scheduledStart = null
+            if (!('durationMin' in row)) row.durationMin = null
+          })
+      })
   }
 }
 

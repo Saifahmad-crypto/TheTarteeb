@@ -9,6 +9,7 @@ export const PALETTE_KEYWORDS: Record<string, string> = {
   'go-namaz': 'namaz prayer',
   'go-academics': 'academics timetable syllabus exams',
   'go-week': 'week hafta share card',
+  'go-timeline': 'timeline din day schedule calendar',
   'go-consistency': 'consistency heatmap',
   'go-refresh': 'refresh sounds metronome breaks',
   'go-accounts': 'accounts ai tools',

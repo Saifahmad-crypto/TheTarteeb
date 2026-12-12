@@ -41,6 +41,10 @@ export interface Item {
   repeatMissedCount: number
   /** Syllabus chapter this task was created from. */
   syllabusChapterId: number | null
+  /** Time block start: local wall-clock "YYYY-MM-DDTHH:MM". null = unscheduled. */
+  scheduledStart: string | null
+  /** Time block length in minutes. null = not a block. */
+  durationMin: number | null
 }
 
 export type NewItem = Omit<Item, 'id' | 'repeatId' | 'repeatMissedCount'>
@@ -171,6 +175,21 @@ export interface Settings {
   swipe: { haptics: boolean }
   /** Last app version the user saw "What's new" for. */
   lastSeenVersion: string | null
+  /** Today timeline preferences. */
+  timeline: TimelineSettings
+}
+
+export interface TimelineSettings {
+  /** "HH:MM" local day start. */
+  dayStart: string
+  /** "HH:MM" local day end. */
+  dayEnd: string
+  /** Snap grid in minutes. */
+  snapMinutes: number
+  /** Default block length in minutes. */
+  defaultBlockMinutes: number
+  /** Show Hijri dates in the month calendar. */
+  showHijri: boolean
 }
 
 export type AmbientId = 'rain' | 'brown' | 'white' | 'pink' | 'fan' | 'wind'
@@ -268,6 +287,7 @@ export type Page =
   | 'consistency'
   | 'refresh'
   | 'whatsnew'
+  | 'timeline'
 
 export type SubjectType = 'theory' | 'lab'
 
