@@ -60,7 +60,7 @@ export function BrainDump({
       </div>
       {highlight && (
         <div className="animate-rise rounded-xs border border-accent/40 bg-accent-soft px-3 py-2">
-          <p className="truncate text-[13px] text-ink">{highlight.title}</p>
+          <p className="selectable truncate text-[13px] text-ink">{highlight.title}</p>
         </div>
       )}
       <p className="px-1 text-[11px] leading-relaxed text-muted">

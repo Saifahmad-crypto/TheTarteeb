@@ -20,7 +20,7 @@ export function ShareToast({ toast, onDismiss, onUndo }: ShareToastProps) {
 
   return (
     <div
-      className="fixed bottom-[calc(env(safe-area-inset-bottom)+130px)] left-1/2 z-[55] w-[calc(100%-2rem)] max-w-md -translate-x-1/2"
+      className="ui-chrome fixed bottom-[calc(env(safe-area-inset-bottom)+130px)] left-1/2 z-[55] w-[calc(100%-2rem)] max-w-md -translate-x-1/2"
       role="status"
       aria-live="polite"
     >

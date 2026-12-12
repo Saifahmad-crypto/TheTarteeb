@@ -95,7 +95,7 @@ function AccountRow({
       </div>
 
       {account.notes && (
-        <p className="mt-1.5 rounded-[2px] bg-field/70 px-2 py-1.5 text-[11px] leading-relaxed text-muted">
+        <p className="selectable mt-1.5 rounded-[2px] bg-field/70 px-2 py-1.5 text-[11px] leading-relaxed text-muted">
           {account.notes}
         </p>
       )}

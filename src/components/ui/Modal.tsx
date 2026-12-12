@@ -40,7 +40,7 @@ export function Modal({ open, onClose, title, subtitle, children, className }: M
           className
         )}
       >
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-surface px-5 py-4">
+        <div className="ui-chrome sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-surface px-5 py-4">
           <div className="min-w-0">
             <h2 className="font-display text-xl leading-tight">{title}</h2>
             {subtitle && <p className="mt-1 truncate text-xs text-muted">{subtitle}</p>}

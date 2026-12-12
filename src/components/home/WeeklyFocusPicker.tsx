@@ -51,7 +51,7 @@ export function WeeklyFocusPicker({ open, weekStart, onClose }: WeeklyFocusPicke
                   <PushPin size={13} weight="fill" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm text-ink">{project.title}</span>
+                  <span className="selectable block truncate text-sm text-ink">{project.title}</span>
                   <span className="mt-0.5 block truncate text-[11px] text-muted">
                     {project.nextStep ?? t('weeklyPicker.pinMissing')}
                   </span>

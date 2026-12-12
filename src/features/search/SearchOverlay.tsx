@@ -244,11 +244,11 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
                             >
                               <Icon size={16} className="mt-0.5 shrink-0 text-muted" aria-hidden="true" />
                               <span className="min-w-0 flex-1">
-                                <span className="block truncate text-[13px] text-ink">
+                                <span className="selectable block truncate text-[13px] text-ink">
                                   <Highlighted text={result.title} query={debounced} />
                                 </span>
                                 {result.secondary && (
-                                  <span className="mt-0.5 block truncate text-[11px] text-muted">
+                                  <span className="selectable mt-0.5 block truncate text-[11px] text-muted">
                                     <Highlighted text={result.secondary} query={debounced} />
                                   </span>
                                 )}

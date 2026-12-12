@@ -51,7 +51,7 @@ export function LearningPage() {
         <Card className="rounded-md border-success/40">
           <div className="px-4 pt-4">
             <SectionLabel>{t('learning.activeSection')}</SectionLabel>
-            <h2 className="mt-2 font-display text-[22px] leading-tight">{active.title}</h2>
+            <h2 className="selectable mt-2 font-display text-[22px] leading-tight">{active.title}</h2>
             <p className="mt-1.5 text-[11px] text-muted">{t('learning.activeHint')}</p>
           </div>
           <div className="mt-4 flex items-center gap-2 border-t border-line px-4 py-3">

@@ -76,7 +76,7 @@ function ProjectCard({
                 {badge}
               </span>
             )}
-            <h2 className="font-display text-[19px] leading-tight">{project.title}</h2>
+            <h2 className="selectable font-display text-[19px] leading-tight">{project.title}</h2>
             {tasks.length > 0 && (
               <p className="mt-1 text-[11px] text-muted">
                 {t('projects.openTasks', { count: tasks.length })}
@@ -144,7 +144,7 @@ function ProjectCard({
               </Button>
             </div>
           ) : project.nextStep ? (
-            <p className="mt-2 border-l-2 border-accent pl-3 text-[14px] leading-snug text-ink">{project.nextStep}</p>
+              <p className="selectable mt-2 border-l-2 border-accent pl-3 text-[14px] leading-snug text-ink">{project.nextStep}</p>
           ) : null}
         </div>
 
@@ -290,8 +290,8 @@ export function ProjectsPage() {
                 {pausedProjects.map((project) => (
                   <li key={project.id} className="flex items-center gap-3 px-4 py-3">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] text-ink">{project.title}</p>
-                      <p className="mt-0.5 truncate text-[11px] text-muted">
+                      <p className="selectable truncate text-[13px] text-ink">{project.title}</p>
+                      <p className="selectable mt-0.5 truncate text-[11px] text-muted">
                         {project.nextStep ?? t('projects.nextStepMissing')}
                       </p>
                     </div>

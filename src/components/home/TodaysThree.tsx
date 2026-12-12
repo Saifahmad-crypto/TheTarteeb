@@ -139,7 +139,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
                     <Plus size={13} weight="bold" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm text-ink">{item.title}</span>
+                    <span className="selectable block truncate text-sm text-ink">{item.title}</span>
                     <span className="mt-1 flex flex-wrap items-center gap-2">
                       <KindChip kind={item.kind} />
                       {item.kind === 'deadline' && item.dueDate && (

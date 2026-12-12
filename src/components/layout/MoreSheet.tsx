@@ -45,7 +45,7 @@ export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={t('more.dialogLabel')}>
       <button type="button" aria-label={t('common.close')} className="absolute inset-0 bg-overlay" onClick={onClose} />
       <div
-        className="relative z-10 w-full max-w-2xl animate-rise rounded-t-[8px] border border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+16px)] shadow-paper sm:max-w-md sm:rounded-[4px]"
+        className="ui-chrome relative z-10 w-full max-w-2xl animate-rise rounded-t-[8px] border border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+16px)] shadow-paper sm:max-w-md sm:rounded-[4px]"
         onTouchStart={(event) => {
           startY.current = event.touches[0]?.clientY ?? null
         }}

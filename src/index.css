@@ -155,6 +155,42 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /*
+   * UI chrome: no text selection and no Android long-press callout / search
+   * sheet. Never applied to html or body. User-authored text re-enables
+   * selection through .selectable, inputs and contenteditable below.
+   */
+  header,
+  nav,
+  footer,
+  button,
+  label,
+  h1,
+  h2,
+  h3,
+  h4,
+  [role='button'],
+  [role='tab'],
+  [role='menuitem'],
+  [role='switch'],
+  [role='option'],
+  .ui-chrome {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input,
+  textarea,
+  select,
+  [contenteditable]:not([contenteditable='false']),
+  .selectable {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
   body {
     min-height: 100dvh;
     background-color: rgb(var(--bg));
@@ -226,6 +262,19 @@
   /* Flat white card — 1px border + very soft shadow, no gradients. */
   .paper {
     background-color: rgb(var(--surface));
+  }
+
+  /*
+   * Hold-to-reveal labels own the scene, so nothing inside it may start a
+   * text selection, image/SVG drag or long-press context menu.
+   */
+  .desk-scene,
+  .desk-scene * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    touch-action: manipulation;
   }
 
   /* Desk scene art only dims in dark; app overlays and labels stay crisp. */

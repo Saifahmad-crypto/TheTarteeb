@@ -72,7 +72,7 @@ function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) 
   }
 
   return (
-    <div className="min-[900px]:hidden">
+    <div className="ui-chrome min-[900px]:hidden">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -279,7 +279,7 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
         ref={sceneRef}
         role="group"
         aria-label={t('desk.sceneAria')}
-        className={cn('desk-scene relative mx-auto w-full overflow-hidden rounded-lg border border-scene-line bg-surface', labelsVisible && 'desk-labels-on')}
+        className={cn('desk-scene ui-chrome relative mx-auto w-full overflow-hidden rounded-lg border border-scene-line bg-surface', labelsVisible && 'desk-labels-on')}
         style={{
           maxWidth: 'min(var(--scene-max-width), calc(var(--scene-max-height) * 0.75))',
           maxHeight: 'var(--scene-max-height)',
@@ -291,6 +291,8 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
         onPointerCancel={onPointerEnd}
         onClick={onClick}
         onKeyDown={onKeyDown}
+        onContextMenu={(event) => event.preventDefault()}
+        onDragStart={(event) => event.preventDefault()}
       >
         <DeskArt />
 

@@ -106,7 +106,7 @@ export function TimetableTab() {
                   <span className="block text-[11px] font-mono text-muted">{slot.endTime}</span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] text-ink">{subject?.name ?? t('academics.empty')}</p>
+                  <p className="selectable text-[13px] text-ink">{subject?.name ?? t('academics.empty')}</p>
                   <p className="mt-0.5 text-[11px] text-muted">
                     {subject?.code ? `${subject.code} • ` : ''}
                     {subject?.type === 'lab' ? `${t('academics.lab')} • ` : ''}

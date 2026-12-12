@@ -218,7 +218,7 @@ function SubjectRow({ subject, defaultTarget, onPress }: SubjectRowProps) {
     <div className="rounded-[2px] border border-line px-4 py-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1 hover:bg-surface-2 cursor-pointer" onClick={onPress} role="button" tabIndex={0} onKeyDown={(e: React.KeyboardEvent) => e.key === 'Enter' && onPress()}>
-          <p className="text-[13px] text-ink">{subject.name}</p>
+          <p className="selectable text-[13px] text-ink">{subject.name}</p>
           <p className="mt-0.5 text-[11px] text-muted">{subject.code} • {subject.type === 'lab' ? t('academics.typeLab') : t('academics.typeTheory')}</p>
         </div>
         <div className="text-right">

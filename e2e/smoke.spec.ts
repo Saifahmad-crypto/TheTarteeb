@@ -415,6 +415,37 @@ test('7b screens and dialogs fit a 360px phone in English', async ({ page }) => 
   await noOverflow('academics dialog')
 })
 
+test('long-press selection is off for UI chrome and on for user text', async ({ page }) => {
+  await openApp(page)
+
+  const chromeSelect = await page.evaluate(() => {
+    const select = (element: Element | null) => (element ? getComputedStyle(element).userSelect : null)
+    return {
+      header: select(document.querySelector('header')),
+      nav: select(document.querySelector('nav')),
+      button: select(document.querySelector('button')),
+      sectionLabel: select(document.querySelector('.ui-chrome')),
+      input: select(document.querySelector('input')),
+      deskScene: select(document.querySelector('.desk-scene'))
+    }
+  })
+
+  expect(chromeSelect.header).toBe('none')
+  expect(chromeSelect.nav).toBe('none')
+  expect(chromeSelect.button).toBe('none')
+  expect(chromeSelect.sectionLabel).toBe('none')
+  expect(chromeSelect.deskScene).toBe('none')
+  expect(chromeSelect.input).toBe('text')
+
+  await page.getByLabel('Brain dump').fill('Selectable task')
+  await page.getByLabel('Brain dump').press('Enter')
+  await navigate(page, 'Later')
+
+  const taskTitle = page.getByText('Selectable task', { exact: true }).first()
+  await expect(taskTitle).toBeVisible()
+  expect(await taskTitle.evaluate((element) => getComputedStyle(element).userSelect)).toBe('text')
+})
+
 test('timetable is usable on a 360px phone (day tabs, no sideways scroll)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/#/academics')

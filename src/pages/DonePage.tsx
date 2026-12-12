@@ -77,7 +77,7 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
                       <Check size={13} weight="bold" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] leading-snug text-muted line-through decoration-line">{item.title}</p>
+                      <p className="selectable truncate text-[14px] leading-snug text-muted line-through decoration-line">{item.title}</p>
                       <div className="mt-1 flex items-center gap-2.5">
                         <KindChip kind={item.kind} />
                         <span className="text-[10px] tabular-nums text-muted">

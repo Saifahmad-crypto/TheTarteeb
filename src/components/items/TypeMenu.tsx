@@ -411,7 +411,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                       >
                         <span className="flex min-w-0 items-center gap-2">
                           <FolderSimple size={16} className="shrink-0 text-muted" />
-                          <span className="truncate">{project.title}</span>
+                          <span className="selectable truncate">{project.title}</span>
                         </span>
                         {item.projectId === project.id && <span className="text-[10px] uppercase tracking-wider">{t('items.active')}</span>}
                       </button>
