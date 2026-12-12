@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useState, type ReactNode } from
 import { useTranslation } from 'react-i18next'
 import type { Item } from '../../types'
 import { completeItem, getSubtasks, markAllSubtasksDone, markChapterStudied } from '../../db/actions'
+import { pushUndo, snapshotItem } from '../../lib/undoService'
+import { db } from '../../db/db'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
 
@@ -22,7 +24,17 @@ export function CompleteItemProvider({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false)
 
   const finish = useCallback(async (item: Item) => {
+    const snapshot = await snapshotItem(item.id)
+    const beforeIds = new Set((await db.items.toArray()).map((row) => row.id))
     await completeItem(item)
+    // Recurring completion creates a next occurrence; undo must remove it.
+    const after = await db.items.toArray()
+    const createdIds = after.filter((row) => !beforeIds.has(row.id)).map((row) => row.id)
+    if (snapshot) {
+      snapshot.label = item.title
+      snapshot.createdIds = createdIds
+      pushUndo(snapshot)
+    }
     if (item.syllabusChapterId != null) {
       setPending({ step: 'chapter', item })
     }

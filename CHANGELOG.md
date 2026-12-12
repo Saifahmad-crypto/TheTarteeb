@@ -2,6 +2,16 @@
 
 All notable changes to Tarteeb. The app is local-first; no backend or account is involved.
 
+## Phase 12 — smart quick add, swipe + undo, keyboard shortcuts + palette, What's new
+
+- **Smart quick add** — pure parser for the brain dump (EN + Hinglish): relative days, weekdays, "next week", "in N days", explicit dates, times (incl. "5 baje" only with a period word), repeats, `#project` tags. Deadline / recurring task / project item as appropriate; title cleaned, empty-title fallback. Live preview chip under the input (× keeps plain note). Setting to disable. Global "+" sheet on other screens (`n` on laptop); Android share target stays plain.
+- **Swipe gestures** — right = complete, left = Today/remove, 35% threshold or flick, axis-locked scrolling, icon+label backgrounds, reduced-motion safe, optional haptics. Buttons stay visible; rows keyboard-operable.
+- **Undo** — central service: 8s toast (`role="status"`) for complete/uncomplete, delete, Today moves, brain-dump/settings actions, habit, prayer, subtask deletes. Exact restore incl. subtasks, syllabus links and removing a recurring next occurrence. `Ctrl/Cmd+Z` walks a 5-entry stack (not while typing).
+- **Command palette + shortcuts** — `Ctrl/Cmd+K` palette (Actions + Items, reuses Phase 8a search, masked emails), lazy-loaded. `/`, `n`, `?` help, `g h/f/n/p/l/a` navigation, header "Ctrl K" chip on wide screens. Setting to disable.
+- **What's new** — build-time version + bilingual entries since Phase 9a; shown once after an update (never on fresh install). History in Settings and About. `lastSeenVersion` in settings.
+- **Data** — settings gain quick-add/shortcut/swipe prefs + last seen version; Dexie v10 (no new tables); backup `schemaVersion` 13; older backups import with defaults.
+- **Tests** — parser phrases both languages, swipe maths, undo exact-restore, toast expiry, shortcut guards, palette, What's new gating + parity, Playwright smart-add/swipe-undo/palette flows. Scans clean; contrast 334 pairs 0 AA failures. Bundle: main 587.22 kB (gzip 161.78), palette lazy 7.38 kB. Lighthouse not installed in repo (no fresh score).
+
 ## Phase 11 — Refresh corner
 
 - **Refresh screen** (`/refresh`, lazy-loaded): Sounds / Breaks / Metronome tabs. Desk speaker hotspot wired to it (labelled from i18n), added to the destinations grid, More sheet and Simple view. `.spk` gets a `playing` class toggled from React while audio or the metronome runs.

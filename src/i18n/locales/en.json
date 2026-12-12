@@ -40,7 +40,8 @@
     "namaz": "Prayer (Namaz)",
     "accounts": "Accounts",
     "about": "About",
-    "academics": "Academics"
+    "academics": "Academics",
+    "whatsnew": "What's new"
   },
   "nav": {
     "home": "Home",
@@ -81,7 +82,9 @@
     "consistency": "Consistency",
     "consistencyHint": "View your consistency heatmap",
     "refresh": "Refresh",
-    "refreshHint": "Sounds, breaks, metronome"
+    "refreshHint": "Sounds, breaks, metronome",
+    "whatsnew": "What's new",
+    "whatsnewHint": "See recent changes"
   },
   "home": {
     "brainDump": {
@@ -567,6 +570,18 @@
         "light": "Light",
         "dark": "Dark"
       }
+    },
+    "quickAdd": {
+      "section": "Quick add",
+      "heading": "Smart quick add",
+      "smartParsing": "Smart parsing",
+      "body": "Type \"physics lab fri 5pm\" and it becomes a deadline. Off = plain notes."
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts"
+    },
+    "swipe": {
+      "haptics": "Haptic feedback"
     }
   },
   "backup": {
@@ -1513,5 +1528,55 @@
         "body": "A slow circle: in for 4, out for 6."
       }
     }
+  },
+  "quickAdd": {
+    "title": "Quick add",
+    "deadline": "Deadline",
+    "recurring": "Recurring",
+    "projectLabel": "Project",
+    "repeatsDaily": "Repeats daily",
+    "repeatsWeekly": "Repeats weekly",
+    "project": "Project: {{name}}",
+    "dismiss": "Keep as plain note"
+  },
+  "swipe": {
+    "complete": "Complete",
+    "today": "Add to Today's 3"
+  },
+  "undo": {
+    "undo": "Undo"
+  },
+  "palette": {
+    "title": "Command palette",
+    "placeholder": "Type a command or search…",
+    "results": "Results",
+    "actions": "Actions",
+    "items": "Items",
+    "addNote": "Add quick note",
+    "startFocus": "Start focus",
+    "eveningReview": "Open evening review",
+    "shareBackup": "Share backup",
+    "switchTheme": "Switch theme",
+    "switchLanguage": "Switch language",
+    "noResults": "Nothing found for \"{{query}}\""
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "search": "Search",
+    "newNote": "New quick note",
+    "palette": "Command palette",
+    "goHome": "Go to Home",
+    "goFocus": "Go to Focus",
+    "goNamaz": "Go to Namaz",
+    "goProjects": "Go to Projects",
+    "goLater": "Go to Later",
+    "goAcademics": "Go to Academics",
+    "help": "Shortcut help",
+    "undo": "Undo last action"
+  },
+  "whatsNew": {
+    "title": "What's new",
+    "history": "What's new history",
+    "gotIt": "Got it"
   }
 }

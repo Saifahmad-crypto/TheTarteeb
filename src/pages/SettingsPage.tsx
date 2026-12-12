@@ -32,6 +32,7 @@ import { useInstallPrompt } from '../hooks/useInstallPrompt'
 import { useSettings } from '../hooks/useSettings'
 import { setLanguage } from '../i18n'
 import type { AppLanguage, ThemePreference } from '../types'
+import { cn } from '../lib/cn'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
@@ -266,6 +267,75 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
             })}
           </div>
           <p className="mt-2 label-text leading-relaxed text-muted">{t('settings.theme.hint')}</p>
+        </div>
+      </Card>
+
+      <Card>
+        <div className="px-4 pt-4">
+          <SectionLabel>{t('settings.quickAdd.section')}</SectionLabel>
+          <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('settings.quickAdd.heading')}</h2>
+        </div>
+        <div className="space-y-1 px-4 py-3">
+          <div className="flex min-h-[44px] items-center justify-between gap-3">
+            <span className="label-text text-ink">{t('settings.quickAdd.smartParsing')}</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.quickAdd.smartParsing}
+              onClick={() => void updateSettings({ quickAdd: { smartParsing: !settings.quickAdd.smartParsing } })}
+              className={cn(
+                'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-ring',
+                settings.quickAdd.smartParsing ? 'bg-accent' : 'bg-line'
+              )}
+            >
+              <span className={cn('block h-4 w-4 rounded-full bg-on-accent shadow-sm transition-transform', settings.quickAdd.smartParsing ? 'translate-x-[24px]' : 'translate-x-0.5')} />
+            </button>
+          </div>
+          <div className="flex min-h-[44px] items-center justify-between gap-3">
+            <span className="label-text text-ink">{t('settings.shortcuts.title')}</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.shortcuts.enabled}
+              onClick={() => void updateSettings({ shortcuts: { enabled: !settings.shortcuts.enabled } })}
+              className={cn(
+                'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-ring',
+                settings.shortcuts.enabled ? 'bg-accent' : 'bg-line'
+              )}
+            >
+              <span className={cn('block h-4 w-4 rounded-full bg-on-accent shadow-sm transition-transform', settings.shortcuts.enabled ? 'translate-x-[24px]' : 'translate-x-0.5')} />
+            </button>
+          </div>
+          <div className="flex min-h-[44px] items-center justify-between gap-3">
+            <span className="label-text text-ink">{t('settings.swipe.haptics')}</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.swipe.haptics}
+              onClick={() => void updateSettings({ swipe: { haptics: !settings.swipe.haptics } })}
+              className={cn(
+                'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-ring',
+                settings.swipe.haptics ? 'bg-accent' : 'bg-line'
+              )}
+            >
+              <span className={cn('block h-4 w-4 rounded-full bg-on-accent shadow-sm transition-transform', settings.swipe.haptics ? 'translate-x-[24px]' : 'translate-x-0.5')} />
+            </button>
+          </div>
+          <p className="label-text leading-relaxed text-muted">{t('settings.quickAdd.body')}</p>
+        </div>
+      </Card>
+
+      <Card>
+        <div className="px-4 pt-4">
+          <SectionLabel>{t('whatsNew.title')}</SectionLabel>
+        </div>
+        <div className="px-4 py-3">
+          <a
+            href="#/whatsnew"
+            className="focus-ring inline-flex min-h-[44px] items-center gap-1.5 rounded-[2px] border border-line px-3 label-text font-medium text-ink transition-colors hover:border-accent/50 hover:text-accent-text"
+          >
+            {t('whatsNew.history')}
+          </a>
         </div>
       </Card>
 

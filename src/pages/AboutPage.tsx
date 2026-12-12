@@ -36,6 +36,12 @@ export function AboutPage() {
           <p className="mt-3 label-text leading-relaxed text-muted">{t('about.analytics')}</p>
           <p className="mt-3 label-text leading-relaxed text-muted">{t('about.voicePrivacy')}</p>
           <p className="mt-3 label-text leading-relaxed text-muted">{t('about.soundLocal')}</p>
+          <a
+            href="#/whatsnew"
+            className="focus-ring mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-[2px] border border-line px-3 label-text font-medium text-ink transition-colors hover:border-accent/50 hover:text-accent-text"
+          >
+            {t('whatsNew.history')}
+          </a>
         </div>
         <div className="px-4 py-4">
           <LocalNote />
@@ -45,8 +51,7 @@ export function AboutPage() {
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>{t('about.backupSection')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('about.backupHeading')}</h2>
+          <SectionLabel>{t('about.backupSection')}</SectionLabel><h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('about.backupHeading')}</h2>
           <p className="mt-2 text-xs leading-relaxed text-muted">{t('about.backupBody')}</p>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 label-text text-muted">
             <span className="inline-flex items-center gap-1.5">

@@ -138,7 +138,11 @@ export const DEFAULT_SETTINGS: Settings = {
   academics: DEFAULT_ACADEMICS_SETTINGS,
   voice: DEFAULT_VOICE_SETTINGS,
   shareCard: DEFAULT_SHARE_CARD_SETTINGS,
-  refresh: DEFAULT_REFRESH_SETTINGS
+  refresh: DEFAULT_REFRESH_SETTINGS,
+  quickAdd: { smartParsing: true },
+  shortcuts: { enabled: true },
+  swipe: { haptics: true },
+  lastSeenVersion: null
 }
 
 function clampInt(value: unknown, fallback: number, min: number, max: number): number {
@@ -295,7 +299,29 @@ export function normalizeSettings(raw: unknown): Settings {
     },
     voice: normalizeVoiceSettings(input.voice),
     shareCard: normalizeShareCardSettings(input.shareCard),
-    refresh: normalizeRefreshSettings(input.refresh)
+    refresh: normalizeRefreshSettings(input.refresh),
+    quickAdd: {
+      smartParsing: asBoolean(
+        (input.quickAdd as { smartParsing?: unknown } | undefined)?.smartParsing,
+        DEFAULT_SETTINGS.quickAdd.smartParsing
+      )
+    },
+    shortcuts: {
+      enabled: asBoolean(
+        (input.shortcuts as { enabled?: unknown } | undefined)?.enabled,
+        DEFAULT_SETTINGS.shortcuts.enabled
+      )
+    },
+    swipe: {
+      haptics: asBoolean(
+        (input.swipe as { haptics?: unknown } | undefined)?.haptics,
+        DEFAULT_SETTINGS.swipe.haptics
+      )
+    },
+    lastSeenVersion:
+      typeof input.lastSeenVersion === 'string' && input.lastSeenVersion.trim()
+        ? input.lastSeenVersion.slice(0, 32)
+        : null
   }
 }
 

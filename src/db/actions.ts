@@ -199,6 +199,13 @@ export async function toggleHabit(habitId: number, date: string): Promise<void> 
       await db.habitLogs.add({ habitId, date })
     }
   })
+  const { pushUndo, snapshotItem } = await import('../lib/undoService')
+  const snapshot = await snapshotItem(habitId)
+  if (snapshot) {
+    snapshot.label = snapshot.items[0]?.title ?? 'Habit'
+    snapshot.habitLogs = [{ habitId, date, exists: true }]
+    pushUndo(snapshot)
+  }
 }
 
 /** Only one learning item can be active. */
@@ -649,7 +656,17 @@ export async function updateSubtask(id: number, patch: Partial<Subtask>): Promis
 }
 
 export async function deleteSubtask(id: number): Promise<void> {
+  const row = await db.subtasks.get(id)
   await db.subtasks.delete(id)
+  if (row) {
+    const { pushUndo } = await import('../lib/undoService')
+    pushUndo({
+      label: row.title,
+      items: [],
+      subtasks: [row],
+      createdIds: []
+    })
+  }
 }
 
 export async function markAllSubtasksDone(itemId: number): Promise<void> {

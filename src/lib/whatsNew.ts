@@ -1,0 +1,114 @@
+import type { AppLanguage } from '../types'
+
+export interface WhatsNewEntry {
+  version: string
+  bullets: string[]
+}
+
+export const WHATS_NEW: Array<{ version: string; en: string[]; hinglish: string[] }> = [
+  {
+    version: '6.1.0',
+    en: [
+      'Backup & share: share a backup by file, compare the other device before importing.',
+      'Bigger labels and clearer small text throughout the app.',
+      'Backup page with drag-and-drop import on desktop.'
+    ],
+    hinglish: [
+      'Backup & share: backup ko file ke saath share karo, import se pehle dusri device se compare karo.',
+      'Poori app me bade label aur saaf chhoti text.',
+      'Desktop par drag-and-drop import ke saath backup page.'
+    ]
+  },
+  {
+    version: '6.2.0',
+    en: [
+      'Syllabus tracker with bulk add, status and progress per subject.',
+      'Exam countdown with chapters-per-day and a home card.',
+      'Subtasks on tasks, deadlines and projects.'
+    ],
+    hinglish: [
+      'Syllabus tracker — bulk add, status aur har subject ki progress.',
+      'Exam countdown, chapters-per-day aur Home card.',
+      'Tasks, deadlines aur projects par subtasks.'
+    ]
+  },
+  {
+    version: '6.3.0',
+    en: [
+      'Auto-suggest Today’s 3 with a reason for each pick.',
+      'Evening review: recap, brain dump, tomorrow’s plan and one line.',
+      'Today rolls over automatically into tomorrow’s plan.'
+    ],
+    hinglish: [
+      'Har pick ki wajah ke saath Today’s 3 auto-suggest.',
+      'Evening review: recap, brain dump, kal ka plan aur ek line.',
+      'Aaj ka din khud kal ke plan me rollover hota hai.'
+    ]
+  },
+  {
+    version: '6.4.0',
+    en: [
+      'Voice typing for the brain dump (Chrome on Android/desktop).',
+      'Consistency heatmap: focus, tasks, habits and namaz.',
+      'Share a weekly card as a PNG from Hafta.'
+    ],
+    hinglish: [
+      'Brain dump ke liye voice typing (Chrome Android/desktop).',
+      'Consistency heatmap: focus, tasks, habits aur namaz.',
+      'Hafta se weekly card ko PNG me share karo.'
+    ]
+  },
+  {
+    version: '7.0.0',
+    en: [
+      'Refresh corner: generated ambient sounds and a metronome.',
+      'Calm break ideas during Pomodoro breaks.',
+      'Park a thought during a focus session.'
+    ],
+    hinglish: [
+      'Refresh corner: generated ambient sounds aur metronome.',
+      'Pomodoro break par shaant break ideas.',
+      'Focus session me ek soch park karo.'
+    ]
+  },
+  {
+    version: '7.1.0',
+    en: [
+      'Smart quick add: "physics lab fri 5pm" becomes a deadline.',
+      'Swipe rows to complete or add to Today, with Undo.',
+      'Ctrl+K command palette and keyboard shortcuts.',
+      'A calm "What’s new" note after updates.'
+    ],
+    hinglish: [
+      'Smart quick add: "physics lab fri 5pm" deadline ban jata hai.',
+      'Row swipe karo complete ya Today ke liye, Undo ke saath.',
+      'Ctrl+K command palette aur keyboard shortcuts.',
+      'Update ke baad shaant "What’s new" note.'
+    ]
+  }
+]
+
+/** The entry for an exact version, or null. */
+export function whatsNewFor(version: string): WhatsNewEntry | null {
+  const found = WHATS_NEW.find((entry) => entry.version === version)
+  if (!found) return null
+  return { version, bullets: [...found.en] }
+}
+
+export function whatsNewBullets(version: string, language: AppLanguage): string[] {
+  const found = WHATS_NEW.find((entry) => entry.version === version)
+  if (!found) return []
+  return language === 'hinglish' ? found.hinglish : found.en
+}
+
+/** Whether the sheet should show: not a fresh install, and version differs. */
+export function shouldShowWhatsNew(
+  lastSeenVersion: string | null,
+  currentVersion: string,
+  freshInstall: boolean
+): boolean {
+  if (freshInstall) return false
+  if (!currentVersion) return false
+  if (lastSeenVersion === currentVersion) return false
+  return WHATS_NEW.some((entry) => entry.version === currentVersion)
+}

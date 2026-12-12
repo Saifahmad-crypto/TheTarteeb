@@ -110,7 +110,9 @@ const violations = []
 
 for (const file of files) {
   const rel = relPath(file)
-  if (rel.includes('/i18n/locales/') || rel.endsWith('.test.ts') || rel.endsWith('.d.ts')) continue
+  // Locale resources and the structured what's-new data are bilingual by
+  // design; they are not hard-coded UI copy.
+  if (rel.includes('/i18n/locales/') || rel.endsWith('.test.ts') || rel.endsWith('.d.ts') || rel.endsWith('/whatsNew.ts') || rel.endsWith('/paletteKeywords.ts')) continue
   const result = scan(file)
   if (result.hits.length === 0) continue
   violations.push(result)

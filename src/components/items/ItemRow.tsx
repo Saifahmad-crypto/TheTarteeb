@@ -5,6 +5,8 @@ import type { Item } from '../../types'
 import { isActionable, scheduleToday, unscheduleToday } from '../../db/actions'
 import { useCompleteItem } from '../../features/subtasks/CompleteItemProvider'
 import { SubtaskChecklist } from '../../features/subtasks/SubtaskChecklist'
+import { SwipeableRow } from './SwipeableRow'
+import { pushUndo, snapshotItem } from '../../lib/undoService'
 import { deadlineLabel, deadlineUrgency, todayKey } from '../../lib/dates'
 import { formatReminderWhen } from '../../features/reminders/reminders'
 import { cn } from '../../lib/cn'
@@ -42,8 +44,27 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
     (scheduledToday && context !== 'later' && context !== 'today') ||
     item.repeatId != null
 
+  async function toggleToday() {
+    const snapshot = await snapshotItem(item.id)
+    if (scheduledToday) await unscheduleToday(item.id)
+    else await scheduleToday(item.id)
+    if (snapshot) pushUndo(snapshot)
+  }
+
+  const swipeDisabled = !actionable || item.kind === 'habit' || item.kind === 'project'
+
   return (
     <>
+      <SwipeableRow
+        disabled={swipeDisabled}
+        onComplete={actionable ? () => void requestComplete(item) : undefined}
+        onSecondary={
+          actionable
+            ? () => void toggleToday()
+            : undefined
+        }
+        secondaryLabel={scheduledToday ? t('items.removeFromToday') : t('items.addToToday')}
+      >
       <li
         className={cn(
           'flex items-start gap-3 px-4 py-2.5',
@@ -142,7 +163,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
                     ? t('items.todayFull')
                     : t('items.addToToday')
               }
-              onClick={() => void (scheduledToday ? unscheduleToday(item.id) : scheduleToday(item.id))}
+              onClick={() => void toggleToday()}
               className={cn(
                 'inline-flex h-9 items-center gap-1 rounded-full border px-2.5 label-text font-medium transition-colors active:translate-y-px focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]',
                 scheduledToday
@@ -157,7 +178,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
           {context === 'today' && scheduledToday && (
             <button
               type="button"
-              onClick={() => void unscheduleToday(item.id)}
+              onClick={() => void toggleToday()}
               title={t('items.removeFromToday')}
               aria-label={t('items.removeFromToday')}
               className="grid h-9 w-9 place-items-center rounded-full text-accent-text/80 transition-colors hover:bg-surface-2 hover:text-accent-text active:translate-y-px focus-ring"
@@ -175,6 +196,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
           </button>
         </div>
       </li>
+      </SwipeableRow>
 
       <TypeMenu item={item} projects={projects} open={menuOpen} onClose={() => setMenuOpen(false)} />
     </>

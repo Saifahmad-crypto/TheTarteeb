@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { X } from '@phosphor-icons/react'
 import type { Page } from './types'
@@ -21,6 +21,13 @@ import { NamazPauseBanner } from './features/namaz/NamazPauseBanner'
 import { SearchOverlay } from './features/search/SearchOverlay'
 import { CompleteItemProvider } from './features/subtasks/CompleteItemProvider'
 import { AmbientBridge } from './features/refresh/AmbientBridge'
+import { UndoToast } from './components/ui/UndoToast'
+import { WhatsNewSheet } from './components/command/WhatsNewSheet'
+import { KeyboardHelpSheet } from './components/command/KeyboardHelpSheet'
+import { GlobalQuickAdd, GlobalQuickAddButton } from './components/home/GlobalQuickAdd'
+import { goShortcutPage, shouldHandleShortcut } from './lib/keyboard'
+import { shouldShowWhatsNew } from './lib/whatsNew'
+import { undoLast } from './lib/undoService'
 import { rolloverToday, undoRollover } from './db/actions'
 import { ShareToast } from './features/share/ShareToast'
 import { useShareTarget } from './features/share/useShareTarget'
@@ -55,6 +62,12 @@ const ConsistencyPage = lazy(() =>
 const RefreshPage = lazy(() =>
   import('./pages/RefreshPage').then((module) => ({ default: module.RefreshPage }))
 )
+const WhatsNewPage = lazy(() =>
+  import('./pages/WhatsNewPage').then((module) => ({ default: module.WhatsNewPage }))
+)
+const CommandPalette = lazy(() =>
+  import('./components/command/CommandPalette').then((module) => ({ default: module.CommandPalette }))
+)
 
 interface AppRoute {
   page: Page
@@ -74,7 +87,7 @@ function readRoute(): AppRoute {
   }
 }
 
-function isEditableTarget(target: EventTarget | null): boolean {
+function isEditableTargetLocal(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   const tag = target.tagName.toLowerCase()
   return tag === 'input' || tag === 'textarea' || tag === 'select' || target.isContentEditable
@@ -127,6 +140,12 @@ export default function App() {
   const share = useShareTarget()
   const [database, setDatabase] = useState<DatabaseHealth | null>(null)
   const [rollover, setRollover] = useState<{ unscheduledIds: number[]; scheduledIds: number[] } | null>(null)
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [quickAddOpen, setQuickAddOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
+  const [whatsNewOpen, setWhatsNewOpen] = useState(false)
+  const { settings, updateSettings, ready: settingsReady } = useSettings()
+  const gChordRef = useRef<number | null>(null)
   const [introDone, setIntroDone] = useState(() => {
     try {
       return localStorage.getItem('tarteeb.onboardingDone') === '1'
@@ -172,7 +191,7 @@ export default function App() {
       if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return
       if (searchOpen) return
       if (typeof window.matchMedia === 'function' && !window.matchMedia('(min-width: 768px)').matches) return
-      if (isEditableTarget(document.activeElement)) return
+      if (isEditableTargetLocal(document.activeElement)) return
       event.preventDefault()
       setSearchOpen(true)
     }
@@ -187,6 +206,53 @@ export default function App() {
     }, 0)
   }, [])
 
+  const hasBrainDump = page === 'home'
+
+  // Keyboard shortcuts: /, n, ?, g-chords and Ctrl/Cmd+Z (undo). Ctrl/Cmd+K opens the palette.
+  useEffect(() => {
+    if (!settingsReady) return
+    const onKey = (event: KeyboardEvent) => {
+      const mod = event.metaKey || event.ctrlKey
+      if (mod && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setPaletteOpen(true)
+        return
+      }
+      if (mod && event.key.toLowerCase() === 'z') {
+        if (isEditableTargetLocal(document.activeElement)) return
+        event.preventDefault()
+        void undoLast()
+        return
+      }
+      if (!shouldHandleShortcut(event, settings.shortcuts.enabled)) return
+      if (searchOpen || paletteOpen || quickAddOpen || helpOpen) return
+
+      if (event.key === '/') {
+        event.preventDefault()
+        setSearchOpen(true)
+      } else if (event.key === 'n') {
+        event.preventDefault()
+        setQuickAddOpen(true)
+      } else if (event.key === '?') {
+        event.preventDefault()
+        setHelpOpen(true)
+      } else if (event.key.toLowerCase() === 'g') {
+        gChordRef.current = window.setTimeout(() => {
+          gChordRef.current = null
+        }, 800)
+      } else if (gChordRef.current != null) {
+        const page = goShortcutPage(event.key)
+        if (page) {
+          window.clearTimeout(gChordRef.current)
+          gChordRef.current = null
+          navigate(page)
+        }
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [settingsReady, settings.shortcuts.enabled, searchOpen, paletteOpen, quickAddOpen, helpOpen, navigate])
+
   useEffect(() => {
     void requestPersistence()
     void checkDatabase().then(setDatabase)
@@ -200,6 +266,14 @@ export default function App() {
     })
   }, [])
 
+  useEffect(() => {
+    if (!settingsReady) return
+    const version = (window as unknown as { __APP_VERSION__?: string }).__APP_VERSION__ ?? '0.0.0'
+    setWhatsNewOpen(
+      shouldShowWhatsNew(settings.lastSeenVersion, version, settings.lastSeenVersion === null && !settings.onboardingDone)
+    )
+  }, [settingsReady, settings.lastSeenVersion, settings.onboardingDone])
+
   return (
     <TimerProvider>
       <CompleteItemProvider>
@@ -207,7 +281,7 @@ export default function App() {
         <ThemeSync />
         <LanguageSync />
       <div className="min-h-dvh">
-        <Header page={page} onHome={goHome} onMore={() => setMoreOpen(true)} onSearch={() => setSearchOpen(true)} />
+        <Header page={page} onHome={goHome} onMore={() => setMoreOpen(true)} onSearch={() => setSearchOpen(true)} onPalette={() => setPaletteOpen(true)} />
         {database && !database.available && <DbWarning message={t('errors.dbUnavailable')} />}
         <NamazPauseBanner />
         <main
@@ -236,6 +310,7 @@ export default function App() {
                 {page === 'eveningReview' && <EveningReviewPage onNavigate={navigate} />}
                 {page === 'consistency' && <ConsistencyPage onNavigate={navigate} />}
                 {page === 'refresh' && <RefreshPage onNavigate={navigate} initialTab={route.category} />}
+                {page === 'whatsnew' && <WhatsNewPage />}
                 {page === 'accounts' && <AccountsPage />}
               </>
             )}
@@ -273,6 +348,30 @@ export default function App() {
           </button>
         </div>
       )}
+
+      <GlobalQuickAddButton onOpen={() => setQuickAddOpen(true)} hidden={hasBrainDump} />
+      <GlobalQuickAdd open={quickAddOpen} onClose={() => setQuickAddOpen(false)} />
+      {paletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={paletteOpen}
+            onClose={() => setPaletteOpen(false)}
+            onNavigate={navigate}
+            onQuickAdd={() => setQuickAddOpen(true)}
+          />
+        </Suspense>
+      )}
+      <KeyboardHelpSheet open={helpOpen} onClose={() => setHelpOpen(false)} />
+      <UndoToast />
+      <WhatsNewSheet
+        open={whatsNewOpen}
+        version={(window as unknown as { __APP_VERSION__?: string }).__APP_VERSION__ ?? null}
+        onClose={() => {
+          setWhatsNewOpen(false)
+          const version = (window as unknown as { __APP_VERSION__?: string }).__APP_VERSION__
+          if (version) void updateSettings({ lastSeenVersion: version })
+        }}
+      />
       </CompleteItemProvider>
     </TimerProvider>
   )

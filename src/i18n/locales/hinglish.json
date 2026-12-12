@@ -40,7 +40,8 @@
     "namaz": "Namaz",
     "accounts": "Accounts",
     "about": "About",
-    "academics": "Academics"
+    "academics": "Academics",
+    "whatsnew": "Naya kya hai"
   },
   "nav": {
     "home": "Ghar",
@@ -81,7 +82,9 @@
     "consistency": "निरंतरता",
     "consistencyHint": "अपनी निरंतरता हीटमैप देखें",
     "refresh": "Refresh",
-    "refreshHint": "Awaazein, breaks, metronome"
+    "refreshHint": "Awaazein, breaks, metronome",
+    "whatsnew": "Naya kya hai",
+    "whatsnewHint": "Haal ke changes dekho"
   },
   "home": {
     "brainDump": {
@@ -567,6 +570,18 @@
         "light": "लाइट",
         "dark": "डार्क"
       }
+    },
+    "quickAdd": {
+      "section": "Quick add",
+      "heading": "Smart quick add",
+      "smartParsing": "Smart parsing",
+      "body": "\"physics lab fri 5pm\" likho aur yeh deadline ban jayega. Band = sadharan notes."
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts"
+    },
+    "swipe": {
+      "haptics": "Haptic feedback"
     }
   },
   "backup": {
@@ -1513,5 +1528,55 @@
         "body": "Dheema ghera: 4 par andar, 6 par bahar."
       }
     }
+  },
+  "quickAdd": {
+    "title": "Quick add",
+    "deadline": "Deadline",
+    "recurring": "Repeat",
+    "projectLabel": "Project",
+    "repeatsDaily": "Roz repeat hota hai",
+    "repeatsWeekly": "Har hafte repeat hota hai",
+    "project": "Project: {{name}}",
+    "dismiss": "Sadharan note rakho"
+  },
+  "swipe": {
+    "complete": "Complete karo",
+    "today": "Aaj ke 3 me daalo"
+  },
+  "undo": {
+    "undo": "Undo"
+  },
+  "palette": {
+    "title": "Command palette",
+    "placeholder": "Command ya search likho…",
+    "results": "Results",
+    "actions": "Actions",
+    "items": "Items",
+    "addNote": "Quick note jodo",
+    "startFocus": "Focus shuru karo",
+    "eveningReview": "Evening review kholo",
+    "shareBackup": "Backup share karo",
+    "switchTheme": "Theme badlo",
+    "switchLanguage": "Bhasha badlo",
+    "noResults": "\"{{query}}\" ke liye kuch nahi mila"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "search": "Search karo",
+    "newNote": "Nayi quick note",
+    "palette": "Command palette",
+    "goHome": "Home par jao",
+    "goFocus": "Focus par jao",
+    "goNamaz": "Namaz par jao",
+    "goProjects": "Projects par jao",
+    "goLater": "Later par jao",
+    "goAcademics": "Academics par jao",
+    "help": "Shortcuts help",
+    "undo": "Aakhri action undo karo"
+  },
+  "whatsNew": {
+    "title": "Naya kya hai",
+    "history": "Naye updates ki list",
+    "gotIt": "Samajh gaya"
   }
 }

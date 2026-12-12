@@ -9,11 +9,12 @@ interface HeaderProps {
   onHome: () => void
   onMore: () => void
   onSearch: () => void
+  onPalette?: () => void
 }
 
 const MORE_PAGES: Page[] = ['focus', 'week', 'namaz', 'accounts', 'settings']
 
-export function Header({ page, onHome, onMore, onSearch }: HeaderProps) {
+export function Header({ page, onHome, onMore, onSearch, onPalette }: HeaderProps) {
   const { t } = useTranslation()
   return (
     <header className="border-b border-line bg-page">
@@ -64,6 +65,16 @@ export function Header({ page, onHome, onMore, onSearch }: HeaderProps) {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          {onPalette && (
+            <button
+              type="button"
+              onClick={onPalette}
+              aria-label={t('palette.title')}
+              className="hidden min-h-[44px] items-center rounded-full border border-line px-2.5 label-text text-muted transition-colors hover:border-accent/50 hover:text-accent-text focus-ring min-[900px]:inline-flex"
+            >
+              Ctrl K
+            </button>
+          )}
           <button
             type="button"
             id="tarteeb-search-trigger"

@@ -163,6 +163,14 @@ export interface Settings {
   shareCard: ShareCardSettings
   /** Refresh corner (ambient sounds, breaks, metronome) preferences. */
   refresh: RefreshSettings
+  /** Smart quick add (brain dump parsing) preferences. */
+  quickAdd: { smartParsing: boolean }
+  /** Keyboard shortcuts on/off. */
+  shortcuts: { enabled: boolean }
+  /** Swipe haptic feedback on/off. */
+  swipe: { haptics: boolean }
+  /** Last app version the user saw "What's new" for. */
+  lastSeenVersion: string | null
 }
 
 export type AmbientId = 'rain' | 'brown' | 'white' | 'pink' | 'fan' | 'wind'
@@ -259,6 +267,7 @@ export type Page =
   | 'eveningReview'
   | 'consistency'
   | 'refresh'
+  | 'whatsnew'
 
 export type SubjectType = 'theory' | 'lab'
 

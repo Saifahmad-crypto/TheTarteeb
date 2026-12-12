@@ -150,7 +150,7 @@ describe('Dexie migration v3 -> v5 (Phase 5 -> Phase 6)', () => {
 
     const { db } = await import('./db')
     await db.open()
-    expect(db.verno).toBe(9)
+    expect(db.verno).toBe(10)
 
     // Old rows survive untouched.
     const items = await db.items.toArray()
@@ -430,7 +430,7 @@ describe('Dexie migration v6 -> v7 (Phase 10a -> Phase 10b)', () => {
 
     const { db } = await import('./db')
     await db.open()
-    expect(db.verno).toBe(9)
+    expect(db.verno).toBe(10)
 
     // Old rows survive untouched.
     const items = await db.items.toArray()

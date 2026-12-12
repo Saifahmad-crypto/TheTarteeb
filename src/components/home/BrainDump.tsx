@@ -2,10 +2,13 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { ArrowElbowDownLeft, PencilSimple } from '@phosphor-icons/react'
-import { addItem } from '../../db/actions'
+import { addItem, addRecurrence } from '../../db/actions'
 import { db } from '../../db/db'
 import { todayKey } from '../../lib/dates'
+import { parseQuickAdd, type QuickAddResult } from '../../lib/quickAdd'
+import { useSettings } from '../../hooks/useSettings'
 import { VoiceInputButton } from './VoiceInputButton'
+import { QuickAddChip } from './QuickAddChip'
 
 export function BrainDump({
   autoFocus = false,
@@ -15,8 +18,10 @@ export function BrainDump({
   highlight?: { id: number; title: string } | null
 }) {
   const { t } = useTranslation()
+  const { settings, ready } = useSettings()
   const [value, setValue] = useState('')
   const [adding, setAdding] = useState(false)
+  const [dismissed, setDismissed] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const inboxCount = useLiveQuery(async () => {
     const rows = await db.items.toArray()
@@ -27,13 +32,72 @@ export function BrainDump({
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    const title = value.trim()
-    if (!title || adding) return
+    const raw = value.trim()
+    if (!raw || adding) return
     setAdding(true)
-    await addItem('task', title)
-    setValue('')
-    setAdding(false)
-    inputRef.current?.focus()
+    try {
+      let created = false
+      if (ready && settings.quickAdd.smartParsing && !dismissed) {
+        const projects = await db.items.where('kind').equals('project').toArray()
+        const now = new Date()
+        const parsed = parseQuickAdd(
+          raw,
+          { today: todayKey(), minutes: now.getHours() * 60 + now.getMinutes() },
+          projects.map((project) => ({ id: project.id, title: project.title })),
+          'en'
+        )
+        created = await applyQuickAdd(parsed)
+      }
+      if (!created) await addItem('task', raw)
+    } finally {
+      setValue('')
+      setDismissed(false)
+      setAdding(false)
+      inputRef.current?.focus()
+    }
+  }
+
+  async function applyQuickAdd(result: QuickAddResult | null): Promise<boolean> {
+    if (!result) return false
+    const nowIso = new Date().toISOString()
+
+    if (result.recurrence) {
+      const recurrenceId = await addRecurrence({
+        type: result.recurrence.type === 'daily' ? 'daily' : 'weekly',
+        interval: 1,
+        weekdays: result.recurrence.weekdays,
+        monthDay: null,
+        endDate: null,
+        title: result.title,
+        note: '',
+        projectId: result.projectId,
+        reminderTime: result.time ?? null,
+        active: true,
+        createdAt: nowIso,
+        updatedAt: nowIso
+      })
+      await addItem('task', result.title, {
+        projectId: result.projectId,
+        dueDate: result.dueDate,
+        reminderTime: result.time ?? null,
+        repeatId: recurrenceId,
+        repeatMissedCount: 0
+      })
+      return true
+    }
+    if (result.dueDate) {
+      await addItem('deadline', result.title, {
+        projectId: result.projectId,
+        dueDate: result.dueDate,
+        reminderTime: result.time ?? null
+      })
+      return true
+    }
+    if (result.projectId != null || result.projectTitle) {
+      await addItem('task', result.title, { projectId: result.projectId })
+      return true
+    }
+    return false
   }
 
   return (
@@ -67,6 +131,7 @@ export function BrainDump({
           <p className="selectable truncate label-text text-ink">{highlight.title}</p>
         </div>
       )}
+      {!dismissed && <QuickAddChip text={value} enabled={settings.quickAdd.smartParsing} onDismiss={() => setDismissed(true)} />}
       <p className="px-1 label-text leading-relaxed text-muted">
         {t('home.brainDump.hint')}
         {inboxCount > 0 && <span className="ml-1 text-muted">{t('home.brainDump.inbox', { count: inboxCount })}</span>}

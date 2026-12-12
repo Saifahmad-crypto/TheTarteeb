@@ -1,0 +1,121 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Plus } from '@phosphor-icons/react'
+import { db } from '../../db/db'
+import { addItem, addRecurrence } from '../../db/actions'
+import { todayKey } from '../../lib/dates'
+import { parseQuickAdd } from '../../lib/quickAdd'
+import { QuickAddChip } from './QuickAddChip'
+import { Button } from '../ui/Button'
+import { Modal } from '../ui/Modal'
+import { inputClass } from '../ui/Input'
+
+export function GlobalQuickAdd({
+  open,
+  onClose
+}: {
+  open: boolean
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
+  const [value, setValue] = useState('')
+  const [dismissed, setDismissed] = useState(false)
+
+  useEffect(() => {
+    if (open) {
+      setValue('')
+      setDismissed(false)
+    }
+  }, [open])
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    const raw = value.trim()
+    if (!raw) return
+    const projects = await db.items.where('kind').equals('project').toArray()
+    const now = new Date()
+    const parsed = dismissed
+      ? null
+      : parseQuickAdd(
+          raw,
+          { today: todayKey(), minutes: now.getHours() * 60 + now.getMinutes() },
+          projects.map((project) => ({ id: project.id, title: project.title })),
+          'en'
+        )
+    const nowIso = new Date().toISOString()
+    if (parsed?.recurrence) {
+      const recurrenceId = await addRecurrence({
+        type: parsed.recurrence.type === 'daily' ? 'daily' : 'weekly',
+        interval: 1,
+        weekdays: parsed.recurrence.weekdays,
+        monthDay: null,
+        endDate: null,
+        title: parsed.title,
+        note: '',
+        projectId: parsed.projectId,
+        reminderTime: parsed.time ?? null,
+        active: true,
+        createdAt: nowIso,
+        updatedAt: nowIso
+      })
+      await addItem('task', parsed.title, {
+        projectId: parsed.projectId,
+        dueDate: parsed.dueDate,
+        reminderTime: parsed.time ?? null,
+        repeatId: recurrenceId,
+        repeatMissedCount: 0
+      })
+    } else if (parsed?.dueDate) {
+      await addItem('deadline', parsed.title, {
+        projectId: parsed.projectId,
+        dueDate: parsed.dueDate,
+        reminderTime: parsed.time ?? null
+      })
+    } else if (parsed?.projectId != null || parsed?.projectTitle) {
+      await addItem('task', parsed.title, { projectId: parsed.projectId })
+    } else {
+      await addItem('task', raw)
+    }
+    setValue('')
+    onClose()
+  }
+
+  return (
+    <Modal open={open} onClose={onClose} title={t('quickAdd.title')}>
+      <form onSubmit={submit} className="space-y-3">
+        <input
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          placeholder={t('home.brainDump.placeholder')}
+          aria-label={t('home.brainDump.aria')}
+          autoFocus
+          className={inputClass('h-12')}
+        />
+        {!dismissed && <QuickAddChip text={value} enabled onDismiss={() => setDismissed(true)} />}
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button variant="ghost" onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button type="submit" disabled={!value.trim()}>
+            <Plus size={14} weight="bold" /> {t('home.brainDump.add')}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
+export function GlobalQuickAddButton({ onOpen, hidden }: { onOpen: () => void; hidden: boolean }) {
+  const { t } = useTranslation()
+  if (hidden) return null
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={t('quickAdd.title')}
+      className="fixed bottom-[calc(env(safe-area-inset-bottom)+84px)] right-4 z-[53] grid h-12 w-12 place-items-center rounded-full border border-accent bg-accent text-on-accent shadow-paper transition-colors hover:bg-accent-hover active:translate-y-px focus-ring"
+    >
+      <Plus size={20} weight="bold" />
+    </button>
+  )
+}

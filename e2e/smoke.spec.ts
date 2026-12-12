@@ -60,7 +60,7 @@ test('brain dump → project → Today’s 3 → done → backup → clear → r
   await todayRow.getByRole('button', { name: 'Ho gaya' }).click()
   await page.waitForTimeout(600)
   await navigate(page, 'Done')
-  await expect(page.getByText('Smoke task')).toBeVisible()
+  await expect(page.getByRole('listitem').getByText('Smoke task')).toBeVisible()
 
   // 6. Export, clear, import.
   await page.getByRole('button', { name: 'More pages' }).click()
@@ -86,7 +86,7 @@ test('brain dump → project → Today’s 3 → done → backup → clear → r
   await expect(page.getByText(/import ho gaye/)).toBeVisible()
 
   await navigate(page, 'Done')
-  await expect(page.getByText('Smoke task')).toBeVisible()
+  await expect(page.getByRole('listitem').getByText('Smoke task')).toBeVisible()
 
   // 7. Undo the import once — the snapshot was taken before import.
   await page.getByRole('button', { name: 'More pages' }).click()
@@ -503,7 +503,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
       slots: unknown[]
     }
   }
-  expect(payload.schemaVersion).toBe(12)
+  expect(payload.schemaVersion).toBe(13)
   expect(payload.data.semesters.map((s) => s.label)).toContain('Semester 1')
   expect(payload.data.subjects.some((s) => s.name === 'Maths')).toBe(true)
   expect(payload.data.slots.length).toBeGreaterThan(0)
@@ -777,4 +777,54 @@ test('refresh: sounds, metronome and parked thought', async ({ page }) => {
   // The parked thought is a normal brain-dump task.
   await navigate(page, 'Later')
   await expect(page.getByText('Call the electrician')).toBeVisible()
+})
+
+test('smart quick add, swipe complete with undo, and command palette', async ({ page }) => {
+  await openApp(page)
+
+  // "physics lab file fri 5pm" becomes a Deadline (chip preview first).
+  await page.getByLabel('Brain dump').fill('physics lab file fri 5pm')
+  await expect(page.getByText(/Deadline · /)).toBeVisible()
+  await page.getByLabel('Brain dump').press('Enter')
+
+  await navigate(page, 'Later')
+  const deadlineRow = page.getByRole('listitem').filter({ hasText: 'physics lab file' }).first()
+  await expect(deadlineRow).toBeVisible()
+  await expect(deadlineRow.getByText(/17:00|5:00/)).toBeVisible()
+
+  // Create a project, then "#project fix navbar" lands inside it.
+  await navigate(page, 'Projects')
+  await page.getByRole('button', { name: /Naya project/ }).click()
+  await page.getByPlaceholder('Jaise: Final year project').fill('Neetora')
+  await page.getByRole('button', { name: 'Project banao', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Neetora' })).toBeVisible()
+
+  await navigate(page, 'Ghar')
+  await page.getByLabel('Brain dump').fill('#neetora fix navbar')
+  await page.getByLabel('Brain dump').press('Enter')
+
+  await navigate(page, 'Projects')
+  await expect(page.getByText('fix navbar')).toBeVisible()
+
+  // Swipe complete on a recurring task, then Undo through the toast.
+  await navigate(page, 'Later')
+  const row = page.getByRole('listitem').filter({ hasText: 'physics lab file' }).first()
+  const box = await row.boundingBox()
+  expect(box).not.toBeNull()
+  await page.mouse.move(box!.x + 10, box!.y + box!.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box!.x + box!.width * 0.7, box!.y + box!.height / 2, { steps: 8 })
+  await page.mouse.up()
+  await page.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(row).toBeVisible()
+
+  // Ctrl+K palette navigates to Later.
+  await page.keyboard.press('Control+k')
+  const palette = page.getByRole('dialog', { name: /Command palette|palette/i })
+  await expect(palette).toBeVisible()
+  await palette.getByRole('combobox').fill('later')
+  // Wait until filtering kicked in (non-matching actions disappear).
+  await expect(palette.getByRole('option', { name: 'Settings' })).toHaveCount(0)
+  await palette.getByRole('combobox').press('Enter')
+  await expect(page.getByRole('heading', { name: /Later|Baad me/ })).toBeVisible()
 })
