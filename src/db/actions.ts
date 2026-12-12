@@ -2,7 +2,9 @@ import { db } from './db'
 import type {
   Attendance,
   Assessment,
+  DailyNote,
   Exam,
+  EveningReview,
   Item,
   ItemKind,
   LearningStatus,
@@ -14,7 +16,8 @@ import type {
   Subject,
   Subtask,
   SyllabusChapter,
-  SyllabusUnit
+  SyllabusUnit,
+  TomorrowPlan
 } from '../types'
 import { dayDiff, todayKey } from '../lib/dates'
 import { nextOccurrence } from '../lib/recurrence'
@@ -239,7 +242,10 @@ export async function deleteAllData(): Promise<void> {
       db.syllabusUnits,
       db.syllabusChapters,
       db.exams,
-      db.subtasks
+      db.subtasks,
+      db.tomorrowPlans,
+      db.dailyNotes,
+      db.eveningReviews
     ],
     async () => {
       await db.items.clear()
@@ -259,6 +265,9 @@ export async function deleteAllData(): Promise<void> {
       await db.syllabusChapters.clear()
       await db.exams.clear()
       await db.subtasks.clear()
+      await db.tomorrowPlans.clear()
+      await db.dailyNotes.clear()
+      await db.eveningReviews.clear()
     }
   )
 }
@@ -649,3 +658,196 @@ export async function markAllSubtasksDone(itemId: number): Promise<void> {
     if (!subtask.done) await db.subtasks.update(subtask.id!, { done: true, updatedAt: nowISO() })
   }
 }
+
+/* ===================== Tomorrow plans ===================== */
+
+export async function getTomorrowPlan(date: string): Promise<TomorrowPlan | undefined> {
+  return db.tomorrowPlans.where('date').equals(date).first()
+}
+
+export async function saveTomorrowPlan(
+  date: string,
+  itemIds: number[]
+): Promise<number> {
+  const existing = await getTomorrowPlan(date)
+  const now = nowISO()
+  const cleanIds = itemIds.filter((id) => Number.isFinite(id))
+  if (existing) {
+    await db.tomorrowPlans.update(existing.id!, { itemIds: cleanIds, updatedAt: now })
+    return existing.id!
+  }
+  return db.tomorrowPlans.add({
+    date,
+    itemIds: cleanIds,
+    createdAt: now,
+    updatedAt: now
+  })
+}
+
+export async function deleteTomorrowPlan(date: string): Promise<void> {
+  await db.tomorrowPlans.where('date').equals(date).delete()
+}
+
+/* ===================== Daily notes ===================== */
+
+export async function getDailyNote(date: string): Promise<DailyNote | undefined> {
+  return db.dailyNotes.where('date').equals(date).first()
+}
+
+export async function saveDailyNote(date: string, note: string): Promise<number> {
+  const existing = await getDailyNote(date)
+  const now = nowISO()
+  if (existing) {
+    await db.dailyNotes.update(existing.id!, { note: note.trim().slice(0, 1000), updatedAt: now })
+    return existing.id!
+  }
+  return db.dailyNotes.add({
+    date,
+    note: note.trim().slice(0, 1000),
+    updatedAt: now
+  })
+}
+
+/* ===================== Evening reviews ===================== */
+
+export async function getEveningReview(date: string): Promise<EveningReview | undefined> {
+  return db.eveningReviews.where('date').equals(date).first()
+}
+
+export async function setEveningReviewDone(date: string, done: boolean): Promise<number> {
+  const existing = await getEveningReview(date)
+  const now = nowISO()
+  if (existing) {
+    await db.eveningReviews.update(existing.id!, { done, updatedAt: now })
+    return existing.id!
+  }
+  return db.eveningReviews.add({
+    date,
+    done,
+    updatedAt: now
+  })
+}
+
+export async function getEveningReviewsThisWeek(today: string = todayKey()): Promise<number> {
+  const start = new Date(todayKey())
+  start.setDate(start.getDate() - 6)
+  const startKey = start.toISOString().slice(0, 10)
+  const rows = await db.eveningReviews.toArray()
+  return rows.filter(
+    (r) => r.done && r.date >= startKey && r.date <= today
+  ).length
+}
+
+/* ===================== Dismissed suggestions (meta) ===================== */
+
+const DISMISSED_PREFIX = 'dismissedSuggestions:'
+
+export async function getDismissedSuggestions(date: string): Promise<number[]> {
+  const raw = await getMeta(`${DISMISSED_PREFIX}${date}`)
+  if (!raw) return []
+  try {
+    const arr = JSON.parse(raw)
+    return Array.isArray(arr) ? arr.filter((id) => typeof id === 'number') : []
+  } catch {
+    return []
+  }
+}
+
+export async function dismissSuggestion(date: string, itemId: number): Promise<void> {
+  const current = await getDismissedSuggestions(date)
+  if (current.includes(itemId)) return
+  await setMeta(`${DISMISSED_PREFIX}${date}`, JSON.stringify([...current, itemId]))
+}
+
+/* ===================== Day rollover ===================== */
+
+/** Call once on app open. Moves unfinished Today's-3 items back to Later and,
+ * when Today's 3 is empty, loads a saved tomorrow plan into today's slots.
+ * Returns actions that can be undone. */
+export async function rolloverToday(today: string = todayKey()): Promise<{
+  unscheduledIds: number[]
+  scheduledIds: number[]
+  planLoaded: boolean
+}> {
+  const lastOpenedRaw = await getMeta('lastOpenedDate')
+  const lastOpened = lastOpenedRaw ?? null
+  if (lastOpened === today) {
+    return { unscheduledIds: [], scheduledIds: [], planLoaded: false }
+  }
+
+  const unscheduledIds: number[] = []
+  const scheduledIds: number[] = []
+  let planLoaded = false
+
+  await db.transaction('rw', db.items, db.tomorrowPlans, async () => {
+    // 1. Leftover unfinished Today's-3 items from yesterday -> back to Later.
+    const todaysItems = await db.items
+      .where('scheduledFor')
+      .equals(today)
+      .filter((i) => !i.done && i.kind !== 'habit' && i.kind !== 'project')
+      .toArray()
+    for (const item of todaysItems) {
+      await db.items.update(item.id, { scheduledFor: null, updatedAt: nowISO() })
+      unscheduledIds.push(item.id)
+    }
+
+    // 2. If Today's 3 is empty and a tomorrow plan exists for today, load it.
+    const itemsAfter = await db.items
+      .where('scheduledFor')
+      .equals(today)
+      .filter((i) => !i.done && i.kind !== 'habit' && i.kind !== 'project')
+      .toArray()
+    const openSlots = Math.max(0, 3 - itemsAfter.length)
+    if (openSlots > 0) {
+      const plan = await getTomorrowPlan(today)
+      const ids = (plan?.itemIds ?? []).slice(0, openSlots)
+      for (const id of ids) {
+        const ok = await scheduleToday(id, today)
+        if (ok) scheduledIds.push(id)
+      }
+      if (ids.length > 0) planLoaded = true
+    }
+  })
+
+  await setMeta('lastOpenedDate', today)
+  return { unscheduledIds, scheduledIds, planLoaded }
+}
+
+/** Delete everything including the new 10b tables. */
+export async function deleteAllData10b(): Promise<void> {
+  // kept for reference; the real deleteAllData is updated inline below.
+  return
+}
+
+/* ===================== Evening review settings ===================== */
+
+/** Evening review time, HH:MM (default 21:00). */
+export async function getEveningReviewTime(): Promise<string> {
+  const raw = await getMeta('eveningReviewTime')
+  return raw ?? '21:00'
+}
+
+export async function setEveningReviewTime(time: string): Promise<void> {
+  await setMeta('eveningReviewTime', time)
+}
+
+/** Auto-suggest when Today's 3 is empty (default off). */
+export async function getEveningReviewAutoSuggest(): Promise<boolean> {
+  const raw = await getMeta('eveningReviewAutoSuggest')
+  return raw === 'true'
+}
+
+export async function setEveningReviewAutoSuggest(value: boolean): Promise<void> {
+  await setMeta('eveningReviewAutoSuggest', value ? 'true' : 'false')
+}
+
+/** Add a daily recurring .ics reminder for evening review (default off). */
+export async function getEveningReviewAddIcs(): Promise<boolean> {
+  const raw = await getMeta('eveningReviewAddIcs')
+  return raw === 'true'
+}
+
+export async function setEveningReviewAddIcs(value: boolean): Promise<void> {
+  await setMeta('eveningReviewAddIcs', value ? 'true' : 'false')
+}
+

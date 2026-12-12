@@ -4,7 +4,9 @@ import type {
   AccountStatus,
   Attendance,
   Assessment,
+  DailyNote,
   Exam,
+  EveningReview,
   HabitLog,
   Item,
   ItemKind,
@@ -23,6 +25,7 @@ import type {
   Subtask,
   SyllabusChapter,
   SyllabusUnit,
+  TomorrowPlan,
   WeeklyFocus
 } from '../types'
 import { todayKey } from '../lib/dates'
@@ -33,7 +36,7 @@ import { DEFAULT_SUBJECT_COLOR } from '../lib/subjectColors'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
 import { MAX_SUBTASKS } from '../features/subtasks/subtasks'
 
-const SCHEMA_VERSION = 9
+const SCHEMA_VERSION = 10
 const KINDS: ItemKind[] = ['task', 'deadline', 'habit', 'lecture', 'project', 'learning']
 const STATUSES: LearningStatus[] = ['queued', 'active', 'done']
 const SESSION_TYPES: Session['type'][] = ['focus', 'break']
@@ -65,6 +68,9 @@ export interface BackupData {
   syllabusChapters: SyllabusChapter[]
   exams: Exam[]
   subtasks: Subtask[]
+  tomorrowPlans: TomorrowPlan[]
+  dailyNotes: DailyNote[]
+  eveningReviews: EveningReview[]
 }
 
 export interface BackupFile {
@@ -94,6 +100,9 @@ export interface BackupCounts {
   syllabusChapters: number
   exams: number
   subtasks: number
+  tomorrowPlans: number
+  dailyNotes: number
+  eveningReviews: number
 }
 
 export interface BackupPreview extends BackupCounts {
@@ -140,7 +149,7 @@ function filterSnapshotMeta(rows: Meta[]): Meta[] {
 }
 
 async function collectData(): Promise<BackupData> {
-  const [items, habitLogs, meta, sessions, namazLogs, accounts, recurrences, semesters, subjects, slots, attendance, assessments, semesterResults, syllabusUnits, syllabusChapters, exams, subtasks] = await Promise.all([
+  const [items, habitLogs, meta, sessions, namazLogs, accounts, recurrences, semesters, subjects, slots, attendance, assessments, semesterResults, syllabusUnits, syllabusChapters, exams, subtasks, tomorrowPlans, dailyNotes, eveningReviews] = await Promise.all([
     db.items.toArray(),
     db.habitLogs.toArray(),
     db.meta.toArray(),
@@ -157,7 +166,10 @@ async function collectData(): Promise<BackupData> {
     db.syllabusUnits.toArray(),
     db.syllabusChapters.toArray(),
     db.exams.toArray(),
-    db.subtasks.toArray()
+    db.subtasks.toArray(),
+    db.tomorrowPlans.toArray(),
+    db.dailyNotes.toArray(),
+    db.eveningReviews.toArray()
   ])
   const settings = normalizeSettings(
     (() => {
@@ -191,7 +203,10 @@ async function collectData(): Promise<BackupData> {
     syllabusUnits,
     syllabusChapters,
     exams,
-    subtasks
+    subtasks,
+    tomorrowPlans,
+    dailyNotes,
+    eveningReviews
   }
 }
 
@@ -489,6 +504,15 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
     subtasksByItem.set(subtask.itemId, list)
   }
   const subtasks = [...subtasksByItem.values()].flat().sort((a, b) => a.order - b.order)
+  const tomorrowPlans = (Array.isArray(source.tomorrowPlans) ? source.tomorrowPlans : [])
+    .map((plan) => normalizeTomorrowPlan(plan as Partial<TomorrowPlan>))
+    .filter((plan): plan is TomorrowPlan => plan != null && Number.isFinite(plan.id!))
+  const dailyNotes = (Array.isArray(source.dailyNotes) ? source.dailyNotes : [])
+    .map((note) => normalizeDailyNote(note as Partial<DailyNote>))
+    .filter((note): note is DailyNote => note != null && Number.isFinite(note.id!))
+  const eveningReviews = (Array.isArray(source.eveningReviews) ? source.eveningReviews : [])
+    .map((review) => normalizeEveningReview(review as Partial<EveningReview>))
+    .filter((review): review is EveningReview => review != null && Number.isFinite(review.id!))
   for (const item of items) {
     if (item.syllabusChapterId != null && !chapterIds.has(item.syllabusChapterId)) {
       item.syllabusChapterId = null
@@ -543,7 +567,10 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
       syllabusUnits,
       syllabusChapters,
       exams,
-      subtasks
+      subtasks,
+      tomorrowPlans,
+      dailyNotes,
+      eveningReviews
     },
     counts: {
       items: items.length,
@@ -562,7 +589,10 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
       syllabusUnits: syllabusUnits.length,
       syllabusChapters: syllabusChapters.length,
       exams: exams.length,
-      subtasks: subtasks.length
+      subtasks: subtasks.length,
+      tomorrowPlans: tomorrowPlans.length,
+      dailyNotes: dailyNotes.length,
+      eveningReviews: eveningReviews.length
     },
     exportedAt,
     lastModifiedAt,
@@ -828,6 +858,40 @@ function normalizeSubtask(raw: Partial<Subtask>): Subtask | null {
   }
 }
 
+function normalizeTomorrowPlan(raw: Partial<TomorrowPlan>): TomorrowPlan | null {
+  if (!raw || typeof raw.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date)) return null
+  const now = new Date().toISOString()
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    date: raw.date,
+    itemIds: Array.isArray(raw.itemIds) ? raw.itemIds.filter((id): id is number => typeof id === 'number').slice(0, 200) : [],
+    createdAt: asString(raw.createdAt, now),
+    updatedAt: asString(raw.updatedAt, now)
+  }
+}
+
+function normalizeDailyNote(raw: Partial<DailyNote>): DailyNote | null {
+  if (!raw || typeof raw.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date)) return null
+  const now = new Date().toISOString()
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    date: raw.date,
+    note: asString(raw.note).slice(0, 1000),
+    updatedAt: asString(raw.updatedAt, now)
+  }
+}
+
+function normalizeEveningReview(raw: Partial<EveningReview>): EveningReview | null {
+  if (!raw || typeof raw.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date)) return null
+  const now = new Date().toISOString()
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    date: raw.date,
+    done: Boolean(raw.done),
+    updatedAt: asString(raw.updatedAt, now)
+  }
+}
+
 function clampInt(value: unknown, fallback: number, min: number, max: number): number {
   const n = typeof value === 'number' ? value : Number(value)
   if (!Number.isFinite(n)) return fallback
@@ -867,7 +931,10 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       db.syllabusUnits,
       db.syllabusChapters,
       db.exams,
-      db.subtasks
+      db.subtasks,
+      db.tomorrowPlans,
+      db.dailyNotes,
+      db.eveningReviews
     ],
     async () => {
       await db.items.clear()
@@ -886,6 +953,9 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       await db.syllabusChapters.clear()
       await db.exams.clear()
       await db.subtasks.clear()
+      await db.tomorrowPlans.clear()
+      await db.dailyNotes.clear()
+      await db.eveningReviews.clear()
       await db.meta.clear()
 
       await db.items.bulkAdd(data.items)
@@ -904,6 +974,9 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       if (data.syllabusChapters.length > 0) await db.syllabusChapters.bulkAdd(data.syllabusChapters)
       if (data.exams.length > 0) await db.exams.bulkAdd(data.exams)
       if (data.subtasks.length > 0) await db.subtasks.bulkAdd(data.subtasks)
+      if (data.tomorrowPlans.length > 0) await db.tomorrowPlans.bulkAdd(data.tomorrowPlans)
+      if (data.dailyNotes.length > 0) await db.dailyNotes.bulkAdd(data.dailyNotes)
+      if (data.eveningReviews.length > 0) await db.eveningReviews.bulkAdd(data.eveningReviews)
       for (const row of metaRows) await db.meta.put(row)
       await db.meta.put({ key: 'settings', value: JSON.stringify(data.settings) })
       if (data.weeklyFocus?.projectId != null) {

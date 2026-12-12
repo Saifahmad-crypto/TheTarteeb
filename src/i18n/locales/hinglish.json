@@ -75,7 +75,9 @@
     "active": "abhi",
     "footer": "Bottom bar me roz ke 5 tabs. Baaki sab yahan.",
     "close": "Band karo",
-    "dialogLabel": "More"
+    "dialogLabel": "More",
+    "eveningReview": "Evening Review",
+    "eveningReviewHint": "Din ki review"
   },
   "home": {
     "brainDump": {
@@ -97,7 +99,23 @@
       "fullNotice": "Aaj ke 3 bhar gaye. Pehle koi ek hatao.",
       "empty": "Baad me karne ke liye kuch nahi hai.",
       "emptyHint": "Upar brain dump karo.",
-      "fullSuccess": "Teen ho gaye. Ab bas kaam."
+      "fullSuccess": "Teen ho gaye. Ab bas kaam.",
+      "suggest": "Suggest",
+      "suggestTitle": "Aaj ke liye suggest",
+      "suggestSubtitle": "{{slots}} slot(s) khali hain",
+      "acceptAll": "Sabko accept karo",
+      "autoSuggest": "Khaali hone par auto-suggest",
+      "emptySuggestions": "Abhi kuch suggest karne ko nahi hai.",
+      "reasons": {
+        "overdue": "Overdue",
+        "dueToday": "Aaj due hai",
+        "dueWithin2Days": "2 din ke andar due hai",
+        "recurringToday": "Aaj repeat hai",
+        "focusProject": "Is hafte ka focus",
+        "examWithin7Days": "Exam jald hai",
+        "classToday": "Aaj class hai",
+        "learningQueue": "Learning queue mein hai"
+      }
     },
     "deadlines": {
       "section": "Deadlines",
@@ -157,6 +175,13 @@
       "deadlinesHabits": "Deadlines aur habits load ho rahe hain",
       "namaz": "Namaz load ho raha hai",
       "weekFocus": "Hafte ka focus load ho raha hai"
+    },
+    "eveningReview": {
+      "title": "Evening review",
+      "body": "Din ki review {{time}} par.",
+      "open": "Review kholo",
+      "snooze": "Snooze",
+      "dismiss": "Dismss"
     }
   },
   "weeklyFocus": {
@@ -506,6 +531,11 @@
       "title": "Sab data delete?",
       "body": "Saare items, habits, focus sessions, namaz marks, accounts aur done log hamesha ke liye chale jayenge. Backup ke bina wapas nahi aayenge.",
       "confirm": "Haan, sab delete"
+    },
+    "eveningReview": {
+      "time": "Evening review ka waqt",
+      "autoSuggest": "Today's 3 khali hone par auto-suggest",
+      "addIcs": "Evening review ko calendar (.ics) mein jodo"
     }
   },
   "backup": {
@@ -1296,5 +1326,38 @@
     "reminderToday": "Aaj {{time}}",
     "reminderTomorrow": "Kal {{time}}",
     "reminderYesterday": "Kal {{time}}"
+  },
+  "eveningReview": {
+    "title": "Evening Review",
+    "doneToday": "Review aaj ho gayi hai.",
+    "notDoneYet": "Review abhi tak nahi hui.",
+    "todayRecap": "Aaj ka recap",
+    "doneHeader": "{{count}} complete",
+    "habitsHeader": "{{count}} habits tick hue",
+    "habitsTicked": "Aaj ke habits tick ho chuke hain.",
+    "unfinishedHeader": "{{count}} unfinished",
+    "tomorrow": "Kal",
+    "tomorrowShort": "Kal",
+    "backToLater": "Wapas later mein",
+    "backToLaterShort": "Later",
+    "markDone": "Complete karo",
+    "doneShort": "Complete",
+    "delete": "Delete karo",
+    "namazPending": "Aaj ki namaz abhi bhi mark ki ja sakti hai.",
+    "markPrayers": "Namaz mark karo",
+    "brainDump": "Brain dump",
+    "brainDumpHint": "Apne dimag ko khali karo — ek task ek line mein.",
+    "brainDumpPlaceholder": "Dimaag mein kya hai?",
+    "add": "Add karo",
+    "tomorrowThree": "Kal ke 3",
+    "tomorrowThreeHint": "Kal ke liye teen tak chuno.",
+    "markedTomorrow": "Kal ke liye mark kar diya hai.",
+    "tomorrowNone": "Kal ke liye abhi kuch mark nahi hai.",
+    "oneLine": "Aaj ek line mein",
+    "oneLineHint": "Optional note Done log mein dikhegi.",
+    "oneLinePlaceholder": "Aaj tha…",
+    "saveNote": "Save karo",
+    "finish": "Review khatam karo",
+    "skip": "Aaj ke liye skip karo"
   }
 }

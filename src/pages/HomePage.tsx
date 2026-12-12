@@ -25,6 +25,7 @@ import { HomeQuickStrip } from '../components/home/HomeQuickStrip'
 import { DeferredSection } from '../components/ui/DeferredSection'
 import { ShareBackupButton } from '../components/backup/ShareBackupButton'
 import { NextExamCard } from '../components/home/NextExamCard'
+import { EveningReviewCard } from '../components/home/EveningReviewCard'
 
 const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000
 const DISMISS_FOR = 3 * 24 * 60 * 60 * 1000
@@ -123,6 +124,7 @@ export function HomePage({
           <BrainDump highlight={shareHighlight} />
           <RemindersBanner />
           <NextExamCard onNavigate={onNavigate} />
+          <EveningReviewCard onNavigate={onNavigate} />
 
           <HomeQuickStrip onNavigate={onNavigate} onOpenToday={openToday} />
 
@@ -165,6 +167,7 @@ export function HomePage({
           <WeeklySummaryBanner onNavigate={onNavigate} />
           <RemindersBanner />
           <NextExamCard onNavigate={onNavigate} />
+          <EveningReviewCard onNavigate={onNavigate} />
           <BackupBanner onNavigate={onNavigate} />
           <FocusShortcut onNavigate={onNavigate} />
           <DeferredSection minHeight={150} label={t('home.deferred.namaz')}>

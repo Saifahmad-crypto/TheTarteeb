@@ -200,6 +200,7 @@ export type Page =
   | 'accounts'
   | 'about'
   | 'academics'
+  | 'eveningReview'
 
 export type SubjectType = 'theory' | 'lab'
 
@@ -328,6 +329,35 @@ export interface Subtask {
   done: boolean
   order: number
   createdAt: string
+  updatedAt: string
+}
+
+/** A plan saved for a future date: which item ids load into Today's 3. */
+export interface TomorrowPlan {
+  id?: number
+  /** YYYY-MM-DD this plan is for */
+  date: string
+  /** Item ids to schedule, in preferred order */
+  itemIds: number[]
+  createdAt: string
+  updatedAt: string
+}
+
+/** "Today in one line" free-text note, one per date. */
+export interface DailyNote {
+  id?: number
+  /** YYYY-MM-DD */
+  date: string
+  note: string
+  updatedAt: string
+}
+
+/** Evening-review completion state per date. */
+export interface EveningReview {
+  id?: number
+  /** YYYY-MM-DD */
+  date: string
+  done: boolean
   updatedAt: string
 }
 

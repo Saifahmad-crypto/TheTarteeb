@@ -503,7 +503,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
       slots: unknown[]
     }
   }
-  expect(payload.schemaVersion).toBe(9)
+  expect(payload.schemaVersion).toBe(10)
   expect(payload.data.semesters.map((s) => s.label)).toContain('Semester 1')
   expect(payload.data.subjects.some((s) => s.name === 'Maths')).toBe(true)
   expect(payload.data.slots.length).toBeGreaterThan(0)
@@ -702,4 +702,22 @@ test('settings downloads a daily attendance .ics with the expected rule and alar
   expect(ics).toContain('RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA')
   expect(ics).toContain('TRIGGER:PT0M')
   expect(ics).toContain('END:VCALENDAR')
+})
+
+test('auto-suggest Today’s 3 and evening review', async ({ page }) => {
+  await openApp(page)
+
+  // Go home, Today's 3 should be empty.
+  await expect(page.getByText("Aaj ke 3 · 0/3")).toBeVisible()
+
+  // Click Suggest - dialog opens even when empty.
+  await page.getByRole('button', { name: 'Suggest', exact: true }).click()
+  const suggestDialog = page.getByRole('dialog', { name: /Suggest|suggest/ })
+  await expect(suggestDialog).toBeVisible()
+  await expect(page.getByText(/Nothing to suggest|kuch suggest karne ko nahi/)).toBeVisible()
+  await suggestDialog.getByRole('button', { name: /Band karo|Cancel|Nahi, wapas/ }).last().click()
+
+  // Evening Review option exists in More sheet.
+  await page.getByRole('button', { name: 'More pages' }).click()
+  await expect(page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /Evening/ })).toBeVisible()
 })

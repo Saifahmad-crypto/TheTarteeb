@@ -150,7 +150,7 @@ describe('Dexie migration v3 -> v5 (Phase 5 -> Phase 6)', () => {
 
     const { db } = await import('./db')
     await db.open()
-    expect(db.verno).toBe(6)
+    expect(db.verno).toBe(7)
 
     // Old rows survive untouched.
     const items = await db.items.toArray()
@@ -193,6 +193,9 @@ describe('Dexie migration v3 -> v5 (Phase 5 -> Phase 6)', () => {
     expect(await db.syllabusChapters.count()).toBe(0)
     expect(await db.exams.count()).toBe(0)
     expect(await db.subtasks.count()).toBe(0)
+    expect(await db.tomorrowPlans.count()).toBe(0)
+    expect(await db.dailyNotes.count()).toBe(0)
+    expect(await db.eveningReviews.count()).toBe(0)
 
     const semesterId = await db.semesters.add({
       label: 'Semester 1',
@@ -272,5 +275,200 @@ describe('Dexie migration v3 -> v5 (Phase 5 -> Phase 6)', () => {
     })
     expect(await db.slots.where('[semesterId+weekday]').equals([semesterId, 1]).count()).toBe(1)
     expect(await db.items.where('repeatId').equals(recurrenceId).count()).toBe(1)
+
+    // Phase 10b tables are writable and indexed by date.
+    const planId = await db.tomorrowPlans.add({
+      date: '2026-12-11',
+      itemIds: [1, 2],
+      createdAt: '2026-12-10T00:00:00.000Z',
+      updatedAt: '2026-12-10T00:00:00.000Z'
+    })
+    expect(planId).toBeGreaterThan(0)
+    expect(await db.tomorrowPlans.where('date').equals('2026-12-11').count()).toBe(1)
+    await db.dailyNotes.add({
+      date: '2026-12-10',
+      note: 'One line',
+      updatedAt: '2026-12-10T00:00:00.000Z'
+    })
+    await db.eveningReviews.add({
+      date: '2026-12-10',
+      done: true,
+      updatedAt: '2026-12-10T00:00:00.000Z'
+    })
+    expect(await db.dailyNotes.where('date').equals('2026-12-10').count()).toBe(1)
+    expect(await db.eveningReviews.where('date').equals('2026-12-10').count()).toBe(1)
+  })
+})
+
+describe('Dexie migration v6 -> v7 (Phase 10a -> Phase 10b)', () => {
+  afterEach(async () => {
+    const { db } = await import('./db')
+    await db.delete().catch(() => undefined)
+    await db.close()
+    Dexie.delete('tarteeb').catch(() => undefined)
+  })
+
+  async function seedPhase10a(): Promise<void> {
+    const old = new Dexie('tarteeb')
+
+    old.version(6).stores({
+      items: '++id, kind, projectId, dueDate, scheduledFor, done, createdAt, repeatId',
+      habitLogs: '++id, habitId, date, [habitId+date]',
+      meta: 'key',
+      sessions: '++id, category, linkedTaskId, projectId, startedAt, type, completed',
+      namazLogs: 'id, date, prayer, status',
+      accounts: '++id, tool, status, resetAt, updatedAt',
+      recurrences: '++id, active, type',
+      semesters: '++id, isCurrent, createdAt',
+      subjects: '++id, semesterId, archived, [semesterId+archived]',
+      slots: '++id, semesterId, subjectId, weekday, [semesterId+weekday]',
+      attendance: '++id, semesterId, subjectId, date, [subjectId+date], [slotId+date]',
+      assessments: '++id, semesterId, subjectId',
+      semesterResults: '++id, semesterId, isManual',
+      syllabusUnits: '++id, subjectId, semesterId, [subjectId+order]',
+      syllabusChapters: '++id, unitId, subjectId, semesterId, status, [unitId+order], [subjectId+order]',
+      exams: '++id, subjectId, semesterId, date, [semesterId+date]',
+      subtasks: '++id, itemId, done, [itemId+order]'
+    })
+
+    await old.open()
+
+    const semesterId = await old.table('semesters').add({
+      label: 'Semester 1',
+      isCurrent: true,
+      createdAt: '2026-12-01T00:00:00.000Z',
+      archivedAt: null
+    })
+    const subjectId = await old.table('subjects').add({
+      semesterId,
+      name: 'Physics',
+      code: 'PH101',
+      type: 'theory',
+      credits: 4,
+      teacher: 'Sir Khan',
+      color: '#D62839',
+      archived: false,
+      createdAt: '2026-12-01T00:00:00.000Z',
+      updatedAt: '2026-12-01T00:00:00.000Z',
+      attendanceTarget: null,
+      manualAttended: 0,
+      manualTotal: 0,
+      grade: null
+    })
+    const unitId = await old.table('syllabusUnits').add({
+      subjectId,
+      semesterId,
+      title: 'Unit 1',
+      order: 0,
+      createdAt: '2026-12-01T00:00:00.000Z',
+      updatedAt: '2026-12-01T00:00:00.000Z'
+    })
+    const chapterId = await old.table('syllabusChapters').add({
+      unitId,
+      subjectId,
+      semesterId,
+      title: 'Chapter 1',
+      note: 'Read chapter 1',
+      status: 'not_started',
+      order: 0,
+      createdAt: '2026-12-01T00:00:00.000Z',
+      updatedAt: '2026-12-01T00:00:00.000Z'
+    })
+    await old.table('exams').add({
+      subjectId,
+      semesterId,
+      kind: 'mid_sem',
+      customName: null,
+      date: '2026-12-15',
+      startTime: '10:00',
+      room: 'Hall A',
+      notes: 'Bring ID',
+      createdAt: '2026-12-01T00:00:00.000Z',
+      updatedAt: '2026-12-01T00:00:00.000Z'
+    })
+    const itemId = await old.table('items').add({
+      id: 1,
+      kind: 'task',
+      title: 'Revise chapter 1',
+      note: '',
+      projectId: null,
+      dueDate: '2026-12-14',
+      scheduledFor: null,
+      done: false,
+      completedAt: null,
+      nextStep: null,
+      watched: false,
+      learningStatus: null,
+      paused: false,
+      reminderAt: null,
+      reminderTime: null,
+      repeatId: null,
+      repeatMissedCount: 0,
+      syllabusChapterId: chapterId,
+      createdAt: '2026-12-01T00:00:00.000Z',
+      updatedAt: '2026-12-01T00:00:00.000Z'
+    })
+    await old.table('subtasks').add({
+      itemId,
+      title: 'Read pages 1-10',
+      done: false,
+      order: 0,
+      createdAt: '2026-12-01T00:00:00.000Z',
+      updatedAt: '2026-12-01T00:00:00.000Z'
+    })
+    await old.table<Meta>('meta').bulkAdd([
+      { key: 'onboarded', value: '1' },
+      { key: 'settings', value: '{"theme":"light"}' },
+      { key: 'lastModifiedAt', value: '2026-12-10T10:00:00.000Z' }
+    ])
+
+    old.close()
+  }
+
+  it('keeps every Phase 10a row and creates new 10b tables empty', async () => {
+    await seedPhase10a()
+
+    const { db } = await import('./db')
+    await db.open()
+    expect(db.verno).toBe(7)
+
+    // Old rows survive untouched.
+    const items = await db.items.toArray()
+    expect(items).toHaveLength(1)
+    expect(items[0].title).toBe('Revise chapter 1')
+    expect(items[0].syllabusChapterId).toBeDefined()
+
+    const chapters = await db.syllabusChapters.toArray()
+    expect(chapters).toHaveLength(1)
+    expect(chapters[0].title).toBe('Chapter 1')
+
+    const exams = await db.exams.toArray()
+    expect(exams).toHaveLength(1)
+    expect(exams[0].kind).toBe('mid_sem')
+
+    const subtasks = await db.subtasks.toArray()
+    expect(subtasks).toHaveLength(1)
+    expect(subtasks[0].itemId).toBe(1)
+
+    // Meta preserved.
+    expect(await db.meta.get('lastModifiedAt')).toEqual({
+      key: 'lastModifiedAt',
+      value: '2026-12-10T10:00:00.000Z'
+    })
+
+    // New 10b tables are empty but usable.
+    expect(await db.tomorrowPlans.count()).toBe(0)
+    expect(await db.dailyNotes.count()).toBe(0)
+    expect(await db.eveningReviews.count()).toBe(0)
+
+    // New tables are writable and indexed by date.
+    const planId = await db.tomorrowPlans.add({
+      date: '2026-12-11',
+      itemIds: [1],
+      createdAt: '2026-12-10T00:00:00.000Z',
+      updatedAt: '2026-12-10T00:00:00.000Z'
+    })
+    expect(planId).toBeGreaterThan(0)
+    expect(await db.tomorrowPlans.where('date').equals('2026-12-11').count()).toBe(1)
   })
 })

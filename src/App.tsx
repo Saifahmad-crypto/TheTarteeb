@@ -19,6 +19,7 @@ import { ReminderToaster } from './features/reminders/ReminderToaster'
 import { NamazPauseBanner } from './features/namaz/NamazPauseBanner'
 import { SearchOverlay } from './features/search/SearchOverlay'
 import { CompleteItemProvider } from './features/subtasks/CompleteItemProvider'
+import { rolloverToday } from './db/actions'
 import { ShareToast } from './features/share/ShareToast'
 import { useShareTarget } from './features/share/useShareTarget'
 import { HomePage } from './pages/HomePage'
@@ -42,6 +43,9 @@ const AccountsPage = lazy(() =>
 )
 const AcademicsPage = lazy(() =>
   import('./features/academics/AcademicsPage').then((module) => ({ default: module.AcademicsPage }))
+)
+const EveningReviewPage = lazy(() =>
+  import('./pages/EveningReviewPage').then((module) => ({ default: module.EveningReviewPage }))
 )
 
 interface AppRoute {
@@ -180,6 +184,7 @@ export default function App() {
     void ensureFirstUse().catch(() => {
       setDatabase({ available: false, message: '' })
     })
+    void rolloverToday()
   }, [])
 
   return (
@@ -214,6 +219,7 @@ export default function App() {
                 {page === 'about' && <AboutPage />}
                 {page === 'academics' && <AcademicsPage initialTab={route.category} />}
                 {page === 'namaz' && <NamazPage onNavigate={navigate} />}
+                {page === 'eveningReview' && <EveningReviewPage onNavigate={navigate} />}
                 {page === 'accounts' && <AccountsPage />}
               </>
             )}

@@ -75,7 +75,9 @@
     "active": "here",
     "footer": "Five everyday tabs in the bottom bar. Everything else lives here.",
     "close": "Close",
-    "dialogLabel": "More"
+    "dialogLabel": "More",
+    "eveningReview": "Evening Review",
+    "eveningReviewHint": "Review your day"
   },
   "home": {
     "brainDump": {
@@ -97,7 +99,23 @@
       "fullNotice": "Today's 3 are full. Remove one first.",
       "empty": "Nothing waiting for later.",
       "emptyHint": "Write it in the brain dump above.",
-      "fullSuccess": "Three is enough. Now just the work."
+      "fullSuccess": "Three is enough. Now just the work.",
+      "suggest": "Suggest",
+      "suggestTitle": "Suggest for today",
+      "suggestSubtitle": "{{slots}} slot(s) open",
+      "acceptAll": "Accept all",
+      "autoSuggest": "Auto-suggest when empty",
+      "emptySuggestions": "Nothing to suggest right now.",
+      "reasons": {
+        "overdue": "Overdue",
+        "dueToday": "Due today",
+        "dueWithin2Days": "Due within 2 days",
+        "recurringToday": "Repeats today",
+        "focusProject": "This week's focus",
+        "examWithin7Days": "Exam soon",
+        "classToday": "Class today",
+        "learningQueue": "In learning queue"
+      }
     },
     "deadlines": {
       "section": "Deadlines",
@@ -157,6 +175,13 @@
       "deadlinesHabits": "Loading deadlines and habits",
       "namaz": "Loading prayer times",
       "weekFocus": "Loading this week's focus"
+    },
+    "eveningReview": {
+      "title": "Evening review",
+      "body": "Review your day at {{time}}.",
+      "open": "Open review",
+      "snooze": "Snooze",
+      "dismiss": "Dismiss"
     }
   },
   "weeklyFocus": {
@@ -506,6 +531,11 @@
       "title": "Delete all data?",
       "body": "All items, habits, focus sessions, prayer marks, accounts and the done log will be gone for good. Without a backup they cannot come back.",
       "confirm": "Yes, delete all"
+    },
+    "eveningReview": {
+      "time": "Evening review time",
+      "autoSuggest": "Auto-suggest Today's 3 when empty",
+      "addIcs": "Add evening review to calendar (.ics)"
     }
   },
   "backup": {
@@ -534,7 +564,8 @@
     "notSync": "This is not automatic sync. If you edit on both devices, the one you import last wins."
   },
   "about": {
-    "section": "About",    "heading": "What Tarteeb is",
+    "section": "About",
+    "heading": "What Tarteeb is",
     "body": "Tarteeb is a local-first daily planner: brain dump, Today's 3, deadlines, habits, focus timer, a weekly summary and a prayer tracker — all in one place, without an account.",
     "localHeading": "Your data stays with you",
     "localBody": "All data lives in your browser's IndexedDB. No server, no cloud, no login. After the first load, the app works even without internet.",
@@ -1295,5 +1326,38 @@
     "reminderToday": "Today {{time}}",
     "reminderTomorrow": "Tomorrow {{time}}",
     "reminderYesterday": "Yesterday {{time}}"
+  },
+  "eveningReview": {
+    "title": "Evening Review",
+    "doneToday": "Review done today.",
+    "notDoneYet": "Review hasn't been done yet.",
+    "todayRecap": "Today's recap",
+    "doneHeader": "{{count}} done",
+    "habitsHeader": "{{count}} habits ticked",
+    "habitsTicked": "Habits ticked today.",
+    "unfinishedHeader": "{{count}} unfinished",
+    "tomorrow": "Tomorrow",
+    "tomorrowShort": "Tomorrow",
+    "backToLater": "Back to Later",
+    "backToLaterShort": "Later",
+    "markDone": "Done",
+    "doneShort": "Done",
+    "delete": "Delete",
+    "namazPending": "You can still mark today's prayers.",
+    "markPrayers": "Mark prayers",
+    "brainDump": "Brain dump",
+    "brainDumpHint": "Empty your head — one task per line.",
+    "brainDumpPlaceholder": "What's on your mind?",
+    "add": "Add",
+    "tomorrowThree": "Tomorrow's 3",
+    "tomorrowThreeHint": "Pick up to 3 for tomorrow.",
+    "markedTomorrow": "Marked for tomorrow.",
+    "tomorrowNone": "Nothing marked for tomorrow yet.",
+    "oneLine": "Today in one line",
+    "oneLineHint": "Optional note shown in the Done log.",
+    "oneLinePlaceholder": "Today was…",
+    "saveNote": "Save",
+    "finish": "Finish review",
+    "skip": "Skip for today"
   }
 }

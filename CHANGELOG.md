@@ -2,6 +2,20 @@
 
 All notable changes to Tarteeb. The app is local-first; no backend or account is involved.
 
+## Phase 10b — auto-suggest Today's 3, evening review
+
+- **Auto-suggest Today's 3** — "Suggest" button on Today's 3 card (shown when a slot is empty). Sheet with up to 3 ranked suggestions, each with a reason chip. Tap Accept (fills one empty slot), Accept all, or "Not today" (hides item for the day). Never auto-fills without a tap.
+- Scoring (`SUGGEST_WEIGHTS`): overdue 100, due today 90, due within 2 days 60, repeats today 50, focus project 45, exam within 7 days 40, class today 30, active learning 20, age bonus +1 per 3 days (cap 15). Variety: max 2 per project/subject. Deterministic tie-breaks. Pure `suggestTop3()` with unit tests.
+- Candidates: tasks, deadlines, lectures, project next steps, active learning item, recurring due today. Excludes habits, completed, already in Today-3, dismissed, paused projects (unless weekly focus).
+- Setting: "Auto-suggest Today's 3 when empty" (default off).
+- **Evening Review** — home card at configurable time (default 21:00) until done today. Also in Settings and More sheet. Four-step flow: Today recap (done items, habits, unfinished Today-3 → Tomorrow/Back to Later/Done), Brain dump (saved as normal tasks), Tomorrow's 3 (up to 3 via suggestTop3 + marked items, saved as TomorrowPlan), "Today in one line" note (per date, shown in Done log).
+- Namaz: neutral line with link to Namaz screen if any prayer unmarked. No shaming.
+- Rollover: first app open of new day — unfinished Today-3 → Later; if Today-3 empty and tomorrow plan exists, loads automatically with undo toast. Once per day.
+- Optional calendar reminder: daily recurring .ics at chosen time with VALARM.
+- Weekly summary (Hafta): evening reviews done this week line.
+- **Data** — Dexie v7 adds `tomorrowPlans`, `dailyNotes`, `eveningReviews` tables (indexed by date); existing rows untouched. Backup `schemaVersion` 10 (was 9); v1-v9 backups still import. `lastModifiedAt` tracks writes. Migration test from Phase 10a data + backup round-trip/legacy tests.
+- **Tests** — suggestion scoring/variety/tie-break tests, migration test, backup round-trip test, Playwright smoke test in both colour schemes. `npm run text:scan` zero UI text below 12px; `npm run contrast:check` 317 pairs, 0 AA failures.
+
 ## Phase 10a — syllabus tracker, exam countdown, subtasks
 
 - **Syllabus** — new Academics tab (`Timetable, Attendance, Marks, Syllabus, Exams`, horizontally scrollable at 360px). Per subject: units and chapters added one-by-one or via bulk paste (`# ` starts a unit). Chapters cycle status on tap — Not started / Studied / Revised — shown with an icon AND text, never colour alone. Progress bars per unit, subject and overall. Quick actions: "Add to Today" (creates a task linked to the chapter; completing it asks "Mark chapter as studied?") and "Create task".

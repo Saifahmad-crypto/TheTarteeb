@@ -58,7 +58,10 @@ beforeEach(async () => {
     db.syllabusUnits.clear(),
     db.syllabusChapters.clear(),
     db.exams.clear(),
-    db.subtasks.clear()
+    db.subtasks.clear(),
+    db.tomorrowPlans.clear(),
+    db.dailyNotes.clear(),
+    db.eveningReviews.clear()
   ])
 })
 
@@ -79,7 +82,7 @@ describe('backup export and import', () => {
       lastModifiedAt: string | null
       data: { items: Item[] }
     }
-    expect(payload.schemaVersion).toBe(9)
+    expect(payload.schemaVersion).toBe(10)
     expect(payload.lastModifiedAt).toBe(NOW)
     expect(payload.data.items[0].note).toBe('Keep this note')
 
@@ -191,7 +194,7 @@ describe('backup export and import', () => {
         items: Item[]
       }
     }
-    expect(payload.schemaVersion).toBe(9)
+    expect(payload.schemaVersion).toBe(10)
     expect(payload.data.syllabusUnits).toHaveLength(1)
     expect(payload.data.syllabusChapters).toHaveLength(1)
     expect(payload.data.exams).toHaveLength(1)
@@ -226,6 +229,109 @@ describe('backup export and import', () => {
     const subtasks = await db.subtasks.toArray()
     expect(subtasks).toHaveLength(1)
     expect(subtasks[0].itemId).toBe(restored[0].id)
+    expect((await db.meta.get('lastModifiedAt'))?.value).toBe(NOW)
+  })
+
+  it('round trips tomorrow plans, daily notes and evening reviews', async () => {
+    await db.subjects.add({
+      semesterId: 1,
+      name: 'Physics',
+      code: 'PH101',
+      type: 'theory',
+      credits: 4,
+      teacher: null,
+      color: '#D62839',
+      archived: false,
+      createdAt: NOW,
+      updatedAt: NOW,
+      attendanceTarget: null,
+      manualAttended: 0,
+      manualTotal: 0,
+      grade: null
+    })
+    const itemId = await db.items.add({
+      id: 11,
+      kind: 'task',
+      title: 'Read chapter 2',
+      note: '',
+      projectId: null,
+      dueDate: '2026-06-15',
+      scheduledFor: null,
+      done: false,
+      completedAt: null,
+      nextStep: null,
+      watched: false,
+      learningStatus: null,
+      paused: false,
+      reminderAt: null,
+      reminderTime: null,
+      repeatId: null,
+      repeatMissedCount: 0,
+      syllabusChapterId: null,
+      createdAt: NOW,
+      updatedAt: NOW
+    })
+
+    await db.semesters.add({
+      id: 1,
+      label: 'Semester 1',
+      isCurrent: true,
+      createdAt: NOW,
+      archivedAt: null
+    })
+    await db.tomorrowPlans.add({
+      date: '2026-06-16',
+      itemIds: [itemId],
+      createdAt: NOW,
+      updatedAt: NOW
+    })
+    await db.dailyNotes.add({
+      date: '2026-06-15',
+      note: 'Productive day.',
+      updatedAt: NOW
+    })
+    await db.eveningReviews.add({
+      date: '2026-06-15',
+      done: true,
+      updatedAt: NOW
+    })
+    await db.meta.put({ key: 'lastModifiedAt', value: NOW })
+
+    const { file } = await buildBackupFile()
+    const payload = JSON.parse(await file.text()) as {
+      schemaVersion: number
+      data: {
+        tomorrowPlans: unknown[]
+        dailyNotes: unknown[]
+        eveningReviews: unknown[]
+      }
+    }
+    expect(payload.schemaVersion).toBe(10)
+    expect(payload.data.tomorrowPlans).toHaveLength(1)
+    expect(payload.data.dailyNotes).toHaveLength(1)
+    expect(payload.data.eveningReviews).toHaveLength(1)
+
+    await db.tomorrowPlans.clear()
+    await db.dailyNotes.clear()
+    await db.eveningReviews.clear()
+    await db.items.clear()
+    await db.subjects.clear()
+    await db.semesters.clear()
+    await db.meta.clear()
+
+    await importBackup(file)
+
+    const plans = await db.tomorrowPlans.toArray()
+    expect(plans).toHaveLength(1)
+    expect(plans[0].itemIds).toEqual([itemId])
+
+    const notes = await db.dailyNotes.toArray()
+    expect(notes).toHaveLength(1)
+    expect(notes[0].note).toBe('Productive day.')
+
+    const reviews = await db.eveningReviews.toArray()
+    expect(reviews).toHaveLength(1)
+    expect(reviews[0].done).toBe(true)
     expect((await db.meta.get('lastModifiedAt'))?.value).toBe(NOW)
   })
 

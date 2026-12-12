@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Check, Plus } from '@phosphor-icons/react'
+import { ArrowRight, Check, Plus, Sparkle } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { isActionable, scheduleToday } from '../../db/actions'
 import { deadlineLabel, deadlineUrgency, todayKey } from '../../lib/dates'
@@ -11,6 +11,7 @@ import { Card, SectionLabel } from '../ui/Card'
 import { Modal } from '../ui/Modal'
 import { KindChip } from '../ui/KindChip'
 import { ItemRow } from '../items/ItemRow'
+import { TomorrowSuggestSheet } from './TomorrowSuggestSheet'
 
 const URGENCY_CLASS: Record<string, string> = {
   late: 'text-danger',
@@ -27,6 +28,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
   const { t } = useTranslation()
   const today = todayKey()
   const [pickerOpen, setPickerOpen] = useState(false)
+  const [suggestOpen, setSuggestOpen] = useState(false)
   const [fullNotice, setFullNotice] = useState(false)
 
   const items = useLiveQuery(async () => {
@@ -99,13 +101,27 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
 
         <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3">
           <p className="label-text text-muted">{t('home.todayThree.footer')}</p>
-          <button
-            type="button"
-            onClick={() => onNavigate('later')}
-            className="inline-flex items-center gap-1 text-xs text-ink transition-colors hover:text-accent-text focus-ring"
-          >
-            {t('home.todayThree.seeAll')} <ArrowRight size={12} />
-          </button>
+          <div className="flex items-center gap-2">
+            {openSlots > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFullNotice(false)
+                  setSuggestOpen(true)
+                }}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2.5 label-text font-medium text-accent-text transition-colors hover:bg-accent/15 focus-ring"
+              >
+                <Sparkle size={14} className="shrink-0" /> {t('home.todayThree.suggest')}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onNavigate('later')}
+              className="inline-flex items-center gap-1 text-xs text-ink transition-colors hover:text-accent-text focus-ring"
+            >
+              {t('home.todayThree.seeAll')} <ArrowRight size={12} />
+            </button>
+          </div>
         </div>
       </Card>
 
@@ -160,6 +176,11 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
           </p>
         )}
       </Modal>
+
+      <TomorrowSuggestSheet
+        open={suggestOpen}
+        onClose={() => setSuggestOpen(false)}
+      />
     </>
   )
 }

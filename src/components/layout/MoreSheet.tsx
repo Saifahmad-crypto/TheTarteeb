@@ -8,6 +8,7 @@ const MORE_ITEMS: Array<{ page: Page; Icon: typeof Timer }> = [
   { page: 'focus', Icon: Timer },
   { page: 'week', Icon: CalendarDots },
   { page: 'namaz', Icon: MoonStars },
+  { page: 'eveningReview', Icon: MoonStars },
   { page: 'accounts', Icon: SquaresFour },
   { page: 'academics', Icon: GraduationCap },
   { page: 'about', Icon: Info },

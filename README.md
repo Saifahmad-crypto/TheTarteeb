@@ -193,6 +193,20 @@ npx lighthouse http://127.0.0.1:4173/ --only-categories=performance,accessibilit
 - **Data** — Dexie v6 adds `syllabusUnits`, `syllabusChapters`, `exams` and `subtasks` tables plus `syllabusChapterId` on items; existing rows are untouched. Backup `schemaVersion` 9 includes all new tables; v1-v8 backups still import (new tables empty). `lastModifiedAt` updates on writes (import/undo paused). Pure, tested functions: progress percentages, chapters-per-day (all edge cases), bulk-add parser (blank lines, `# ` headings, long lines, duplicates, CRLF), subtask copy for recurring tasks. Fake-indexeddb migration test from Phase 9a data and backup round-trip/legacy tests included.
 - **Tests** — ~40 new unit tests across syllabus, exams, subtasks, ICS two-alarm export and migration; extended Playwright smoke test (subject, bulk chapters, status cycle, exam, home countdown, subtasks, done tally) in both colour schemes; visual snapshots regenerated. `npm run text:scan` reports zero UI text below 12px; `npm run contrast:check` reports 314 pairs, 0 AA failures.
 
+## Phase 10b — auto-suggest Today’s 3, evening review
+
+- **Auto-suggest Today’s 3** — new "Suggest" button on the Today's 3 card (shown when a slot is empty). Opens a sheet with up to 3 ranked suggestions, each with a reason chip (Overdue, Due today, Due within 2 days, Repeats today, Exam soon, Class today, This week's focus, In learning queue). User taps Accept (fills one empty slot), Accept all, or "Not today" (hides that item for the rest of the day). Never auto-fills without a tap.
+- Scoring (`SUGGEST_WEIGHTS` constants): overdue 100, due today 90, due within 2 days 60, repeats today 50, focus project next step 45, exam within 7 days 40, class today 30, active learning item 20, plus age bonus (+1 per 3 days in Later, capped 15). Variety rule: max 2 per project/subject unless fewer candidates exist. Deterministic tie-breaks (earlier due date, older item, lower id). Pure function `suggestTop3()` with 14 unit tests.
+- Candidates: tasks, deadlines, lectures, project next steps, active learning item, recurring due today. Excludes habits, completed items, already-in-Today-3, dismissed ("Not today"), and paused projects (unless weekly focus).
+- Setting: "Auto-suggest Today's 3 when empty" (default off).
+- **Evening Review** — home card appears at configurable time (default 21:00) until review is done today. Also reachable from Settings and More sheet. Four-step flow: (a) Today recap — done items, habits ticked, unfinished Today-3 items (Tomorrow / Back to Later / Done), (b) Brain dump — input saved as normal tasks, (c) Tomorrow's 3 — pick up to 3 using suggestTop3 for tomorrow plus items marked Tomorrow, saved as TomorrowPlan, (d) "Today in one line" note stored per date and shown in Done log.
+- Namaz: neutral line ("You can still mark today's prayers") with link to Namaz screen if any prayer unmarked. No shaming, no red.
+- Rollover: on first app open of a new day, unfinished Today-3 items return to Later; if Today-3 is empty and a tomorrow plan exists, it loads automatically with an undo toast. Runs once per day, handles date change.
+- Optional calendar reminder: daily recurring .ics at chosen time with VALARM. UI states only the calendar app can remind when closed.
+- Weekly summary (Hafta) gets one line: evening reviews done this week.
+- **Data** — Dexie v7 adds `tomorrowPlans`, `dailyNotes`, `eveningReviews` tables (indexed by date); existing rows untouched. Backup `schemaVersion` 10 includes all new tables; v1-v9 backups still import (new tables empty). `lastModifiedAt` tracks writes. Migration test from Phase 10a data + backup round-trip/legacy tests.
+- **Tests** — suggestion scoring/variety/tie-break tests, migration test, backup round-trip test, Playwright smoke test (suggest dialog, evening review option) in both colour schemes. `npm run text:scan` zero UI text below 12px; `npm run contrast:check` 317 pairs, 0 AA failures.
+
 ### Not built (on purpose)
 
 Syncing · Web Push · backend/login · analytics on by default · timetable sharing · dark theme.
