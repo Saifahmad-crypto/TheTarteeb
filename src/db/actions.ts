@@ -819,6 +819,21 @@ export async function deleteAllData10b(): Promise<void> {
   return
 }
 
+/** Reverses a rollover: unload the plan and put leftovers back in Today's 3. */
+export async function undoRollover(
+  result: { unscheduledIds: number[]; scheduledIds: number[] },
+  today: string = todayKey()
+): Promise<void> {
+  await db.transaction('rw', db.items, async () => {
+    for (const id of result.scheduledIds) {
+      await db.items.update(id, { scheduledFor: null, updatedAt: nowISO() })
+    }
+    for (const id of result.unscheduledIds) {
+      await db.items.update(id, { scheduledFor: today, updatedAt: nowISO() })
+    }
+  })
+}
+
 /* ===================== Evening review settings ===================== */
 
 /** Evening review time, HH:MM (default 21:00). */

@@ -43,6 +43,8 @@ import { RemindersSettingsCard } from '../features/reminders/RemindersSettingsCa
 import { LocalNote } from './HomePage'
 import { AcademicsSettingsCard } from '../components/settings/AcademicsSettingsCard'
 import { AcademicsRemindersCard } from '../components/settings/AcademicsRemindersCard'
+import { VoiceSettingsCard } from '../components/settings/VoiceSettingsCard'
+import { ShareCardSettingsCard } from '../components/settings/ShareCardSettingsCard'
 
 type Busy = 'export' | 'import' | 'preview' | 'persist' | 'delete' | 'undo' | null
 
@@ -367,6 +369,10 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
       <AcademicsSettingsCard />
 
       <AcademicsRemindersCard />
+
+      <VoiceSettingsCard />
+
+      <ShareCardSettingsCard />
 
       <Card>
         <div className="px-4 pt-4">

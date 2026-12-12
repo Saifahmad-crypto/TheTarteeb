@@ -157,6 +157,28 @@ export interface Settings {
   theme: ThemePreference
   /** Academics preferences. */
   academics: AcademicsSettings
+  /** Voice typing preferences for brain dump. */
+  voice: VoiceSettings
+  /** Weekly share card preferences. */
+  shareCard: ShareCardSettings
+}
+
+/** Voice input (Web Speech API) preferences for the brain dump. */
+export interface VoiceSettings {
+  /** Voice typing on/off. */
+  enabled: boolean
+  /** Recognition language: 'en-IN' or 'hi-IN'. */
+  lang: 'en-IN' | 'hi-IN'
+}
+
+/** Weekly share card preferences. */
+export interface ShareCardSettings {
+  /** Include namaz total (x/35) on the card. */
+  showNamaz: boolean
+  /** Include top task titles on the card. */
+  showTaskTitles: boolean
+  /** Card colour scheme. */
+  cardTheme: 'light' | 'dark'
 }
 
 export interface WeeklyFocus {
@@ -201,6 +223,7 @@ export type Page =
   | 'about'
   | 'academics'
   | 'eveningReview'
+  | 'consistency'
 
 export type SubjectType = 'theory' | 'lab'
 

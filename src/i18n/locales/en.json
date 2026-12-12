@@ -77,7 +77,9 @@
     "close": "Close",
     "dialogLabel": "More",
     "eveningReview": "Evening Review",
-    "eveningReviewHint": "Review your day"
+    "eveningReviewHint": "Review your day",
+    "consistency": "Consistency",
+    "consistencyHint": "View your consistency heatmap"
   },
   "home": {
     "brainDump": {
@@ -85,7 +87,11 @@
       "hint": "Press Enter. Sort it later, don't think now.",
       "inbox": "· {{count}} in inbox",
       "add": "Add",
-      "aria": "Brain dump"
+      "aria": "Brain dump",
+      "voiceStart": "Start voice input",
+      "voiceStop": "Stop voice input",
+      "voiceNoticeTitle": "Voice typing",
+      "voiceAllow": "Allow voice typing"
     },
     "todayThree": {
       "section": "Today's 3",
@@ -182,6 +188,10 @@
       "open": "Open review",
       "snooze": "Snooze",
       "dismiss": "Dismiss"
+    },
+    "rollover": {
+      "toast": "Loaded your plan for today.",
+      "undo": "Undo"
     }
   },
   "weeklyFocus": {
@@ -536,6 +546,25 @@
       "time": "Evening review time",
       "autoSuggest": "Auto-suggest Today's 3 when empty",
       "addIcs": "Add evening review to calendar (.ics)"
+    },
+    "voice": {
+      "enabled": "Voice input",
+      "lang": "Voice language",
+      "langs": {
+        "en-IN": "English (India)",
+        "hi-IN": "Hindi (हिन्दी)"
+      },
+      "hindiNote": "Hindi speech is recognized in Devanagari (हिन्दी).",
+      "unsupported": "Voice typing works in Chrome on Android and desktop."
+    },
+    "shareCard": {
+      "showNamaz": "Include namaz total",
+      "showTaskTitles": "Include top task titles",
+      "cardTheme": "Card theme",
+      "cardThemes": {
+        "light": "Light",
+        "dark": "Dark"
+      }
     }
   },
   "backup": {
@@ -583,7 +612,8 @@
     "backupBody": "Settings → Export backup creates a versioned JSON file. Import brings that same data back. Before importing, the app keeps a snapshot, so you can Undo import once.",
     "backupFile": "tarteeb-backup-YYYY-MM-DD.json",
     "backupRestore": "If you change devices, restore from the file",
-    "footer": "Tarteeb · local-first · v6.0.0"
+    "footer": "Tarteeb · local-first · v6.0.0",
+    "voicePrivacy": "Voice typing uses your browser’s speech service, which may send audio to Google. Nothing else leaves your device."
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -947,7 +977,14 @@
     "summarySection": "Short summary",
     "summaryFooter": "Starts {{day}} · rules-based, no AI",
     "monday": "Monday",
-    "sunday": "Sunday"
+    "sunday": "Sunday",
+    "shareCard": "Share card",
+    "shareCardHint": "Generate a PNG summary of your week",
+    "shareOptions": "Share options",
+    "shareNamaz": "Include namaz total",
+    "shareNamazHint": "Show namaz prayers marked (x/35) on the card. Off by default for privacy.",
+    "shareTaskTitles": "Include top task titles",
+    "shareTaskTitlesHint": "Show task titles on the card. Off by default for privacy."
   },
   "summary": {
     "empty": "No focus or finished work this week yet. Start one small session.",
@@ -1359,5 +1396,23 @@
     "saveNote": "Save",
     "finish": "Finish review",
     "skip": "Skip for today"
+  },
+  "heatmap": {
+    "title": "Consistency",
+    "subtitle": "See your patterns at a glance",
+    "metricFocus": "Focus minutes",
+    "metricTasks": "Tasks done",
+    "metricHabits": "Habits %",
+    "metricNamaz": "Namaz",
+    "currentStreak": "Current streak",
+    "longestStreak": "Longest streak",
+    "streakFocusTasks": "Days with at least 1 completed task",
+    "streakHabits": "Days with all habits ticked",
+    "streakNamaz": "Days with all 5 prayers marked",
+    "noData": "No data",
+    "cellAria": "{{date}}: {{value}} {{unit}}",
+    "cellNoData": "{{date}}: no data",
+    "eveningReviewsThisWeek": "Evening reviews this week: {{count}}",
+    "about": "Heatmap shows your {{metric}} consistency over the last 12 weeks. Each cell is one day."
   }
 }

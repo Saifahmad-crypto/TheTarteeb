@@ -24,8 +24,10 @@ import { plural } from '../lib/intl'
 import { cn } from '../lib/cn'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { NamazWeekSection } from '../features/namaz/NamazWeekSection'
+import { WeeklyShareCard } from '../features/week/WeeklyShareCard'
+import type { Page } from '../types'
 
-export function WeekPage() {
+export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) {
   const { t } = useTranslation()
   const { settings } = useSettings()
   const [offset, setOffset] = useState(0)
@@ -282,6 +284,21 @@ export function WeekPage() {
       </Card>
 
       <NamazWeekSection days={stats.range.days} today={todayKey()} />
+
+      <WeeklyShareCard onNavigate={(page) => onNavigate?.(page as Page)} />
+
+      {onNavigate && (
+        <button
+          type="button"
+          onClick={() => onNavigate('consistency')}
+          className="flex min-h-[44px] w-full items-center justify-between gap-3 border border-line rounded-sm bg-surface px-4 py-3 text-left transition-colors hover:border-accent/40 focus-ring"
+        >
+          <span className="label-text font-semibold uppercase tracking-label text-ink">
+            {t('heatmap.title')}
+          </span>
+          <span className="label-text text-muted">{t('heatmap.subtitle')}</span>
+        </button>
+      )}
 
       <Card>
         <div className="px-4 pt-4">

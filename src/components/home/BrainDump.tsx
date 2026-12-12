@@ -5,6 +5,7 @@ import { ArrowElbowDownLeft, PencilSimple } from '@phosphor-icons/react'
 import { addItem } from '../../db/actions'
 import { db } from '../../db/db'
 import { todayKey } from '../../lib/dates'
+import { VoiceInputButton } from './VoiceInputButton'
 
 export function BrainDump({
   autoFocus = false,
@@ -48,6 +49,9 @@ export function BrainDump({
           placeholder={t('home.brainDump.placeholder')}
           aria-label={t('home.brainDump.aria')}
           className="h-14 min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-placeholder"
+        />
+        <VoiceInputButton
+          onTranscript={(transcript) => setValue((prev) => (prev + ' ' + transcript).trim())}
         />
         <button
           type="submit"

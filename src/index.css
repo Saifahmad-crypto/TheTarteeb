@@ -553,3 +553,9 @@
     filter: none !important;
   }
 }
+
+/* Consistency heatmap intensity levels */
+.bg-red-1 { background-color: rgb(var(--danger) / 0.15); }
+.bg-red-2 { background-color: rgb(var(--danger) / 0.35); }
+.bg-red-3 { background-color: rgb(var(--danger) / 0.6); }
+.bg-red-4 { background-color: rgb(var(--danger) / 0.85); }

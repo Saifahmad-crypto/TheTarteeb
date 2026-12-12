@@ -32,6 +32,10 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
     }
     return counts
   }, []) ?? new Map<number, { total: number; done: number }>()
+  const dailyNotes = useLiveQuery(async () => {
+    const rows = await db.dailyNotes.toArray()
+    return new Map(rows.map((row) => [row.date, row.note]))
+  }, []) ?? new Map<string, string>()
 
   const groups = new Map<string, Item[]>()
   for (const item of done) {
@@ -80,6 +84,11 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
               <SectionLabel>{dayHeading(key)}</SectionLabel>
               <span className="label-text tabular-nums text-muted">{items.length}</span>
             </div>
+            {dailyNotes.get(key) && (
+              <p className="mb-2 border-l-2 border-accent pl-3 label-text italic leading-relaxed text-muted">
+                {dailyNotes.get(key)}
+              </p>
+            )}
             <Card>
               <ul className="divide-y divide-line">
                 {items.map((item) => (

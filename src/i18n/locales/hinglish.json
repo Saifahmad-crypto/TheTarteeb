@@ -77,7 +77,9 @@
     "close": "Band karo",
     "dialogLabel": "More",
     "eveningReview": "Evening Review",
-    "eveningReviewHint": "Din ki review"
+    "eveningReviewHint": "Din ki review",
+    "consistency": "निरंतरता",
+    "consistencyHint": "अपनी निरंतरता हीटमैप देखें"
   },
   "home": {
     "brainDump": {
@@ -85,7 +87,11 @@
       "hint": "Enter dabao. Baad me ek tap se type ya project do — abhi sochna mat.",
       "inbox": "· inbox me {{count}}",
       "add": "Add karo",
-      "aria": "Brain dump"
+      "aria": "Brain dump",
+      "voiceStart": "आवाज़ इनपुट शुरू करें",
+      "voiceStop": "आवाज़ इनपुट रोकें",
+      "voiceNoticeTitle": "आवाज़ टाइपिंग",
+      "voiceAllow": "आवाज़ टाइपिंग चालू करें"
     },
     "todayThree": {
       "section": "Aaj ke 3",
@@ -182,6 +188,10 @@
       "open": "Review kholo",
       "snooze": "Snooze",
       "dismiss": "Dismss"
+    },
+    "rollover": {
+      "toast": "Aaj ka plan load ho gaya.",
+      "undo": "Undo"
     }
   },
   "weeklyFocus": {
@@ -536,6 +546,25 @@
       "time": "Evening review ka waqt",
       "autoSuggest": "Today's 3 khali hone par auto-suggest",
       "addIcs": "Evening review ko calendar (.ics) mein jodo"
+    },
+    "voice": {
+      "enabled": "आवाज़ इनपुट",
+      "lang": "आवाज़ भाषा",
+      "langs": {
+        "en-IN": "English (भारत)",
+        "hi-IN": "हिन्दी (भारत)"
+      },
+      "hindiNote": "हिन्दी आवाज़ देवनागरी में पहचानी जाती है।",
+      "unsupported": "आवाज़ टाइपिंग Chrome में Android और desktop पर काम करती है।"
+    },
+    "shareCard": {
+      "showNamaz": "नमाज़ कुल शामिल करें",
+      "showTaskTitles": "शीर्ष कार्य शीर्षक शामिल करें",
+      "cardTheme": "कार्ड थीम",
+      "cardThemes": {
+        "light": "लाइट",
+        "dark": "डार्क"
+      }
     }
   },
   "backup": {
@@ -583,7 +612,8 @@
     "backupBody": "Settings → Export backup ek versioned JSON file banata hai. Import se wahi data wapas aata hai. Import se pehle app ek snapshot rakhta hai, isliye ek baar “Undo import” kar sakte ho.",
     "backupFile": "tarteeb-backup-YYYY-MM-DD.json",
     "backupRestore": "Device badle to file se restore karo",
-    "footer": "Tarteeb · local-first · v6.0.0"
+    "footer": "Tarteeb · local-first · v6.0.0",
+    "voicePrivacy": "आवाज़ इनपुट आपके ब्राउज़र की स्पीच सेवा का उपयोग करता है, जो ऑडियो को गूगल को भेज सकता है। आपका और कुछ डिवाइस से बाहर नहीं जाता।"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -947,7 +977,14 @@
     "summarySection": "Chhota summary",
     "summaryFooter": "{{day}} se shuru · rules-based, koi AI nahi",
     "monday": "Monday",
-    "sunday": "Sunday"
+    "sunday": "Sunday",
+    "shareCard": "कार्ड साझा करें",
+    "shareCardHint": "अपने हफ्ते का सारांश पीएनजी में बनाएं",
+    "shareOptions": "साझा विकल्प",
+    "shareNamaz": "नमाज़ कुल शामिल करें",
+    "shareNamazHint": "कार्ड पर मार्क की गई नमाज़ (x/35) दिखाएं। गोपनीयता के लिए डिफ़ॉल्ट बंद।",
+    "shareTaskTitles": "शीर्ष कार्य शीर्षक शामिल करें",
+    "shareTaskTitlesHint": "कार्ड पर कार्य शीर्षक दिखाएं। गोपनीयता के लिए डिफ़ॉल्ट बंद।"
   },
   "summary": {
     "empty": "Is hafte abhi koi focus ya done kaam nahi. Ek chhota session shuru karo.",
@@ -1359,5 +1396,23 @@
     "saveNote": "Save karo",
     "finish": "Review khatam karo",
     "skip": "Aaj ke liye skip karo"
+  },
+  "heatmap": {
+    "title": "निरंतरता",
+    "subtitle": "अपने पैटर्न एक नज़र में देखें",
+    "metricFocus": "फोकस मिनट",
+    "metricTasks": "पूरे हुए कार्य",
+    "metricHabits": "हैबिट्स %",
+    "metricNamaz": "नमाज़",
+    "currentStreak": "वर्तमान स्ट्रीक",
+    "longestStreak": "सबसे लंबी स्ट्रीक",
+    "streakFocusTasks": "जिन दिनों कम से कम 1 कार्य पूरा हुआ",
+    "streakHabits": "जिन दिनों सभी हैबिट्स टिक हुईं",
+    "streakNamaz": "जिन दिनों सभी 5 नमाज़ मार्क हुईं",
+    "noData": "कोई डेटा नहीं",
+    "cellAria": "{{date}}: {{value}} {{unit}}",
+    "cellNoData": "{{date}}: कोई डेटा नहीं",
+    "eveningReviewsThisWeek": "इस हफ्ते की शाम की समीक्षा: {{count}}",
+    "about": "हीटमैप पिछले 12 हफ्तों में आपकी {{metric}} निरंतरता दिखाती है। प्रत्येक सेल एक दिन है।"
   }
 }

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { X } from '@phosphor-icons/react'
 import type { Page } from './types'
 import { isPage } from './lib/routes'
 import { ensureFirstUse } from './db/actions'
@@ -19,7 +20,7 @@ import { ReminderToaster } from './features/reminders/ReminderToaster'
 import { NamazPauseBanner } from './features/namaz/NamazPauseBanner'
 import { SearchOverlay } from './features/search/SearchOverlay'
 import { CompleteItemProvider } from './features/subtasks/CompleteItemProvider'
-import { rolloverToday } from './db/actions'
+import { rolloverToday, undoRollover } from './db/actions'
 import { ShareToast } from './features/share/ShareToast'
 import { useShareTarget } from './features/share/useShareTarget'
 import { HomePage } from './pages/HomePage'
@@ -46,6 +47,9 @@ const AcademicsPage = lazy(() =>
 )
 const EveningReviewPage = lazy(() =>
   import('./pages/EveningReviewPage').then((module) => ({ default: module.EveningReviewPage }))
+)
+const ConsistencyPage = lazy(() =>
+  import('./pages/ConsistencyPage').then((module) => ({ default: module.ConsistencyPage }))
 )
 
 interface AppRoute {
@@ -118,6 +122,7 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false)
   const share = useShareTarget()
   const [database, setDatabase] = useState<DatabaseHealth | null>(null)
+  const [rollover, setRollover] = useState<{ unscheduledIds: number[]; scheduledIds: number[] } | null>(null)
   const [introDone, setIntroDone] = useState(() => {
     try {
       return localStorage.getItem('tarteeb.onboardingDone') === '1'
@@ -184,7 +189,11 @@ export default function App() {
     void ensureFirstUse().catch(() => {
       setDatabase({ available: false, message: '' })
     })
-    void rolloverToday()
+    void rolloverToday().then((result) => {
+      if (result.scheduledIds.length > 0 || result.unscheduledIds.length > 0) {
+        setRollover({ unscheduledIds: result.unscheduledIds, scheduledIds: result.scheduledIds })
+      }
+    })
   }, [])
 
   return (
@@ -209,7 +218,7 @@ export default function App() {
               <>
                 {page === 'home' && <HomePage onNavigate={navigate} shareHighlight={share.highlight} />}
                 {page === 'focus' && <FocusPage presetCategory={route.category} />}
-                {page === 'week' && <WeekPage />}
+                {page === 'week' && <WeekPage onNavigate={navigate} />}
                 {page === 'later' && <LaterPage editItemId={route.edit} />}
                 {page === 'projects' && <ProjectsPage />}
                 {page === 'learning' && <LearningPage />}
@@ -220,6 +229,7 @@ export default function App() {
                 {page === 'academics' && <AcademicsPage initialTab={route.category} />}
                 {page === 'namaz' && <NamazPage onNavigate={navigate} />}
                 {page === 'eveningReview' && <EveningReviewPage onNavigate={navigate} />}
+                {page === 'consistency' && <ConsistencyPage onNavigate={navigate} />}
                 {page === 'accounts' && <AccountsPage />}
               </>
             )}
@@ -233,6 +243,30 @@ export default function App() {
         <MoreSheet open={moreOpen} page={page} onClose={() => setMoreOpen(false)} onNavigate={navigate} />
         <Onboarding onDone={finishIntro} />
       </div>
+
+      {rollover && (
+        <div className="fixed inset-x-4 bottom-24 z-[55] mx-auto flex max-w-md items-center gap-3 rounded-sm border border-line bg-surface px-4 py-3 shadow-paper">
+          <p className="min-w-0 flex-1 label-text text-ink">{t('home.rollover.toast')}</p>
+          <button
+            type="button"
+            onClick={() => {
+              void undoRollover(rollover)
+              setRollover(null)
+            }}
+            className="shrink-0 label-text font-semibold uppercase tracking-label text-accent-text focus-ring"
+          >
+            {t('home.rollover.undo')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setRollover(null)}
+            aria-label={t('common.close')}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted hover:text-ink focus-ring"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
       </CompleteItemProvider>
     </TimerProvider>
   )

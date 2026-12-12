@@ -172,6 +172,33 @@ class TarteebDB extends Dexie {
         dailyNotes: '++id, date, [date]',
         eveningReviews: '++id, date, [date]'
       })
+
+    // Phase 10c: voice input + consistency heatmap + weekly share card.
+    // All new preferences live in the settings JSON stored in `meta`, so no
+    // new tables are needed. The version bump marks the settings-shape change;
+    // normalizeSettings() fills defaults for old backups.
+    this.version(8).stores({
+      items: '++id, kind, projectId, dueDate, scheduledFor, done, createdAt, repeatId',
+      habitLogs: '++id, habitId, date, [habitId+date]',
+      meta: 'key',
+      sessions: '++id, category, linkedTaskId, projectId, startedAt, type, completed',
+      namazLogs: 'id, date, prayer, status',
+      accounts: '++id, tool, status, resetAt, updatedAt',
+      recurrences: '++id, active, type',
+      semesters: '++id, isCurrent, createdAt',
+      subjects: '++id, semesterId, archived, [semesterId+archived]',
+      slots: '++id, semesterId, subjectId, weekday, [semesterId+weekday]',
+      attendance: '++id, semesterId, subjectId, date, [subjectId+date], [slotId+date]',
+      assessments: '++id, semesterId, subjectId',
+      semesterResults: '++id, semesterId, isManual',
+      syllabusUnits: '++id, subjectId, semesterId, [subjectId+order]',
+      syllabusChapters: '++id, unitId, subjectId, semesterId, status, [unitId+order], [subjectId+order]',
+      exams: '++id, subjectId, semesterId, date, [semesterId+date]',
+      subtasks: '++id, itemId, done, [itemId+order]',
+      tomorrowPlans: '++id, date, [date]',
+      dailyNotes: '++id, date, [date]',
+      eveningReviews: '++id, date, [date]'
+    })
   }
 }
 

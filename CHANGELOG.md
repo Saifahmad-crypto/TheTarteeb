@@ -2,6 +2,14 @@
 
 All notable changes to Tarteeb. The app is local-first; no backend or account is involved.
 
+## Phase 10c — voice input, consistency heatmap, weekly share card
+
+- **Voice input** — microphone button next to the brain dump (Web Speech API, feature-detected). Tap to start/stop, listening state with pulsing dot (reduced-motion aware), interim text appended to the input, never auto-saved. Language en-IN / hi-IN (default follows app language; Hindi noted as Devanagari). Handles permission denied, no speech, network error and backgrounding. One-time privacy notice (cancel allowed), repeated in About, plus a setting to disable voice. State machine in `src/lib/voice.ts` with unit tests.
+- **Consistency heatmap** — new screen from Hafta and More: 12-week grid, Mon–Sun rows, respects week start. Metric switcher (Focus, Tasks, Habits %, Namaz), 5 quantile levels from the user's data, legend and no-data style, red intensity scale from tokens, aria-labels, tap shows date + value. Current/longest streak per metric with definitions. Pure `src/lib/heatmap.ts` with tests (week boundaries, week start, quantiles, intensities, aggregation, streaks).
+- **Weekly share card** — "Share card" on Hafta generates a 1080×1350 PNG locally on canvas after `document.fonts.ready`. Brand, week range, focus time + change, best day, top categories, tasks done, streak. Optional namaz total and task titles (both OFF by default). Never includes accounts, emails, notes, reminders or typed text unless titles are enabled. Light/Dark card, active language, share via `navigator.share` else download `tarteeb-week-YYYY-MM-DD.png`; cancelled share not an error. Pure layout `src/lib/shareCard.ts` with tests incl. no-private-data.
+- **Data** — settings gain `voice` and `shareCard`; Dexie v8 marks the settings-shape change (no new tables). Backup `schemaVersion` 11; older backups import with defaults.
+- **Tests** — voice state machine, heatmap, share-card layout/privacy, migration from Phase 10a data, backup round-trip, Playwright smoke for Consistency + share-card download. `text:scan` zero sub-12px; `contrast:check` 325 pairs, 0 AA failures; `colors:scan` clean.
+
 ## Phase 10b — auto-suggest Today's 3, evening review
 
 - **Auto-suggest Today's 3** — "Suggest" button on Today's 3 card (shown when a slot is empty). Sheet with up to 3 ranked suggestions, each with a reason chip. Tap Accept (fills one empty slot), Accept all, or "Not today" (hides item for the day). Never auto-fills without a tap.

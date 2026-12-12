@@ -7,9 +7,12 @@ import {
   completeItem,
   deleteItem,
   unscheduleToday,
-  setEveningReviewDone
+  setEveningReviewDone,
+  saveTomorrowPlan
 } from '../db/actions'
 import { todayKey, addDays } from '../lib/dates'
+import { suggestTop3 } from '../lib/suggestions'
+import { cn } from '../lib/cn'
 import type { Item, Page } from '../types'
 import { SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
@@ -21,6 +24,7 @@ export function EveningReviewPage({ onNavigate }: { onNavigate: (page: Page) => 
   const [step, setStep] = useState<'recap' | 'dump' | 'tomorrow' | 'note'>('recap')
   const [note, setNote] = useState('')
   const [deleting, setDeleting] = useState<number | null>(null)
+  const [picks, setPicks] = useState<Set<number>>(new Set())
 
   const doneItems = useLiveQuery(async () => {
     const rows = await db.items.toArray()
@@ -50,6 +54,29 @@ export function EveningReviewPage({ onNavigate }: { onNavigate: (page: Page) => 
     (l) => !namazLogs.some((log) => log.prayer === l && log.date === today)
   )
   const namazPending = unmarkedPrayers.length > 0
+
+  const tomorrow = addDays(today, 1)
+  const tomorrowPlan = useLiveQuery(() => db.tomorrowPlans.where('date').equals(tomorrow).first(), [tomorrow])
+  const allItems = useLiveQuery(() => db.items.toArray(), []) ?? []
+  const subjects = useLiveQuery(() => db.subjects.toArray(), []) ?? []
+  const slots = useLiveQuery(() => db.slots.toArray(), []) ?? []
+  const chapters = useLiveQuery(() => db.syllabusChapters.toArray(), []) ?? []
+  const exams = useLiveQuery(() => db.exams.toArray(), []) ?? []
+  const focusRaw = useLiveQuery(() => db.meta.get('weeklyFocus'), [])
+  const focusProjectId = focusRaw ? (JSON.parse(focusRaw.value).projectId ?? null) : null
+
+  const tomorrowSuggestions = suggestTop3({
+    items: allItems,
+    projects: allItems.filter((i) => i.kind === 'project'),
+    subjects,
+    slots,
+    syllabusChapters: chapters,
+    exams,
+    today: tomorrow,
+    todayThreeIds: new Set<number>(),
+    dismissedIds: new Set<number>(),
+    focusProjectId
+  })
 
   const reviewDone = review?.done ?? false
 
@@ -117,6 +144,11 @@ export function EveningReviewPage({ onNavigate }: { onNavigate: (page: Page) => 
       }
     }
     await unscheduleToday(itemId)
+  }
+
+  async function saveTomorrowPicks(ids: number[]): Promise<void> {
+    const unique = [...new Set(ids)].slice(0, 3)
+    await saveTomorrowPlan(addDays(today, 1), unique)
   }
 
   async function saveDailyNote() {
@@ -301,15 +333,64 @@ export function EveningReviewPage({ onNavigate }: { onNavigate: (page: Page) => 
               {t('eveningReview.tomorrowThree')}
             </p>
             <p className="label-text leading-relaxed text-muted">{t('eveningReview.tomorrowThreeHint')}</p>
-            <div className="rounded-[2px] border border-line px-3 py-2.5">
-              {todayThree.length > 0 ? (
-                <p className="label-text text-muted">{t('eveningReview.markedTomorrow')}</p>
+
+            <div className="rounded-[2px] border border-line">
+              {(tomorrowPlan?.itemIds ?? []).length > 0 && (
+                <div className="border-b border-line px-3 py-2">
+                  <p className="label-text uppercase tracking-label text-label">{t('eveningReview.markedTomorrow')}</p>
+                  <p className="mt-1 label-text text-muted">
+                    {(tomorrowPlan?.itemIds ?? [])
+                      .map((id) => allItems.find((i) => i.id === id)?.title)
+                      .filter(Boolean)
+                      .join(', ')}
+                  </p>
+                </div>
+              )}
+
+              {tomorrowSuggestions.length === 0 && (tomorrowPlan?.itemIds ?? []).length === 0 ? (
+                <p className="px-3 py-2.5 label-text text-muted">{t('eveningReview.tomorrowNone')}</p>
               ) : (
-                <p className="label-text text-muted">{t('eveningReview.tomorrowNone')}</p>
+                <ul className="divide-y divide-line/70">
+                  {tomorrowSuggestions.map((s) => {
+                    const checked = picks.has(s.item.id)
+                    return (
+                      <li key={s.item.id}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPicks((prev) => {
+                              const next = new Set(prev)
+                              if (next.has(s.item.id)) next.delete(s.item.id)
+                              else if (next.size < 3) next.add(s.item.id)
+                              return next
+                            })
+                          }
+                          aria-pressed={checked}
+                          className="flex w-full min-h-[44px] items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-surface-2 focus-ring"
+                        >
+                          <span className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-xs border', checked ? 'border-accent bg-accent text-on-accent' : 'border-line')}>
+                            {checked && <Check size={12} weight="bold" />}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate text-sm text-ink">{s.item.title}</span>
+                          <span className="shrink-0 label-text text-muted">
+                            {t(`home.todayThree.reasons.${s.reason}`)}
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
               )}
             </div>
+
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-2">
-              <Button variant="ghost" onClick={() => setStep('note')}>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  void saveTomorrowPicks([...(tomorrowPlan?.itemIds ?? []), ...picks])
+                  setStep('note')
+                }}
+              >
                 {t('common.next')}
               </Button>
               <Button variant="ghost" onClick={() => setStep('dump')}>

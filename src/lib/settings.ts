@@ -5,7 +5,9 @@ import type {
   NamazSettings,
   PrayerAdjustments,
   Settings,
-  ThemePreference
+  ShareCardSettings,
+  ThemePreference,
+  VoiceSettings
 } from '../types'
 import { CITIES, DEFAULT_CITY_ID, findCity } from '../features/namaz/cities'
 
@@ -82,6 +84,17 @@ export const DEFAULT_ACADEMICS_SETTINGS: AcademicsSettings = {
   reminders: DEFAULT_ACADEMICS_REMINDERS
 }
 
+export const DEFAULT_VOICE_SETTINGS: VoiceSettings = {
+  enabled: true,
+  lang: 'en-IN'
+}
+
+export const DEFAULT_SHARE_CARD_SETTINGS: ShareCardSettings = {
+  showNamaz: false,
+  showTaskTitles: false,
+  cardTheme: 'light'
+}
+
 export const DEFAULT_SETTINGS: Settings = {
   focusMinutes: 25,
   shortBreakMinutes: 5,
@@ -97,7 +110,9 @@ export const DEFAULT_SETTINGS: Settings = {
   onboardingDone: false,
   language: 'en',
   theme: 'system',
-  academics: DEFAULT_ACADEMICS_SETTINGS
+  academics: DEFAULT_ACADEMICS_SETTINGS,
+  voice: DEFAULT_VOICE_SETTINGS,
+  shareCard: DEFAULT_SHARE_CARD_SETTINGS
 }
 
 function clampInt(value: unknown, fallback: number, min: number, max: number): number {
@@ -251,7 +266,26 @@ export function normalizeSettings(raw: unknown): Settings {
         20
       ),
       reminders: normalizeReminders(rawAcademics.reminders)
-    }
+    },
+    voice: normalizeVoiceSettings(input.voice),
+    shareCard: normalizeShareCardSettings(input.shareCard)
+  }
+}
+
+function normalizeVoiceSettings(raw: unknown): VoiceSettings {
+  const input = (raw && typeof raw === 'object' ? raw : {}) as Partial<VoiceSettings>
+  return {
+    enabled: asBoolean(input.enabled, DEFAULT_VOICE_SETTINGS.enabled),
+    lang: input.lang === 'hi-IN' ? 'hi-IN' : DEFAULT_VOICE_SETTINGS.lang
+  }
+}
+
+function normalizeShareCardSettings(raw: unknown): ShareCardSettings {
+  const input = (raw && typeof raw === 'object' ? raw : {}) as Partial<ShareCardSettings>
+  return {
+    showNamaz: asBoolean(input.showNamaz, DEFAULT_SHARE_CARD_SETTINGS.showNamaz),
+    showTaskTitles: asBoolean(input.showTaskTitles, DEFAULT_SHARE_CARD_SETTINGS.showTaskTitles),
+    cardTheme: input.cardTheme === 'dark' ? 'dark' : DEFAULT_SHARE_CARD_SETTINGS.cardTheme
   }
 }
 

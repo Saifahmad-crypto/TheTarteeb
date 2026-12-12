@@ -174,7 +174,7 @@ export function TomorrowSuggestSheet({
                 >
                   <span
                     className={cn(
-                      'block h-4 w-4 rounded-full bg-white shadow-sm transition-transform',
+                      'block h-4 w-4 rounded-full bg-on-accent shadow-sm transition-transform',
                       autoSuggest ? 'translate-x-[24px]' : 'translate-x-0'
                     )}
                   />

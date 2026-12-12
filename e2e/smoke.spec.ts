@@ -503,7 +503,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
       slots: unknown[]
     }
   }
-  expect(payload.schemaVersion).toBe(10)
+  expect(payload.schemaVersion).toBe(11)
   expect(payload.data.semesters.map((s) => s.label)).toContain('Semester 1')
   expect(payload.data.subjects.some((s) => s.name === 'Maths')).toBe(true)
   expect(payload.data.slots.length).toBeGreaterThan(0)
@@ -720,4 +720,24 @@ test('auto-suggest Today’s 3 and evening review', async ({ page }) => {
   // Evening Review option exists in More sheet.
   await page.getByRole('button', { name: 'More pages' }).click()
   await expect(page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /Evening/ })).toBeVisible()
+})
+
+test('consistency heatmap and weekly share card', async ({ page }) => {
+  await openApp(page)
+  await page.getByLabel('Brain dump').fill('Heatmap task')
+  await page.getByLabel('Brain dump').press('Enter')
+
+  // More → Consistency.
+  await page.getByRole('button', { name: 'More pages' }).click()
+  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /Consistency|निरंतरता/ }).click()
+  await expect(page.getByRole('heading', { name: /Consistency|निरंतरता/ })).toBeVisible()
+
+  // Generate a share card from the week screen (download fallback in tests).
+  await page.getByRole('button', { name: 'More pages' }).click()
+  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /Hafta|Week/ }).click()
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: /Share card|कार्ड साझा/ }).first().click()
+  ])
+  expect(download.suggestedFilename()).toMatch(/^tarteeb-week-\d{4}-\d{2}-\d{2}\.png$/)
 })
