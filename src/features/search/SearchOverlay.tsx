@@ -5,6 +5,7 @@ import {
   Books,
   CalendarBlank,
   CheckSquare,
+  Exam,
   FolderSimple,
   MagnifyingGlass,
   NotePencil,
@@ -31,7 +32,9 @@ const GROUP_ICON: Record<SearchGroup, typeof CheckSquare> = {
   done: NotePencil,
   subjects: SquaresFour,
   assessments: NotePencil,
-  accounts: Robot
+  accounts: Robot,
+  syllabus: Books,
+  exams: Exam
 }
 
 interface SearchOverlayProps {

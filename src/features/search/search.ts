@@ -11,6 +11,8 @@ export type SearchGroup =
   | 'subjects'
   | 'assessments'
   | 'accounts'
+  | 'syllabus'
+  | 'exams'
 
 export const SEARCH_GROUP_ORDER: SearchGroup[] = [
   'tasks',
@@ -20,7 +22,9 @@ export const SEARCH_GROUP_ORDER: SearchGroup[] = [
   'done',
   'subjects',
   'assessments',
-  'accounts'
+  'accounts',
+  'syllabus',
+  'exams'
 ]
 
 export interface SearchResult {
@@ -76,6 +80,12 @@ export async function runSearch(query: string): Promise<SearchGroupResult[]> {
     db.accounts.toArray()
   ])
 
+  const [units, chapters, exams] = await Promise.all([
+    db.syllabusUnits.toArray(),
+    db.syllabusChapters.toArray(),
+    db.exams.toArray()
+  ])
+
   const subjectById = new Map(subjects.map((subject) => [subject.id, subject]))
   const groups: Record<SearchGroup, SearchResult[]> = {
     tasks: [],
@@ -85,7 +95,9 @@ export async function runSearch(query: string): Promise<SearchGroupResult[]> {
     done: [],
     subjects: [],
     assessments: [],
-    accounts: []
+    accounts: [],
+    syllabus: [],
+    exams: []
   }
 
   for (const item of items) {
@@ -174,6 +186,52 @@ export async function runSearch(query: string): Promise<SearchGroupResult[]> {
       title: account.label || account.tool,
       secondary: [account.tool, maskIdentifier(account.identifier)].filter(Boolean).join(' · '),
       page: 'accounts'
+    })
+  }
+
+  for (const chapter of chapters) {
+    const subject = subjectById.get(chapter.subjectId)
+    if (!matchesQuery(chapter.title, needle) && !matchesQuery(chapter.note, needle)) continue
+    groups.syllabus.push({
+      key: `chapter-${chapter.id}`,
+      group: 'syllabus',
+      title: chapter.title,
+      secondary: subject?.name ?? '',
+      page: 'academics',
+      category: 'syllabus'
+    })
+  }
+
+  for (const unit of units) {
+    const subject = subjectById.get(unit.subjectId)
+    if (!matchesQuery(unit.title, needle)) continue
+    groups.syllabus.push({
+      key: `unit-${unit.id}`,
+      group: 'syllabus',
+      title: unit.title,
+      secondary: subject?.name ?? '',
+      page: 'academics',
+      category: 'syllabus'
+    })
+  }
+
+  for (const exam of exams) {
+    const subject = subjectById.get(exam.subjectId)
+    const title = exam.customName ?? (exam.kind === 'other' ? exam.kind : exam.kind)
+    if (
+      !matchesQuery(title, needle) &&
+      !matchesQuery(exam.notes, needle) &&
+      !matchesQuery(subject?.name, needle)
+    ) {
+      continue
+    }
+    groups.exams.push({
+      key: `exam-${exam.id}`,
+      group: 'exams',
+      title: title,
+      secondary: subject?.name ?? '',
+      page: 'academics',
+      category: 'exams'
     })
   }
 

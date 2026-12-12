@@ -354,6 +354,82 @@ test('recurring task completes into the next occurrence', async ({ page }) => {
   await expect(nextOccurrence.first().getByText('Repeat', { exact: true })).toBeVisible()
 })
 
+test('syllabus tracker, exam countdown and subtasks', async ({ page }) => {
+  await openApp(page)
+
+  // More → Academics → Syllabus tab.
+  await page.getByRole('button', { name: 'More pages' }).click()
+  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Academics/ }).click()
+  await page.getByRole('button', { name: 'Syllabus', exact: true }).click()
+
+  // Subjects belong to the current semester; add one via Attendance.
+  await page.getByRole('button', { name: 'Attendance', exact: true }).click()
+  await page.getByRole('button', { name: 'Subject jodo', exact: true }).click()
+  const subjectDialog = page.getByRole('dialog', { name: 'Subject' })
+  await subjectDialog.getByLabel('Subject ka naam').fill('Chemistry')
+  await subjectDialog.getByLabel('Short code (jaise: MATH101)').fill('CH101')
+  await subjectDialog.getByRole('button', { name: 'Save karo', exact: true }).click()
+
+  // Back to Syllabus: bulk add two chapters under one unit.
+  await page.getByRole('button', { name: 'Syllabus', exact: true }).click()
+  await page.getByRole('button', { name: 'Bulk jodo', exact: true }).click()
+  const bulk = page.getByRole('dialog', { name: 'Bulk chapters jodo' })
+  await bulk.locator('textarea').fill('# Unit 1\nAtomic structure\nChemical bonding')
+  await bulk.getByRole('button', { name: 'Add karo', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'Bulk chapters jodo' })).toBeHidden()
+  await page.getByText('Atomic structure').first().waitFor({ state: 'visible' })
+  await expect(page.getByText('Chemical bonding').first()).toBeVisible()
+
+  // Cycle chapter status: not started → studied → revised.
+  await page.getByRole('button', { name: /Chapter status badlo/ }).first().click()
+  await expect(page.getByText('Padha hua')).toBeVisible()
+  await page.getByRole('button', { name: /Chapter status badlo/ }).first().click()
+  await expect(page.getByText('Repeat hua')).toBeVisible()
+
+  // Exams tab: add an exam 16 days from now so the home countdown shows it.
+  await page.getByRole('button', { name: 'Exams', exact: true }).click()
+  await page.getByRole('button', { name: 'Exam jodo', exact: true }).click()
+  const examDialog = page.getByRole('dialog', { name: 'Exam jodo' })
+  await examDialog.locator('select').nth(0).selectOption('Chemistry')
+  await examDialog.locator('input[type="date"]').fill('2026-12-28')
+  await examDialog.locator('input[type="time"]').fill('10:00')
+  await examDialog.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByText('Chemistry · Mid-sem')).toBeVisible()
+
+  // Home countdown card opens the Exams tab.
+  await navigate(page, 'Ghar')
+  await expect(page.getByText('Agla exam: Chemistry')).toBeVisible()
+  await expect(page.getByText(/din baaki/)).toBeVisible()
+  await page.getByRole('button', { name: /Agla exam: Chemistry/ }).click()
+  await expect(page.getByText('Chemistry · Mid-sem')).toBeVisible()
+
+  await navigate(page, 'Ghar')
+
+  // Subtasks on a task in Later.
+  await page.getByLabel('Brain dump').fill('Revise atoms')
+  await page.getByLabel('Brain dump').press('Enter')
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Later' }).click()
+  const taskRow = page.getByRole('listitem').filter({ hasText: 'Revise atoms' }).first()
+  await expect(taskRow).toBeVisible()
+  await taskRow.getByRole('button', { name: /Subtask jodo/ }).click()
+  const input = taskRow.getByPlaceholder('Subtask…')
+  await input.fill('Read chapter')
+  await taskRow.getByRole('button', { name: 'Add', exact: true }).click()
+  await input.fill('Solve problems')
+  await taskRow.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(taskRow.getByText('0/2')).toBeVisible()
+
+  // Completing the parent asks to mark subtasks done first.
+  await taskRow.getByRole('button', { name: 'Ho gaya' }).click()
+  await page.getByRole('dialog', { name: 'Subtasks abhi bhi hain' }).getByRole('button', { name: 'Saare mark karo', exact: true }).click()
+  await expect(page.getByText('Revise atoms')).toBeHidden()
+
+  // Done log keeps the subtask tally.
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Done' }).click()
+  await expect(page.getByText('Revise atoms')).toBeVisible()
+  await expect(page.getByText('2/2')).toBeVisible()
+})
+
 test('academics: subject, bunk numbers, timetable slot and one-tap attendance', async ({ page }, testInfo) => {
   await openApp(page)
 
@@ -410,7 +486,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
     await expect(page.getByText('Target ke liye agli 1 classes attend karni hongi')).toBeVisible()
   }
 
-  // Backup must carry the new academics + timetable data (schema v6).
+  // Backup must carry the new academics + timetable data (backup schema v9).
   await page.getByRole('button', { name: 'More pages' }).click()
   await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Settings/ }).click()
   const [download] = await Promise.all([
@@ -427,7 +503,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
       slots: unknown[]
     }
   }
-  expect(payload.schemaVersion).toBe(8)
+  expect(payload.schemaVersion).toBe(9)
   expect(payload.data.semesters.map((s) => s.label)).toContain('Semester 1')
   expect(payload.data.subjects.some((s) => s.name === 'Maths')).toBe(true)
   expect(payload.data.slots.length).toBeGreaterThan(0)

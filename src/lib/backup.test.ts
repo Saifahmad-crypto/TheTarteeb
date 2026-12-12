@@ -32,6 +32,7 @@ async function seedItem(title = 'Round trip task'): Promise<void> {
     reminderTime: null,
     repeatId: null,
     repeatMissedCount: 0,
+    syllabusChapterId: null,
     createdAt: NOW,
     updatedAt: NOW
   }
@@ -53,7 +54,11 @@ beforeEach(async () => {
     db.slots.clear(),
     db.attendance.clear(),
     db.assessments.clear(),
-    db.semesterResults.clear()
+    db.semesterResults.clear(),
+    db.syllabusUnits.clear(),
+    db.syllabusChapters.clear(),
+    db.exams.clear(),
+    db.subtasks.clear()
   ])
 })
 
@@ -74,7 +79,7 @@ describe('backup export and import', () => {
       lastModifiedAt: string | null
       data: { items: Item[] }
     }
-    expect(payload.schemaVersion).toBe(8)
+    expect(payload.schemaVersion).toBe(9)
     expect(payload.lastModifiedAt).toBe(NOW)
     expect(payload.data.items[0].note).toBe('Keep this note')
 
@@ -86,6 +91,141 @@ describe('backup export and import', () => {
     const restored = await db.items.toArray()
     expect(restored[0].title).toBe('Round trip task')
     expect(restored[0].note).toBe('Keep this note')
+    expect((await db.meta.get('lastModifiedAt'))?.value).toBe(NOW)
+  })
+
+  it('round trips syllabus units, chapters, exams and subtasks', async () => {
+    const semesterId = await db.semesters.add({
+      label: 'Semester 1',
+      isCurrent: true,
+      createdAt: NOW,
+      archivedAt: null
+    })
+    const subjectId = await db.subjects.add({
+      semesterId,
+      name: 'Chemistry',
+      code: 'CH101',
+      type: 'theory',
+      credits: 4,
+      teacher: null,
+      color: '#D62839',
+      archived: false,
+      createdAt: NOW,
+      updatedAt: NOW,
+      attendanceTarget: null,
+      manualAttended: 0,
+      manualTotal: 0,
+      grade: null
+    })
+    const unitId = await db.syllabusUnits.add({
+      subjectId,
+      semesterId,
+      title: 'Unit 1',
+      order: 0,
+      createdAt: NOW,
+      updatedAt: NOW
+    })
+    const chapterId = await db.syllabusChapters.add({
+      unitId,
+      subjectId,
+      semesterId,
+      title: 'Atomic structure',
+      note: 'Read chapter 1',
+      status: 'studied',
+      order: 0,
+      createdAt: NOW,
+      updatedAt: NOW
+    })
+    await db.exams.add({
+      subjectId,
+      semesterId,
+      kind: 'mid_sem',
+      customName: null,
+      date: '2026-06-15',
+      startTime: '10:00',
+      room: 'Hall A',
+      notes: 'Bring ID',
+      createdAt: NOW,
+      updatedAt: NOW
+    })
+    const itemId = await db.items.add({
+      id: 9,
+      kind: 'task',
+      title: 'Revise atomic structure',
+      note: '',
+      projectId: null,
+      dueDate: '2026-06-10',
+      scheduledFor: null,
+      done: false,
+      completedAt: null,
+      nextStep: null,
+      watched: false,
+      learningStatus: null,
+      paused: false,
+      reminderAt: null,
+      reminderTime: null,
+      repeatId: null,
+      repeatMissedCount: 0,
+      syllabusChapterId: chapterId,
+      createdAt: NOW,
+      updatedAt: NOW
+    })
+    await db.subtasks.add({
+      itemId,
+      title: 'Read pages 1-10',
+      done: false,
+      order: 0,
+      createdAt: NOW,
+      updatedAt: NOW
+    })
+    await db.meta.put({ key: 'lastModifiedAt', value: NOW })
+
+    const { file } = await buildBackupFile()
+    const payload = JSON.parse(await file.text()) as {
+      schemaVersion: number
+      data: {
+        syllabusUnits: unknown[]
+        syllabusChapters: unknown[]
+        exams: unknown[]
+        subtasks: unknown[]
+        items: Item[]
+      }
+    }
+    expect(payload.schemaVersion).toBe(9)
+    expect(payload.data.syllabusUnits).toHaveLength(1)
+    expect(payload.data.syllabusChapters).toHaveLength(1)
+    expect(payload.data.exams).toHaveLength(1)
+    expect(payload.data.subtasks).toHaveLength(1)
+    expect(payload.data.items[0].syllabusChapterId).toBe(chapterId)
+
+    await db.syllabusUnits.clear()
+    await db.syllabusChapters.clear()
+    await db.exams.clear()
+    await db.subtasks.clear()
+    await db.items.clear()
+    await db.meta.clear()
+
+    await importBackup(file)
+
+    const units = await db.syllabusUnits.toArray()
+    expect(units).toHaveLength(1)
+    expect(units[0].title).toBe('Unit 1')
+
+    const chapters = await db.syllabusChapters.toArray()
+    expect(chapters).toHaveLength(1)
+    expect(chapters[0].status).toBe('studied')
+
+    const exams = await db.exams.toArray()
+    expect(exams).toHaveLength(1)
+    expect(exams[0].kind).toBe('mid_sem')
+    expect(exams[0].room).toBe('Hall A')
+
+    const restored = await db.items.toArray()
+    expect(restored[0].syllabusChapterId).toBe(chapters[0].id)
+
+    const subtasks = await db.subtasks.toArray()
+    expect(subtasks).toHaveLength(1)
+    expect(subtasks[0].itemId).toBe(restored[0].id)
     expect((await db.meta.get('lastModifiedAt'))?.value).toBe(NOW)
   })
 

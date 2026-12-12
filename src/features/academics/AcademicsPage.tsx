@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import {
+  Books,
   Calendar,
+  Exam,
   GraduationCap,
   Newspaper,
   Percent,
@@ -15,6 +17,8 @@ import { cn } from '../../lib/cn'
 import { TimetableTab } from './TimetableTab'
 import { AttendanceTab } from './AttendanceTab'
 import { MarksTab } from './MarksTab'
+import { SyllabusTab } from './SyllabusTab'
+import { ExamsTab } from './ExamsTab'
 
 /** One-time auto-created first semester, safe against StrictMode double runs. */
 let firstSemester: Promise<void> | null = null
@@ -30,11 +34,22 @@ function ensureFirstSemester(): Promise<void> {
   return firstSemester
 }
 
-export function AcademicsPage() {
+type AcademicsTab = 'timetable' | 'attendance' | 'marks' | 'syllabus' | 'exams'
+const TABS: AcademicsTab[] = ['timetable', 'attendance', 'marks', 'syllabus', 'exams']
+
+function tabFromCategory(category: string | null | undefined): AcademicsTab {
+  return TABS.includes(category as AcademicsTab) ? (category as AcademicsTab) : 'timetable'
+}
+
+export function AcademicsPage({ initialTab = null }: { initialTab?: string | null }) {
   const { t } = useTranslation()
-  const [tab, setTab] = useState<'timetable' | 'attendance' | 'marks'>('timetable')
+  const [tab, setTab] = useState<AcademicsTab>(() => tabFromCategory(initialTab))
   const [semesterMenuOpen, setSemesterMenuOpen] = useState(false)
   const semesters = useLiveQuery(() => getSemesters(), [])
+
+  useEffect(() => {
+    if (initialTab) setTab(tabFromCategory(initialTab))
+  }, [initialTab])
 
   useEffect(() => {
     void ensureFirstSemester()
@@ -101,7 +116,9 @@ export function AcademicsPage() {
           {[
             { key: 'timetable' as const, label: t('academics.tabTimetable'), Icon: Calendar },
             { key: 'attendance' as const, label: t('academics.tabAttendance'), Icon: Newspaper },
-            { key: 'marks' as const, label: t('academics.tabMarks'), Icon: Percent }
+            { key: 'marks' as const, label: t('academics.tabMarks'), Icon: Percent },
+            { key: 'syllabus' as const, label: t('academics.tabSyllabus'), Icon: Books },
+            { key: 'exams' as const, label: t('academics.tabExams'), Icon: Exam }
           ].map(({ key, label, Icon }) => (
             <button
               key={key}
@@ -124,6 +141,8 @@ export function AcademicsPage() {
           {tab === 'timetable' && <TimetableTab />}
           {tab === 'attendance' && <AttendanceTab />}
           {tab === 'marks' && <MarksTab />}
+          {tab === 'syllabus' && <SyllabusTab />}
+          {tab === 'exams' && <ExamsTab />}
         </div>
       </Card>
 

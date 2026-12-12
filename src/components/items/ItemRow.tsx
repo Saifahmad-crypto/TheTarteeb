@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Bell, CalendarBlank, Check, DotsThreeVertical, FolderSimple, Plus, Repeat, X } from '@phosphor-icons/react'
 import type { Item } from '../../types'
-import { completeItem, isActionable, scheduleToday, unscheduleToday } from '../../db/actions'
+import { isActionable, scheduleToday, unscheduleToday } from '../../db/actions'
+import { useCompleteItem } from '../../features/subtasks/CompleteItemProvider'
+import { SubtaskChecklist } from '../../features/subtasks/SubtaskChecklist'
 import { deadlineLabel, deadlineUrgency, todayKey } from '../../lib/dates'
 import { formatReminderWhen } from '../../features/reminders/reminders'
 import { cn } from '../../lib/cn'
@@ -26,6 +28,7 @@ interface ItemRowProps {
 
 export function ItemRow({ item, projects = [], context = 'default', todayFull = false }: ItemRowProps) {
   const { t } = useTranslation()
+  const { requestComplete } = useCompleteItem()
   const [menuOpen, setMenuOpen] = useState(false)
   const project = projects.find((candidate) => candidate.id === item.projectId)
   const scheduledToday = item.scheduledFor === todayKey()
@@ -51,7 +54,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
           <TickButton
             done={false}
             label={t('items.complete')}
-            onToggle={() => void completeItem(item)}
+            onToggle={() => void requestComplete(item)}
             className="-ml-2"
           />
         ) : (
@@ -121,6 +124,9 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
               </span>
             )}
             </div>
+          )}
+          {(item.kind === 'task' || item.kind === 'deadline' || item.kind === 'project') && (
+            <SubtaskChecklist itemId={item.id} />
           )}
         </div>
 

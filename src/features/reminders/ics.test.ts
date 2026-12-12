@@ -101,4 +101,46 @@ describe('ICS formatting', () => {
     expect(slug('Physics lab file!')).toBe('physics-lab-file')
     expect(slug('   ')).toBe('event')
   })
+
+  it('emits two alarms for a timed exam', () => {
+    const ics = buildIcs(
+      [
+        {
+          uid: 'exam-1@tarteeb.local',
+          start: new Date(2026, 11, 15, 10, 0, 0),
+          end: new Date(2026, 11, 15, 11, 0, 0),
+          summary: 'Chemistry mid-sem',
+          location: 'Hall A',
+          alarmMinutes: [24 * 60, 60],
+          floating: true
+        }
+      ],
+      'Tarteeb exams',
+      new Date('2026-12-10T12:00:00Z')
+    )
+    expect(ics).toContain('DTSTART:20261215T100000')
+    expect(ics.match(/BEGIN:VALARM/g)?.length).toBe(2)
+    expect(ics).toContain('TRIGGER:-PT1440M')
+    expect(ics).toContain('TRIGGER:-PT60M')
+  })
+
+  it('writes an all-day exam with DATE values and two alarms', () => {
+    const ics = buildIcs(
+      [
+        {
+          uid: 'exam-2@tarteeb.local',
+          start: new Date(2026, 11, 20),
+          summary: 'Maths end-sem',
+          alarmMinutes: [24 * 60, 60],
+          allDay: true
+        }
+      ],
+      'Tarteeb exams',
+      new Date('2026-12-10T12:00:00Z')
+    )
+    expect(ics).toContain('DTSTART;VALUE=DATE:20261220')
+    expect(ics).toContain('DTEND;VALUE=DATE:20261221')
+    expect(ics.match(/BEGIN:VALARM/g)?.length).toBe(2)
+    expect(/DTSTART:20261220T/.test(ics)).toBe(false)
+  })
 })

@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie'
-import type { Account, Attendance, Assessment, HabitLog, Item, Meta, NamazLog, Recurrence, Semester, SemesterResult, Session, Slot, Subject } from '../types'
+import type { Account, Attendance, Assessment, Exam, HabitLog, Item, Meta, NamazLog, Recurrence, Semester, SemesterResult, Session, Slot, Subject, Subtask, SyllabusChapter, SyllabusUnit } from '../types'
 
 class TarteebDB extends Dexie {
   items!: Table<Item, number>
@@ -15,6 +15,10 @@ class TarteebDB extends Dexie {
   attendance!: Table<Attendance, number>
   assessments!: Table<Assessment, number>
   semesterResults!: Table<SemesterResult, number>
+  syllabusUnits!: Table<SyllabusUnit, number>
+  syllabusChapters!: Table<SyllabusChapter, number>
+  exams!: Table<Exam, number>
+  subtasks!: Table<Subtask, number>
 
   constructor() {
     super('tarteeb')
@@ -108,6 +112,37 @@ class TarteebDB extends Dexie {
       assessments: '++id, semesterId, subjectId',
       semesterResults: '++id, semesterId, isManual'
     })
+
+    // Phase 10a: syllabus, exams and subtasks. Existing tables keep every row;
+    // items gain one nullable chapter link and the new tables start empty.
+    this.version(6)
+      .stores({
+        items: '++id, kind, projectId, dueDate, scheduledFor, done, createdAt, repeatId',
+        habitLogs: '++id, habitId, date, [habitId+date]',
+        meta: 'key',
+        sessions: '++id, category, linkedTaskId, projectId, startedAt, type, completed',
+        namazLogs: 'id, date, prayer, status',
+        accounts: '++id, tool, status, resetAt, updatedAt',
+        recurrences: '++id, active, type',
+        semesters: '++id, isCurrent, createdAt',
+        subjects: '++id, semesterId, archived, [semesterId+archived]',
+        slots: '++id, semesterId, subjectId, weekday, [semesterId+weekday]',
+        attendance: '++id, semesterId, subjectId, date, [subjectId+date], [slotId+date]',
+        assessments: '++id, semesterId, subjectId',
+        semesterResults: '++id, semesterId, isManual',
+        syllabusUnits: '++id, subjectId, semesterId, [subjectId+order]',
+        syllabusChapters: '++id, unitId, subjectId, semesterId, status, [unitId+order], [subjectId+order]',
+        exams: '++id, subjectId, semesterId, date, [semesterId+date]',
+        subtasks: '++id, itemId, done, [itemId+order]'
+      })
+      .upgrade(async (tx) => {
+        await tx
+          .table('items')
+          .toCollection()
+          .modify((item) => {
+            if (!('syllabusChapterId' in item)) (item as Item).syllabusChapterId = null
+          })
+      })
   }
 }
 

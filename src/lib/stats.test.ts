@@ -49,6 +49,7 @@ function item(overrides: Partial<Item> = {}): Item {
     reminderTime: null,
     repeatId: null,
     repeatMissedCount: 0,
+    syllabusChapterId: null,
     createdAt: new Date(2026, 11, 1, 9, 0, 0).toISOString(),
     updatedAt: new Date(2026, 11, 1, 9, 0, 0).toISOString(),
     ...overrides

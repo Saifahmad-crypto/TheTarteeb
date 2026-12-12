@@ -150,7 +150,7 @@ describe('Dexie migration v3 -> v5 (Phase 5 -> Phase 6)', () => {
 
     const { db } = await import('./db')
     await db.open()
-    expect(db.verno).toBe(5)
+    expect(db.verno).toBe(6)
 
     // Old rows survive untouched.
     const items = await db.items.toArray()
@@ -167,6 +167,7 @@ describe('Dexie migration v3 -> v5 (Phase 5 -> Phase 6)', () => {
     // The upgrade backfills the new fields on old rows.
     expect(items.every((i) => i.repeatId === null)).toBe(true)
     expect(items.every((i) => i.repeatMissedCount === 0)).toBe(true)
+    expect(items.every((i) => i.syllabusChapterId === null)).toBe(true)
 
     expect(await db.habitLogs.count()).toBe(2)
     expect(await db.meta.get('onboarded')).toEqual({ key: 'onboarded', value: '1' })
@@ -188,6 +189,10 @@ describe('Dexie migration v3 -> v5 (Phase 5 -> Phase 6)', () => {
     expect(await db.attendance.count()).toBe(0)
     expect(await db.assessments.count()).toBe(0)
     expect(await db.semesterResults.count()).toBe(0)
+    expect(await db.syllabusUnits.count()).toBe(0)
+    expect(await db.syllabusChapters.count()).toBe(0)
+    expect(await db.exams.count()).toBe(0)
+    expect(await db.subtasks.count()).toBe(0)
 
     const semesterId = await db.semesters.add({
       label: 'Semester 1',

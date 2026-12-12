@@ -21,6 +21,17 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
       .filter((item) => item.done && item.completedAt != null && item.kind !== 'habit')
       .sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? ''))
   }, []) ?? []
+  const subtaskCounts = useLiveQuery(async () => {
+    const all = await db.subtasks.toArray()
+    const counts = new Map<number, { total: number; done: number }>()
+    for (const subtask of all) {
+      const current = counts.get(subtask.itemId) ?? { total: 0, done: 0 }
+      current.total += 1
+      if (subtask.done) current.done += 1
+      counts.set(subtask.itemId, current)
+    }
+    return counts
+  }, []) ?? new Map<number, { total: number; done: number }>()
 
   const groups = new Map<string, Item[]>()
   for (const item of done) {
@@ -83,6 +94,9 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
                         <span className="label-text tabular-nums text-muted">
                           {item.completedAt ? timeOf(item.completedAt) : ''}
                         </span>
+                        {subtaskCounts.get(item.id) ? (
+                          <span className="label-text tabular-nums text-muted">│ {subtaskCounts.get(item.id)!.done}/{subtaskCounts.get(item.id)!.total}</span>
+                        ) : null}
                       </div>
                     </div>
                     <button

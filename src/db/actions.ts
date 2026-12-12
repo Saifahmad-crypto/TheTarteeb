@@ -2,6 +2,7 @@ import { db } from './db'
 import type {
   Attendance,
   Assessment,
+  Exam,
   Item,
   ItemKind,
   LearningStatus,
@@ -10,10 +11,14 @@ import type {
   Semester,
   SemesterResult,
   Slot,
-  Subject
+  Subject,
+  Subtask,
+  SyllabusChapter,
+  SyllabusUnit
 } from '../types'
 import { dayDiff, todayKey } from '../lib/dates'
 import { nextOccurrence } from '../lib/recurrence'
+import { MAX_SUBTASKS, copySubtasksForNextOccurrence } from '../features/subtasks/subtasks'
 
 const nowISO = () => new Date().toISOString()
 
@@ -49,7 +54,8 @@ export function emptyItem(kind: ItemKind, title: string): NewItem {
     reminderAt: null,
     reminderTime: null,
     createdAt: now,
-    updatedAt: now
+    updatedAt: now,
+    syllabusChapterId: null
   }
 }
 
@@ -66,15 +72,17 @@ export async function updateItem(id: number, patch: Partial<Item>): Promise<void
 }
 
 export async function deleteItem(id: number): Promise<void> {
-  await db.transaction('rw', db.items, db.habitLogs, async () => {
+  await db.transaction('rw', db.items, db.habitLogs, db.subtasks, async () => {
     await db.habitLogs.where('habitId').equals(id).delete()
+    await db.subtasks.where('itemId').equals(id).delete()
     await db.items.delete(id)
   })
 }
 
 export async function deleteProject(id: number): Promise<void> {
-  await db.transaction('rw', db.items, async () => {
+  await db.transaction('rw', db.items, db.subtasks, async () => {
     await db.items.where('projectId').equals(id).modify({ projectId: null, updatedAt: nowISO() })
+    await db.subtasks.where('itemId').equals(id).delete()
     await db.items.delete(id)
   })
 }
@@ -94,7 +102,7 @@ export async function completeItem(item: Item): Promise<void> {
     if (recurrence?.active) {
       const next = nextOccurrence(item.dueDate, recurrence)
       if (next) {
-        await addItem(item.kind, item.title, {
+        const nextId = await addItem(item.kind, item.title, {
           note: item.note,
           projectId: item.projectId,
           dueDate: next,
@@ -102,6 +110,11 @@ export async function completeItem(item: Item): Promise<void> {
           repeatId: item.repeatId,
           repeatMissedCount: 0
         })
+        const source = await db.subtasks.where('itemId').equals(item.id).toArray()
+        if (source.length > 0) {
+          const copies = copySubtasksForNextOccurrence(source, nextId)
+          if (copies.length > 0) await db.subtasks.bulkAdd(copies as Subtask[])
+        }
       }
     }
   }
@@ -222,7 +235,11 @@ export async function deleteAllData(): Promise<void> {
       db.slots,
       db.attendance,
       db.assessments,
-      db.semesterResults
+      db.semesterResults,
+      db.syllabusUnits,
+      db.syllabusChapters,
+      db.exams,
+      db.subtasks
     ],
     async () => {
       await db.items.clear()
@@ -238,6 +255,10 @@ export async function deleteAllData(): Promise<void> {
       await db.attendance.clear()
       await db.assessments.clear()
       await db.semesterResults.clear()
+      await db.syllabusUnits.clear()
+      await db.syllabusChapters.clear()
+      await db.exams.clear()
+      await db.subtasks.clear()
     }
   )
 }
@@ -443,5 +464,188 @@ export async function rollForwardMissed(today: string = todayKey()): Promise<voi
         await db.items.update(latest.id, { repeatMissedCount: 0 })
       }
     }
+  }
+}
+
+/* ===================== Syllabus ===================== */
+
+export async function getSyllabusUnits(subjectId: number): Promise<SyllabusUnit[]> {
+  const rows = await db.syllabusUnits.where('subjectId').equals(subjectId).toArray()
+  return rows.sort((a, b) => a.order - b.order || a.title.localeCompare(b.title))
+}
+
+export async function getSyllabusChapters(subjectId: number): Promise<SyllabusChapter[]> {
+  const rows = await db.syllabusChapters.where('subjectId').equals(subjectId).toArray()
+  return rows.sort((a, b) => a.order - b.order || a.title.localeCompare(b.title))
+}
+
+export async function addSyllabusUnit(
+  subjectId: number,
+  semesterId: number,
+  title: string
+): Promise<number> {
+  const existing = await db.syllabusUnits.where('subjectId').equals(subjectId).toArray()
+  const order = existing.reduce((max, unit) => Math.max(max, unit.order), -1) + 1
+  const now = nowISO()
+  return db.syllabusUnits.add({
+    subjectId,
+    semesterId,
+    title: title.trim().slice(0, 200),
+    order,
+    createdAt: now,
+    updatedAt: now
+  })
+}
+
+export async function updateSyllabusUnit(id: number, patch: Partial<SyllabusUnit>): Promise<void> {
+  await db.syllabusUnits.update(id, { ...patch, updatedAt: nowISO() })
+}
+
+export async function addSyllabusChapter(
+  unitId: number,
+  subjectId: number,
+  semesterId: number,
+  title: string,
+  note = ''
+): Promise<number> {
+  const existing = await db.syllabusChapters.where('unitId').equals(unitId).toArray()
+  const order = existing.reduce((max, chapter) => Math.max(max, chapter.order), -1) + 1
+  const now = nowISO()
+  return db.syllabusChapters.add({
+    unitId,
+    subjectId,
+    semesterId,
+    title: title.trim().slice(0, 200),
+    note: note.trim().slice(0, 1000),
+    status: 'not_started',
+    order,
+    createdAt: now,
+    updatedAt: now
+  })
+}
+
+export async function updateSyllabusChapter(id: number, patch: Partial<SyllabusChapter>): Promise<void> {
+  await db.syllabusChapters.update(id, { ...patch, updatedAt: nowISO() })
+}
+
+async function clearChapterLinks(chapterIds: Set<number>): Promise<void> {
+  if (chapterIds.size === 0) return
+  const linked = await db.items
+    .filter((item) => item.syllabusChapterId != null && chapterIds.has(item.syllabusChapterId))
+    .toArray()
+  for (const item of linked) {
+    await db.items.update(item.id, { syllabusChapterId: null, updatedAt: nowISO() })
+  }
+}
+
+export async function deleteSyllabusChapter(id: number): Promise<void> {
+  await db.transaction('rw', db.syllabusChapters, db.items, async () => {
+    await clearChapterLinks(new Set([id]))
+    await db.syllabusChapters.delete(id)
+  })
+}
+
+export async function deleteSyllabusUnit(id: number): Promise<void> {
+  await db.transaction('rw', db.syllabusUnits, db.syllabusChapters, db.items, async () => {
+    const chapters = await db.syllabusChapters.where('unitId').equals(id).toArray()
+    await clearChapterLinks(new Set(chapters.map((chapter) => chapter.id ?? 0)))
+    await db.syllabusChapters.where('unitId').equals(id).delete()
+    await db.syllabusUnits.delete(id)
+  })
+}
+
+/** Swaps order with the previous/next sibling. Returns false at the edge. */
+export async function moveSyllabusUnit(subjectId: number, id: number, direction: -1 | 1): Promise<boolean> {
+  const rows = await getSyllabusUnits(subjectId)
+  const index = rows.findIndex((unit) => unit.id === id)
+  const target = index + direction
+  if (index < 0 || target < 0 || target >= rows.length) return false
+  await db.transaction('rw', db.syllabusUnits, async () => {
+    await db.syllabusUnits.update(rows[index].id!, { order: rows[target].order, updatedAt: nowISO() })
+    await db.syllabusUnits.update(rows[target].id!, { order: rows[index].order, updatedAt: nowISO() })
+  })
+  return true
+}
+
+export async function moveSyllabusChapter(unitId: number, id: number, direction: -1 | 1): Promise<boolean> {
+  const rows = (await db.syllabusChapters.where('unitId').equals(unitId).toArray()).sort(
+    (a, b) => a.order - b.order || a.title.localeCompare(b.title)
+  )
+  const index = rows.findIndex((chapter) => chapter.id === id)
+  const target = index + direction
+  if (index < 0 || target < 0 || target >= rows.length) return false
+  await db.transaction('rw', db.syllabusChapters, async () => {
+    await db.syllabusChapters.update(rows[index].id!, { order: rows[target].order, updatedAt: nowISO() })
+    await db.syllabusChapters.update(rows[target].id!, { order: rows[index].order, updatedAt: nowISO() })
+  })
+  return true
+}
+
+/** Syncs the chapter after its linked task is completed. */
+export async function markChapterStudied(chapterId: number): Promise<void> {
+  const chapter = await db.syllabusChapters.get(chapterId)
+  if (!chapter || chapter.status !== 'not_started') return
+  await db.syllabusChapters.update(chapterId, { status: 'studied', updatedAt: nowISO() })
+}
+
+/* ===================== Exams ===================== */
+
+export async function getExams(semesterId?: number): Promise<Exam[]> {
+  const rows =
+    semesterId != null
+      ? await db.exams.where('semesterId').equals(semesterId).toArray()
+      : await db.exams.toArray()
+  return rows.sort((a, b) => (a.date + (a.startTime ?? '')).localeCompare(b.date + (b.startTime ?? '')))
+}
+
+export async function addExam(exam: Omit<Exam, 'id' | 'createdAt' | 'updatedAt'>): Promise<number> {
+  const now = nowISO()
+  return db.exams.add({ ...exam, createdAt: now, updatedAt: now })
+}
+
+export async function updateExam(id: number, patch: Partial<Exam>): Promise<void> {
+  await db.exams.update(id, { ...patch, updatedAt: nowISO() })
+}
+
+export async function deleteExam(id: number): Promise<void> {
+  await db.exams.delete(id)
+}
+
+/* ===================== Subtasks ===================== */
+
+export async function getSubtasks(itemId: number): Promise<Subtask[]> {
+  const rows = await db.subtasks.where('itemId').equals(itemId).toArray()
+  return rows.sort((a, b) => a.order - b.order)
+}
+
+export async function addSubtask(itemId: number, title: string): Promise<number | null> {
+  const clean = title.trim().slice(0, 200)
+  if (!clean) return null
+  const existing = await db.subtasks.where('itemId').equals(itemId).toArray()
+  if (existing.length >= MAX_SUBTASKS) return null
+  const order = existing.reduce((max, subtask) => Math.max(max, subtask.order), -1) + 1
+  const now = nowISO()
+  return db.subtasks.add({
+    itemId,
+    title: clean,
+    done: false,
+    order,
+    createdAt: now,
+    updatedAt: now
+  })
+}
+
+export async function updateSubtask(id: number, patch: Partial<Subtask>): Promise<void> {
+  await db.subtasks.update(id, { ...patch, updatedAt: nowISO() })
+}
+
+export async function deleteSubtask(id: number): Promise<void> {
+  await db.subtasks.delete(id)
+}
+
+export async function markAllSubtasksDone(itemId: number): Promise<void> {
+  const rows = await db.subtasks.where('itemId').equals(itemId).toArray()
+  for (const subtask of rows) {
+    if (!subtask.done) await db.subtasks.update(subtask.id!, { done: true, updatedAt: nowISO() })
   }
 }

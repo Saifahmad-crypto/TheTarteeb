@@ -5,12 +5,14 @@ export interface CalendarEvent {
   summary: string
   description?: string
   location?: string
-  /** Minutes before start for the DISPLAY alarm */
-  alarmMinutes?: number
+  /** Minutes before start for the DISPLAY alarm(s) */
+  alarmMinutes?: number | number[]
   /** e.g. FREQ=DAILY */
   rrule?: string
   /** Bump when the same UID is re-imported. */
   sequence?: number
+  /** Date-only event (DTSTART;VALUE=DATE). */
+  allDay?: boolean
   /**
    * Write DTSTART/DTEND as floating local times (no Z). This matches the
    * phone's own clock; it is never converted between timezones.
@@ -77,6 +79,11 @@ export function foldIcsLine(line: string): string {
   return chunks.join('\r\n')
 }
 
+export function formatDateOnly(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`
+}
+
 /** Builds a CRLF-delimited, RFC 5545-friendly calendar. */
 export function buildIcs(events: CalendarEvent[], calendarName = 'Tarteeb', now: Date = new Date()): string {
   const lines: string[] = [
@@ -94,25 +101,36 @@ export function buildIcs(events: CalendarEvent[], calendarName = 'Tarteeb', now:
     lines.push(
       'BEGIN:VEVENT',
       `UID:${safeUid(event.uid)}`,
-      `DTSTAMP:${formatUtc(now)}`,
-      `DTSTART:${stamp(event.start)}`,
-      `DTEND:${stamp(end)}`,
-      `SUMMARY:${escapeIcsText(event.summary)}`
+      `DTSTAMP:${formatUtc(now)}`
     )
+    if (event.allDay) {
+      const endDate = new Date(event.start)
+      endDate.setDate(endDate.getDate() + 1)
+      lines.push(
+        `DTSTART;VALUE=DATE:${formatDateOnly(event.start)}`,
+        `DTEND;VALUE=DATE:${formatDateOnly(endDate)}`
+      )
+    } else {
+      lines.push(`DTSTART:${stamp(event.start)}`, `DTEND:${stamp(end)}`)
+    }
+    lines.push(`SUMMARY:${escapeIcsText(event.summary)}`)
     if (event.sequence != null) lines.push(`SEQUENCE:${Math.max(0, Math.round(event.sequence))}`)
     if (event.description) lines.push(`DESCRIPTION:${escapeIcsText(event.description)}`)
     if (event.location) lines.push(`LOCATION:${escapeIcsText(event.location)}`)
     if (event.rrule) lines.push(`RRULE:${event.rrule}`)
 
     if (event.alarmMinutes != null) {
-      const minutes = Math.max(0, Math.round(event.alarmMinutes))
-      lines.push(
-        'BEGIN:VALARM',
-        'ACTION:DISPLAY',
-        `DESCRIPTION:${escapeIcsText(event.summary)}`,
-        `TRIGGER:${minutes === 0 ? 'PT0M' : `-PT${minutes}M`}`,
-        'END:VALARM'
-      )
+      const alarms = Array.isArray(event.alarmMinutes) ? event.alarmMinutes : [event.alarmMinutes]
+      for (const alarm of alarms) {
+        const minutes = Math.max(0, Math.round(alarm))
+        lines.push(
+          'BEGIN:VALARM',
+          'ACTION:DISPLAY',
+          `DESCRIPTION:${escapeIcsText(event.summary)}`,
+          `TRIGGER:${minutes === 0 ? 'PT0M' : `-PT${minutes}M`}`,
+          'END:VALARM'
+        )
+      }
     }
     lines.push('END:VEVENT')
   }

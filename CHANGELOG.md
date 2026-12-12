@@ -2,6 +2,14 @@
 
 All notable changes to Tarteeb. The app is local-first; no backend or account is involved.
 
+## Phase 10a — syllabus tracker, exam countdown, subtasks
+
+- **Syllabus** — new Academics tab (`Timetable, Attendance, Marks, Syllabus, Exams`, horizontally scrollable at 360px). Per subject: units and chapters added one-by-one or via bulk paste (`# ` starts a unit). Chapters cycle status on tap — Not started / Studied / Revised — shown with an icon AND text, never colour alone. Progress bars per unit, subject and overall. Quick actions: "Add to Today" (creates a task linked to the chapter; completing it asks "Mark chapter as studied?") and "Create task".
+- **Exams** — new Academics tab. Exam: subject, type (Mid-sem / End-sem / Lab viva / Other), date, optional time/room/notes. Upcoming list with "Today" / "Tomorrow" / "N days left"; past exams under "Past". Each exam shows subject syllabus completion and chapters-per-day needed. Home shows a "Next exam" card within 30 days; tapping opens Exams. "Add to calendar (.ics)" per exam with VALARM 1 day before and 1 hour before. Exams appear read-only in Deadlines with an exam icon (no duplicate data).
+- **Subtasks** — any task, deadline or project next step can have a checklist (cap 50). Row shows "x/y" count, expands on tap. Completing a parent with open subtasks asks "Mark all subtasks done?" Recurring tasks copy subtasks unticked to the next occurrence. Done log shows "x/y subtasks". Subtasks are not separate tasks.
+- **Data** — Dexie v6 adds `syllabusUnits`, `syllabusChapters`, `exams`, `subtasks` plus `syllabusChapterId` on items; existing rows untouched. Backup `schemaVersion` 9 (was 8); v1-v8 backups still import. `lastModifiedAt` tracks writes (paused during import/undo).
+- **Tests** — pure functions tested (progress, chapters-per-day edge cases, bulk parser, subtask copy), fake-indexeddb migration from Phase 9a data, backup round-trip + legacy import, extended Playwright smoke test in both colour schemes, visual snapshots regenerated. `npm run text:scan` zero UI text below 12px; `npm run contrast:check` 314 pairs, 0 AA failures.
+
 ## Phase 8b-2 - dark theme (part 2)
 
 - **Remaining screens** - Focus (timer ring, category picker, completion card, settings), Namaz (prayer list, next-prayer highlight, chooser, week strip, Qaza), Hafta/Week charts, Academics (timetable grid, attendance, marks/SGPA), Accounts, About/Privacy, Settings import/undo, storage and install hints, recurring/reminder dialogs, search, toasts, time-of-day banner, onboarding, update prompt and empty states are token-audited. No feature, route, data, icon, desk-art or light-theme change.

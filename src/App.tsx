@@ -18,6 +18,7 @@ import { UpdatePrompt } from './components/UpdatePrompt'
 import { ReminderToaster } from './features/reminders/ReminderToaster'
 import { NamazPauseBanner } from './features/namaz/NamazPauseBanner'
 import { SearchOverlay } from './features/search/SearchOverlay'
+import { CompleteItemProvider } from './features/subtasks/CompleteItemProvider'
 import { ShareToast } from './features/share/ShareToast'
 import { useShareTarget } from './features/share/useShareTarget'
 import { HomePage } from './pages/HomePage'
@@ -183,8 +184,9 @@ export default function App() {
 
   return (
     <TimerProvider>
-      <ThemeSync />
-      <LanguageSync />
+      <CompleteItemProvider>
+        <ThemeSync />
+        <LanguageSync />
       <div className="min-h-dvh">
         <Header page={page} onHome={goHome} onMore={() => setMoreOpen(true)} onSearch={() => setSearchOpen(true)} />
         {database && !database.available && <DbWarning message={t('errors.dbUnavailable')} />}
@@ -210,7 +212,7 @@ export default function App() {
                 {page === 'settings' && <SettingsPage onNavigate={navigate} />}
                 {page === 'backup' && <BackupPage />}
                 {page === 'about' && <AboutPage />}
-                {page === 'academics' && <AcademicsPage />}
+                {page === 'academics' && <AcademicsPage initialTab={route.category} />}
                 {page === 'namaz' && <NamazPage onNavigate={navigate} />}
                 {page === 'accounts' && <AccountsPage />}
               </>
@@ -225,6 +227,7 @@ export default function App() {
         <MoreSheet open={moreOpen} page={page} onClose={() => setMoreOpen(false)} onNavigate={navigate} />
         <Onboarding onDone={finishIntro} />
       </div>
+      </CompleteItemProvider>
     </TimerProvider>
   )
 }

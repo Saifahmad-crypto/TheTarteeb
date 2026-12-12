@@ -39,6 +39,8 @@ export interface Item {
   repeatId: number | null
   /** Missed occurrence counter on the latest open occurrence. */
   repeatMissedCount: number
+  /** Syllabus chapter this task was created from. */
+  syllabusChapterId: number | null
 }
 
 export type NewItem = Omit<Item, 'id' | 'repeatId' | 'repeatMissedCount'>
@@ -271,6 +273,60 @@ export interface SemesterResult {
   credits: number
   sgpa: number
   isManual: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export type SyllabusStatus = 'not_started' | 'studied' | 'revised'
+
+export interface SyllabusUnit {
+  id?: number
+  subjectId: number
+  semesterId: number
+  title: string
+  order: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface SyllabusChapter {
+  id?: number
+  unitId: number
+  subjectId: number
+  semesterId: number
+  title: string
+  note: string
+  status: SyllabusStatus
+  order: number
+  createdAt: string
+  updatedAt: string
+}
+
+export type ExamKind = 'mid_sem' | 'end_sem' | 'lab_viva' | 'other'
+
+export interface Exam {
+  id?: number
+  subjectId: number
+  semesterId: number
+  kind: ExamKind
+  /** Used only when kind === 'other'. */
+  customName: string | null
+  /** YYYY-MM-DD */
+  date: string
+  /** HH:MM, optional */
+  startTime: string | null
+  room: string | null
+  notes: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface Subtask {
+  id?: number
+  itemId: number
+  title: string
+  done: boolean
+  order: number
   createdAt: string
   updatedAt: string
 }

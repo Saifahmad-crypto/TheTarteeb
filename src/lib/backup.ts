@@ -4,6 +4,7 @@ import type {
   AccountStatus,
   Attendance,
   Assessment,
+  Exam,
   HabitLog,
   Item,
   ItemKind,
@@ -19,6 +20,9 @@ import type {
   Settings,
   Slot,
   Subject,
+  Subtask,
+  SyllabusChapter,
+  SyllabusUnit,
   WeeklyFocus
 } from '../types'
 import { todayKey } from '../lib/dates'
@@ -27,14 +31,17 @@ import { pauseLastModifiedTracking, resumeLastModifiedTracking } from '../db/las
 import { DEFAULT_SETTINGS, normalizeSettings } from '../lib/settings'
 import { DEFAULT_SUBJECT_COLOR } from '../lib/subjectColors'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
+import { MAX_SUBTASKS } from '../features/subtasks/subtasks'
 
-const SCHEMA_VERSION = 8
+const SCHEMA_VERSION = 9
 const KINDS: ItemKind[] = ['task', 'deadline', 'habit', 'lecture', 'project', 'learning']
 const STATUSES: LearningStatus[] = ['queued', 'active', 'done']
 const SESSION_TYPES: Session['type'][] = ['focus', 'break']
 const NAMAZ_KEYS: NamazKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'tahajjud', 'duha', 'witr', 'quran']
 const NAMAZ_STATUSES: NamazStatus[] = ['ontime', 'jamaat', 'qaza', 'done']
 const ACCOUNT_STATUSES: AccountStatus[] = ['available', 'limit', 'resetting']
+const SYLLABUS_STATUSES: SyllabusChapter['status'][] = ['not_started', 'studied', 'revised']
+const EXAM_KINDS: Exam['kind'][] = ['mid_sem', 'end_sem', 'lab_viva', 'other']
 const SNAPSHOT_KEY = 'importUndo'
 const SNAPSHOT_AT_KEY = 'importUndoAt'
 
@@ -54,6 +61,10 @@ export interface BackupData {
   attendance: Attendance[]
   assessments: Assessment[]
   semesterResults: SemesterResult[]
+  syllabusUnits: SyllabusUnit[]
+  syllabusChapters: SyllabusChapter[]
+  exams: Exam[]
+  subtasks: Subtask[]
 }
 
 export interface BackupFile {
@@ -79,6 +90,10 @@ export interface BackupCounts {
   attendance: number
   assessments: number
   semesterResults: number
+  syllabusUnits: number
+  syllabusChapters: number
+  exams: number
+  subtasks: number
 }
 
 export interface BackupPreview extends BackupCounts {
@@ -125,7 +140,7 @@ function filterSnapshotMeta(rows: Meta[]): Meta[] {
 }
 
 async function collectData(): Promise<BackupData> {
-  const [items, habitLogs, meta, sessions, namazLogs, accounts, recurrences, semesters, subjects, slots, attendance, assessments, semesterResults] = await Promise.all([
+  const [items, habitLogs, meta, sessions, namazLogs, accounts, recurrences, semesters, subjects, slots, attendance, assessments, semesterResults, syllabusUnits, syllabusChapters, exams, subtasks] = await Promise.all([
     db.items.toArray(),
     db.habitLogs.toArray(),
     db.meta.toArray(),
@@ -138,7 +153,11 @@ async function collectData(): Promise<BackupData> {
     db.slots.toArray(),
     db.attendance.toArray(),
     db.assessments.toArray(),
-    db.semesterResults.toArray()
+    db.semesterResults.toArray(),
+    db.syllabusUnits.toArray(),
+    db.syllabusChapters.toArray(),
+    db.exams.toArray(),
+    db.subtasks.toArray()
   ])
   const settings = normalizeSettings(
     (() => {
@@ -168,7 +187,11 @@ async function collectData(): Promise<BackupData> {
     slots,
     attendance,
     assessments,
-    semesterResults
+    semesterResults,
+    syllabusUnits,
+    syllabusChapters,
+    exams,
+    subtasks
   }
 }
 
@@ -279,6 +302,7 @@ function normalizeItem(raw: Partial<Item>): Item | null {
     reminderTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(raw.reminderTime)) ? String(raw.reminderTime) : null,
     repeatId: raw.repeatId == null ? null : Number(raw.repeatId),
     repeatMissedCount: Math.max(0, Math.floor(Number(raw.repeatMissedCount) || 0)),
+    syllabusChapterId: raw.syllabusChapterId == null ? null : Number(raw.syllabusChapterId),
     createdAt: asString(raw.createdAt, new Date().toISOString()),
     updatedAt: asString(raw.updatedAt, new Date().toISOString())
   }
@@ -420,6 +444,57 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
     .map((res) => normalizeSemesterResult(res as Partial<SemesterResult>))
     .filter((res): res is SemesterResult => res != null && Number.isFinite(res.id!))
 
+  const subjectById = new Map(subjects.map((subject) => [subject.id!, subject]))
+
+  const syllabusUnits = (Array.isArray(source.syllabusUnits) ? source.syllabusUnits : [])
+    .map((unit) => normalizeSyllabusUnit(unit as Partial<SyllabusUnit>))
+    .filter((unit): unit is SyllabusUnit => {
+      if (unit == null || !Number.isFinite(unit.id!)) return false
+      const subject = subjectById.get(unit.subjectId)
+      if (!subject) return false
+      unit.semesterId = subject.semesterId
+      return true
+    })
+  const unitById = new Map(syllabusUnits.map((unit) => [unit.id!, unit]))
+
+  const syllabusChapters = (Array.isArray(source.syllabusChapters) ? source.syllabusChapters : [])
+    .map((chapter) => normalizeSyllabusChapter(chapter as Partial<SyllabusChapter>))
+    .filter((chapter): chapter is SyllabusChapter => {
+      if (chapter == null || !Number.isFinite(chapter.id!)) return false
+      const unit = unitById.get(chapter.unitId)
+      if (!unit) return false
+      chapter.subjectId = unit.subjectId
+      chapter.semesterId = unit.semesterId
+      return true
+    })
+  const chapterIds = new Set(syllabusChapters.map((chapter) => chapter.id!))
+
+  const exams = (Array.isArray(source.exams) ? source.exams : [])
+    .map((exam) => normalizeExam(exam as Partial<Exam>))
+    .filter((exam): exam is Exam => {
+      if (exam == null || !Number.isFinite(exam.id!)) return false
+      const subject = subjectById.get(exam.subjectId)
+      if (!subject) return false
+      exam.semesterId = subject.semesterId
+      return true
+    })
+
+  const subtasksByItem = new Map<number, Subtask[]>()
+  for (const raw of Array.isArray(source.subtasks) ? source.subtasks : []) {
+    const subtask = normalizeSubtask(raw as Partial<Subtask>)
+    if (!subtask || !Number.isFinite(subtask.id!) || !ids.has(subtask.itemId)) continue
+    const list = subtasksByItem.get(subtask.itemId) ?? []
+    if (list.length >= MAX_SUBTASKS) continue
+    list.push(subtask)
+    subtasksByItem.set(subtask.itemId, list)
+  }
+  const subtasks = [...subtasksByItem.values()].flat().sort((a, b) => a.order - b.order)
+  for (const item of items) {
+    if (item.syllabusChapterId != null && !chapterIds.has(item.syllabusChapterId)) {
+      item.syllabusChapterId = null
+    }
+  }
+
   // Guard: projects referenced by tasks may have been archived out of the file.
   for (const item of items) {
     if (item.projectId != null && !ids.has(item.projectId)) item.projectId = null
@@ -464,7 +539,11 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
       slots,
       attendance,
       assessments,
-      semesterResults
+      semesterResults,
+      syllabusUnits,
+      syllabusChapters,
+      exams,
+      subtasks
     },
     counts: {
       items: items.length,
@@ -479,7 +558,11 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
       slots: slots.length,
       attendance: attendance.length,
       assessments: assessments.length,
-      semesterResults: semesterResults.length
+      semesterResults: semesterResults.length,
+      syllabusUnits: syllabusUnits.length,
+      syllabusChapters: syllabusChapters.length,
+      exams: exams.length,
+      subtasks: subtasks.length
     },
     exportedAt,
     lastModifiedAt,
@@ -676,6 +759,75 @@ function normalizeSemesterResult(raw: Partial<SemesterResult>): SemesterResult |
   }
 }
 
+function normalizeSyllabusUnit(raw: Partial<SyllabusUnit>): SyllabusUnit | null {
+  if (!raw || typeof raw.title !== 'string' || !raw.title.trim()) return null
+  const now = new Date().toISOString()
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    subjectId: Number(raw.subjectId) || 0,
+    semesterId: Number(raw.semesterId) || 0,
+    title: raw.title.trim().slice(0, 200),
+    order: Math.max(0, Math.floor(Number(raw.order) || 0)),
+    createdAt: asString(raw.createdAt, now),
+    updatedAt: asString(raw.updatedAt, now)
+  }
+}
+
+function normalizeSyllabusChapter(raw: Partial<SyllabusChapter>): SyllabusChapter | null {
+  if (!raw || typeof raw.title !== 'string' || !raw.title.trim()) return null
+  const now = new Date().toISOString()
+  const status = SYLLABUS_STATUSES.includes(raw.status as SyllabusChapter['status'])
+    ? (raw.status as SyllabusChapter['status'])
+    : 'not_started'
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    unitId: Number(raw.unitId) || 0,
+    subjectId: Number(raw.subjectId) || 0,
+    semesterId: Number(raw.semesterId) || 0,
+    title: raw.title.trim().slice(0, 200),
+    note: asString(raw.note).slice(0, 1000),
+    status,
+    order: Math.max(0, Math.floor(Number(raw.order) || 0)),
+    createdAt: asString(raw.createdAt, now),
+    updatedAt: asString(raw.updatedAt, now)
+  }
+}
+
+function normalizeExam(raw: Partial<Exam>): Exam | null {
+  if (!raw || typeof raw.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date)) return null
+  const kind = EXAM_KINDS.includes(raw.kind as Exam['kind'])
+    ? (raw.kind as Exam['kind'])
+    : 'other'
+  const now = new Date().toISOString()
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    subjectId: Number(raw.subjectId) || 0,
+    semesterId: Number(raw.semesterId) || 0,
+    kind,
+    customName: raw.customName ? asString(raw.customName).slice(0, 100) : null,
+    date: raw.date,
+    startTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(raw.startTime)) ? String(raw.startTime) : null,
+    room: raw.room ? asString(raw.room).slice(0, 80) : null,
+    notes: asString(raw.notes).slice(0, 1000),
+    createdAt: asString(raw.createdAt, now),
+    updatedAt: asString(raw.updatedAt, now)
+  }
+}
+
+function normalizeSubtask(raw: Partial<Subtask>): Subtask | null {
+  if (!raw || typeof raw.title !== 'string' || !raw.title.trim()) return null
+  const now = new Date().toISOString()
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    itemId: Number(raw.itemId) || 0,
+    title: raw.title.trim().slice(0, 200),
+    done: Boolean(raw.done),
+    order: Math.max(0, Math.floor(Number(raw.order) || 0)),
+    createdAt: asString(raw.createdAt, now),
+    updatedAt: asString(raw.updatedAt, now)
+  }
+}
+
 function clampInt(value: unknown, fallback: number, min: number, max: number): number {
   const n = typeof value === 'number' ? value : Number(value)
   if (!Number.isFinite(n)) return fallback
@@ -711,7 +863,11 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       db.slots,
       db.attendance,
       db.assessments,
-      db.semesterResults
+      db.semesterResults,
+      db.syllabusUnits,
+      db.syllabusChapters,
+      db.exams,
+      db.subtasks
     ],
     async () => {
       await db.items.clear()
@@ -726,6 +882,10 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       await db.attendance.clear()
       await db.assessments.clear()
       await db.semesterResults.clear()
+      await db.syllabusUnits.clear()
+      await db.syllabusChapters.clear()
+      await db.exams.clear()
+      await db.subtasks.clear()
       await db.meta.clear()
 
       await db.items.bulkAdd(data.items)
@@ -740,6 +900,10 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       if (data.attendance.length > 0) await db.attendance.bulkAdd(data.attendance)
       if (data.assessments.length > 0) await db.assessments.bulkAdd(data.assessments)
       if (data.semesterResults.length > 0) await db.semesterResults.bulkAdd(data.semesterResults)
+      if (data.syllabusUnits.length > 0) await db.syllabusUnits.bulkAdd(data.syllabusUnits)
+      if (data.syllabusChapters.length > 0) await db.syllabusChapters.bulkAdd(data.syllabusChapters)
+      if (data.exams.length > 0) await db.exams.bulkAdd(data.exams)
+      if (data.subtasks.length > 0) await db.subtasks.bulkAdd(data.subtasks)
       for (const row of metaRows) await db.meta.put(row)
       await db.meta.put({ key: 'settings', value: JSON.stringify(data.settings) })
       if (data.weeklyFocus?.projectId != null) {

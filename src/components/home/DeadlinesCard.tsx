@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, CalendarBlank, Plus } from '@phosphor-icons/react'
+import { ArrowRight, CalendarBlank, Exam, Plus } from '@phosphor-icons/react'
 import { db } from '../../db/db'
-import { addItem, completeItem } from '../../db/actions'
+import { addItem } from '../../db/actions'
+import { useCompleteItem } from '../../features/subtasks/CompleteItemProvider'
+import { upcomingExams } from '../../features/academics/exams'
 import { addDays, deadlineLabel, deadlineUrgency, formatShort, todayKey } from '../../lib/dates'
 import { cn } from '../../lib/cn'
 import type { Page } from '../../types'
@@ -21,11 +23,12 @@ const URGENCY_CLASS: Record<string, string> = {
 }
 
 interface DeadlinesCardProps {
-  onNavigate: (page: Page) => void
+  onNavigate: (page: Page, options?: { category?: string }) => void
 }
 
 export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
   const { t } = useTranslation()
+  const { requestComplete } = useCompleteItem()
   const [addOpen, setAddOpen] = useState(false)
   const [title, setTitle] = useState('')
   const [due, setDue] = useState(addDays(todayKey(), 3))
@@ -36,6 +39,11 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
     return rows
       .filter((item) => item.kind === 'deadline' && !item.done)
       .sort((a, b) => (a.dueDate ?? '9999-12-31').localeCompare(b.dueDate ?? '9999-12-31'))
+  }, []) ?? []
+
+  const exams = useLiveQuery(async () => {
+    const rows = await db.exams.toArray()
+    return upcomingExams(rows).map((exam) => ({ kind: 'exam', exam }))
   }, []) ?? []
 
   async function submit(event: FormEvent) {
@@ -68,7 +76,7 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
           </button>
         </div>
 
-        {deadlines.length === 0 ? (
+        {deadlines.length === 0 && exams.length === 0 ? (
           <div className="px-4 py-8 text-center">
             <CalendarBlank size={22} className="mx-auto text-line" />
             <p className="mt-2 text-sm text-muted">{t('home.deadlines.empty')}</p>
@@ -77,8 +85,8 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
         ) : (
           <ul className="mt-3 divide-y divide-line border-t border-line">
             {deadlines.slice(0, 3).map((deadline) => (
-              <li key={deadline.id} className="flex items-center gap-3 px-4 py-3">
-                <TickButton done={false} label={t('items.complete')} onToggle={() => void completeItem(deadline)} />
+              <li key={`deadline-${deadline.id}`} className="flex items-center gap-3 px-4 py-3">
+                <TickButton done={false} label={t('items.complete')} onToggle={() => void requestComplete(deadline)} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm leading-snug text-ink">{deadline.title}</p>
                   <p className={cn('mt-0.5 label-text', deadline.dueDate ? URGENCY_CLASS[deadlineUrgency(deadline.dueDate)] : 'text-muted')}>
@@ -87,14 +95,33 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
                 </div>
               </li>
             ))}
+            {exams.slice(0, 3).map((row) => {
+              const { exam } = row
+              const id = `exam-${exam.id}`
+              return (
+                <li key={id} className="flex items-center gap-3 px-4 py-3">
+                  <span className="mt-3.5 ml-2 h-1.5 w-1.5 shrink-0 rounded-xs bg-line" aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm leading-snug text-ink">
+                      <span className="flex items-center gap-1">
+                        <Exam size={14} className="shrink-0 text-accent-text" /> {t('academics.exams.examShort')}
+                      </span>
+                    </p>
+                    <p className={cn('mt-0.5 label-text', 'text-muted')}>
+                      {formatShort(exam.date)} · {exam.startTime ?? t('home.deadlines.noTime')}
+                    </p>
+                  </div>
+                </li>
+              )
+            })}
           </ul>
         )}
 
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-line px-4 py-3">
           <p className="label-text text-muted">
-            {deadlines.length > 3
-              ? t('home.deadlines.more', { count: deadlines.length - 3 })
-              : t('home.deadlines.total', { count: deadlines.length })}
+            {deadlines.length > 3 || exams.length > 3
+              ? t('home.deadlines.more', { count: deadlines.length + exams.length - 3 })
+              : t('home.deadlines.total', { count: deadlines.length + exams.length })}
           </p>
           <button
             type="button"

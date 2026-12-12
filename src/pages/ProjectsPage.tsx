@@ -3,7 +3,9 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { CaretDown, Check, FolderSimple, Pause, PencilSimple, Play, Plus, PushPin, Trash } from '@phosphor-icons/react'
 import { db } from '../db/db'
-import { addItem, completeItem, deleteProject, getMeta, setNextStep, updateItem } from '../db/actions'
+import { addItem, deleteProject, getMeta, setNextStep, updateItem } from '../db/actions'
+import { useCompleteItem } from '../features/subtasks/CompleteItemProvider'
+import { SubtaskChecklist } from '../features/subtasks/SubtaskChecklist'
 import type { Item } from '../types'
 import { useSettings } from '../hooks/useSettings'
 import { startOfWeek } from '../lib/stats'
@@ -31,6 +33,7 @@ function ProjectCard({
   badge?: string
 }) {
   const { t } = useTranslation()
+  const { requestComplete } = useCompleteItem()
   const [editing, setEditing] = useState(false)
   const [step, setStep] = useState(project.nextStep ?? '')
   const [saving, setSaving] = useState(false)
@@ -86,7 +89,7 @@ function ProjectCard({
           <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
-              onClick={() => void completeItem(project)}
+              onClick={() => void requestComplete(project)}
               title={t('projects.completeAria')}
               className="inline-flex h-9 items-center gap-1 rounded-full border border-line px-2.5 label-text text-muted transition-colors hover:border-accent/50 hover:text-accent-text active:translate-y-px focus-ring"
             >
@@ -146,6 +149,7 @@ function ProjectCard({
           ) : project.nextStep ? (
               <p className="selectable mt-2 border-l-2 border-accent pl-3 text-sm leading-snug text-ink">{project.nextStep}</p>
           ) : null}
+          <SubtaskChecklist itemId={project.id} />
         </div>
 
         <ul className="divide-y divide-line border-t border-line">
