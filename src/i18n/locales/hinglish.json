@@ -79,7 +79,9 @@
     "eveningReview": "Evening Review",
     "eveningReviewHint": "Din ki review",
     "consistency": "निरंतरता",
-    "consistencyHint": "अपनी निरंतरता हीटमैप देखें"
+    "consistencyHint": "अपनी निरंतरता हीटमैप देखें",
+    "refresh": "Refresh",
+    "refreshHint": "Awaazein, breaks, metronome"
   },
   "home": {
     "brainDump": {
@@ -613,7 +615,8 @@
     "backupFile": "tarteeb-backup-YYYY-MM-DD.json",
     "backupRestore": "Device badle to file se restore karo",
     "footer": "Tarteeb · local-first · v6.0.0",
-    "voicePrivacy": "आवाज़ इनपुट आपके ब्राउज़र की स्पीच सेवा का उपयोग करता है, जो ऑडियो को गूगल को भेज सकता है। आपका और कुछ डिवाइस से बाहर नहीं जाता।"
+    "voicePrivacy": "आवाज़ इनपुट आपके ब्राउज़र की स्पीच सेवा का उपयोग करता है, जो ऑडियो को गूगल को भेज सकता है। आपका और कुछ डिवाइस से बाहर नहीं जाता।",
+    "soundLocal": "Awaazein aur metronome aapke device par bante hain. Kuch bhi download ya stream nahi hota."
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -680,7 +683,16 @@
       "newCategoryAria": "New focus category",
       "deleteCategory": "{{category}} category delete karo",
       "categoryAria": "Category {{category}}"
-    }
+    },
+    "parkSection": "Soch park karo",
+    "parkPlaceholder": "Dimaag me kya hai…",
+    "parkAdd": "Park",
+    "parkedTag": "{{category}} ke dauraan park kiya",
+    "parkedCount": "Is session me {{count}} park hue",
+    "parkedThoughts": "Parked socha",
+    "parkLater": "Baad me",
+    "parkToday": "Aaj ke 3",
+    "parkProject": "Project"
   },
   "namaz": {
     "section": "Namaz",
@@ -922,7 +934,8 @@
       "study": "Padhai",
       "projects": "Projects",
       "namaz": "Namaz",
-      "accounts": "Accounts"
+      "accounts": "Accounts",
+      "refresh": "Refresh"
     },
     "hotspots": {
       "todayThree": "Aaj ke 3",
@@ -934,7 +947,8 @@
       "study": "Padhai",
       "projects": "Projects",
       "prayer": "Namaz",
-      "accounts": "AI accounts"
+      "accounts": "AI accounts",
+      "refresh": "Refresh corner"
     }
   },
   "week": {
@@ -1414,5 +1428,90 @@
     "cellNoData": "{{date}}: कोई डेटा नहीं",
     "eveningReviewsThisWeek": "इस हफ्ते की शाम की समीक्षा: {{count}}",
     "about": "हीटमैप पिछले 12 हफ्तों में आपकी {{metric}} निरंतरता दिखाती है। प्रत्येक सेल एक दिन है।"
+  },
+  "refresh": {
+    "section": "Refresh",
+    "heading": "Refresh corner",
+    "intro": "Shaant awaazein, chhote breaks aur ek metronome. Saara audio device par banta hai.",
+    "tabSounds": "Awaazein",
+    "tabBreaks": "Breaks",
+    "tabMetronome": "Metronome",
+    "audioUnsupported": "Yeh browser audio nahi baja sakta.",
+    "master": "Master volume",
+    "sleep": "Sleep timer",
+    "stopAll": "Sab band karo",
+    "off": "Band",
+    "minutes": "{{count}} min",
+    "sleepRemaining": "{{time}} baad band hoga",
+    "autoplayOnFocus": "Focus shuru hone par khud baje",
+    "stopAtBreak": "Break par band karo",
+    "prayerPauseHint": "Namaz auto-pause on ho to namaz ke waqt awaaz rukti hai.",
+    "backgroundNote": "Kuch phones par screen lock hone par ruk sakta hai.",
+    "openMetronome": "Metronome kholo",
+    "sounds": {
+      "rain": "Baarish",
+      "brown": "Brown noise",
+      "white": "White noise",
+      "pink": "Pink noise",
+      "fan": "Fan",
+      "wind": "Hawa"
+    },
+    "metronome": {
+      "tempo": "Tempo",
+      "slower": "Dheema",
+      "faster": "Tez",
+      "bpm": "BPM",
+      "tap": "Tap",
+      "signature": "Time signature",
+      "quarter": "Quarter",
+      "eighth": "Eighth",
+      "soundClick": "Click",
+      "soundWood": "Wood",
+      "accent": "Pehle beat par accent",
+      "vibration": "Har beat par vibrate",
+      "volume": "Volume",
+      "start": "Chalao",
+      "stop": "Roko",
+      "note": "Screen on ho to sabse bharosemand.",
+      "presets": "Presets",
+      "savePreset": "Preset save karo",
+      "noPresets": "Abhi koi preset nahi."
+    },
+    "breaks": {
+      "heading": "Break ke ideas",
+      "intro": "Chhote, shaant breaks. Kabhi bhi ek try karo.",
+      "suggestion": "Break suggestion",
+      "doIt": "Kar lo",
+      "another": "Doosra",
+      "skip": "Skip",
+      "pause": "Roko",
+      "start": "Shuru",
+      "breathingHint": "Bada hone par saans lo, chhota hone par chhodo.",
+      "breathingText": "4 par saans lo, 6 par chhodo.",
+      "water": {
+        "title": "Paani piyo",
+        "body": "Ek glass, aaram se."
+      },
+      "eyes": {
+        "title": "20-20-20 aankh rest",
+        "body": "20 feet door 20 second dekho."
+      },
+      "neck": {
+        "title": "Gardan aur kandha stretch",
+        "body": "Kandhe ghumao, sar dono taraf halka jhukao."
+      },
+      "wrist": {
+        "title": "Kalai aur haath stretch",
+        "body": "Typing aur guitar ke liye: ungliyan stretch karo, kalai ghumaao."
+      },
+      "walk": {
+        "title": "Khade ho, chalo",
+        "body": "Ek minute aaram se chalo."
+      },
+      "breathing": {
+        "title": "Dheere saans lo",
+        "body": "Dheema ghera: 4 par andar, 6 par bahar."
+      }
+    }
   }
 }

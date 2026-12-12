@@ -79,7 +79,9 @@
     "eveningReview": "Evening Review",
     "eveningReviewHint": "Review your day",
     "consistency": "Consistency",
-    "consistencyHint": "View your consistency heatmap"
+    "consistencyHint": "View your consistency heatmap",
+    "refresh": "Refresh",
+    "refreshHint": "Sounds, breaks, metronome"
   },
   "home": {
     "brainDump": {
@@ -613,7 +615,8 @@
     "backupFile": "tarteeb-backup-YYYY-MM-DD.json",
     "backupRestore": "If you change devices, restore from the file",
     "footer": "Tarteeb · local-first · v6.0.0",
-    "voicePrivacy": "Voice typing uses your browser’s speech service, which may send audio to Google. Nothing else leaves your device."
+    "voicePrivacy": "Voice typing uses your browser’s speech service, which may send audio to Google. Nothing else leaves your device.",
+    "soundLocal": "Sounds and the metronome are generated on your device. Nothing is downloaded or streamed."
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -680,7 +683,16 @@
       "newCategoryAria": "New focus category",
       "deleteCategory": "Delete {{category}} category",
       "categoryAria": "Category {{category}}"
-    }
+    },
+    "parkSection": "Park a thought",
+    "parkPlaceholder": "Something on your mind…",
+    "parkAdd": "Park",
+    "parkedTag": "Parked during {{category}}",
+    "parkedCount": "{{count}} parked this session",
+    "parkedThoughts": "Parked thoughts",
+    "parkLater": "Later",
+    "parkToday": "Today's 3",
+    "parkProject": "Project"
   },
   "namaz": {
     "section": "Prayer",
@@ -922,7 +934,8 @@
       "study": "Study",
       "projects": "Projects",
       "namaz": "Prayer",
-      "accounts": "Accounts"
+      "accounts": "Accounts",
+      "refresh": "Refresh"
     },
     "hotspots": {
       "todayThree": "Today's 3",
@@ -934,7 +947,8 @@
       "study": "Study",
       "projects": "Projects",
       "prayer": "Prayer tracker",
-      "accounts": "AI accounts"
+      "accounts": "AI accounts",
+      "refresh": "Refresh corner"
     }
   },
   "week": {
@@ -1414,5 +1428,90 @@
     "cellNoData": "{{date}}: no data",
     "eveningReviewsThisWeek": "Evening reviews this week: {{count}}",
     "about": "Heatmap shows your {{metric}} consistency over the last 12 weeks. Each cell is one day."
+  },
+  "refresh": {
+    "section": "Refresh",
+    "heading": "Refresh corner",
+    "intro": "Calm sounds, small breaks and a metronome. All audio is generated on your device.",
+    "tabSounds": "Sounds",
+    "tabBreaks": "Breaks",
+    "tabMetronome": "Metronome",
+    "audioUnsupported": "This browser cannot play generated audio.",
+    "master": "Master volume",
+    "sleep": "Sleep timer",
+    "stopAll": "Stop all",
+    "off": "Off",
+    "minutes": "{{count}} min",
+    "sleepRemaining": "Stopping in {{time}}",
+    "autoplayOnFocus": "Play automatically when a focus session starts",
+    "stopAtBreak": "Stop at break",
+    "prayerPauseHint": "Sounds pause at prayer time when the Namaz auto-pause setting is on.",
+    "backgroundNote": "May stop when the screen locks on some phones.",
+    "openMetronome": "Open metronome",
+    "sounds": {
+      "rain": "Rain",
+      "brown": "Brown noise",
+      "white": "White noise",
+      "pink": "Pink noise",
+      "fan": "Fan",
+      "wind": "Wind"
+    },
+    "metronome": {
+      "tempo": "Tempo",
+      "slower": "Slower",
+      "faster": "Faster",
+      "bpm": "BPM",
+      "tap": "Tap",
+      "signature": "Time signature",
+      "quarter": "Quarter",
+      "eighth": "Eighth",
+      "soundClick": "Click",
+      "soundWood": "Wood",
+      "accent": "Accent on beat 1",
+      "vibration": "Vibrate on each beat",
+      "volume": "Volume",
+      "start": "Start",
+      "stop": "Stop",
+      "note": "Most reliable with the screen on.",
+      "presets": "Presets",
+      "savePreset": "Save preset",
+      "noPresets": "No saved presets yet."
+    },
+    "breaks": {
+      "heading": "Break ideas",
+      "intro": "Small, calm resets. Try one any time.",
+      "suggestion": "Break suggestion",
+      "doIt": "Do it",
+      "another": "Another",
+      "skip": "Skip",
+      "pause": "Pause",
+      "start": "Start",
+      "breathingHint": "Breathe in as it grows, out as it shrinks.",
+      "breathingText": "Breathe in for 4, out for 6.",
+      "water": {
+        "title": "Drink water",
+        "body": "A full glass, slowly."
+      },
+      "eyes": {
+        "title": "20-20-20 eye rest",
+        "body": "Look 20 feet away for 20 seconds."
+      },
+      "neck": {
+        "title": "Neck and shoulder stretch",
+        "body": "Roll your shoulders, tilt your head gently each side."
+      },
+      "wrist": {
+        "title": "Wrist and hand stretch",
+        "body": "Good for typing and guitar: stretch fingers, rotate wrists."
+      },
+      "walk": {
+        "title": "Stand and walk",
+        "body": "One minute of easy walking."
+      },
+      "breathing": {
+        "title": "Breathe slowly",
+        "body": "A slow circle: in for 4, out for 6."
+      }
+    }
   }
 }

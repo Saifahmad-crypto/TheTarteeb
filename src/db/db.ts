@@ -199,6 +199,31 @@ class TarteebDB extends Dexie {
       dailyNotes: '++id, date, [date]',
       eveningReviews: '++id, date, [date]'
     })
+
+    // Phase 11: Refresh corner. All preferences live in the settings JSON, so
+    // this is a settings-shape bump with the same tables.
+    this.version(9).stores({
+      items: '++id, kind, projectId, dueDate, scheduledFor, done, createdAt, repeatId',
+      habitLogs: '++id, habitId, date, [habitId+date]',
+      meta: 'key',
+      sessions: '++id, category, linkedTaskId, projectId, startedAt, type, completed',
+      namazLogs: 'id, date, prayer, status',
+      accounts: '++id, tool, status, resetAt, updatedAt',
+      recurrences: '++id, active, type',
+      semesters: '++id, isCurrent, createdAt',
+      subjects: '++id, semesterId, archived, [semesterId+archived]',
+      slots: '++id, semesterId, subjectId, weekday, [semesterId+weekday]',
+      attendance: '++id, semesterId, subjectId, date, [subjectId+date], [slotId+date]',
+      assessments: '++id, semesterId, subjectId',
+      semesterResults: '++id, semesterId, isManual',
+      syllabusUnits: '++id, subjectId, semesterId, [subjectId+order]',
+      syllabusChapters: '++id, unitId, subjectId, semesterId, status, [unitId+order], [subjectId+order]',
+      exams: '++id, subjectId, semesterId, date, [semesterId+date]',
+      subtasks: '++id, itemId, done, [itemId+order]',
+      tomorrowPlans: '++id, date, [date]',
+      dailyNotes: '++id, date, [date]',
+      eveningReviews: '++id, date, [date]'
+    })
   }
 }
 

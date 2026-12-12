@@ -35,6 +35,7 @@ export function AboutPage() {
           </ul>
           <p className="mt-3 label-text leading-relaxed text-muted">{t('about.analytics')}</p>
           <p className="mt-3 label-text leading-relaxed text-muted">{t('about.voicePrivacy')}</p>
+          <p className="mt-3 label-text leading-relaxed text-muted">{t('about.soundLocal')}</p>
         </div>
         <div className="px-4 py-4">
           <LocalNote />

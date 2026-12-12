@@ -559,3 +559,34 @@
 .bg-red-2 { background-color: rgb(var(--danger) / 0.35); }
 .bg-red-3 { background-color: rgb(var(--danger) / 0.6); }
 .bg-red-4 { background-color: rgb(var(--danger) / 0.85); }
+
+/* Refresh corner: speaker hotspot pulses while audio plays. */
+.desk-scene .spk.playing {
+  filter: drop-shadow(0 0 6px rgb(var(--accent) / 0.65));
+}
+.desk-scene .spk.playing [stroke] {
+  stroke: rgb(var(--accent));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desk-scene .spk.playing {
+    animation: spk-pulse 1.6s ease-in-out infinite;
+  }
+}
+@keyframes spk-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* Breathing break: ~4s in, 6s out. */
+.breathe {
+  animation: breathe 10s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes breathe {
+  0% { transform: scale(0.6); }
+  40% { transform: scale(1); }
+  100% { transform: scale(0.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .breathe { animation: none; }
+}

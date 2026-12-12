@@ -161,6 +161,40 @@ export interface Settings {
   voice: VoiceSettings
   /** Weekly share card preferences. */
   shareCard: ShareCardSettings
+  /** Refresh corner (ambient sounds, breaks, metronome) preferences. */
+  refresh: RefreshSettings
+}
+
+export type AmbientId = 'rain' | 'brown' | 'white' | 'pink' | 'fan' | 'wind'
+
+export interface MetronomePreset {
+  name: string
+  bpm: number
+  beatsPerBar: number
+}
+
+export interface RefreshSettings {
+  ambient: {
+    /** Last volume 0-100 per sound. */
+    mix: Record<AmbientId, number>
+    /** The mix that was playing last time. */
+    active: AmbientId[]
+    master: number
+    sleepMinutes: 0 | 15 | 30 | 60
+    autoplayOnFocus: boolean
+    stopAtBreak: boolean
+  }
+  metronome: {
+    bpm: number
+    beatsPerBar: number
+    subdivision: 'quarter' | 'eighth'
+    accent: boolean
+    sound: 'click' | 'wood'
+    volume: number
+    vibration: boolean
+    presets: MetronomePreset[]
+  }
+  showBreakSuggestions: boolean
 }
 
 /** Voice input (Web Speech API) preferences for the brain dump. */
@@ -224,6 +258,7 @@ export type Page =
   | 'academics'
   | 'eveningReview'
   | 'consistency'
+  | 'refresh'
 
 export type SubjectType = 'theory' | 'lab'
 

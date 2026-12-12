@@ -1,9 +1,12 @@
 import type {
   AcademicsReminderSettings,
   AcademicsSettings,
+  AmbientId,
   CalculationMethodKey,
+  MetronomePreset,
   NamazSettings,
   PrayerAdjustments,
+  RefreshSettings,
   Settings,
   ShareCardSettings,
   ThemePreference,
@@ -95,6 +98,28 @@ export const DEFAULT_SHARE_CARD_SETTINGS: ShareCardSettings = {
   cardTheme: 'light'
 }
 
+export const DEFAULT_REFRESH_SETTINGS: RefreshSettings = {
+  ambient: {
+    mix: { rain: 60, brown: 60, white: 50, pink: 50, fan: 50, wind: 50 },
+    active: [],
+    master: 80,
+    sleepMinutes: 0,
+    autoplayOnFocus: false,
+    stopAtBreak: true
+  },
+  metronome: {
+    bpm: 90,
+    beatsPerBar: 4,
+    subdivision: 'quarter',
+    accent: true,
+    sound: 'click',
+    volume: 60,
+    vibration: false,
+    presets: []
+  },
+  showBreakSuggestions: true
+}
+
 export const DEFAULT_SETTINGS: Settings = {
   focusMinutes: 25,
   shortBreakMinutes: 5,
@@ -112,7 +137,8 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   academics: DEFAULT_ACADEMICS_SETTINGS,
   voice: DEFAULT_VOICE_SETTINGS,
-  shareCard: DEFAULT_SHARE_CARD_SETTINGS
+  shareCard: DEFAULT_SHARE_CARD_SETTINGS,
+  refresh: DEFAULT_REFRESH_SETTINGS
 }
 
 function clampInt(value: unknown, fallback: number, min: number, max: number): number {
@@ -268,7 +294,65 @@ export function normalizeSettings(raw: unknown): Settings {
       reminders: normalizeReminders(rawAcademics.reminders)
     },
     voice: normalizeVoiceSettings(input.voice),
-    shareCard: normalizeShareCardSettings(input.shareCard)
+    shareCard: normalizeShareCardSettings(input.shareCard),
+    refresh: normalizeRefreshSettings(input.refresh)
+  }
+}
+
+const AMBIENT_IDS: AmbientId[] = ['rain', 'brown', 'white', 'pink', 'fan', 'wind']
+
+function normalizeRefreshSettings(raw: unknown): RefreshSettings {
+  const input = (raw && typeof raw === 'object' ? raw : {}) as Partial<RefreshSettings>
+  const defaultAmbient = DEFAULT_REFRESH_SETTINGS.ambient
+  const ambient = (input.ambient && typeof input.ambient === 'object' ? input.ambient : {}) as Partial<RefreshSettings['ambient']>
+  const mixInput = (ambient.mix && typeof ambient.mix === 'object' ? ambient.mix : {}) as Partial<Record<AmbientId, number>>
+  const mix = AMBIENT_IDS.reduce(
+    (acc, id) => {
+      acc[id] = clampInt(mixInput[id], defaultAmbient.mix[id], 0, 100)
+      return acc
+    },
+    {} as Record<AmbientId, number>
+  )
+  const active = Array.isArray(ambient.active)
+    ? [...new Set(ambient.active.filter((id): id is AmbientId => AMBIENT_IDS.includes(id as AmbientId)))].slice(0, 3)
+    : []
+  const sleepMinutes = [0, 15, 30, 60].includes(Number(ambient.sleepMinutes))
+    ? (Number(ambient.sleepMinutes) as 0 | 15 | 30 | 60)
+    : defaultAmbient.sleepMinutes
+
+  const metroInput = (input.metronome && typeof input.metronome === 'object' ? input.metronome : {}) as Partial<RefreshSettings['metronome']>
+  const defaultMetro = DEFAULT_REFRESH_SETTINGS.metronome
+  const presets: MetronomePreset[] = Array.isArray(metroInput.presets)
+    ? metroInput.presets
+        .filter((p): p is MetronomePreset => typeof p === 'object' && p != null && typeof p.name === 'string')
+        .map((p) => ({
+          name: p.name.slice(0, 40),
+          bpm: clampInt(p.bpm, defaultMetro.bpm, 30, 300),
+          beatsPerBar: clampInt(p.beatsPerBar, defaultMetro.beatsPerBar, 1, 12)
+        }))
+        .slice(0, 5)
+    : []
+
+  return {
+    ambient: {
+      mix,
+      active,
+      master: clampInt(ambient.master, defaultAmbient.master, 0, 100),
+      sleepMinutes,
+      autoplayOnFocus: asBoolean(ambient.autoplayOnFocus, defaultAmbient.autoplayOnFocus),
+      stopAtBreak: asBoolean(ambient.stopAtBreak, defaultAmbient.stopAtBreak)
+    },
+    metronome: {
+      bpm: clampInt(metroInput.bpm, defaultMetro.bpm, 30, 300),
+      beatsPerBar: clampInt(metroInput.beatsPerBar, defaultMetro.beatsPerBar, 1, 12),
+      subdivision: metroInput.subdivision === 'eighth' ? 'eighth' : 'quarter',
+      accent: asBoolean(metroInput.accent, defaultMetro.accent),
+      sound: metroInput.sound === 'wood' ? 'wood' : 'click',
+      volume: clampInt(metroInput.volume, defaultMetro.volume, 0, 100),
+      vibration: asBoolean(metroInput.vibration, defaultMetro.vibration),
+      presets
+    },
+    showBreakSuggestions: asBoolean(input.showBreakSuggestions, DEFAULT_REFRESH_SETTINGS.showBreakSuggestions)
   }
 }
 

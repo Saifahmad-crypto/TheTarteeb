@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import {
@@ -8,21 +8,33 @@ import {
   Pause,
   Play,
   SkipForward,
+  SpeakerHigh,
   Timer
 } from '@phosphor-icons/react'
 import { db } from '../db/db'
+import { addItem, scheduleToday } from '../db/actions'
 import { useTimer } from '../hooks/useTimer'
 import { isoToDateKey, timeOf, todayKey } from '../lib/dates'
 import { formatMinutes } from '../lib/stats'
 import { cn } from '../lib/cn'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
+import { Input } from '../components/ui/Input'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { TimerRing } from '../components/focus/TimerRing'
+import { BreakSuggestionCard } from '../features/refresh/BreakSuggestionCard'
 
-export function FocusPage({ presetCategory = null }: { presetCategory?: string | null }) {
+export function FocusPage({
+  presetCategory = null,
+  onNavigate
+}: {
+  presetCategory?: string | null
+  onNavigate?: (page: 'refresh', options?: { category?: string }) => void
+}) {
   const { t } = useTranslation()
   const appliedPreset = useRef<string | null>(null)
+  const [parked, setParked] = useState<Array<{ id: number; title: string }>>([])
+  const [parkText, setParkText] = useState('')
   const {
     state,
     settings,
@@ -85,6 +97,28 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
     appliedPreset.current = presetCategory
     setCategory(match)
   }, [presetCategory, state.status, categories, setCategory])
+
+  // Clear parked thoughts when a fresh session starts.
+  useEffect(() => {
+    if (state.status === 'running' && state.remainingMs === state.targetMs) setParked([])
+  }, [state.status, state.remainingMs, state.targetMs])
+
+  async function parkThought() {
+    const clean = parkText.trim()
+    if (!clean) return
+    const id = await addItem('task', clean, {
+      note: t('focus.parkedTag', { category: state.category })
+    })
+    setParked((previous) => [...previous, { id, title: clean }])
+    setParkText('')
+  }
+
+  async function handleParked(id: number, action: 'later' | 'today' | 'project') {
+    if (action === 'today') await scheduleToday(id)
+    setParked((previous) => previous.filter((entry) => entry.id !== id))
+  }
+
+  const isGuitar = state.category?.toLowerCase() === 'guitar'
 
   return (
     <div className="space-y-4">
@@ -257,6 +291,75 @@ export function FocusPage({ presetCategory = null }: { presetCategory?: string |
               })}
         </p>
       </Card>
+
+      {isBreak && settings.refresh.showBreakSuggestions && (
+        <BreakSuggestionCard seed={new Date().getDate() + (state.phase === 'long' ? 100 : 0)} />
+      )}
+
+      {isGuitar && onNavigate && (
+        <button
+          type="button"
+          onClick={() => onNavigate('refresh', { category: 'metronome' })}
+          className="flex min-h-[44px] w-full items-center gap-2 rounded-[2px] border border-line bg-surface px-4 py-3 text-left label-text text-ink transition-colors hover:border-accent/40 hover:text-accent-text focus-ring"
+        >
+          <SpeakerHigh size={16} className="text-accent-text" /> {t('refresh.openMetronome')}
+        </button>
+      )}
+
+      {state.status === 'running' && !isBreak && (
+        <Card>
+          <div className="px-4 pt-4">
+            <SectionLabel>{t('focus.parkSection')}</SectionLabel>
+          </div>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              void parkThought()
+            }}
+            className="flex items-center gap-2 px-4 py-3"
+          >
+            <Input
+              value={parkText}
+              onChange={(event) => setParkText(event.target.value)}
+              placeholder={t('focus.parkPlaceholder')}
+              maxLength={200}
+              className="h-11 min-w-0 flex-1"
+            />
+            <Button type="submit" disabled={!parkText.trim()}>
+              {t('focus.parkAdd')}
+            </Button>
+          </form>
+          {parked.length > 0 && (
+            <p className="border-t border-line px-4 py-2 label-text text-muted">
+              {t('focus.parkedCount', { count: parked.length })}
+            </p>
+          )}
+        </Card>
+      )}
+
+      {completion && parked.length > 0 && (
+        <Card>
+          <div className="px-4 pt-4">
+            <SectionLabel>{t('focus.parkedThoughts')}</SectionLabel>
+          </div>
+          <ul className="px-4 py-2">
+            {parked.map((entry) => (
+              <li key={entry.id} className="flex flex-wrap items-center gap-2 border-t border-line/70 py-2 first:border-t-0">
+                <span className="min-w-0 flex-1 truncate text-sm text-ink">{entry.title}</span>
+                <button type="button" onClick={() => void handleParked(entry.id, 'later')} className="min-h-[44px] rounded-full border border-line px-2.5 label-text text-muted focus-ring">
+                  {t('focus.parkLater')}
+                </button>
+                <button type="button" onClick={() => void handleParked(entry.id, 'today')} className="min-h-[44px] rounded-full border border-accent/50 px-2.5 label-text text-accent-text focus-ring">
+                  {t('focus.parkToday')}
+                </button>
+                <button type="button" onClick={() => void handleParked(entry.id, 'project')} className="min-h-[44px] rounded-full border border-line px-2.5 label-text text-muted focus-ring">
+                  {t('focus.parkProject')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       <Card>
         <div className="flex items-center justify-between gap-3 px-4 pt-4">

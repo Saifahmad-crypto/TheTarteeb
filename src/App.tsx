@@ -20,6 +20,7 @@ import { ReminderToaster } from './features/reminders/ReminderToaster'
 import { NamazPauseBanner } from './features/namaz/NamazPauseBanner'
 import { SearchOverlay } from './features/search/SearchOverlay'
 import { CompleteItemProvider } from './features/subtasks/CompleteItemProvider'
+import { AmbientBridge } from './features/refresh/AmbientBridge'
 import { rolloverToday, undoRollover } from './db/actions'
 import { ShareToast } from './features/share/ShareToast'
 import { useShareTarget } from './features/share/useShareTarget'
@@ -50,6 +51,9 @@ const EveningReviewPage = lazy(() =>
 )
 const ConsistencyPage = lazy(() =>
   import('./pages/ConsistencyPage').then((module) => ({ default: module.ConsistencyPage }))
+)
+const RefreshPage = lazy(() =>
+  import('./pages/RefreshPage').then((module) => ({ default: module.RefreshPage }))
 )
 
 interface AppRoute {
@@ -199,6 +203,7 @@ export default function App() {
   return (
     <TimerProvider>
       <CompleteItemProvider>
+        <AmbientBridge />
         <ThemeSync />
         <LanguageSync />
       <div className="min-h-dvh">
@@ -217,7 +222,7 @@ export default function App() {
             ) : (
               <>
                 {page === 'home' && <HomePage onNavigate={navigate} shareHighlight={share.highlight} />}
-                {page === 'focus' && <FocusPage presetCategory={route.category} />}
+                {page === 'focus' && <FocusPage presetCategory={route.category} onNavigate={navigate} />}
                 {page === 'week' && <WeekPage onNavigate={navigate} />}
                 {page === 'later' && <LaterPage editItemId={route.edit} />}
                 {page === 'projects' && <ProjectsPage />}
@@ -230,6 +235,7 @@ export default function App() {
                 {page === 'namaz' && <NamazPage onNavigate={navigate} />}
                 {page === 'eveningReview' && <EveningReviewPage onNavigate={navigate} />}
                 {page === 'consistency' && <ConsistencyPage onNavigate={navigate} />}
+                {page === 'refresh' && <RefreshPage onNavigate={navigate} initialTab={route.category} />}
                 {page === 'accounts' && <AccountsPage />}
               </>
             )}

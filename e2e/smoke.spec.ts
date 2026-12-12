@@ -503,7 +503,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
       slots: unknown[]
     }
   }
-  expect(payload.schemaVersion).toBe(11)
+  expect(payload.schemaVersion).toBe(12)
   expect(payload.data.semesters.map((s) => s.label)).toContain('Semester 1')
   expect(payload.data.subjects.some((s) => s.name === 'Maths')).toBe(true)
   expect(payload.data.slots.length).toBeGreaterThan(0)
@@ -740,4 +740,41 @@ test('consistency heatmap and weekly share card', async ({ page }) => {
     page.getByRole('button', { name: /Share card|कार्ड साझा/ }).first().click()
   ])
   expect(download.suggestedFilename()).toMatch(/^tarteeb-week-\d{4}-\d{2}-\d{2}\.png$/)
+})
+
+test('refresh: sounds, metronome and parked thought', async ({ page }) => {
+  await openApp(page)
+
+  // Desk speaker hotspot opens Refresh.
+  await page.locator('g.spk').click()
+  await expect(page.getByRole('heading', { name: 'Refresh corner' })).toBeVisible()
+
+  // Start a sound, go home and check the speaker gets the playing class.
+  await page.getByRole('button', { name: 'Baarish' }).click()
+  await navigate(page, 'Ghar')
+  await expect(page.locator('g.spk.playing')).toBeVisible({ timeout: 10000 })
+
+  // Back to Refresh, stop the sound, playing class removed.
+  await page.locator('g.spk').click()
+  await page.getByRole('button', { name: 'Baarish' }).click()
+  await navigate(page, 'Ghar')
+  await expect(page.locator('g.spk.playing')).toHaveCount(0)
+
+  // Metronome tab starts and stops.
+  await page.locator('g.spk').click()
+  await page.getByRole('tab', { name: 'Metronome' }).click()
+  await page.getByRole('button', { name: 'Chalao', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Roko', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Roko', exact: true }).click()
+
+  // Park a thought during a running focus session.
+  await page.getByRole('button', { name: 'More pages' }).click()
+  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Focus/ }).click()
+  await page.getByRole('button', { name: /focus shuru|Focus shuru|Shuru karo/i }).first().click()
+  await page.getByPlaceholder('Dimaag me kya hai…').fill('Call the electrician')
+  await page.getByRole('button', { name: 'Park', exact: true }).click()
+
+  // The parked thought is a normal brain-dump task.
+  await navigate(page, 'Later')
+  await expect(page.getByText('Call the electrician')).toBeVisible()
 })

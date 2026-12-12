@@ -9,8 +9,8 @@ function svgRoutes(): string[] {
 }
 
 describe('desk hotspot routes', () => {
-  it('finds all ten clickable objects in the SVG', () => {
-    expect(svgRoutes()).toHaveLength(10)
+  it('finds all eleven clickable objects in the SVG', () => {
+    expect(svgRoutes()).toHaveLength(11)
   })
 
   it('maps every SVG data-route to a real app page', () => {

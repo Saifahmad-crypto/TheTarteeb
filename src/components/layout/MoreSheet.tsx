@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Books, CalendarDots, Clock, GearSix, GraduationCap, Info, MoonStars, SquaresFour, Timer, X } from '@phosphor-icons/react'
+import { Books, CalendarDots, Clock, GearSix, GraduationCap, Info, MoonStars, SpeakerHigh, SquaresFour, Timer, X } from '@phosphor-icons/react'
 import type { Page } from '../../types'
 import { cn } from '../../lib/cn'
 
@@ -9,6 +9,7 @@ const MORE_ITEMS: Array<{ page: Page; Icon: typeof Timer }> = [
   { page: 'week', Icon: CalendarDots },
   { page: 'namaz', Icon: MoonStars },
   { page: 'consistency', Icon: Clock },
+  { page: 'refresh', Icon: SpeakerHigh },
   { page: 'eveningReview', Icon: MoonStars },
   { page: 'accounts', Icon: SquaresFour },
   { page: 'academics', Icon: GraduationCap },

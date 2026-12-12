@@ -19,6 +19,7 @@ import {
   ListChecks,
   MoonStars,
   Notebook,
+  SpeakerHigh,
   Tag,
   Timer
 } from '@phosphor-icons/react'
@@ -28,6 +29,8 @@ import { todayKey } from '../../lib/dates'
 import { cn } from '../../lib/cn'
 import { useTimer } from '../../hooks/useTimer'
 import { useNamazDay } from '../namaz/useNamazDay'
+import { useSyncExternalStore } from 'react'
+import { isPlaying, subscribePlaying } from '../refresh/audioStore'
 import { DESK_ICONS, deskDestination, type DeskIcon } from './desk'
 import type { Page } from '../../types'
 
@@ -47,7 +50,8 @@ const HOTSPOT_KEYS: Record<string, { ariaKey: string; labelKey: string }> = {
   '/focus': { ariaKey: 'desk.hotspots.focus', labelKey: 'desk.icons.focus' },
   '/later': { ariaKey: 'desk.hotspots.study', labelKey: 'desk.icons.study' },
   '/projects': { ariaKey: 'desk.hotspots.projects', labelKey: 'desk.icons.projects' },
-  '/namaz': { ariaKey: 'desk.hotspots.prayer', labelKey: 'desk.icons.namaz' }
+  '/namaz': { ariaKey: 'desk.hotspots.prayer', labelKey: 'desk.icons.namaz' },
+  '/refresh': { ariaKey: 'desk.hotspots.refresh', labelKey: 'desk.icons.refresh' }
 }
 
 const ICONS: Record<string, typeof ListChecks> = {
@@ -60,7 +64,8 @@ const ICONS: Record<string, typeof ListChecks> = {
   '/later': Notebook,
   '/projects': Laptop,
   '/namaz': MoonStars,
-  '/accounts': IdentificationCard
+  '/accounts': IdentificationCard,
+  '/refresh': SpeakerHigh
 }
 
 function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) {
@@ -108,7 +113,7 @@ function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) 
   )
 }
 
-function localizeDesk(svg: Element, t: (key: string) => string) {
+function localizeDesk(svg: Element, t: (key: string) => string, playing: boolean) {
   for (const hotspot of svg.querySelectorAll('g.hs[data-route]')) {
     const keys = HOTSPOT_KEYS[hotspot.getAttribute('data-route') ?? '']
     if (!keys) continue
@@ -116,11 +121,15 @@ function localizeDesk(svg: Element, t: (key: string) => string) {
     const label = hotspot.querySelector('.tip text')
     if (label) label.textContent = t(keys.labelKey)
   }
+  const speaker = svg.querySelector('g.spk')
+  if (speaker) speaker.classList.toggle('playing', playing)
 }
 
-function DeskArt() {
+function DeskArt({ playing }: { playing: boolean }) {
   const { t, i18n } = useTranslation()
   const hostRef = useRef<HTMLDivElement>(null)
+  const playingRef = useRef(playing)
+  playingRef.current = playing
 
   useEffect(() => {
     const host = hostRef.current
@@ -145,7 +154,7 @@ function DeskArt() {
       const svg = host.querySelector('svg')
       if (!svg || index >= chunks.length) return
       svg.insertAdjacentHTML('beforeend', chunks[index])
-      localizeDesk(svg, t)
+      localizeDesk(svg, t, playingRef.current)
       index += 1
       if (index < chunks.length) timers.push(window.setTimeout(pump, 0))
     }
@@ -168,6 +177,13 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
   const suppressResetRef = useRef<number | null>(null)
   const [heldRoute, setHeldRoute] = useState<string | null>(null)
   const today = todayKey()
+  const playing = useSyncExternalStore(subscribePlaying, isPlaying, () => false)
+
+  // Keep the speaker hotspot's `playing` class in sync once the SVG is mounted.
+  useEffect(() => {
+    const speaker = sceneRef.current?.querySelector('g.spk')
+    speaker?.classList.toggle('playing', playing)
+  }, [playing])
 
   const todayThree = useLiveQuery(async () => {
     const rows = await db.items.where('scheduledFor').equals(today).toArray()
@@ -294,7 +310,7 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
         onContextMenu={(event) => event.preventDefault()}
         onDragStart={(event) => event.preventDefault()}
       >
-        <DeskArt />
+        <DeskArt playing={playing} />
 
         {/* Live overlays. They never capture pointer events. */}
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">

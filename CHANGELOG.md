@@ -2,6 +2,16 @@
 
 All notable changes to Tarteeb. The app is local-first; no backend or account is involved.
 
+## Phase 11 — Refresh corner
+
+- **Refresh screen** (`/refresh`, lazy-loaded): Sounds / Breaks / Metronome tabs. Desk speaker hotspot wired to it (labelled from i18n), added to the destinations grid, More sheet and Simple view. `.spk` gets a `playing` class toggled from React while audio or the metronome runs.
+- **Ambient sounds** (generated in-browser only): Rain, Brown/White/Pink noise, Fan, Wind; per-sound + master volume; up to 3 at once; sleep timer with fade; remembered mix; play-on-focus, stop-at-break and prayer pause (reusing Namaz auto-pause). Tap-only start, suspended/interrupted context handling. Offline-rendered WAV via looping HTMLAudioElement + Media Session for background; honest note about screen-lock limits. Resources released when idle.
+- **Break ideas**: six calm activities incl. 20-20-20 countdown and breathing (text under reduced motion). One suggestion on Pomodoro breaks with Do it / Another / Skip (deterministic rotation, can be disabled).
+- **Metronome**: 30-300 BPM, beats 1-12 with 2/4/3/4/4/4/6/8 presets, accent, quarter/eighth, click/wood, volume, start/stop, tap tempo, beat dots, vibration, 5 presets, Wake Lock. AudioContext look-ahead scheduler (not setInterval). Guitar shortcut on Focus.
+- **Thought parking** on the running timer: saves brain-dump tasks tagged with the category, count shown, completion-card actions.
+- **Data**: settings gain `refresh`; Dexie v9 (no new tables); backup `schemaVersion` 12; older backups import with defaults.
+- **Tests**: mix limit, sleep fade, break rotation, metronome beats/6-8/tap tempo; Playwright smoke for Refresh from the speaker, sound playing class, metronome, parked thought. `text:scan` clean, `colors:scan` clean, `contrast:check` 325 pairs 0 AA failures.
+
 ## Phase 10c — voice input, consistency heatmap, weekly share card
 
 - **Voice input** — microphone button next to the brain dump (Web Speech API, feature-detected). Tap to start/stop, listening state with pulsing dot (reduced-motion aware), interim text appended to the input, never auto-saved. Language en-IN / hi-IN (default follows app language; Hindi noted as Devanagari). Handles permission denied, no speech, network error and backgrounding. One-time privacy notice (cancel allowed), repeated in About, plus a setting to disable voice. State machine in `src/lib/voice.ts` with unit tests.
