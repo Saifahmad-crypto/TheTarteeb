@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Bell,
@@ -7,6 +7,8 @@ import {
   CheckSquare,
   DownloadSimple,
   FolderSimple,
+  NotePencil,
+  Notebook,
   PlayCircle,
   Repeat,
   Trash
@@ -75,7 +77,7 @@ interface TypeMenuProps {
   onClose: () => void
 }
 
-type Step = 'types' | 'deadline' | 'reminder' | 'repeat' | 'repeat-scope' | 'delete'
+type Step = 'types' | 'deadline' | 'reminder' | 'repeat' | 'repeat-scope' | 'delete' | 'notes-choice'
 
 export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
   const { t } = useTranslation()
@@ -86,6 +88,8 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
   const [reminderTime, setReminderTime] = useState('08:00')
   const [showNotifHelp, setShowNotifHelp] = useState(false)
   const [repeatValue, setRepeatValue] = useState<RepeatConfig | null>(null)
+  const [notesCount, setNotesCount] = useState(0)
+  const pendingDeleteRef = useRef<{ ids: number[]; proceed: () => Promise<void> } | null>(null)
 
   useEffect(() => {
     if (open && item) {
@@ -150,12 +154,44 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
     onClose()
   }
 
+  async function guardNotes(ids: number[], proceed: () => Promise<void>): Promise<void> {
+    const all = await db.notes.toArray()
+    const count = all.filter((n) => n.parentType === 'item' && n.parentId != null && ids.includes(n.parentId)).length
+    if (count === 0) {
+      await proceed()
+      return
+    }
+    pendingDeleteRef.current = { ids, proceed }
+    setNotesCount(count)
+    setStep('notes-choice')
+  }
+
+  async function chooseKeepNotes() {
+    const pending = pendingDeleteRef.current
+    if (!pending) return
+    pendingDeleteRef.current = null
+    const { detachNotesOfParent } = await import('../../db/notes')
+    for (const id of pending.ids) await detachNotesOfParent('item', id)
+    await pending.proceed()
+  }
+
+  async function chooseDeleteNotes() {
+    const pending = pendingDeleteRef.current
+    if (!pending) return
+    pendingDeleteRef.current = null
+    const { deleteNotesOfParent } = await import('../../db/notes')
+    for (const id of pending.ids) await deleteNotesOfParent('item', id)
+    await pending.proceed()
+  }
+
   async function remove() {
     if (!item) return
-    setBusy(true)
-    await deleteItem(item.id)
-    setBusy(false)
-    onClose()
+    await guardNotes([item.id], async () => {
+      setBusy(true)
+      await deleteItem(item.id)
+      setBusy(false)
+      onClose()
+    })
   }
 
   async function saveReminder() {
@@ -226,24 +262,32 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
 
   async function deleteSeries() {
     if (!item) return
-    setBusy(true)
-    if (item.repeatId != null) {
-      // Delete all open future occurrences of this series.
-      const occurrences = await db.items.where('repeatId').equals(item.repeatId).filter((i) => !i.done).toArray()
-      for (const occ of occurrences) await db.items.delete(occ.id)
-      await deleteRecurrence(item.repeatId)
-    }
-    await deleteItem(item.id)
-    setBusy(false)
-    onClose()
+    const ids =
+      item.repeatId != null
+        ? (await db.items.where('repeatId').equals(item.repeatId).toArray()).map((i) => i.id!)
+        : [item.id]
+    await guardNotes(ids, async () => {
+      setBusy(true)
+      if (item.repeatId != null) {
+        // Delete all open future occurrences of this series.
+        const occurrences = await db.items.where('repeatId').equals(item.repeatId).filter((i) => !i.done).toArray()
+        for (const occ of occurrences) await db.items.delete(occ.id)
+        await deleteRecurrence(item.repeatId)
+      }
+      await deleteItem(item.id)
+      setBusy(false)
+      onClose()
+    })
   }
 
   async function deleteThisOnly() {
     if (!item) return
-    setBusy(true)
-    await deleteItem(item.id)
-    setBusy(false)
-    onClose()
+    await guardNotes([item.id], async () => {
+      setBusy(true)
+      await deleteItem(item.id)
+      setBusy(false)
+      onClose()
+    })
   }
 
   async function editThisOnly() {
@@ -313,7 +357,9 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
       open={open}
       onClose={onClose}
       title={
-        step === 'delete'
+        step === 'notes-choice'
+          ? t('notes.cascadeTitle')
+          : step === 'delete'
           ? t('items.deleteTitle')
           : step === 'reminder'
             ? item.kind === 'habit'
@@ -325,7 +371,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
                 ? t('recurrence.editScope')
                 : t('items.typeMenuTitle')
       }
-      subtitle={step === 'delete' ? undefined : item.title}
+      subtitle={step === 'delete' || step === 'notes-choice' ? undefined : item.title}
     >
       {step === 'types' && (
         <div className="space-y-5">
@@ -471,6 +517,42 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
               )}
             </div>
           )}
+
+          <div>
+            <p className="mb-2 label-text uppercase tracking-label text-label">{t('notes.title')}</p>
+            <div className="space-y-2">
+              {(item.kind === 'task' || item.kind === 'deadline') && !item.projectId && !item.scheduledFor && !item.done && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    void import('../../db/notes')
+                      .then((m) => m.makeNoteFromItem(item))
+                      .then((noteId) => {
+                        onClose()
+                        window.location.hash = `/notes?edit=${noteId}`
+                      })
+                  }}
+                  className="flex w-full items-center gap-3 border border-line px-3 py-2.5 text-left text-sm text-ink/90 transition-colors hover:border-accent/40 hover:bg-surface-2 focus-ring disabled:opacity-50"
+                >
+                  <Notebook size={16} className="text-muted" />
+                  <span className="min-w-0 flex-1">{t('notes.makeFromItem')}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  onClose()
+                  window.location.hash = `/notes?c=new:item:${item.id}`
+                }}
+                className="flex w-full items-center gap-3 border border-line px-3 py-2.5 text-left text-sm text-ink/90 transition-colors hover:border-accent/40 hover:bg-surface-2 focus-ring disabled:opacity-50"
+              >
+                <NotePencil size={16} className="text-muted" />
+                <span className="min-w-0 flex-1">{t('notes.addNote')}</span>
+              </button>
+            </div>
+          </div>
 
           <button
             type="button"
@@ -664,6 +746,25 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
               </Button>
             </div>
           )}
+        </div>
+      )}
+
+      {step === 'notes-choice' && (
+        <div className="space-y-4">
+          <p className="text-sm leading-relaxed text-muted">
+            {t('notes.cascadeBody', { count: notesCount })}
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+            <Button variant="ghost" onClick={() => setStep('delete')} disabled={busy}>
+              {t('common.no')}
+            </Button>
+            <Button variant="ghost" onClick={() => void chooseKeepNotes()} disabled={busy}>
+              {t('notes.keepNotes')}
+            </Button>
+            <Button variant="danger" onClick={() => void chooseDeleteNotes()} disabled={busy}>
+              {t('notes.deleteNotesToo')}
+            </Button>
+          </div>
         </div>
       )}
     </Modal>

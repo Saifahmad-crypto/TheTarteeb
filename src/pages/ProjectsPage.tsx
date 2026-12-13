@@ -18,6 +18,8 @@ import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { Modal } from '../components/ui/Modal'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
+import { ParentNotes } from '../features/notes/ParentNotes'
+import { deleteNotesOfParent, detachNotesOfParent, notesForParent } from '../db/notes'
 import { ItemRow } from '../components/items/ItemRow'
 
 function ProjectCard({
@@ -41,6 +43,8 @@ function ProjectCard({
   const [adding, setAdding] = useState(false)
   const [newTask, setNewTask] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [notesChoice, setNotesChoice] = useState(false)
+  const [attachedNotes, setAttachedNotes] = useState(0)
   const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
@@ -63,11 +67,30 @@ function ProjectCard({
     setAdding(false)
   }
 
-  async function removeProject() {
+  async function removeProject(notesChoiceMade?: 'keep' | 'delete') {
     setDeleting(true)
-    await deleteProject(project.id)
-    setDeleting(false)
-    setConfirmDelete(false)
+    try {
+      if (notesChoiceMade === 'keep') {
+        await detachNotesOfParent('project', project.id)
+      } else if (notesChoiceMade === 'delete') {
+        await deleteNotesOfParent('project', project.id)
+      }
+      await deleteProject(project.id)
+    } finally {
+      setDeleting(false)
+      setConfirmDelete(false)
+      setNotesChoice(false)
+    }
+  }
+
+  async function askDelete() {
+    const attached = await notesForParent('project', project.id)
+    if (attached.length > 0) {
+      setAttachedNotes(attached.length)
+      setNotesChoice(true)
+    } else {
+      setConfirmDelete(true)
+    }
   }
 
   return (
@@ -99,7 +122,7 @@ function ProjectCard({
             </button>
             <button
               type="button"
-              onClick={() => setConfirmDelete(true)}
+              onClick={() => void askDelete()}
               aria-label={t('projects.deleteAria')}
               title={t('projects.deleteAria')}
               className="grid h-9 w-9 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-danger active:translate-y-px focus-ring"
@@ -189,6 +212,8 @@ function ProjectCard({
             <Plus size={14} /> {t('projects.addTask')}
           </button>
         )}
+
+        <ParentNotes parentType="project" parentId={project.id} />
       </Card>
 
       <ConfirmDialog
@@ -201,6 +226,25 @@ function ProjectCard({
         tone="danger"
         busy={deleting}
       />
+
+      <Modal open={notesChoice} onClose={() => setNotesChoice(false)} title={t('notes.cascadeTitle')}>
+        <div className="space-y-4">
+          <p className="text-sm leading-relaxed text-muted">
+            {t('notes.cascadeBody', { count: attachedNotes })}
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+            <Button variant="ghost" onClick={() => setNotesChoice(false)} disabled={deleting}>
+              {t('common.no')}
+            </Button>
+            <Button variant="ghost" onClick={() => void removeProject('keep')} disabled={deleting}>
+              {t('notes.keepNotes')}
+            </Button>
+            <Button variant="danger" onClick={() => void removeProject('delete')} disabled={deleting}>
+              {t('notes.deleteNotesToo')}
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </>
   )
 }

@@ -14,6 +14,7 @@ async function dismissOnboarding(page: Page) {
     await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
     await expect(dialog).toBeHidden()
   }
+  await dismissWeeklyPicker(page)
 }
 
 async function dismissWeeklyPicker(page: Page) {
@@ -23,7 +24,7 @@ async function dismissWeeklyPicker(page: Page) {
   if ((await page.evaluate(() => new Date().getDay()).catch(() => -1)) !== 1) return
   const picker = page.getByRole('dialog', { name: /hafte ka focus|week's focus/i })
   const shown = await picker
-    .waitFor({ state: 'visible', timeout: 20_000 })
+    .waitFor({ state: 'visible', timeout: 12_000 })
     .then(() => true)
     .catch(() => false)
   if (!shown) return
@@ -39,7 +40,6 @@ async function dismissWeeklyPicker(page: Page) {
 async function openApp(page: Page) {
   await page.goto('/')
   await dismissOnboarding(page)
-  await dismissWeeklyPicker(page)
   await expect(page.getByLabel('Brain dump')).toBeVisible()
 }
 
@@ -121,6 +121,7 @@ test('brain dump → project → Today’s 3 → done → backup → clear → r
 })
 
 async function openSettings(page: Page) {
+  await dismissWeeklyPicker(page)
   await page.getByRole('button', { name: 'More pages' }).click()
   await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Settings/ }).click()
 }
@@ -271,6 +272,7 @@ test('tutorial shows once and can be replayed from Settings', async ({ page }) =
   await expect(page.getByLabel('Brain dump')).toBeVisible()
   await expect(dialog).toBeHidden()
 
+  await dismissWeeklyPicker(page)
   await page.getByRole('button', { name: 'More pages' }).click()
   await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Settings/ }).click()
   await page.getByRole('button', { name: /Tutorial dobara dekho/ }).click()
@@ -537,7 +539,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
       slots: unknown[]
     }
   }
-  expect(payload.schemaVersion).toBe(17)
+  expect(payload.schemaVersion).toBe(18)
   expect(payload.data.semesters.map((s) => s.label)).toContain('Semester 1')
   expect(payload.data.subjects.some((s) => s.name === 'Maths')).toBe(true)
   expect(payload.data.slots.length).toBeGreaterThan(0)
@@ -768,7 +770,7 @@ test('consistency heatmap and weekly share card', async ({ page }) => {
 
   // Generate a share card from the week screen (download fallback in tests).
   await page.getByRole('button', { name: 'More pages' }).click()
-  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /Hafta|Week/ }).click({ force: true })
+  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /Hafta Weekly summary/ }).click({ force: true })
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: /Share card|कार्ड साझा/ }).first().click()

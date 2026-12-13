@@ -34,6 +34,7 @@ const GROUP_ICON: Record<SearchGroup, typeof CheckSquare> = {
   assessments: NotePencil,
   accounts: Robot,
   syllabus: Books,
+  notes: NotePencil,
   exams: Exam
 }
 

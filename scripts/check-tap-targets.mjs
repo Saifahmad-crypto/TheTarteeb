@@ -35,7 +35,9 @@ const ROUTES = [
   'refresh',
   'ramadan',
   'consistency',
-  'eveningReview'
+  'eveningReview',
+  'notes',
+  'weeklyReview'
 ]
 
 function sleep(ms) {

@@ -18,6 +18,7 @@ type ActionId =
   | 'start-focus' | 'evening-review' | 'share-backup' | 'switch-theme' | 'switch-language'
   | 'settings-general' | 'settings-home' | 'settings-focus' | 'settings-prayer'
   | 'settings-academics' | 'settings-reminders' | 'settings-data' | 'settings-privacy' | 'settings-about'
+  | 'go-notes' | 'go-weeklyReview' | 'new-note'
 
 interface PaletteAction {
   id: ActionId
@@ -52,7 +53,9 @@ const NAV_ACTIONS: Array<{ id: ActionId; page: Page; labelKey: string }> = [
   { id: 'go-consistency', page: 'consistency', labelKey: 'more.consistency' },
   { id: 'go-refresh', page: 'refresh', labelKey: 'more.refresh' },
   { id: 'go-accounts', page: 'accounts', labelKey: 'nav.accounts' },
-  { id: 'go-settings', page: 'settings', labelKey: 'nav.settings' }
+  { id: 'go-settings', page: 'settings', labelKey: 'nav.settings' },
+  { id: 'go-notes', page: 'notes', labelKey: 'more.notes' },
+  { id: 'go-weeklyReview', page: 'weeklyReview', labelKey: 'more.weeklyReview' }
 ]
 
 function Highlighted({ text, query }: { text: string; query: string }) {
@@ -146,6 +149,12 @@ export function CommandPalette({
       run: () => go(entry.page)
     }))
 
+    base.push({
+      id: 'new-note',
+      labelKey: 'notes.new',
+      keywords: PALETTE_KEYWORDS['add-note'] ?? '',
+      run: () => go('notes', { category: 'new' })
+    })
     base.push({
       id: 'add-note',
       labelKey: 'palette.addNote',
@@ -279,6 +288,7 @@ export function CommandPalette({
     assessments: NotePencil,
     accounts: Robot,
     syllabus: Books,
+    notes: NotePencil,
     exams: MoonStars
   }
 

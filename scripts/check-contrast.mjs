@@ -30,7 +30,9 @@ const ROUTES = [
   'accounts',
   'settings',
   'backup',
-  'about'
+  'about',
+  'notes',
+  'weeklyReview'
 ]
 
 function sleep(ms) {

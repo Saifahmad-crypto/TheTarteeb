@@ -59,6 +59,10 @@ function storesFor(version: number): Record<string, string> {
   if (version >= 14) {
     stores.items = `${BASE_ITEMS}, repeatId, completedAt`
   }
+  if (version >= 15) {
+    stores.notes = '++id, updatedAt, pinned, parentType, parentId, [parentType+parentId], createdAt'
+    stores.weeklyReviews = 'weekStart, completedAt'
+  }
   return stores
 }
 
@@ -142,14 +146,16 @@ afterEach(async () => {
 })
 
 describe('Dexie migration chain', () => {
-  it('carries every shipped version (1…13) to the current schema', async () => {
-    for (let version = 1; version <= 13; version += 1) {
+  it('carries every shipped version (1…14, incl. 17b data) to the current schema', async () => {
+    for (let version = 1; version <= 14; version += 1) {
       await seedLegacy(version)
 
       const { db } = await import('./db')
       await db.open()
 
-      expect(db.verno, `upgraded from v${version}`).toBe(14)
+      expect(db.verno, `upgraded from v${version}`).toBe(15)
+      expect(await db.notes.count()).toBe(0)
+      expect(await db.weeklyReviews.count()).toBe(0)
       expect(await db.items.count()).toBe(2)
       expect(await db.habitLogs.count()).toBe(1)
       expect(await db.meta.get('legacyFlag')).toEqual({ key: 'legacyFlag', value: 'kept' })
