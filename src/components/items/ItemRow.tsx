@@ -55,6 +55,12 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
 
   return (
     <>
+      <li
+        className={cn(
+          'row-enter',
+          context === 'today' && 'border-l-2 !border-l-accent bg-field'
+        )}
+      >
       <SwipeableRow
         disabled={swipeDisabled}
         onComplete={actionable ? () => void requestComplete(item) : undefined}
@@ -65,12 +71,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
         }
         secondaryLabel={scheduledToday ? t('items.removeFromToday') : t('items.addToToday')}
       >
-      <li
-        className={cn(
-          'row-enter flex items-start gap-3 px-4 py-2.5',
-          context === 'today' && 'border-l-2 !border-l-accent bg-field'
-        )}
-      >
+      <div className="flex flex-wrap items-start gap-3 px-4 py-2.5">
         {actionable ? (
           <TickButton
             done={false}
@@ -195,8 +196,9 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
             <DotsThreeVertical size={18} weight="bold" />
           </button>
         </div>
-      </li>
+      </div>
       </SwipeableRow>
+      </li>
 
       <TypeMenu item={item} projects={projects} open={menuOpen} onClose={() => setMenuOpen(false)} />
     </>

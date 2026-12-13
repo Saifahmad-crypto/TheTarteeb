@@ -421,7 +421,7 @@ export function TimelinePage({ onNavigate }: { onNavigate: (page: Page, options?
             {/* Free gaps */}
             {gaps.map((gap) => (
               <div key={gap.startMin} className="absolute left-12 right-2 pointer-events-none" style={{ top: (gap.startMin - dayStart) * pxPerMin, height: gap.minutes * pxPerMin }}>
-                <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center label-text text-muted/70">
+                <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center label-text text-muted">
                   {t('timeline.free', { time: formatGap(gap.minutes) })}
                 </span>
               </div>

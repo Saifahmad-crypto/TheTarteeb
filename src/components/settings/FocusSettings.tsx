@@ -39,7 +39,7 @@ function NumberField({
 
   return (
     <label className="block">
-      <span className="mb-1.5 flex items-center justify-between gap-2 label-text uppercase tracking-label text-label">
+      <span className="mb-1.5 flex flex-wrap items-center justify-between gap-2 label-text uppercase tracking-label text-label">
         {label}
         {suffix && <span className="normal-case tracking-normal label-text">{suffix}</span>}
       </span>

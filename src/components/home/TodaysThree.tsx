@@ -100,9 +100,9 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
           ))}
         </ul>
 
-        <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
           <p className="label-text text-muted">{t('home.todayThree.footer')}</p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {openSlots > 0 && (
               <button
                 type="button"

@@ -287,6 +287,7 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
               type="button"
               role="switch"
               aria-checked={settings.quickAdd.smartParsing}
+              aria-label={t('settings.quickAdd.smartParsing')}
               onClick={() => void updateSettings({ quickAdd: { smartParsing: !settings.quickAdd.smartParsing } })}
               className={cn(
                 'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-ring',
@@ -302,6 +303,7 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
               type="button"
               role="switch"
               aria-checked={settings.shortcuts.enabled}
+              aria-label={t('settings.shortcuts.title')}
               onClick={() => void updateSettings({ shortcuts: { enabled: !settings.shortcuts.enabled } })}
               className={cn(
                 'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-ring',
@@ -317,6 +319,7 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
               type="button"
               role="switch"
               aria-checked={settings.swipe.haptics}
+              aria-label={t('settings.swipe.haptics')}
               onClick={() => void updateSettings({ swipe: { haptics: !settings.swipe.haptics } })}
               className={cn(
                 'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-ring',
@@ -364,7 +367,7 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
           ].map((row) => (
             <div key={row.label} className="px-2 py-3">
               <p className="font-display text-lg text-ink">{row.value}</p>
-              <p className="label-text uppercase tracking-label text-label">{row.label}</p>
+              <p className="label-text uppercase tracking-label text-label [overflow-wrap:anywhere]">{row.label}</p>
             </div>
           ))}
         </div>
@@ -520,7 +523,7 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
           </Button>
           <a
             href="#/about"
-            className="focus-ring inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-line px-3 label-text font-medium text-ink transition-colors hover:border-accent/50 hover:text-accent-text"
+            className="focus-ring inline-flex min-h-[44px] items-center gap-1.5 rounded-[2px] border border-line px-3 label-text font-medium text-ink transition-colors hover:border-accent/50 hover:text-accent-text"
           >
             <Info size={14} /> {t('settings.tutorial.about')}
           </a>

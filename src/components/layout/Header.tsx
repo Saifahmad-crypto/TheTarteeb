@@ -20,11 +20,11 @@ export function Header({ page, onHome, onMore, onSearch, onPalette }: HeaderProp
     <header className="border-b border-line bg-page">
       <div
         className={cn(
-          'mx-auto flex max-w-2xl items-end justify-between gap-4 px-5 pb-5 pt-[calc(env(safe-area-inset-top)+24px)]',
+          'mx-auto flex max-w-2xl flex-wrap items-end justify-between gap-4 px-5 pb-5 pt-[calc(env(safe-area-inset-top)+24px)]',
           page === 'home' && 'min-[900px]:max-w-[1060px]'
         )}
       >
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           {page === 'home' ? (
             <>
               <a
@@ -59,7 +59,7 @@ export function Header({ page, onHome, onMore, onSearch, onPalette }: HeaderProp
                   Tarteeb
                 </span>
               </a>
-              <h1 className="font-display text-[2rem] font-bold leading-none tracking-[-0.03em]">{t(`pages.${page}`)}</h1>
+              <h1 className="font-display text-[2rem] font-bold leading-none tracking-[-0.03em] [overflow-wrap:anywhere]">{t(`pages.${page}`)}</h1>
             </>
           )}
         </div>

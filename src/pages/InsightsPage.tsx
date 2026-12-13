@@ -203,6 +203,7 @@ export function InsightsPage() {
           type="button"
           role="switch"
           aria-checked={settings.insights.includeNamaz}
+          aria-label={t('insights.includeNamaz')}
           onClick={() => void updateSettings({ insights: { includeNamaz: !settings.insights.includeNamaz } })}
           className={cn('relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-ring', settings.insights.includeNamaz ? 'bg-accent' : 'bg-line')}
         >

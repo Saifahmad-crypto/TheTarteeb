@@ -53,6 +53,7 @@ export function ShareCardSettingsCard() {
             type="button"
             role="switch"
             aria-checked={share.showNamaz}
+            aria-label={t('settings.shareCard.showNamaz')}
             onClick={() => patch({ showNamaz: !share.showNamaz })}
             className={cn(
               'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-ring',
@@ -74,6 +75,7 @@ export function ShareCardSettingsCard() {
             type="button"
             role="switch"
             aria-checked={share.showTaskTitles}
+            aria-label={t('settings.shareCard.showTaskTitles')}
             onClick={() => patch({ showTaskTitles: !share.showTaskTitles })}
             className={cn(
               'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-ring',

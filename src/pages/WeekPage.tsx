@@ -155,7 +155,7 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
                     : 'border-line text-muted'
               )}
             >
-              {formatDelta(stats.delta)} <span className="week-delta-label label-text">{t('week.vsLastWeek')}</span>
+              {formatDelta(stats.delta)} <span className="label-text text-label">{t('week.vsLastWeek')}</span>
             </span>
           </div>
           <p className="mt-2 label-text text-muted">

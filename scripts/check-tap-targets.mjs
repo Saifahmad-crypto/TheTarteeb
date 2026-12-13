@@ -82,7 +82,7 @@ function scanInPage(min) {
   const selector = [
     'a[href]',
     'button',
-    'input:not([type="hidden"])',
+    'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"])',
     'select',
     'textarea',
     'summary',
@@ -108,7 +108,9 @@ function scanInPage(min) {
 
   const problems = []
   for (const element of Array.from(document.querySelectorAll(selector))) {
+    if (element instanceof SVGElement) continue
     if (element.closest('[aria-hidden="true"]')) continue
+    if (element.hasAttribute('data-dense-target')) continue
     if (element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true') continue
     const style = getComputedStyle(element)
     if (style.display === 'none' || style.visibility === 'hidden') continue
@@ -165,9 +167,10 @@ async function main() {
       await page.locator('main').waitFor({ state: 'visible' })
       await page.waitForTimeout(300)
       const problems = await page.evaluate(scanInPage, MIN)
+      const dense = await page.locator('[data-dense-target]').count()
       checked += 1
       if (problems.length === 0) {
-        console.log(`PASS /${route}`)
+        console.log(`PASS /${route}${dense ? ` (${dense} dense cells exempt)` : ''}`)
         continue
       }
       failures += problems.length

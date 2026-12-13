@@ -40,8 +40,8 @@
     --accent-hover: 185 31 47; /* #B91F2F */
     --accent-pressed: 160 25 38; /* #A01926 */
     --accent-soft: 253 236 238; /* #FDECEE selected/active tint */
-    --accent-text: 214 40 57; /* #D62839 links, icons, active nav */
-    --success: 31 157 85; /* #1F9D55 success / done */
+    --accent-text: 196 30 47; /* #C41E2F AA text on accent-soft and white (Phase 17a) */
+    --success: 24 122 67; /* #187A43 AA text on white/surface-2 (Phase 17a) */
     --warning: 245 158 11; /* #F59E0B attendance warning */
     --line: 237 237 237; /* #EDEDED dividers */
     --danger: 214 40 57; /* #D62839 */
@@ -208,7 +208,46 @@
     background-color: rgb(var(--bg));
     font-size: var(--text-base);
     line-height: 1.5;
+    /* Intentional inner scrollers must not widen the page at 200% text. */
+    overflow-x: hidden;
+    overflow-x: clip;
     @apply font-sans text-ink antialiased;
+  }
+
+  /*
+   * Thumb targets. Real controls get a 44px hit area even when their visual
+   * size is smaller. Dense data grids (heatmap cells) opt out with
+   * data-dense-target and are checked separately (docs/ACCESSIBILITY.md).
+   */
+  button:not([data-dense-target]),
+  [role='button']:not([data-dense-target]) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  select,
+  summary {
+    min-height: 44px;
+  }
+
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']),
+  textarea {
+    min-height: 44px;
+  }
+
+  button[aria-label]:not([data-dense-target]),
+  [role='button'][aria-label]:not([data-dense-target]) {
+    min-width: 44px;
+  }
+
+  /*
+   * Text-resize (WCAG 1.4.4): flex children default to min-width:auto, so a
+   * long title keeps a row wider than the phone at 200% text. Letting them
+   * shrink makes titles wrap instead. shrink-0 scrollers keep their size.
+   */
+  .flex > *,
+  .inline-flex > * {
+    min-width: 0;
   }
 
   #root {
@@ -537,14 +576,7 @@
   box-shadow: none;
 }
 
-/* Week delta sub-label keeps its light 70% tint; dark lifts it to pass AA. */
-.week-delta-label {
-  opacity: 0.7;
-}
-
-[data-theme='dark'] .week-delta-label {
-  opacity: 0.9;
-}
+/* Week delta sub-label: full-strength --label ink (Phase 17a AA fix). */
 
 /* Browser chrome inside the page should follow the active color scheme. */
 [data-theme='dark'] input[type='date']::-webkit-calendar-picker-indicator,
@@ -617,8 +649,8 @@
     --accent-hover: 185 31 47;
     --accent-pressed: 160 25 38;
     --accent-soft: 253 236 238;
-    --accent-text: 214 40 57;
-    --success: 31 157 85;
+    --accent-text: 196 30 47;
+    --success: 24 122 67;
     --warning: 245 158 11;
     --line: 237 237 237;
     --danger: 214 40 57;

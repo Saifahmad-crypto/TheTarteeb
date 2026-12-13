@@ -63,6 +63,7 @@ export function TimelineSettingsCard() {
             type="button"
             role="switch"
             aria-checked={timeline.showHijri}
+            aria-label={t('timeline.showHijri')}
             onClick={() => patch({ showHijri: !timeline.showHijri })}
             className={cn(
               'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-ring',

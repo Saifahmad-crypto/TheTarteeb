@@ -203,6 +203,7 @@ export function EveningReviewPage({ onNavigate }: { onNavigate: (page: Page) => 
         <button
           type="button"
           onClick={() => void setStep('recap')}
+          aria-label={t('common.back')}
           className="grid h-9 w-9 place-items-center rounded-full text-muted transition-colors hover:text-ink focus-ring"
         >
           <X size={16} />

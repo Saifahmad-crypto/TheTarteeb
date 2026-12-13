@@ -219,4 +219,44 @@ reaches the screen. Tests cover each mapping in English and Hinglish.
 
 ## Accessibility
 
-See `docs/ACCESSIBILITY.md`. Filled in by step 5.
+Step 5 measured and fixed the screen-reader and target-size surface. Full
+detail, the dense-cell exception and the manual-QA list live in
+`docs/ACCESSIBILITY.md`; headline numbers:
+
+- **axe-core full-screen scan** (`npm run a11y`, `@axe-core/playwright`):
+  all 22 routes plus the More and Search dialogs, WCAG 2a/2aa/21a/21aa.
+  Zero serious/critical violations in light **and** dark (both Playwright
+  projects run the scan). Fixes needed: switch buttons had no accessible
+  name (8 in Settings, more in share/settings cards), two icon-only close
+  buttons were nameless, `ItemRow` broke `<ul>` semantics (swipe `<div>`
+  between `<ul>` and `<li>`), PrayerRow's `aria-label` mismatched its
+  visible text (name now comes from content), and selected-state chips
+  failed contrast (below).
+- **Contrast tokens:** `--accent-text` light `#D62839` → `#C41E2F`
+  (4.36:1 → 5.15:1 on accent-soft) and `--success` `#1F9D55` → `#187A43`
+  (3.49:1 → 5.38:1 on white). Fills unchanged; only text ink darkened.
+  Dark theme already passed AA and was not touched. `npm run
+  contrast:check` verifies 322 text/background pairs in dark mode.
+- **Tap targets** (`npm run tap:check`): every real control is now at
+  least 44×44 CSS px via a global CSS floor (379 controls were below it,
+  measured before the fix: header icons, pills, day buttons). 20/20
+  routes pass. The one documented exception is the Consistency heatmap:
+  84 dense day cells at 24px (the WCAG 2.5.8 AA minimum), marked
+  `data-dense-target`, inside their own horizontal scroller.
+- **Text at 200%** (`npm run scale:check`): 20/20 routes hold with no
+  sideways document scroll and no clipped controls. Fixes: flex children
+  may shrink (`min-width: 0`), `overflow-x: clip` on body so inner
+  scrollers cannot widen the page, wrapping header/action rows, and
+  break-anywhere only for single long words in squeezed stats cells.
+- **Bug found by the scan, fixed:** `pages.ramadan` and
+  `pages.ramadanHistory` were missing from both locales, so those pages'
+  headings showed the raw key. Both keys added; every `pages.*` key now
+  exists in English and Hinglish.
+
+Verification for this step: typecheck clean, lint clean, 469 unit tests
+pass, contrast 322/322 pairs, tap 20/20, scale 20/20, axe 0
+serious/critical in light and dark, smoke 29/29. Visual baselines for
+5 routes (later, projects, learning, done, accounts × light/dark) were
+regenerated after reviewing the actuals — the only visible change is
+the intended 44px control growth. The two `pages.ramadan*` keys were
+added to both locales; no other new strings.

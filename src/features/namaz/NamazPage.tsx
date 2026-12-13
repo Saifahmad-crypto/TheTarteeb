@@ -321,12 +321,12 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
           {weekHistory.map((date) => {
             const marks = markedPrayersForDay(logs ?? [], date)
             return (
-              <li key={date} className="flex items-center gap-3 px-4 py-2.5">
+              <li key={date} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
                 <div className="min-w-0 flex-1">
                   <p className="text-xs text-ink">{dayHeading(date, day.dayKey)}</p>
                   <p className="label-text text-muted">{formatShort(date)}</p>
                 </div>
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="flex max-w-full flex-wrap items-center gap-1">
                   {day.today.slots.map((slot) => {
                     const status = marks.get(slot.key)?.status ?? null
                     return (

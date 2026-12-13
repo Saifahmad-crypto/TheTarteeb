@@ -51,7 +51,9 @@
     "refresh": "Refresh",
     "insights": "Insights",
     "money": "Paisaa",
-    "habit": "Habit detail"
+    "habit": "Habit detail",
+    "ramadan": "Ramadan",
+    "ramadanHistory": "Ramadan ka itihaas"
   },
   "nav": {
     "home": "Ghar",

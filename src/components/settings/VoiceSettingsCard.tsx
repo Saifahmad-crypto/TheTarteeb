@@ -30,6 +30,7 @@ export function VoiceSettingsCard() {
             type="button"
             role="switch"
             aria-checked={settings.voice.enabled}
+            aria-label={t('settings.voice.enabled')}
             onClick={() => void updateSettings({ voice: { ...settings.voice, enabled: !settings.voice.enabled } })}
             className={cn(
               'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-ring',

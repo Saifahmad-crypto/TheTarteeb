@@ -197,15 +197,15 @@ export function AccountsPage() {
         <div className="mt-4 grid grid-cols-3 divide-x divide-line border-y border-line text-center">
           <div className="px-2 py-3">
             <p className="font-display text-lg text-ink">{counts.total}</p>
-            <p className="label-text uppercase tracking-label text-label">{t('accounts.total')}</p>
+            <p className="label-text uppercase tracking-label text-label [overflow-wrap:anywhere]">{t('accounts.total')}</p>
           </div>
           <div className="px-2 py-3">
             <p className="font-display text-lg text-success">{counts.available}</p>
-            <p className="label-text uppercase tracking-label text-label">{t('accounts.available')}</p>
+            <p className="label-text uppercase tracking-label text-label [overflow-wrap:anywhere]">{t('accounts.available')}</p>
           </div>
           <div className="px-2 py-3">
             <p className="font-display text-lg text-accent-text">{counts.blocked}</p>
-            <p className="label-text uppercase tracking-label text-label">{t('accounts.blocked')}</p>
+            <p className="label-text uppercase tracking-label text-label [overflow-wrap:anywhere]">{t('accounts.blocked')}</p>
           </div>
         </div>
 

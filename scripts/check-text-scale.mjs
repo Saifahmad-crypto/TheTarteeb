@@ -84,18 +84,65 @@ function scanInPage() {
     return `${tag}${label ? ` "${label}"` : ''}`
   }
 
+  const inScroller = (element) => {
+    for (let node = element.parentElement; node; node = node.parentElement) {
+      const style = getComputedStyle(node)
+      if (style.overflowX === 'auto' || style.overflowX === 'scroll') return true
+    }
+    return false
+  }
+
   const problems = []
   const doc = document.documentElement
   if (doc.scrollWidth > window.innerWidth + 1) {
     problems.push(
       `document is ${doc.scrollWidth}px wide in a ${window.innerWidth}px viewport`
     )
+    const widest = Array.from(document.querySelectorAll('body *'))
+      .filter((element) => !(element instanceof SVGElement) && !element.closest('svg'))
+      .filter((element) => !inScroller(element))
+      .map((element) => ({ element, rect: element.getBoundingClientRect() }))
+      .filter(({ rect }) => rect.right > window.innerWidth + 1 || rect.width > window.innerWidth + 1)
+      .sort((a, b) => b.rect.right - a.rect.right)
+      .slice(0, 4)
+    for (const { element, rect } of widest) {
+      const parent = element.parentElement
+      problems.push(
+        `  wide: ${element.tagName.toLowerCase()} right=${Math.round(rect.right)}px ${String(element.className).slice(0, 60)}` +
+          (parent ? ` | parent: ${String(parent.className).slice(0, 60)}` : '')
+      )
+    }
+    if (widest.length === 0) {
+      const inScroll = Array.from(document.querySelectorAll('body *'))
+        .filter((element) => !(element instanceof SVGElement) && !element.closest('svg'))
+        .map((element) => ({ element, rect: element.getBoundingClientRect() }))
+        .filter(({ rect }) => rect.right > window.innerWidth + 1)
+        .sort((a, b) => b.rect.right - a.rect.right)
+        .slice(0, 3)
+      for (const { element, rect } of inScroll) {
+        problems.push(
+          `  wide-anywhere: ${element.tagName.toLowerCase()} right=${Math.round(rect.right)}px ${String(element.className).slice(0, 80)}`
+        )
+      }
+      const scrollWide = Array.from(document.querySelectorAll('body *'))
+        .filter((element) => !(element instanceof SVGElement) && !element.closest('svg'))
+        .filter((element) => element.scrollWidth > window.innerWidth + 1)
+        .sort((a, b) => b.scrollWidth - a.scrollWidth)
+        .slice(0, 4)
+      for (const element of scrollWide) {
+        const rect = element.getBoundingClientRect()
+        problems.push(
+          `  scrollwide: ${element.tagName.toLowerCase()} scrollW=${element.scrollWidth} clientW=${element.clientWidth} right=${Math.round(rect.right)} overflowX=${getComputedStyle(element).overflowX} ${String(element.className).slice(0, 70)}`
+        )
+      }
+    }
   }
 
   for (const element of Array.from(document.querySelectorAll('button, a[href], label, h1, h2, p'))) {
     if (element.closest('[aria-hidden="true"]')) continue
     const style = getComputedStyle(element)
     if (style.display === 'none' || style.visibility === 'hidden') continue
+    if (inScroller(element)) continue
     const rect = element.getBoundingClientRect()
     if (rect.width < 1 || rect.height < 1) continue
     // A control whose own text is cut off is unusable at large text.

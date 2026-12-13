@@ -41,7 +41,6 @@ export function PrayerRow({ label, time, status, current = false, onOpen }: Pray
       <button
         type="button"
         onClick={onOpen}
-        aria-label={`${label} ${time} — ${statusLabel}`}
         aria-current={current ? 'time' : undefined}
         className={cn(
           'flex w-full items-center gap-3 border-l-2 px-4 py-3 text-left transition-colors hover:bg-surface-2 focus-ring',

@@ -75,6 +75,7 @@ export function MoneySettingsCard() {
             type="button"
             role="switch"
             aria-checked={money.hideAmounts}
+            aria-label={t('money.hideAmounts')}
             onClick={() => void updateSettings({ money: { ...money, hideAmounts: !money.hideAmounts } })}
             className={cn(
               'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-ring',

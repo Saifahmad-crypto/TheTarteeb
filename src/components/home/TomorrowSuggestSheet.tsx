@@ -166,6 +166,7 @@ export function TomorrowSuggestSheet({
                   type="button"
                   role="switch"
                   aria-checked={autoSuggest}
+                  aria-label={t('home.todayThree.autoSuggest')}
                   onClick={() => void toggleAutoSuggest()}
                   className={cn(
                     'relative inline-flex shrink-0 h-6 w-11 rounded-full cursor-pointer transition-colors focus:outline-none focus-ring',

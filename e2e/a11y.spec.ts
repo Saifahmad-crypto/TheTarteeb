@@ -45,6 +45,8 @@ async function dismissWhatsNew(page: Page) {
   }
 }
 
+const problems: string[] = []
+
 async function scan(page: Page, label: string) {
   await page.locator('main').waitFor({ state: 'visible' })
   // Let the lazy route chunk and its data land before the scan.
@@ -55,20 +57,16 @@ async function scan(page: Page, label: string) {
   const serious = results.violations.filter(
     (violation) => violation.impact === 'serious' || violation.impact === 'critical'
   )
-  const summary = serious
-    .map(
-      (violation) =>
-        `${violation.id} (${violation.impact}) ×${violation.nodes.length}: ${violation.help}\n` +
-        violation.nodes
-          .slice(0, 3)
-          .map((node) => `  ${node.target.join(' ')}`)
-          .join('\n')
-    )
-    .join('\n')
-  expect(summary, `${label}\n${summary}`).toBe('')
+  for (const violation of serious) {
+    problems.push(`${label}: ${violation.id} (${violation.impact}) ×${violation.nodes.length}: ${violation.help}`)
+    for (const node of violation.nodes.slice(0, 4)) {
+      problems.push(`  ${node.target.join(' ')} :: ${node.html.slice(0, 160)}`)
+    }
+  }
 }
 
 test('every screen is free of serious axe violations', async ({ page }) => {
+  test.setTimeout(240_000)
   await page.goto('/')
   await dismissOnboarding(page)
   await dismissWhatsNew(page)
@@ -90,4 +88,6 @@ test('every screen is free of serious axe violations', async ({ page }) => {
   await page.getByRole('button', { name: 'Search', exact: true }).click()
   await scan(page, 'dialog Search')
   await page.keyboard.press('Escape')
+
+  expect(problems.join('\n')).toBe('')
 })

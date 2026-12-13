@@ -93,6 +93,7 @@ export function WeeklyShareCard({ onNavigate: _onNavigate }: { onNavigate: (page
               type="button"
               role="switch"
               aria-checked={shareOptions.showNamaz}
+              aria-label={t('week.shareNamaz')}
               className={cn(
                 'relative inline-flex shrink-0 h-6 w-11 rounded-full cursor-pointer transition-colors focus-ring',
                 shareOptions.showNamaz ? 'bg-accent' : 'bg-line'
@@ -111,6 +112,7 @@ export function WeeklyShareCard({ onNavigate: _onNavigate }: { onNavigate: (page
               type="button"
               role="switch"
               aria-checked={shareOptions.showTaskTitles}
+              aria-label={t('week.shareTaskTitles')}
               className={cn(
                 'relative inline-flex shrink-0 h-6 w-11 rounded-full cursor-pointer transition-colors focus-ring',
                 shareOptions.showTaskTitles ? 'bg-accent' : 'bg-line'
@@ -129,6 +131,7 @@ export function WeeklyShareCard({ onNavigate: _onNavigate }: { onNavigate: (page
               type="button"
               role="switch"
               aria-checked={showRamadan}
+              aria-label={t('week.shareRamadan')}
               onClick={() => setShowRamadan((value) => !value)}
               className={cn(
                 'relative inline-flex shrink-0 h-6 w-11 rounded-full cursor-pointer transition-colors focus-ring',

@@ -51,7 +51,9 @@
     "refresh": "Refresh",
     "insights": "Insights",
     "money": "Money",
-    "habit": "Habit detail"
+    "habit": "Habit detail",
+    "ramadan": "Ramadan",
+    "ramadanHistory": "Ramadan history"
   },
   "nav": {
     "home": "Home",

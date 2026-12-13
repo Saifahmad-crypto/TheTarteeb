@@ -51,6 +51,7 @@ export function ConsistencyPage({ onNavigate: _onNavigate }: { onNavigate: (page
           <button
             type="button"
             onClick={() => void setOpen(true)}
+            aria-label={t('heatmap.about', { metric: metricLabel(metric, t) })}
             className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted transition-colors hover:text-ink focus-ring"
           >
             <X size={16} />
@@ -76,8 +77,8 @@ export function ConsistencyPage({ onNavigate: _onNavigate }: { onNavigate: (page
             ))}
           </div>
 
-          <div className="mt-4">
-            <div className="flex items-end gap-1">
+          <div className="mt-4 overflow-x-auto">
+            <div className="flex min-w-max items-end gap-1">
               <div className="flex flex-col gap-1 mb-1">
                 {['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'].map((dayKey) => (
                   <div key={dayKey} className="text-[0.6875rem] text-muted text-right w-4">
@@ -92,7 +93,7 @@ export function ConsistencyPage({ onNavigate: _onNavigate }: { onNavigate: (page
                     {week.days.map((day) => {
                       const intensity = day.intensity
                       const bgClass = cn(
-                        'h-4 w-4 rounded-xs',
+                        'h-6 w-6 rounded-xs',
                         intensity === 0 ? 'bg-surface-2' : `bg-red-${intensity}`
                       )
                       return (
@@ -109,6 +110,7 @@ export function ConsistencyPage({ onNavigate: _onNavigate }: { onNavigate: (page
                                 })
                               : t('heatmap.cellNoData', { date: day.date })
                           }
+                          data-dense-target
                           className={cn(bgClass, selected?.date === day.date && 'ring-2 ring-accent')}
                         />
                       )
@@ -126,7 +128,7 @@ export function ConsistencyPage({ onNavigate: _onNavigate }: { onNavigate: (page
               </div>
             </div>
 
-            <div className="mt-3 flex items-center gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
               <div className="h-4 w-4 rounded-xs bg-surface-2" />
               <span className="text-[0.6875rem] text-muted">{t('heatmap.noData')}</span>
               {[1, 2, 3, 4].map((level) => (
