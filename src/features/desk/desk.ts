@@ -1,5 +1,20 @@
 import type { Page } from '../../types'
 
+/**
+ * Classes for the rendered SVG root (Phase 16a living desk). Exactly one
+ * today-N class at a time: cumulative completed slots, capped at 3.
+ */
+export function deskRootClasses(input: {
+  completedSlots: number
+  ramadanActive: boolean
+}): string[] {
+  const classes: string[] = []
+  const slots = Math.max(0, Math.min(3, Math.floor(input.completedSlots)))
+  if (slots > 0) classes.push(`today-${slots}`)
+  if (input.ramadanActive) classes.push('ramadan')
+  return classes
+}
+
 export interface DeskDestination {
   page: Page
   /** Optional focus category to preselect. */

@@ -124,6 +124,19 @@ export const WHATS_NEW: Array<{ version: string; en: string[]; hinglish: string[
       'Aakhiri dus raatein shaant nightly ticks ke saath, aur Eid ka khulaasa.',
       'Ramadan ke waqt calendar file me alarms ke saath download karo.'
     ]
+  },
+  {
+    version: '7.5.0',
+    en: [
+      'A living desk: ticks appear as you finish Today’s 3, and a lantern in Ramadan.',
+      'Gentle celebrations for small wins — never for worship, always calm.',
+      'Calmer empty states, smoother motion, and a design guide in the repo.'
+    ],
+    hinglish: [
+      'Zinda desk: Today’s 3 poore karne par whiteboard par tick, Ramadan me lantern.',
+      'Chhoti jeeton ke liye shaant celebrations — namaz/roze ke liye kabhi nahi.',
+      'Saaf empty states, smooth motion, aur repo me design guide.'
+    ]
   }
 ]
 

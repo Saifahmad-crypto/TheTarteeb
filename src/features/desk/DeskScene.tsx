@@ -34,7 +34,8 @@ import { useRamadan } from '../ramadan/useRamadan'
 import { MoonStars as RamadanMoonIcon } from '@phosphor-icons/react'
 import { useSyncExternalStore } from 'react'
 import { isPlaying, subscribePlaying } from '../refresh/audioStore'
-import { DESK_ICONS, deskDestination, type DeskIcon } from './desk'
+import { DESK_ICONS, deskDestination, deskRootClasses, type DeskIcon } from './desk'
+import { completedSlotsToday } from '../../lib/celebrations'
 import type { Page } from '../../types'
 
 interface DeskSceneProps {
@@ -192,13 +193,21 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
     speaker?.classList.toggle('playing', playing)
   }, [playing])
 
-  // Phase 15: mark the rendered SVG root while Ramadan mode is active.
-  // The SVG file itself is never edited; a later phase can show a lantern.
+  // Phase 16a living desk: root classes follow the data. The SVG file is
+  // never edited; today-N is cumulative completed Today's-3 slots and
+  // recomputes on load, on every change, and at day change (live query key).
   const { active: ramadanActive } = useRamadan()
+  const completedSlots = useLiveQuery(async () => {
+    const rows = await db.items.where('scheduledFor').equals(today).toArray()
+    return completedSlotsToday(rows, today)
+  }, [today]) ?? 0
+  const { i18n } = useTranslation()
   useEffect(() => {
     const svg = sceneRef.current?.querySelector('svg')
-    svg?.classList.toggle('ramadan', ramadanActive)
-  }, [ramadanActive])
+    if (!svg) return
+    for (const stale of ['today-1', 'today-2', 'today-3', 'ramadan']) svg.classList.remove(stale)
+    for (const cls of deskRootClasses({ completedSlots, ramadanActive })) svg.classList.add(cls)
+  }, [completedSlots, ramadanActive, i18n.language])
 
   const todayThree = useLiveQuery(async () => {
     const rows = await db.items.where('scheduledFor').equals(today).toArray()
@@ -344,6 +353,7 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
               {dueDeadlines}
             </span>
           )}
+
         </div>
       </div>
 

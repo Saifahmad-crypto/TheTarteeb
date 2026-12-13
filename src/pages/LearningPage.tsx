@@ -6,6 +6,7 @@ import { db } from '../db/db'
 import { addItem, completeItem, deleteItem, setLearningActive } from '../db/actions'
 import type { Item } from '../types'
 import { Card, SectionLabel } from '../components/ui/Card'
+import { EmptyState } from '../components/ui/EmptyState'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
@@ -83,7 +84,7 @@ export function LearningPage() {
             <button
               type="submit"
               disabled={!title.trim() || adding}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-xs border border-accent bg-accent text-on-accent transition-colors duration-fast ease-out hover:bg-accent-hover active:translate-y-px active:bg-accent-pressed focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-xs border border-accent bg-accent text-on-accent transition-colors duration-fast ease-out hover:bg-accent-hover active:scale-[0.98] active:bg-accent-pressed focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]"
               aria-label={t('learning.addAria')}
             >
               <Plus size={16} weight="bold" />
@@ -91,11 +92,7 @@ export function LearningPage() {
           </form>
 
           {items.length === 0 ? (
-            <div className="px-4 py-7 text-center">
-              <BookOpen size={24} className="mx-auto text-line" />
-              <p className="mt-2 text-sm text-muted">{t('learning.emptyAll')}</p>
-              <p className="mt-0.5 label-text text-muted">{t('learning.emptyAllHint')}</p>
-            </div>
+            <EmptyState kind="learn" />
           ) : queue.length === 0 ? (
             <div className="px-4 py-6 text-center">
               <p className="text-sm text-muted">{t('learning.emptyQueueActive')}</p>

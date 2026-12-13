@@ -197,6 +197,24 @@ export interface Settings {
   insights: InsightsSettings
   /** Ramadan mode preferences. */
   ramadan: RamadanSettings
+  /** Celebrations preferences (never for worship data). */
+  celebrations: CelebrationsSettings
+}
+
+export interface CelebrationsSettings {
+  enabled: boolean
+  /** Last date (YYYY-MM-DD) the 3/3 celebration fired. */
+  lastThreeDate: string | null
+  /** One-time milestone flags, remembered once each has been shown. */
+  firstFocus: boolean
+  firstAllHabits: boolean
+  streak7: boolean
+  streak14: boolean
+  streak30: boolean
+  streak60: boolean
+  streak100: boolean
+  firstBackup: boolean
+  syllabus100: boolean
 }
 
 export interface TimelineSettings {

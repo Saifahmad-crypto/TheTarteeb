@@ -67,7 +67,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
       >
       <li
         className={cn(
-          'flex items-start gap-3 px-4 py-2.5',
+          'row-enter flex items-start gap-3 px-4 py-2.5',
           context === 'today' && 'border-l-2 !border-l-accent bg-field'
         )}
       >

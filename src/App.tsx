@@ -22,6 +22,7 @@ import { SearchOverlay } from './features/search/SearchOverlay'
 import { CompleteItemProvider } from './features/subtasks/CompleteItemProvider'
 import { AmbientBridge } from './features/refresh/AmbientBridge'
 import { UndoToast } from './components/ui/UndoToast'
+import { CelebrationHost } from './components/celebrations/CelebrationHost'
 import { WhatsNewSheet } from './components/command/WhatsNewSheet'
 import { KeyboardHelpSheet } from './components/command/KeyboardHelpSheet'
 import { GlobalQuickAdd, GlobalQuickAddButton } from './components/home/GlobalQuickAdd'
@@ -113,9 +114,17 @@ function isEditableTargetLocal(target: EventTarget | null): boolean {
 
 function RouteFallback() {
   const { t } = useTranslation()
+  // Skeleton only after 150ms so fast lazy loads never flash.
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const id = window.setTimeout(() => setShow(true), 150)
+    return () => window.clearTimeout(id)
+  }, [])
+  if (!show) return <div className="min-h-[45vh]" aria-busy="true" aria-label={t('common.loading')} />
   return (
-    <div className="min-h-[45vh] animate-pulse" aria-busy="true" aria-label={t('common.loading')}>
-      <div className="h-24 rounded-[3px] border border-line bg-surface-2/60" />
+    <div className="min-h-[45vh] space-y-3" aria-busy="true" aria-label={t('common.loading')}>
+      <div className="skeleton-pulse h-24 rounded-[3px] border border-line bg-surface-2/60" />
+      <div className="skeleton-pulse h-16 rounded-[3px] border border-line bg-surface-2/60" />
     </div>
   )
 }
@@ -389,6 +398,7 @@ export default function App() {
       )}
       <KeyboardHelpSheet open={helpOpen} onClose={() => setHelpOpen(false)} />
       <UndoToast />
+      <CelebrationHost />
       <WhatsNewSheet
         open={whatsNewOpen}
         version={(window as unknown as { __APP_VERSION__?: string }).__APP_VERSION__ ?? null}

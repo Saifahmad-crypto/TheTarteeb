@@ -7,6 +7,7 @@ import { deleteItem, reopenItem } from '../db/actions'
 import type { Item, Page } from '../types'
 import { dayHeading, isoToDateKey, timeOf } from '../lib/dates'
 import { Card, SectionLabel } from '../components/ui/Card'
+import { EmptyState } from '../components/ui/EmptyState'
 import { KindChip } from '../components/ui/KindChip'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 
@@ -72,10 +73,7 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
 
       {done.length === 0 ? (
         <Card>
-          <div className="px-4 py-10 text-center">
-            <p className="font-display text-lg">{t('done.empty')}</p>
-            <p className="mt-1 label-text leading-relaxed text-muted">{t('done.emptyHint')}</p>
-          </div>
+          <EmptyState kind="done" onAction={() => onNavigate('home')} />
         </Card>
       ) : (
         orderedGroups.map(([key, items]) => (

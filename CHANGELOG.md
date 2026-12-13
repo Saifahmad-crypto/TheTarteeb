@@ -2,6 +2,15 @@
 
 All notable changes to Tarteeb. The app is local-first; no backend or account is involved.
 
+## Phase 16a — in-app polish
+
+- **Living desk** — root classes `today-1/2/3` (cumulative completed slots, day‑reset), `ramadan` while active, `.spk.playing` while audio plays; the whiteboard ticks and lantern in the artwork reveal from those classes. No new hotspot.
+- **Celebrations** — 3/3 moment (tick, card pulse, ≤24‑particle CSS confetti ~900ms, toast, light haptics) once per day; one‑time milestones (first focus, first all‑habits day, streaks 7/14/30/60/100 with habit‑detail chips, first backup, first fully‑studied subject) remembered in settings. Never for worship data. New "Celebrations" setting (default on); haptics reuse Vibration. Reduced motion: static tick + text only.
+- **Micro‑interactions** — 150ms fade+rise transitions, `scale(0.98)` press states, 180ms list entrances, dialog/sheet exit fades, toast stacking, count‑ups, 150ms‑delayed skeletons, 2px accent focus rings. Transform/opacity only.
+- **Empty states** — shared line‑art `EmptyState` for Later, Deadlines, Projects, Learn, Done, Syllabus, Exams, Money, Insights, Consistency, Accounts, Timeline and Ramadan history.
+- **Consistency** — audit fixes and `docs/DESIGN.md` (tokens, type, components, motion, do/don't).
+- **Data** — settings gain `celebrations`; backup `schemaVersion` 17; app version 7.5.0. No Dexie change.
+
 ## Phase 15 — Ramadan mode
 
 - **Ramadan mode** — Auto/On/Off setting; Auto starts 7 days before the Hijri-estimated start (gentle "Ramadan is near" card) through Eid day. Shift −2…+2 for the local moon sighting or enter day 1 manually; 29/30-day month only once Eid is marked. Hijri date shown beside Gregorian; past months read-only in History.

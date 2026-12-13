@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { EmptyState } from '../components/ui/EmptyState'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { db } from '../db/db'
@@ -7,6 +8,12 @@ import { todayKey } from '../lib/dates'
 import { buildInsights, type InsightsRange } from '../lib/insights'
 import { cn } from '../lib/cn'
 import { Card, SectionLabel } from '../components/ui/Card'
+import { useAnimatedNumber } from '../hooks/useAnimatedNumber'
+
+function AnimatedMinutesLabel({ minutes }: { minutes: number }) {
+  const animated = useAnimatedNumber(minutes)
+  return <span className="tabular-nums text-muted">{animated}m</span>
+}
 
 const RANGES: Array<{ key: InsightsRange; labelKey: string }> = [
   { key: '4w', labelKey: 'insights.range4w' },
@@ -93,7 +100,7 @@ export function InsightsPage() {
               <li key={category.name}>
                 <div className="flex items-center justify-between label-text">
                   <span className="truncate text-ink">{category.name}</span>
-                  <span className="tabular-nums text-muted">{category.minutes}m</span>
+                  <AnimatedMinutesLabel minutes={category.minutes} />
                 </div>
                 <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-line">
                   <div className="h-full bg-accent" style={{ width: `${(category.minutes / max) * 100}%` }} />
@@ -170,6 +177,12 @@ export function InsightsPage() {
           </button>
         ))}
       </div>
+
+      {!cards.some((card) => card.ready) && (
+        <Card>
+          <EmptyState kind="insights" />
+        </Card>
+      )}
 
       <div className="space-y-3">
         {cards.map((card) => (

@@ -528,7 +528,7 @@
     },
     "aboutCard": {
       "section": "About",
-      "version": "v7.4.0 · local-first"
+      "version": "v7.5.0 · local-first"
     },
     "delete": {
       "heading": "Sab kuch mitana?",
@@ -605,6 +605,10 @@
     },
     "swipe": {
       "haptics": "Haptic feedback"
+    },
+    "celebrations": {
+      "section": "Celebrations",
+      "title": "Celebrations"
     }
   },
   "backup": {
@@ -1879,5 +1883,88 @@
     "notActiveBody": "Settings me Ramadan mode on karo, ya yahan set karo.",
     "setupButton": "Ramadan set karo",
     "hijriLine": "{{gregorian}} · {{hijri}}"
+  },
+  "celebrations": {
+    "section": "Celebrations",
+    "title": "Celebrations",
+    "enabled": "Celebrations",
+    "enabledHint": "Chhoti jeeton ke liye shaant pal. Ibadat ke liye kabhi nahi.",
+    "haptics": "Haptic feedback",
+    "hapticsHint": "Teen-done pal par halki si buzz.",
+    "toastThree": "Teen done. Badhiya kaam.",
+    "dismiss": "Hatao",
+    "firstFocus": "Pehla focus session poora ho gaya.",
+    "firstAllHabits": "Aaj har habit tick — ek shaant, bhara din.",
+    "streak": "{{days}} din ka streak. Badhiya.",
+    "firstBackup": "Pehli backup save ho gayi. Data aapke paas safe hai.",
+    "syllabus100": "Poora subject padh liya. Ye asli progress hai.",
+    "chip": "{{days}} din ka streak"
+  },
+  "emptyStates": {
+    "later": {
+      "title": "Yahan kuch intezaar nahi kar raha",
+      "body": "Kuch naya aaye to yahan dikhega.",
+      "action": "Kuch jodo"
+    },
+    "deadlines": {
+      "title": "Abhi koi deadline nahi",
+      "body": "Deadlines yahan apni taareekh ke saath aayenge.",
+      "action": "Deadline jodo"
+    },
+    "projects": {
+      "title": "Abhi koi project nahi",
+      "body": "Ek project banao aur pehla kadam likho.",
+      "action": "Naya project"
+    },
+    "learn": {
+      "title": "Abhi seekhne ko kuch nahi",
+      "body": "Kuch seekhne ko jodo, apni raftaar par.",
+      "action": "Seekhne ko jodo"
+    },
+    "done": {
+      "title": "Abhi kuch poora nahi hua",
+      "body": "Jo poora hoga yahan dikhega.",
+      "action": "Today’s 3 dekho"
+    },
+    "syllabus": {
+      "title": "Abhi syllabus nahi hai",
+      "body": "Units aur chapters jodkar track karo.",
+      "action": "Unit jodo"
+    },
+    "exams": {
+      "title": "Koi exam schedule nahi",
+      "body": "Exam ki taareekh jodo, countdown dikhega.",
+      "action": "Exam jodo"
+    },
+    "money": {
+      "title": "Is mahine koi entry nahi",
+      "body": "Pehla kharcha ya aamdani jodo.",
+      "action": "Entry jodo"
+    },
+    "insights": {
+      "title": "Aur data chahiye",
+      "body": "Thode aur sessions ke baad patterns dikhenge.",
+      "action": "Session shuru karo"
+    },
+    "consistency": {
+      "title": "Abhi din kaafi nahi hue",
+      "body": "Roz ka tick hi heatmap banayega.",
+      "action": "Today kholo"
+    },
+    "accounts": {
+      "title": "Abhi koi account nahi",
+      "body": "AI tools ke limits yahan track honge.",
+      "action": "Account jodo"
+    },
+    "timeline": {
+      "title": "Ek khaali din",
+      "body": "Is din abhi kuch schedule nahi hai.",
+      "action": "Kuch schedule karo"
+    },
+    "ramadanHistory": {
+      "title": "Abhi pichhla Ramadan nahi",
+      "body": "Pichhle saal yahan dikhenge.",
+      "action": "Ramadan kholo"
+    }
   }
 }

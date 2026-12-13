@@ -423,6 +423,100 @@
   }
 }
 
+/* Phase 16a motion language: transform and opacity only. */
+.pressable {
+  transition: transform 120ms ease-out;
+}
+.pressable:active {
+  transform: scale(0.98);
+}
+
+.row-enter {
+  animation: row-in 180ms ease-out both;
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.three-pulse {
+  animation: three-pulse 900ms ease-out both;
+}
+@keyframes three-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  35% {
+    transform: scale(1.015);
+    opacity: 0.92;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.modal-closing {
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+
+.skeleton-pulse {
+  animation: skeleton-pulse 1.1s ease-in-out infinite alternate;
+}
+@keyframes skeleton-pulse {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.confetti {
+  position: fixed;
+  left: 50%;
+  top: 38%;
+  z-index: 59;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.confetti-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  opacity: 0;
+  animation: confetti-burst 900ms ease-out both;
+}
+.confetti-accent {
+  background-color: rgb(var(--accent));
+}
+.confetti-neutral {
+  background-color: rgb(var(--text) / 0.45);
+}
+@keyframes confetti-burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--confetti-x), var(--confetti-y)) scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

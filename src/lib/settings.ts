@@ -3,6 +3,7 @@ import type {
   AcademicsSettings,
   AmbientId,
   CalculationMethodKey,
+  CelebrationsSettings,
   InsightsSettings,
   MetronomePreset,
   MoneySettings,
@@ -154,6 +155,20 @@ export const DEFAULT_REFRESH_SETTINGS: RefreshSettings = {
   showBreakSuggestions: true
 }
 
+export const DEFAULT_CELEBRATIONS_SETTINGS: CelebrationsSettings = {
+  enabled: true,
+  lastThreeDate: null,
+  firstFocus: false,
+  firstAllHabits: false,
+  streak7: false,
+  streak14: false,
+  streak30: false,
+  streak60: false,
+  streak100: false,
+  firstBackup: false,
+  syllabus100: false
+}
+
 export const DEFAULT_SETTINGS: Settings = {
   focusMinutes: 25,
   shortBreakMinutes: 5,
@@ -186,8 +201,10 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   money: DEFAULT_MONEY_SETTINGS,
   insights: DEFAULT_INSIGHTS_SETTINGS,
-  ramadan: DEFAULT_RAMADAN_SETTINGS
+  ramadan: DEFAULT_RAMADAN_SETTINGS,
+  celebrations: DEFAULT_CELEBRATIONS_SETTINGS
 }
+
 
 function clampInt(value: unknown, fallback: number, min: number, max: number): number {
   const n = typeof value === 'number' ? value : Number(value)
@@ -373,7 +390,27 @@ export function normalizeSettings(raw: unknown): Settings {
     timeline: normalizeTimelineSettings(input.timeline),
     money: normalizeMoneySettings(input.money),
     insights: normalizeInsightsSettings(input.insights),
-    ramadan: normalizeRamadanSettings(input.ramadan)
+    ramadan: normalizeRamadanSettings(input.ramadan),
+    celebrations: normalizeCelebrationsSettings(input.celebrations)
+  }
+}
+
+function normalizeCelebrationsSettings(raw: unknown): CelebrationsSettings {
+  const input = (raw && typeof raw === 'object' ? raw : {}) as Partial<CelebrationsSettings>
+  const def = DEFAULT_CELEBRATIONS_SETTINGS
+  const flag = (value: unknown): boolean => value === true
+  return {
+    enabled: asBoolean(input.enabled, def.enabled),
+    lastThreeDate: isValidDateKey(input.lastThreeDate) ? input.lastThreeDate : null,
+    firstFocus: flag(input.firstFocus),
+    firstAllHabits: flag(input.firstAllHabits),
+    streak7: flag(input.streak7),
+    streak14: flag(input.streak14),
+    streak30: flag(input.streak30),
+    streak60: flag(input.streak60),
+    streak100: flag(input.streak100),
+    firstBackup: flag(input.firstBackup),
+    syllabus100: flag(input.syllabus100)
   }
 }
 

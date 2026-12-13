@@ -14,6 +14,7 @@ import {
 } from '../db/actions'
 import { addDays, formatShort, todayKey } from '../lib/dates'
 import { habitStreaks, habitSchedule } from '../lib/habits'
+import { earnedStreakMilestones } from '../lib/celebrations'
 import { useSettings } from '../hooks/useSettings'
 import { cn } from '../lib/cn'
 import { Card, SectionLabel } from '../components/ui/Card'
@@ -96,6 +97,15 @@ export function HabitDetailPage({
         </div>
       </div>
       <p className="label-text leading-relaxed text-muted">{t('habits.streakHelp')}</p>
+      {earnedStreakMilestones(streaks.current).length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {earnedStreakMilestones(streaks.current).map((days) => (
+            <span key={days} className="inline-flex min-h-[28px] items-center rounded-full border border-accent/40 bg-accent-soft px-2.5 label-text text-accent-text">
+              {t('celebrations.chip', { days })}
+            </span>
+          ))}
+        </div>
+      )}
 
       {/* Mini heatmap (last 30 days) */}
       <Card>

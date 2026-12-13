@@ -528,7 +528,7 @@
     },
     "aboutCard": {
       "section": "About",
-      "version": "v7.4.0 · local-first"
+      "version": "v7.5.0 · local-first"
     },
     "delete": {
       "heading": "Erase everything?",
@@ -605,6 +605,10 @@
     },
     "swipe": {
       "haptics": "Haptic feedback"
+    },
+    "celebrations": {
+      "section": "Celebrations",
+      "title": "Celebrations"
     }
   },
   "backup": {
@@ -1879,5 +1883,88 @@
     "notActiveBody": "Turn Ramadan mode on in Settings, or set it up here.",
     "setupButton": "Set up Ramadan",
     "hijriLine": "{{gregorian}} · {{hijri}}"
+  },
+  "celebrations": {
+    "section": "Celebrations",
+    "title": "Celebrations",
+    "enabled": "Celebrations",
+    "enabledHint": "Gentle moments for small wins. Never for worship.",
+    "haptics": "Haptic feedback",
+    "hapticsHint": "A short buzz with the three-done moment.",
+    "toastThree": "Three done. Nice work.",
+    "dismiss": "Dismiss",
+    "firstFocus": "Your first focus session is complete.",
+    "firstAllHabits": "Every habit ticked today — a calm, full day.",
+    "streak": "{{days}}-day habit streak. Well done.",
+    "firstBackup": "First backup saved. Your data is safe with you.",
+    "syllabus100": "A whole subject studied. That is real progress.",
+    "chip": "{{days}}-day streak"
+  },
+  "emptyStates": {
+    "later": {
+      "title": "Nothing waiting here",
+      "body": "Kuch naya aaye to yahan dikhega.",
+      "action": "Add something"
+    },
+    "deadlines": {
+      "title": "No deadlines yet",
+      "body": "Deadlines yahan apni taareekh ke saath aayenge.",
+      "action": "Add a deadline"
+    },
+    "projects": {
+      "title": "No projects yet",
+      "body": "Ek project banao aur pehla kadam likho.",
+      "action": "New project"
+    },
+    "learn": {
+      "title": "Nothing to learn yet",
+      "body": "Kuch seekhne ko jodo, apni raftaar par.",
+      "action": "Add to learn"
+    },
+    "done": {
+      "title": "Nothing finished yet",
+      "body": "Jo poora hoga yahan dikhega.",
+      "action": "See Today’s 3"
+    },
+    "syllabus": {
+      "title": "No syllabus yet",
+      "body": "Units aur chapters jodkar track karo.",
+      "action": "Add a unit"
+    },
+    "exams": {
+      "title": "No exams scheduled",
+      "body": "Exam ki taareekh jodo, countdown dikhega.",
+      "action": "Add an exam"
+    },
+    "money": {
+      "title": "No entries this month",
+      "body": "Pehla kharcha ya aamdani jodo.",
+      "action": "Add entry"
+    },
+    "insights": {
+      "title": "Needs more data",
+      "body": "Thode aur sessions ke baad patterns dikhenge.",
+      "action": "Start a session"
+    },
+    "consistency": {
+      "title": "Not enough days yet",
+      "body": "Roz ka tick hi heatmap banayega.",
+      "action": "Open Today"
+    },
+    "accounts": {
+      "title": "No accounts yet",
+      "body": "AI tools ke limits yahan track honge.",
+      "action": "Add an account"
+    },
+    "timeline": {
+      "title": "A clear day",
+      "body": "Is din abhi kuch schedule nahi hai.",
+      "action": "Schedule something"
+    },
+    "ramadanHistory": {
+      "title": "No past Ramadan yet",
+      "body": "Pichhle saal yahan dikhenge.",
+      "action": "Open Ramadan"
+    }
   }
 }

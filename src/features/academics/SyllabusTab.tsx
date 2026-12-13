@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { ArrowDown, ArrowUp, Books, PencilSimple, Plus, Trash } from '@phosphor-icons/react'
@@ -228,9 +229,7 @@ function SubjectSyllabus({
             onNotice={onNotice}
           />
         ))}
-        {units.length === 0 && (
-          <p className="py-3 text-center text-sm text-muted">{t('academics.syllabus.emptySubject')}</p>
-        )}
+        {units.length === 0 && <EmptyState kind="syllabus" />}
       </div>
 
       <form onSubmit={addUnit} className="flex items-center gap-1 border-t border-line px-4 py-3">

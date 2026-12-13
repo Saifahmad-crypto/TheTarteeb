@@ -423,11 +423,11 @@ test('syllabus tracker, exam countdown and subtasks', async ({ page }) => {
   // Completing the parent asks to mark subtasks done first.
   await taskRow.getByRole('button', { name: 'Ho gaya' }).click()
   await page.getByRole('dialog', { name: 'Subtasks abhi bhi hain' }).getByRole('button', { name: 'Saare mark karo', exact: true }).click()
-  await expect(page.getByText('Revise atoms')).toBeHidden()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Revise atoms' })).toBeHidden()
 
   // Done log keeps the subtask tally.
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Done' }).click()
-  await expect(page.getByText('Revise atoms')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Revise atoms' })).toBeVisible()
   await expect(page.getByText('2/2')).toBeVisible()
 })
 
@@ -504,7 +504,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
       slots: unknown[]
     }
   }
-  expect(payload.schemaVersion).toBe(16)
+  expect(payload.schemaVersion).toBe(17)
   expect(payload.data.semesters.map((s) => s.label)).toContain('Semester 1')
   expect(payload.data.subjects.some((s) => s.name === 'Maths')).toBe(true)
   expect(payload.data.slots.length).toBeGreaterThan(0)
@@ -954,4 +954,61 @@ test('ramadan mode: setup with -1 shift, check-ins, quran target, ics, last ten 
   await page.reload()
   await expect(page.getByRole('heading', { name: /Eid Mubarak/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /Fitr sadaqah/ })).toBeVisible()
+})
+
+async function completeThreeSlots(page: Page) {
+  await openApp(page)
+  for (const title of ['Slot one', 'Slot two', 'Slot three']) {
+    await page.getByLabel('Brain dump').fill(title)
+    await page.getByLabel('Brain dump').press('Enter')
+    await page.waitForTimeout(350)
+  }
+  await navigate(page, 'Later')
+  for (const title of ['Slot one', 'Slot two', 'Slot three']) {
+    const row = page.getByRole('listitem').filter({ hasText: title }).first()
+    await expect(row).toBeVisible()
+    await row.getByRole('button', { name: 'Aaj', exact: true }).click()
+    await page.waitForTimeout(350)
+  }
+  await navigate(page, 'Ghar')
+  for (const title of ['Slot one', 'Slot two', 'Slot three']) {
+    const row = page.getByRole('listitem').filter({ hasText: title }).first()
+    await expect(row).toBeVisible()
+    await row.getByRole('button', { name: 'Ho gaya' }).click()
+    await page.waitForTimeout(400)
+  }
+}
+
+test('living desk ticks and the 3/3 celebration fire once', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __vibrations?: number[] }
+    w.__vibrations = []
+    const original = navigator.vibrate.bind(navigator)
+    navigator.vibrate = (pattern: VibratePattern) => {
+      w.__vibrations?.push(Date.now())
+      return original(pattern)
+    }
+  })
+  await completeThreeSlots(page)
+
+  // Whiteboard tick state reached today-3 on the rendered SVG root.
+  await expect(page.locator('.desk-scene svg[viewBox="0 0 600 800"]')).toHaveClass(/today-3/)
+  // Gentle celebration: toast first (it auto-dismisses), then confetti + buzz.
+  await expect(page.getByText(/Teen done/)).toBeVisible()
+  await expect(page.getByTestId('confetti')).toBeAttached()
+  const vibrations = await page.evaluate(() => (window as unknown as { __vibrations?: number[] }).__vibrations ?? [])
+  expect(vibrations.length).toBeGreaterThan(0)
+
+  // The 3/3 toast does not repeat: reload and it stays gone.
+  await page.reload()
+  await page.waitForTimeout(1200)
+  await expect(page.getByText(/Teen done/)).toBeHidden()
+})
+
+test('celebrations with reduced motion: text only, no confetti', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await completeThreeSlots(page)
+  await expect(page.locator('.desk-scene svg[viewBox="0 0 600 800"]')).toHaveClass(/today-3/)
+  await expect(page.getByText(/Teen done/)).toBeVisible()
+  await expect(page.getByTestId('confetti')).toHaveCount(0)
 })

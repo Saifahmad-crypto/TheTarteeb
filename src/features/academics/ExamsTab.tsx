@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { CalendarBlank, DownloadSimple, Exam as ExamIcon, PencilSimple, Plus, Trash } from '@phosphor-icons/react'
@@ -211,11 +212,7 @@ export function ExamsTab() {
           <p className="mt-0.5 label-text text-muted">{t('academics.syllabus.noSubjectHint')}</p>
         </div>
       ) : all.length === 0 ? (
-        <div className="px-4 py-8 text-center">
-          <ExamIcon size={22} className="mx-auto text-line" />
-          <p className="mt-2 text-sm text-muted">{t('academics.exams.empty')}</p>
-          <p className="mt-0.5 label-text text-muted">{t('academics.exams.emptyHint')}</p>
-        </div>
+        <EmptyState kind="exams" />
       ) : (
         <div className="space-y-3 px-4">
           <Card>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowClockwise,
@@ -228,13 +229,7 @@ export function AccountsPage() {
         {accounts === undefined ? (
           <p className="px-4 py-8 text-center text-sm text-muted">{t('accounts.loading')}</p>
         ) : accounts.length === 0 ? (
-          <div className="px-4 py-10 text-center">
-            <p className="text-sm text-muted">{t('accounts.empty')}</p>
-            <p className="mt-1 label-text text-muted">{t('accounts.emptyHint')}</p>
-            <Button variant="ghost" size="sm" className="mt-3" onClick={openNew}>
-              <Plus size={14} /> {t('accounts.firstAccount')}
-            </Button>
-          </div>
+          <EmptyState kind="accounts" />
         ) : (
           <ul className="mt-3 divide-y divide-line border-t border-line">
             {accounts.map((account) => (

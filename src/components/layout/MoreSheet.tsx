@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Books, CalendarDots, CalendarBlank, ChartBar, Clock, GearSix, GraduationCap, Info, MoonStars, SpeakerHigh, SquaresFour, Timer, Wallet, X } from '@phosphor-icons/react'
 import type { Page } from '../../types'
@@ -32,6 +32,25 @@ interface MoreSheetProps {
 export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
   const { t } = useTranslation()
   const startY = useRef<number | null>(null)
+  const [closing, setClosing] = useState(false)
+  const wasOpenRef = useRef(false)
+
+  useEffect(() => {
+    if (open) {
+      wasOpenRef.current = true
+      setClosing(false)
+      return
+    }
+    if (!wasOpenRef.current) return
+    wasOpenRef.current = false
+    const reduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) return
+    setClosing(true)
+    const id = window.setTimeout(() => setClosing(false), 150)
+    return () => window.clearTimeout(id)
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -47,13 +66,16 @@ export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
     }
   }, [open, onClose])
 
-  if (!open) return null
+  if (!open && !closing) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={t('more.dialogLabel')}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={t('more.dialogLabel')} aria-hidden={closing || undefined}>
       <button type="button" aria-label={t('common.close')} className="absolute inset-0 bg-overlay" onClick={onClose} />
       <div
-        className="ui-chrome relative z-10 flex max-h-[85dvh] w-full max-w-2xl animate-rise flex-col rounded-t-[8px] border border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+16px)] shadow-paper sm:max-w-md sm:rounded-[4px]"
+        className={cn(
+          'ui-chrome relative z-10 flex max-h-[85dvh] w-full max-w-2xl animate-rise flex-col rounded-t-[8px] border border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+16px)] shadow-paper sm:max-w-md sm:rounded-[4px]',
+          closing && 'modal-closing'
+        )}
         onTouchStart={(event) => {
           startY.current = event.touches[0]?.clientY ?? null
         }}

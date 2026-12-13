@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { EmptyState } from '../components/ui/EmptyState'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { X } from '@phosphor-icons/react'
@@ -146,6 +147,8 @@ export function ConsistencyPage({ onNavigate: _onNavigate }: { onNavigate: (page
               </div>
             )}
           </div>
+
+          {data.totalValue === 0 && <EmptyState kind="consistency" onAction={() => { window.location.hash = '/'; }} />}
 
           <div className="mt-4 grid grid-cols-2 gap-3">
             <div className="rounded-xs border border-line bg-field/60 px-3 py-2.5">

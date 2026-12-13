@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { X } from '@phosphor-icons/react'
@@ -15,6 +15,29 @@ interface ModalProps {
 
 export function Modal({ open, onClose, title, subtitle, children, className }: ModalProps) {
   const { t } = useTranslation()
+  const [closing, setClosing] = useState(false)
+  const closeTimer = useRef<number | null>(null)
+  const wasOpenRef = useRef(false)
+
+  useEffect(() => {
+    if (open) {
+      wasOpenRef.current = true
+      setClosing(false)
+      return
+    }
+    if (!wasOpenRef.current) return
+    wasOpenRef.current = false
+    // Exit fade (150ms, opacity only); unmount when it finishes.
+    const reduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) return
+    setClosing(true)
+    closeTimer.current = window.setTimeout(() => setClosing(false), 150)
+    return () => {
+      if (closeTimer.current != null) window.clearTimeout(closeTimer.current)
+    }
+  }, [open])
   useEffect(() => {
     if (!open) return
     const onKey = (event: KeyboardEvent) => {
@@ -29,14 +52,15 @@ export function Modal({ open, onClose, title, subtitle, children, className }: M
     }
   }, [open, onClose])
 
-  if (!open) return null
+  if (!open && !closing) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={title}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={title} aria-hidden={closing || undefined}>
       <button type="button" aria-label={t('common.close')} className="absolute inset-0 bg-overlay" onClick={onClose} />
       <div
         className={cn(
           'relative z-10 max-h-[88dvh] w-full overflow-y-auto rounded-t-[8px] border border-line bg-surface shadow-paper sm:max-w-md sm:rounded-[4px]',
+          closing && 'modal-closing',
           className
         )}
       >

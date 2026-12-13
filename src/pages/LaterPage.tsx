@@ -8,6 +8,7 @@ import { ItemRow } from '../components/items/ItemRow'
 import { TypeMenu } from '../components/items/TypeMenu'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { MonthCalendar } from '../components/calendar/MonthCalendar'
+import { EmptyState } from '../components/ui/EmptyState'
 import { cn } from '../lib/cn'
 import type { Page } from '../types'
 
@@ -68,10 +69,7 @@ export function LaterPage({
         </div>
         <Card>
           {tasks.length === 0 ? (
-            <div className="px-4 py-8 text-center">
-              <p className="text-sm text-muted">{t('later.empty')}</p>
-              <p className="mt-0.5 label-text text-muted">{t('later.emptyHint')}</p>
-            </div>
+            <EmptyState kind="later" onAction={() => onNavigate?.('home')} />
           ) : (
             <ul className="divide-y divide-line">
               {tasks.map((item) => (
@@ -98,13 +96,17 @@ export function LaterPage({
           </div>
         </div>
         {deadlineView === 'list' ? (
-          deadlines.length > 0 && (
+          deadlines.length > 0 ? (
             <Card>
               <ul className="divide-y divide-line">
                 {deadlines.map((item) => (
                   <ItemRow key={item.id} item={item} projects={projects} context="later" todayFull={todayFull} />
                 ))}
               </ul>
+            </Card>
+          ) : (
+            <Card>
+              <EmptyState kind="deadlines" onAction={() => onNavigate?.('home')} />
             </Card>
           )
         ) : (

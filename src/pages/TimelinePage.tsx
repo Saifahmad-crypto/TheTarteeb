@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { EmptyState } from '../components/ui/EmptyState'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { CaretLeft, CaretRight, Check, Clock, Plus, X } from '@phosphor-icons/react'
@@ -504,7 +505,7 @@ export function TimelinePage({ onNavigate }: { onNavigate: (page: Page, options?
         </div>
         <ul className="flex flex-wrap gap-1.5 px-3 py-2">
           {tray.length === 0 ? (
-            <li className="label-text text-muted">{t('timeline.trayEmpty')}</li>
+            <li className="w-full"><EmptyState kind="timeline" /></li>
           ) : (
             tray.map((item) => {
               const fromYesterday = item.scheduledStart != null && item.scheduledStart!.slice(0, 10) < today

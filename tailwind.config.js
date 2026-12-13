@@ -110,13 +110,13 @@ export default {
           '100%': { transform: 'scale(1) rotate(0)', opacity: '1' }
         },
         rise: {
-          '0%': { transform: 'translateY(6px)', opacity: '0' },
+          '0%': { transform: 'translateY(8px)', opacity: '0' },
           '100%': { transform: 'translateY(0)', opacity: '1' }
         }
       },
       animation: {
         tick: 'tick 260ms cubic-bezier(.2,.9,.3,1.2) both',
-        rise: 'rise 220ms ease-out both'
+        rise: 'rise 150ms ease-out both'
       }
     }
   },

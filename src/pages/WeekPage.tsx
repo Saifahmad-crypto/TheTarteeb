@@ -28,6 +28,12 @@ import { WeeklyShareCard } from '../features/week/WeeklyShareCard'
 import { db } from '../db/db'
 import { useRamadan } from '../features/ramadan/useRamadan'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useAnimatedNumber } from '../hooks/useAnimatedNumber'
+
+function AnimatedMinutes({ minutes }: { minutes: number }) {
+  const animated = useAnimatedNumber(minutes)
+  return <>{formatMinutes(animated)}</>
+}
 import type { Page } from '../types'
 
 function RamadanWeekLine({ weekStart, weekEnd }: { weekStart: string; weekEnd: string }) {
@@ -132,12 +138,12 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
         )}
       </Card>
 
-      <Card className="rounded-[6px]">
+      <Card className="rounded-xs">
         <div className="px-4 pt-4">
           <SectionLabel>{t('week.focusSection')}</SectionLabel>
           <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
             <p className="font-display text-[38px] font-bold leading-none tracking-[-0.04em]">
-              {formatMinutes(stats.currentMinutes)}
+              <AnimatedMinutes minutes={stats.currentMinutes} />
             </p>
             <span
               className={cn(

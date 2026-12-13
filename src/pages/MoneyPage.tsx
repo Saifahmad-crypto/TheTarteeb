@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { EmptyState } from '../components/ui/EmptyState'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { CaretLeft, CaretRight, DownloadSimple, Eye, EyeClosed, Pause, Play, Plus, Trash } from '@phosphor-icons/react'
@@ -307,7 +308,7 @@ export function MoneyPage() {
       {/* Entries */}
       <div className="space-y-2">
         {grouped.length === 0 ? (
-          <p className="label-text text-muted">{t('money.emptyMonth')}</p>
+          <Card><EmptyState kind="money" /></Card>
         ) : (
           grouped.map(([date, dayEntries]) => (
             <div key={date}>

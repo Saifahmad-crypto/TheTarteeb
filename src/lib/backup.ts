@@ -37,12 +37,13 @@ import type {
 import { todayKey } from '../lib/dates'
 import { setMeta } from '../db/actions'
 import { pauseLastModifiedTracking, resumeLastModifiedTracking } from '../db/lastModified'
-import { DEFAULT_SETTINGS, normalizeSettings } from '../lib/settings'
+import { DEFAULT_SETTINGS, normalizeSettings, parseSettings } from '../lib/settings'
+import { emitFirstBackupCelebration } from '../lib/celebrations'
 import { DEFAULT_SUBJECT_COLOR } from '../lib/subjectColors'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
 import { MAX_SUBTASKS } from '../features/subtasks/subtasks'
 
-const SCHEMA_VERSION = 16
+const SCHEMA_VERSION = 17
 const KINDS: ItemKind[] = ['task', 'deadline', 'habit', 'lecture', 'project', 'learning']
 const STATUSES: LearningStatus[] = ['queued', 'active', 'done']
 const SESSION_TYPES: Session['type'][] = ['focus', 'break']
@@ -274,6 +275,18 @@ function downloadFile(file: File): void {
 
 async function markBackupDone(): Promise<void> {
   await setMeta('lastBackupAt', new Date().toISOString())
+  // Phase 16a: first-ever backup celebration (flag persists in settings).
+  const settings = parseSettings((await db.meta.get('settings'))?.value)
+  if (!settings.celebrations.firstBackup) {
+    await db.meta.put({
+      key: 'settings',
+      value: JSON.stringify({
+        ...settings,
+        celebrations: { ...settings.celebrations, firstBackup: true }
+      })
+    })
+    emitFirstBackupCelebration()
+  }
 }
 
 /** Existing download behaviour, kept for Settings and the error boundary. */

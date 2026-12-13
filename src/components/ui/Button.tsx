@@ -26,7 +26,7 @@ export function Button({ variant = 'primary', size = 'md', className, type = 'bu
     <button
       type={type}
       className={cn(
-        'inline-flex items-center justify-center rounded-xs border font-medium transition-colors duration-fast ease-out active:translate-y-px focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]',
+        'inline-flex items-center justify-center rounded-xs border font-medium transition-[color,background-color,border-color,transform] duration-fast ease-out active:scale-[0.98] focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]',
         VARIANTS[variant],
         SIZES[size],
         className

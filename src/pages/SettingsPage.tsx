@@ -49,6 +49,7 @@ import { ShareCardSettingsCard } from '../components/settings/ShareCardSettingsC
 import { TimelineSettingsCard } from '../components/settings/TimelineSettingsCard'
 import { MoneySettingsCard } from '../components/settings/MoneySettingsCard'
 import { RamadanSettingsCard } from '../components/settings/RamadanSettingsCard'
+import { CelebrationsSettingsCard } from '../components/settings/CelebrationsSettingsCard'
 
 type Busy = 'export' | 'import' | 'preview' | 'persist' | 'delete' | 'undo' | null
 
@@ -451,6 +452,7 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
 
       <MoneySettingsCard />
       <RamadanSettingsCard />
+      <CelebrationsSettingsCard />
 
       <Card>
         <div className="px-4 pt-4">

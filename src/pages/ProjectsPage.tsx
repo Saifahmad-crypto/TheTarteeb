@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { EmptyState } from '../components/ui/EmptyState'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { CaretDown, Check, FolderSimple, Pause, PencilSimple, Play, Plus, PushPin, Trash } from '@phosphor-icons/react'
+import { CaretDown, Check, Pause, PencilSimple, Play, Plus, PushPin, Trash } from '@phosphor-icons/react'
 import { db } from '../db/db'
 import { addItem, deleteProject, getMeta, setNextStep, updateItem } from '../db/actions'
 import { useCompleteItem } from '../features/subtasks/CompleteItemProvider'
@@ -256,14 +257,7 @@ export function ProjectsPage() {
 
       {projects.length === 0 ? (
         <Card>
-          <div className="px-4 py-10 text-center">
-            <FolderSimple size={24} className="mx-auto text-line" />
-            <p className="mt-2 text-sm text-muted">{t('projects.empty')}</p>
-            <p className="mt-1 label-text leading-relaxed text-muted">{t('projects.emptyHint')}</p>
-            <Button size="sm" className="mt-4" onClick={() => setAddOpen(true)}>
-              <Plus size={14} /> {t('projects.first')}
-            </Button>
-          </div>
+          <EmptyState kind="projects" />
         </Card>
       ) : (
         <>

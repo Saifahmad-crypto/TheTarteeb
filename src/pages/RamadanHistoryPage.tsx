@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { EmptyState } from '../components/ui/EmptyState'
 import { useTranslation } from 'react-i18next'
-import { MoonStars } from '@phosphor-icons/react'
 import { db } from '../db/db'
 import type { Page } from '../types'
 import { Card, SectionLabel } from '../components/ui/Card'
@@ -16,10 +16,8 @@ export function RamadanHistoryPage({ onNavigate }: { onNavigate: (page: Page) =>
       <SectionLabel>{t('ramadan.history')}</SectionLabel>
       <h1 className="font-display text-[1.625rem] leading-tight text-ink">{t('ramadan.historyTitle')}</h1>
       {past.length === 0 ? (
-        <Card className="px-4 py-4">
-          <p className="flex items-center gap-2 text-sm text-muted">
-            <MoonStars size={16} aria-hidden="true" /> {t('ramadan.historyEmpty')}
-          </p>
+        <Card>
+          <EmptyState kind="ramadanHistory" />
         </Card>
       ) : (
         past.map((season) => (

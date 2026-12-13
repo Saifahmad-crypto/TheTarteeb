@@ -66,7 +66,8 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
 
   return (
     <>
-      <Card className="rounded-[6px]">
+      <div id="todays-three-card">
+        <Card className="rounded-xs">
         <div className="flex items-start justify-between gap-4 px-4 pt-4">
           <div>
             <SectionLabel>{t('home.todayThree.section')}</SectionLabel>
@@ -130,7 +131,8 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
             </button>
           </div>
         </div>
-      </Card>
+        </Card>
+      </div>
 
       <Modal
         open={pickerOpen}
