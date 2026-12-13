@@ -16,6 +16,7 @@ import { parseTimeToMin } from '../lib/timeline'
 import { suggestTop3 } from '../lib/suggestions'
 import { cn } from '../lib/cn'
 import { useSettings } from '../hooks/useSettings'
+import { useRamadan } from '../features/ramadan/useRamadan'
 import type { Item, Page } from '../types'
 import { SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
@@ -59,6 +60,14 @@ export function EveningReviewPage({ onNavigate }: { onNavigate: (page: Page) => 
     (l) => !namazLogs.some((log) => log.prayer === l && log.date === today)
   )
   const namazPending = unmarkedPrayers.length > 0
+  const ramadanState = useRamadan()
+  const ramadanToday = useLiveQuery(() => db.ramadanDays.get(today), [today])
+  const ramadanDetail = ramadanToday
+    ? [
+        ramadanToday.fast === 'fasting' ? t('ramadan.homeFasting') : ramadanToday.fast === 'not' ? t('ramadan.homeNotFasting') : '',
+        ramadanToday.quranPages > 0 ? t('ramadan.homePages', { count: ramadanToday.quranPages }) : ''
+      ].filter(Boolean).join(' · ')
+    : ''
 
   const tomorrow = addDays(today, 1)
   const tomorrowPlan = useLiveQuery(() => db.tomorrowPlans.where('date').equals(tomorrow).first(), [tomorrow])
@@ -286,6 +295,19 @@ export function EveningReviewPage({ onNavigate }: { onNavigate: (page: Page) => 
                     </li>
                   ))}
                 </ul>
+              </div>
+            )}
+
+            {ramadanState.active && ramadanDetail && (
+              <div className="rounded-[2px] border border-line bg-field/60 px-3 py-2.5">
+                <p className="label-text leading-relaxed text-muted">{t('ramadan.eveningLine', { detail: ramadanDetail })}</p>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('ramadan')}
+                  className="mt-1 inline-flex min-h-[44px] items-center gap-1 text-xs text-accent-text underline-offset-4 hover:underline focus-ring"
+                >
+                  {t('ramadan.title')} <ArrowRight size={12} />
+                </button>
               </div>
             )}
 

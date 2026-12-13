@@ -13,6 +13,8 @@ const MORE_ITEMS: Array<{ page: Page; Icon: typeof Timer }> = [
   { page: 'refresh', Icon: SpeakerHigh },
   { page: 'insights', Icon: ChartBar },
   { page: 'money', Icon: Wallet },
+  { page: 'ramadan', Icon: MoonStars },
+  { page: 'ramadanHistory', Icon: MoonStars },
   { page: 'eveningReview', Icon: MoonStars },
   { page: 'accounts', Icon: SquaresFour },
   { page: 'academics', Icon: GraduationCap },

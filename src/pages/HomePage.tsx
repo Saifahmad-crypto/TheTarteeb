@@ -26,6 +26,7 @@ import { DeferredSection } from '../components/ui/DeferredSection'
 import { ShareBackupButton } from '../components/backup/ShareBackupButton'
 import { NextExamCard } from '../components/home/NextExamCard'
 import { EveningReviewCard } from '../components/home/EveningReviewCard'
+import { RamadanCard } from '../components/home/RamadanCard'
 
 const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000
 const DISMISS_FOR = 3 * 24 * 60 * 60 * 1000
@@ -125,6 +126,7 @@ export function HomePage({
           <RemindersBanner />
           <NextExamCard onNavigate={onNavigate} />
           <EveningReviewCard onNavigate={onNavigate} />
+          <RamadanCard onNavigate={onNavigate} />
 
           <HomeQuickStrip onNavigate={onNavigate} onOpenToday={openToday} />
 
@@ -168,6 +170,7 @@ export function HomePage({
           <RemindersBanner />
           <NextExamCard onNavigate={onNavigate} />
           <EveningReviewCard onNavigate={onNavigate} />
+          <RamadanCard onNavigate={onNavigate} />
           <BackupBanner onNavigate={onNavigate} />
           <FocusShortcut onNavigate={onNavigate} />
           <DeferredSection minHeight={150} label={t('home.deferred.namaz')}>

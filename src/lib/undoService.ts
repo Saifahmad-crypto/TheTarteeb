@@ -1,5 +1,5 @@
 import { db } from '../db/db'
-import type { Item, MoneyEntry, Subtask } from '../types'
+import type { Item, MoneyEntry, RamadanDay, RamadanNight, RamadanSeason, Subtask } from '../types'
 
 export type UndoableKind =
   | 'complete'
@@ -28,6 +28,10 @@ export interface UndoSnapshot {
   moneyEntries?: MoneyEntry[]
   /** Money entry ids created by the action that undo must remove. */
   moneyCreatedIds?: number[]
+  /** Ramadan rows to restore exactly. `before: null` means delete. */
+  ramadanDays?: Array<{ date: string; before: RamadanDay | null }>
+  ramadanNights?: Array<{ id: string; before: RamadanNight | null }>
+  ramadanSeasons?: Array<{ id: string; before: RamadanSeason | null }>
 }
 
 /** Captures an item plus its subtasks for exact restore. */
@@ -40,24 +44,40 @@ export async function snapshotItem(itemId: number): Promise<UndoSnapshot | null>
 
 /** Restores a snapshot exactly: upserts items + subtasks, deletes created rows. */
 export async function restoreSnapshot(snapshot: UndoSnapshot): Promise<void> {
-  await db.transaction('rw', db.items, db.subtasks, db.moneyEntries, async () => {
-    for (const id of snapshot.createdIds) {
-      await db.subtasks.where('itemId').equals(id).delete()
-      await db.items.delete(id)
+  await db.transaction(
+    'rw',
+    [db.items, db.subtasks, db.moneyEntries, db.ramadanDays, db.ramadanNights, db.ramadanSeasons],
+    async () => {
+      for (const id of snapshot.createdIds) {
+        await db.subtasks.where('itemId').equals(id).delete()
+        await db.items.delete(id)
+      }
+      for (const item of snapshot.items) {
+        await db.items.put(item)
+      }
+      for (const subtask of snapshot.subtasks) {
+        await db.subtasks.put(subtask)
+      }
+      for (const id of snapshot.moneyCreatedIds ?? []) {
+        await db.moneyEntries.delete(id)
+      }
+      for (const entry of snapshot.moneyEntries ?? []) {
+        await db.moneyEntries.put(entry)
+      }
+      for (const change of snapshot.ramadanDays ?? []) {
+        if (change.before) await db.ramadanDays.put(change.before)
+        else await db.ramadanDays.delete(change.date)
+      }
+      for (const change of snapshot.ramadanNights ?? []) {
+        if (change.before) await db.ramadanNights.put(change.before)
+        else await db.ramadanNights.delete(change.id)
+      }
+      for (const change of snapshot.ramadanSeasons ?? []) {
+        if (change.before) await db.ramadanSeasons.put(change.before)
+        else await db.ramadanSeasons.delete(change.id)
+      }
     }
-    for (const item of snapshot.items) {
-      await db.items.put(item)
-    }
-    for (const subtask of snapshot.subtasks) {
-      await db.subtasks.put(subtask)
-    }
-    for (const id of snapshot.moneyCreatedIds ?? []) {
-      await db.moneyEntries.delete(id)
-    }
-    for (const entry of snapshot.moneyEntries ?? []) {
-      await db.moneyEntries.put(entry)
-    }
-  })
+  )
   // Habit undo: re-toggle the same habit for its logged date.
   if (snapshot.habitLogs) {
     for (const entry of snapshot.habitLogs) {

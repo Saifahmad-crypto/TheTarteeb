@@ -18,6 +18,9 @@ import type {
   NamazKey,
   NamazLog,
   NamazStatus,
+  RamadanDay,
+  RamadanNight,
+  RamadanSeason,
   Recurrence,
   Semester,
   SemesterResult,
@@ -39,7 +42,7 @@ import { DEFAULT_SUBJECT_COLOR } from '../lib/subjectColors'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
 import { MAX_SUBTASKS } from '../features/subtasks/subtasks'
 
-const SCHEMA_VERSION = 15
+const SCHEMA_VERSION = 16
 const KINDS: ItemKind[] = ['task', 'deadline', 'habit', 'lecture', 'project', 'learning']
 const STATUSES: LearningStatus[] = ['queued', 'active', 'done']
 const SESSION_TYPES: Session['type'][] = ['focus', 'break']
@@ -77,6 +80,9 @@ export interface BackupData {
   moneyEntries: MoneyEntry[]
   moneyCategories: MoneyCategory[]
   moneyTemplates: MoneyTemplate[]
+  ramadanSeasons: RamadanSeason[]
+  ramadanDays: RamadanDay[]
+  ramadanNights: RamadanNight[]
 }
 
 export interface BackupFile {
@@ -112,6 +118,9 @@ export interface BackupCounts {
   moneyEntries: number
   moneyCategories: number
   moneyTemplates: number
+  ramadanSeasons: number
+  ramadanDays: number
+  ramadanNights: number
 }
 
 export interface BackupPreview extends BackupCounts {
@@ -158,7 +167,7 @@ function filterSnapshotMeta(rows: Meta[]): Meta[] {
 }
 
 async function collectData(): Promise<BackupData> {
-  const [items, habitLogs, meta, sessions, namazLogs, accounts, recurrences, semesters, subjects, slots, attendance, assessments, semesterResults, syllabusUnits, syllabusChapters, exams, subtasks, tomorrowPlans, dailyNotes, eveningReviews, moneyEntries, moneyCategories, moneyTemplates] = await Promise.all([
+  const [items, habitLogs, meta, sessions, namazLogs, accounts, recurrences, semesters, subjects, slots, attendance, assessments, semesterResults, syllabusUnits, syllabusChapters, exams, subtasks, tomorrowPlans, dailyNotes, eveningReviews, moneyEntries, moneyCategories, moneyTemplates, ramadanSeasons, ramadanDays, ramadanNights] = await Promise.all([
     db.items.toArray(),
     db.habitLogs.toArray(),
     db.meta.toArray(),
@@ -181,7 +190,10 @@ async function collectData(): Promise<BackupData> {
     db.eveningReviews.toArray(),
     db.moneyEntries.toArray(),
     db.moneyCategories.toArray(),
-    db.moneyTemplates.toArray()
+    db.moneyTemplates.toArray(),
+    db.ramadanSeasons.toArray(),
+    db.ramadanDays.toArray(),
+    db.ramadanNights.toArray()
   ])
   const settings = normalizeSettings(
     (() => {
@@ -221,7 +233,10 @@ async function collectData(): Promise<BackupData> {
     eveningReviews,
     moneyEntries,
     moneyCategories,
-    moneyTemplates
+    moneyTemplates,
+    ramadanSeasons,
+    ramadanDays,
+    ramadanNights
   }
 }
 
@@ -576,6 +591,16 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
     throw new Error(i18n.t('errors.backupNoItems'))
   }
 
+  const ramadanSeasons = (Array.isArray(source.ramadanSeasons) ? source.ramadanSeasons : [])
+    .map((row) => normalizeRamadanSeason(row as Partial<RamadanSeason>))
+    .filter((row): row is RamadanSeason => row != null)
+  const ramadanDays = (Array.isArray(source.ramadanDays) ? source.ramadanDays : [])
+    .map((row) => normalizeRamadanDay(row as Partial<RamadanDay>))
+    .filter((row): row is RamadanDay => row != null)
+  const ramadanNights = (Array.isArray(source.ramadanNights) ? source.ramadanNights : [])
+    .map((row) => normalizeRamadanNight(row as Partial<RamadanNight>))
+    .filter((row): row is RamadanNight => row != null)
+
   const settings = source.settings == null ? DEFAULT_SETTINGS : normalizeSettings(source.settings)
   const metaArray = (Array.isArray(source.meta) ? source.meta : []).filter(
     (entry): entry is Meta => !!entry && typeof entry.key === 'string' && typeof entry.value === 'string'
@@ -621,7 +646,10 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
       eveningReviews,
       moneyEntries,
       moneyCategories,
-      moneyTemplates
+      moneyTemplates,
+      ramadanSeasons,
+      ramadanDays,
+      ramadanNights
     },
     counts: {
       items: items.length,
@@ -646,7 +674,10 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
       eveningReviews: eveningReviews.length,
       moneyEntries: moneyEntries.length,
       moneyCategories: moneyCategories.length,
-      moneyTemplates: moneyTemplates.length
+      moneyTemplates: moneyTemplates.length,
+      ramadanSeasons: ramadanSeasons.length,
+      ramadanDays: ramadanDays.length,
+      ramadanNights: ramadanNights.length
     },
     exportedAt,
     lastModifiedAt,
@@ -994,6 +1025,63 @@ function normalizeMoneyEntry(raw: Partial<MoneyEntry>): MoneyEntry | null {
   }
 }
 
+const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/
+function normalizeRamadanSeason(raw: Partial<RamadanSeason>): RamadanSeason | null {
+  if (!raw || typeof raw.id !== 'string' || !/^\d{3,4}$/.test(raw.id)) return null
+  if (typeof raw.start !== 'string' || !DATE_KEY_RE.test(raw.start)) return null
+  const now = new Date().toISOString()
+  const monthLength = raw.monthLength === 29 || raw.monthLength === 30 ? raw.monthLength : null
+  return {
+    id: raw.id,
+    estimatedStart: typeof raw.estimatedStart === 'string' && DATE_KEY_RE.test(raw.estimatedStart) ? raw.estimatedStart : raw.start,
+    start: raw.start,
+    shift: Math.max(-2, Math.min(2, Math.trunc(Number(raw.shift) || 0))),
+    manualStart: typeof raw.manualStart === 'string' && DATE_KEY_RE.test(raw.manualStart) ? raw.manualStart : null,
+    monthLength,
+    eidDate: typeof raw.eidDate === 'string' && DATE_KEY_RE.test(raw.eidDate) ? raw.eidDate : null,
+    eidMark: raw.eidMark === 'today' || raw.eidMark === 'tomorrow' ? raw.eidMark : null,
+    setupDone: raw.setupDone === true,
+    summary: raw.summary && typeof raw.summary === 'object' ? raw.summary : null,
+    createdAt: asString(raw.createdAt, now),
+    updatedAt: asString(raw.updatedAt, now)
+  }
+}
+function normalizeRamadanDay(raw: Partial<RamadanDay>): RamadanDay | null {
+  if (!raw || typeof raw.date !== 'string' || !DATE_KEY_RE.test(raw.date)) return null
+  const fast = raw.fast === 'fasting' || raw.fast === 'not' ? raw.fast : null
+  const taraweeh = raw.taraweeh === 'none' || raw.taraweeh === 'some' || raw.taraweeh === '8' || raw.taraweeh === '20' || raw.taraweeh === 'masjid' ? raw.taraweeh : null
+  return {
+    date: raw.date,
+    season: asString(raw.season),
+    day: Math.max(0, Math.floor(Number(raw.day) || 0)),
+    fast,
+    sehriDone: Boolean(raw.sehriDone),
+    iftarDone: Boolean(raw.iftarDone),
+    taraweeh,
+    quranPages: Math.max(0, Math.floor(Number(raw.quranPages) || 0)),
+    juz: raw.juz == null ? null : Math.max(1, Math.min(30, Math.floor(Number(raw.juz) || 1))),
+    sadaqah: Boolean(raw.sadaqah),
+    sadaqahNote: asString(raw.sadaqahNote).slice(0, 200),
+    eidFitrSadaqah: Boolean(raw.eidFitrSadaqah),
+    updatedAt: asString(raw.updatedAt, new Date().toISOString())
+  }
+}
+function normalizeRamadanNight(raw: Partial<RamadanNight>): RamadanNight | null {
+  if (!raw || typeof raw.season !== 'string' || !raw.season) return null
+  const night = Math.floor(Number(raw.night) || 0)
+  if (night < 1 || night > 30) return null
+  return {
+    id: typeof raw.id === 'string' && raw.id ? raw.id : `${raw.season}-${night}`,
+    season: raw.season,
+    night,
+    qiyam: Boolean(raw.qiyam),
+    quran: Boolean(raw.quran),
+    dua: Boolean(raw.dua),
+    dhikr: Boolean(raw.dhikr),
+    updatedAt: asString(raw.updatedAt, new Date().toISOString())
+  }
+}
+
 function clampInt(value: unknown, fallback: number, min: number, max: number): number {
   const n = typeof value === 'number' ? value : Number(value)
   if (!Number.isFinite(n)) return fallback
@@ -1039,7 +1127,10 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       db.eveningReviews,
       db.moneyEntries,
       db.moneyCategories,
-      db.moneyTemplates
+      db.moneyTemplates,
+      db.ramadanSeasons,
+      db.ramadanDays,
+      db.ramadanNights
     ],
     async () => {
       await db.items.clear()
@@ -1064,6 +1155,9 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       await db.moneyEntries.clear()
       await db.moneyCategories.clear()
       await db.moneyTemplates.clear()
+      await db.ramadanSeasons.clear()
+      await db.ramadanDays.clear()
+      await db.ramadanNights.clear()
       await db.meta.clear()
 
       await db.items.bulkAdd(data.items)
@@ -1088,6 +1182,9 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       if (data.moneyEntries.length > 0) await db.moneyEntries.bulkAdd(data.moneyEntries)
       if (data.moneyCategories.length > 0) await db.moneyCategories.bulkAdd(data.moneyCategories)
       if (data.moneyTemplates.length > 0) await db.moneyTemplates.bulkAdd(data.moneyTemplates)
+      if (data.ramadanSeasons.length > 0) await db.ramadanSeasons.bulkAdd(data.ramadanSeasons)
+      if (data.ramadanDays.length > 0) await db.ramadanDays.bulkAdd(data.ramadanDays)
+      if (data.ramadanNights.length > 0) await db.ramadanNights.bulkAdd(data.ramadanNights)
       for (const row of metaRows) await db.meta.put(row)
       await db.meta.put({ key: 'settings', value: JSON.stringify(data.settings) })
       if (data.weeklyFocus?.projectId != null) {

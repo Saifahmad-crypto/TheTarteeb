@@ -9,6 +9,8 @@ import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
 import { ShareCardCanvas } from '../../components/share/ShareCardCanvas'
 import { cn } from '../../lib/cn'
+import { useSettings } from '../../hooks/useSettings'
+import { useRamadan } from '../ramadan/useRamadan'
 
 export function WeeklyShareCard({ onNavigate: _onNavigate }: { onNavigate: (page: string) => void }) {
   const { t } = useTranslation()
@@ -17,6 +19,10 @@ export function WeeklyShareCard({ onNavigate: _onNavigate }: { onNavigate: (page
   const [optionsOpen, setOptionsOpen] = useState(false)
 
   const items = useLiveQuery(() => db.items.toArray(), []) ?? []
+  const { settings } = useSettings()
+  const ramadanActive = useRamadan().active
+  const ramadanDays = useLiveQuery(() => db.ramadanDays.toArray(), []) ?? []
+  const [showRamadan, setShowRamadan] = useState(settings.ramadan.shareIncludeRamadan)
 
   const weekStart = addDays(today, -dayDiff(today, today) % 7 || 0)
   const weekEnd = addDays(weekStart, 6)
@@ -50,7 +56,10 @@ export function WeeklyShareCard({ onNavigate: _onNavigate }: { onNavigate: (page
     showTaskTitles: false,
     taskTitles: [],
     cardTheme: 'light' as const,
-    language: 'en' as const
+    language: 'en' as const,
+    showRamadan: ramadanActive && showRamadan,
+    ramadanFasts: ramadanDays.filter((day) => day.date >= weekStart && day.date <= weekEnd && day.fast === 'fasting').length,
+    ramadanPages: ramadanDays.filter((day) => day.date >= weekStart && day.date <= weekEnd).reduce((sum, day) => sum + day.quranPages, 0)
   }
 
   return (
@@ -112,6 +121,25 @@ export function WeeklyShareCard({ onNavigate: _onNavigate }: { onNavigate: (page
           </div>
           <p className="label-text leading-relaxed text-muted">
             {t('week.shareTaskTitlesHint')}
+          </p>
+
+          <div className="flex items-center justify-between">
+            <span className="label-text text-ink">{t('week.shareRamadan')}</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={showRamadan}
+              onClick={() => setShowRamadan((value) => !value)}
+              className={cn(
+                'relative inline-flex shrink-0 h-6 w-11 rounded-full cursor-pointer transition-colors focus-ring',
+                showRamadan ? 'bg-accent' : 'bg-line'
+              )}
+            >
+              <span className="sr-only">{showRamadan ? t('common.on') : t('common.off')}</span>
+            </button>
+          </div>
+          <p className="label-text leading-relaxed text-muted">
+            {t('week.shareRamadanHint')}
           </p>
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

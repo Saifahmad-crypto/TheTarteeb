@@ -8,6 +8,7 @@ import type {
   MoneySettings,
   NamazSettings,
   PrayerAdjustments,
+  RamadanSettings,
   RefreshSettings,
   Settings,
   ShareCardSettings,
@@ -112,6 +113,25 @@ export const DEFAULT_INSIGHTS_SETTINGS: InsightsSettings = {
   includeNamaz: false
 }
 
+export const DEFAULT_RAMADAN_SETTINGS: RamadanSettings = {
+  mode: 'auto',
+  sehriMarginMin: 10,
+  iftarAdjustMin: 0,
+  quranTotalPages: 604,
+  quranTargetMode: 'days',
+  quranTargetDays: 30,
+  quranPagesPerDay: 20,
+  icsSehriAlarmMin: 30,
+  icsIftarAlarmMin: 10,
+  taraweehInIcs: false,
+  pauseAtSehriIftar: true,
+  weeklyIncludeRamadan: true,
+  shareIncludeRamadan: false,
+  qazaCount: 0,
+  manualStart: null,
+  autoPromptDismissedFor: null
+}
+
 export const DEFAULT_REFRESH_SETTINGS: RefreshSettings = {
   ambient: {
     mix: { rain: 60, brown: 60, white: 50, pink: 50, fan: 50, wind: 50 },
@@ -165,13 +185,18 @@ export const DEFAULT_SETTINGS: Settings = {
     showHijri: false
   },
   money: DEFAULT_MONEY_SETTINGS,
-  insights: DEFAULT_INSIGHTS_SETTINGS
+  insights: DEFAULT_INSIGHTS_SETTINGS,
+  ramadan: DEFAULT_RAMADAN_SETTINGS
 }
 
 function clampInt(value: unknown, fallback: number, min: number, max: number): number {
   const n = typeof value === 'number' ? value : Number(value)
   if (!Number.isFinite(n)) return fallback
   return Math.min(max, Math.max(min, Math.round(n)))
+}
+
+function isValidDateKey(value: unknown): value is string {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
 }
 
 function clampNumber(value: unknown, fallback: number, min: number, max: number): number {
@@ -347,7 +372,36 @@ export function normalizeSettings(raw: unknown): Settings {
         : null,
     timeline: normalizeTimelineSettings(input.timeline),
     money: normalizeMoneySettings(input.money),
-    insights: normalizeInsightsSettings(input.insights)
+    insights: normalizeInsightsSettings(input.insights),
+    ramadan: normalizeRamadanSettings(input.ramadan)
+  }
+}
+
+function normalizeRamadanSettings(raw: unknown): RamadanSettings {
+  const input = (raw && typeof raw === 'object' ? raw : {}) as Partial<RamadanSettings>
+  const def = DEFAULT_RAMADAN_SETTINGS
+  const mode = input.mode === 'on' || input.mode === 'off' || input.mode === 'auto' ? input.mode : def.mode
+  const targetMode = input.quranTargetMode === 'pages' ? 'pages' : 'days'
+  return {
+    mode,
+    sehriMarginMin: clampInt(input.sehriMarginMin, def.sehriMarginMin, 0, 60),
+    iftarAdjustMin: clampInt(input.iftarAdjustMin, def.iftarAdjustMin, -30, 30),
+    quranTotalPages: clampInt(input.quranTotalPages, def.quranTotalPages, 1, 1000),
+    quranTargetMode: targetMode,
+    quranTargetDays: clampInt(input.quranTargetDays, def.quranTargetDays, 1, 60),
+    quranPagesPerDay: clampInt(input.quranPagesPerDay, def.quranPagesPerDay, 1, 100),
+    icsSehriAlarmMin: clampInt(input.icsSehriAlarmMin, def.icsSehriAlarmMin, 0, 120),
+    icsIftarAlarmMin: clampInt(input.icsIftarAlarmMin, def.icsIftarAlarmMin, 0, 120),
+    taraweehInIcs: asBoolean(input.taraweehInIcs, def.taraweehInIcs),
+    pauseAtSehriIftar: asBoolean(input.pauseAtSehriIftar, def.pauseAtSehriIftar),
+    weeklyIncludeRamadan: asBoolean(input.weeklyIncludeRamadan, def.weeklyIncludeRamadan),
+    shareIncludeRamadan: asBoolean(input.shareIncludeRamadan, def.shareIncludeRamadan),
+    qazaCount: clampInt(input.qazaCount, def.qazaCount, 0, 100000),
+    manualStart: isValidDateKey(input.manualStart) ? input.manualStart : null,
+    autoPromptDismissedFor:
+      typeof input.autoPromptDismissedFor === 'string' && /^\d{3,4}$/.test(input.autoPromptDismissedFor)
+        ? input.autoPromptDismissedFor
+        : null
   }
 }
 

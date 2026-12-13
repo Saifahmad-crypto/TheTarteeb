@@ -13,6 +13,8 @@ import { addSession } from '../db/sessions'
 import { maybeAskNotificationPermission, notify, playChime, vibrate } from '../lib/feedback'
 import { useSettings } from './useSettings'
 import { useNamazDay } from '../features/namaz/useNamazDay'
+import { useRamadan } from '../features/ramadan/useRamadan'
+import { ramadanTimesForDay } from '../lib/ramadanTimes'
 import i18n from '../i18n'
 
 export const APP_TITLE = 'Tarteeb — Tarteeb-e-Sukoon'
@@ -164,6 +166,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
 
   const [prayerPause, setPrayerPause] = useState<PrayerPause | null>(null)
   const namazDay = useNamazDay()
+  const ramadan = useRamadan()
   const lastPrayerCheckRef = useRef(Date.now())
   const handledPrayerRef = useRef<string | null>(null)
 
@@ -307,6 +310,44 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     )
     setPrayerPause({ key, label: slot.label, at: slot.time })
   }, [namazDay.now, namazDay.dayKey, namazDay.today])
+
+  // Phase 15: optionally pause at sehri end / iftar during Ramadan, reusing
+  // the prayer-pause path (default on while Ramadan mode is active).
+  useEffect(() => {
+    if (!settingsRef.current.ramadan.pauseAtSehriIftar || !ramadan.active) return
+    const nowMs = namazDay.now.getTime()
+    const previous = lastPrayerCheckRef.current
+    const current = stateRef.current
+    if (current.status !== 'running' || current.phase !== 'focus') return
+    const times = ((): ReturnType<typeof ramadanTimesForDay> | null => {
+      try {
+        return ramadanTimesForDay(namazDay.dayKey, settingsRef.current.namaz, settingsRef.current.ramadan)
+      } catch {
+        return null
+      }
+    })()
+    if (!times) return
+    const moments = [
+      { key: 'sehri', label: i18n.t('ramadan.sehriEnds'), at: times.sehriEnd },
+      { key: 'iftar', label: i18n.t('ramadan.iftar'), at: times.iftar }
+    ]
+    const moment = moments.find((entry) => entry.at.getTime() > previous && entry.at.getTime() <= nowMs)
+    if (!moment) return
+    const key = `${namazDay.dayKey}:ramadan-${moment.key}`
+    if (handledPrayerRef.current === key) return
+    handledPrayerRef.current = key
+    setState((value) =>
+      value.status === 'running' && value.phase === 'focus'
+        ? {
+            ...value,
+            status: 'paused',
+            remainingMs: Math.max(0, (value.endAt ?? Date.now()) - Date.now()),
+            endAt: null
+          }
+        : value
+    )
+    setPrayerPause({ key, label: moment.label, at: moment.at })
+  }, [namazDay.now, namazDay.dayKey, ramadan.active])
 
   // Idle timers follow changed durations from settings.
   useEffect(() => {

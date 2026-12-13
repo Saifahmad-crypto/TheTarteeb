@@ -16,6 +16,10 @@ export interface ShareCardOptions {
   taskTitles: string[]
   cardTheme: 'light' | 'dark'
   language: 'en' | 'hinglish'
+  /** Phase 15: only when the user explicitly turns it on. Default off. */
+  showRamadan?: boolean
+  ramadanFasts?: number
+  ramadanPages?: number
 }
 
 /** Pure layout function: data in, drawing instructions out. No side effects. */
@@ -36,7 +40,10 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
     showTaskTitles,
     taskTitles,
     cardTheme,
-    language
+    language,
+    showRamadan,
+    ramadanFasts,
+    ramadanPages
   } = options
 
   const isDark = cardTheme === 'dark'
@@ -222,6 +229,30 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
     })
   }
 
+  // Optional: Ramadan (never unless explicitly toggled on)
+  let ramadanOffset = 0
+  if (showRamadan) {
+    const ramadanLabel = language === 'hinglish' ? 'रमज़ान' : 'Ramadan'
+    const baseY = catY + (showNamaz ? 275 : 190)
+    draw.push({
+      type: 'text',
+      x: 80,
+      y: baseY,
+      text: ramadanLabel,
+      font: 'bold 20px DM Sans',
+      fill: palette.body
+    })
+    draw.push({
+      type: 'text',
+      x: 80,
+      y: baseY + 35,
+      text: `${ramadanFasts ?? 0} · ${ramadanPages ?? 0}`,
+      font: '28px DM Sans',
+      fill: palette.positive
+    })
+    ramadanOffset = 85
+  }
+
   // Optional: Top task titles
   if (showTaskTitles && taskTitles.length > 0) {
     const tasksLabel2 =
@@ -229,12 +260,12 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
     draw.push({
       type: 'text',
       x: 80,
-      y: showNamaz ? catY + 275 : catY + 190,
+      y: catY + (showNamaz ? 275 : 190) + ramadanOffset,
       text: tasksLabel2,
       font: 'bold 20px DM Sans',
       fill: palette.body
     })
-    let taskY = showNamaz ? catY + 310 : catY + 225
+    let taskY = catY + (showNamaz ? 310 : 225) + ramadanOffset
     for (const title of taskTitles.slice(0, 5)) {
       draw.push({
         type: 'text',

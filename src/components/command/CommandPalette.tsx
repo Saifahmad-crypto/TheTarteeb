@@ -13,7 +13,7 @@ import { cn } from '../../lib/cn'
 type ActionId =
   | 'add-note'
   | 'go-home' | 'go-later' | 'go-projects' | 'go-learning' | 'go-done'
-  | 'go-focus' | 'go-namaz' | 'go-academics' | 'go-week' | 'go-consistency' | 'go-timeline' | 'go-insights' | 'go-money'
+  | 'go-focus' | 'go-namaz' | 'go-academics' | 'go-week' | 'go-consistency' | 'go-timeline' | 'go-insights' | 'go-money' | 'go-ramadan' | 'go-ramadanHistory'
   | 'go-refresh' | 'go-accounts' | 'go-settings'
   | 'start-focus' | 'evening-review' | 'share-backup' | 'switch-theme' | 'switch-language'
 
@@ -45,6 +45,8 @@ const NAV_ACTIONS: Array<{ id: ActionId; page: Page; labelKey: string }> = [
   { id: 'go-timeline', page: 'timeline', labelKey: 'nav.timeline' },
   { id: 'go-insights', page: 'insights', labelKey: 'nav.insights' },
   { id: 'go-money', page: 'money', labelKey: 'nav.money' },
+  { id: 'go-ramadan', page: 'ramadan', labelKey: 'more.ramadan' },
+  { id: 'go-ramadanHistory', page: 'ramadanHistory', labelKey: 'more.ramadanHistory' },
   { id: 'go-consistency', page: 'consistency', labelKey: 'more.consistency' },
   { id: 'go-refresh', page: 'refresh', labelKey: 'more.refresh' },
   { id: 'go-accounts', page: 'accounts', labelKey: 'nav.accounts' },

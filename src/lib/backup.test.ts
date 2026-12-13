@@ -92,7 +92,7 @@ describe('backup export and import', () => {
       lastModifiedAt: string | null
       data: { items: Item[] }
     }
-    expect(payload.schemaVersion).toBe(15)
+    expect(payload.schemaVersion).toBe(16)
     expect(payload.lastModifiedAt).toBe(NOW)
     expect(payload.data.items[0].note).toBe('Keep this note')
 
@@ -211,7 +211,7 @@ describe('backup export and import', () => {
         items: Item[]
       }
     }
-    expect(payload.schemaVersion).toBe(15)
+    expect(payload.schemaVersion).toBe(16)
     expect(payload.data.syllabusUnits).toHaveLength(1)
     expect(payload.data.syllabusChapters).toHaveLength(1)
     expect(payload.data.exams).toHaveLength(1)
@@ -330,7 +330,7 @@ describe('backup export and import', () => {
         eveningReviews: unknown[]
       }
     }
-    expect(payload.schemaVersion).toBe(15)
+    expect(payload.schemaVersion).toBe(16)
     expect(payload.data.tomorrowPlans).toHaveLength(1)
     expect(payload.data.dailyNotes).toHaveLength(1)
     expect(payload.data.eveningReviews).toHaveLength(1)
@@ -424,7 +424,7 @@ describe('backup export and import', () => {
         moneyTemplates: unknown[]
       }
     }
-    expect(payload.schemaVersion).toBe(15)
+    expect(payload.schemaVersion).toBe(16)
     expect(payload.data.moneyEntries).toHaveLength(1)
     expect(payload.data.moneyCategories).toHaveLength(1)
     expect(payload.data.moneyTemplates).toHaveLength(1)
@@ -449,6 +449,76 @@ describe('backup export and import', () => {
     const restoredLog = (await db.habitLogs.where('habitId').equals(habitId).toArray())[0]
     expect(restoredLog?.status).toBe('skipped')
     expect(restoredLog?.note).toBe('Felt good')
+  })
+
+  it('round trips Ramadan seasons, days and nights', async () => {
+    await seedItem()
+    await db.ramadanSeasons.put({
+      id: '1448',
+      estimatedStart: '2027-02-08',
+      start: '2027-02-07',
+      shift: -1,
+      manualStart: null,
+      monthLength: 29,
+      eidDate: '2027-03-08',
+      eidMark: 'today',
+      setupDone: true,
+      summary: null,
+      createdAt: '2027-01-01T00:00:00.000Z',
+      updatedAt: '2027-01-01T00:00:00.000Z'
+    })
+    await db.ramadanDays.put({
+      date: '2027-02-07',
+      season: '1448',
+      day: 1,
+      fast: 'fasting',
+      sehriDone: true,
+      iftarDone: true,
+      taraweeh: '8',
+      quranPages: 12,
+      juz: 1,
+      sadaqah: true,
+      sadaqahNote: 'Helped a neighbour',
+      eidFitrSadaqah: false,
+      updatedAt: '2027-02-07T21:00:00.000Z'
+    })
+    await db.ramadanNights.put({
+      id: '1448-21',
+      season: '1448',
+      night: 21,
+      qiyam: true,
+      quran: false,
+      dua: true,
+      dhikr: false,
+      updatedAt: '2027-02-27T22:00:00.000Z'
+    })
+
+    const { file } = await buildBackupFile()
+    const payload = JSON.parse(await file.text()) as {
+      schemaVersion: number
+      data: { ramadanSeasons: unknown[]; ramadanDays: unknown[]; ramadanNights: unknown[] }
+    }
+    expect(payload.schemaVersion).toBe(16)
+    expect(payload.data.ramadanSeasons).toHaveLength(1)
+    expect(payload.data.ramadanDays).toHaveLength(1)
+    expect(payload.data.ramadanNights).toHaveLength(1)
+
+    await db.ramadanSeasons.clear()
+    await db.ramadanDays.clear()
+    await db.ramadanNights.clear()
+    await db.items.clear()
+
+    await importBackup(file)
+
+    const season = await db.ramadanSeasons.get('1448')
+    expect(season?.shift).toBe(-1)
+    expect(season?.monthLength).toBe(29)
+    const day = await db.ramadanDays.get('2027-02-07')
+    expect(day?.fast).toBe('fasting')
+    expect(day?.quranPages).toBe(12)
+    const night = await db.ramadanNights.get('1448-21')
+    expect(night?.qiyam).toBe(true)
+    expect(night?.dua).toBe(true)
   })
 
   it('imports older backups without lastModifiedAt', async () => {

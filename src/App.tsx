@@ -77,6 +77,12 @@ const MoneyPage = lazy(() =>
 const HabitDetailPage = lazy(() =>
   import('./pages/HabitDetailPage').then((module) => ({ default: module.HabitDetailPage }))
 )
+const RamadanPage = lazy(() =>
+  import('./pages/RamadanPage').then((module) => ({ default: module.RamadanPage }))
+)
+const RamadanHistoryPage = lazy(() =>
+  import('./pages/RamadanHistoryPage').then((module) => ({ default: module.RamadanHistoryPage }))
+)
 const CommandPalette = lazy(() =>
   import('./components/command/CommandPalette').then((module) => ({ default: module.CommandPalette }))
 )
@@ -330,6 +336,8 @@ export default function App() {
                   <HabitDetailPage habitId={route.edit} onBack={() => navigate('home')} />
                 )}
                 {page === 'accounts' && <AccountsPage />}
+                {page === 'ramadan' && <RamadanPage onNavigate={navigate} />}
+                {page === 'ramadanHistory' && <RamadanHistoryPage onNavigate={navigate} />}
               </>
             )}
           </Suspense>

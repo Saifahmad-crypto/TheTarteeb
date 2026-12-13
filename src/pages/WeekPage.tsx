@@ -26,8 +26,27 @@ import { Card, SectionLabel } from '../components/ui/Card'
 import { NamazWeekSection } from '../features/namaz/NamazWeekSection'
 import { WeeklyShareCard } from '../features/week/WeeklyShareCard'
 import { db } from '../db/db'
+import { useRamadan } from '../features/ramadan/useRamadan'
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { Page } from '../types'
+
+function RamadanWeekLine({ weekStart, weekEnd }: { weekStart: string; weekEnd: string }) {
+  const { t } = useTranslation()
+  const { settings } = useSettings()
+  const ramadanActive = useRamadan().active
+  const days = useLiveQuery(() => db.ramadanDays.toArray(), []) ?? []
+  if (!ramadanActive || !settings.ramadan.weeklyIncludeRamadan) return null
+  const inWeek = days.filter((day) => day.date >= weekStart && day.date <= weekEnd)
+  if (inWeek.length === 0) return null
+  const fasts = inWeek.filter((day) => day.fast === 'fasting').length
+  const pages = inWeek.reduce((sum, day) => sum + day.quranPages, 0)
+  const taraweeh = inWeek.filter((day) => day.taraweeh != null && day.taraweeh !== 'none').length
+  return (
+    <p className="mt-2 label-text leading-relaxed text-muted">
+      {t('ramadan.summarySection')} · {t('summary.ramadan', { fasts, pages, taraweeh })}
+    </p>
+  )
+}
 
 function ScheduledLine({ weekStart, weekEnd }: { weekStart: string; weekEnd: string }) {
   const { t } = useTranslation()
@@ -384,6 +403,7 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
           <SectionLabel>{t('week.summarySection')}</SectionLabel>
           <p className="mt-2 label-text leading-relaxed text-ink">{stats.summary}</p>
           <ScheduledLine weekStart={stats.range.start} weekEnd={stats.range.end} />
+          <RamadanWeekLine weekStart={stats.range.start} weekEnd={stats.range.end} />
           <p className="mt-2 label-text uppercase tracking-label text-label">
             {t('week.summaryFooter', {
               day: settings.weekStartsOn === 1 ? t('week.monday') : t('week.sunday')

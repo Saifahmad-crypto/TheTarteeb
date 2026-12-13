@@ -42,6 +42,8 @@ export function deskDestination(route: string): DeskDestination | null {
       return { page: 'insights' }
     case '/money':
       return { page: 'money' }
+    case '/ramadan':
+      return { page: 'ramadan' }
     default:
       return null
   }
@@ -74,5 +76,6 @@ export const DESK_ICONS: DeskIcon[] = [
   { labelKey: 'desk.icons.refresh', route: '/refresh', page: 'refresh' },
   { labelKey: 'desk.icons.timeline', route: '/timeline', page: 'timeline' },
   { labelKey: 'desk.icons.insights', route: '/insights', page: 'insights' },
-  { labelKey: 'desk.icons.money', route: '/money', page: 'money' }
+  { labelKey: 'desk.icons.money', route: '/money', page: 'money' },
+  { labelKey: 'desk.icons.ramadan', route: '/ramadan', page: 'ramadan' }
 ]

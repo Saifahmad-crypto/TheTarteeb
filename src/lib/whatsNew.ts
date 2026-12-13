@@ -111,6 +111,19 @@ export const WHATS_NEW: Array<{ version: string; en: string[]; hinglish: string[
       'Insights: aapke focus patterns, seedhi baat me.',
       'Paisaa tracker: kharcha-aamdani, month view aur repeat entries.'
     ]
+  },
+  {
+    version: '7.4.0',
+    en: [
+      'Ramadan mode: sehri and iftar times, gentle daily check-ins and a Quran plan.',
+      'Last ten nights with calm nightly ticks, and a warm Eid summary.',
+      'Download Ramadan times as a calendar file with alarms.'
+    ],
+    hinglish: [
+      'Ramadan mode: sehri aur iftari ke waqt, shaant daily check-ins aur Quran plan.',
+      'Aakhiri dus raatein shaant nightly ticks ke saath, aur Eid ka khulaasa.',
+      'Ramadan ke waqt calendar file me alarms ke saath download karo.'
+    ]
   }
 ]
 

@@ -30,6 +30,8 @@ import { todayKey } from '../../lib/dates'
 import { cn } from '../../lib/cn'
 import { useTimer } from '../../hooks/useTimer'
 import { useNamazDay } from '../namaz/useNamazDay'
+import { useRamadan } from '../ramadan/useRamadan'
+import { MoonStars as RamadanMoonIcon } from '@phosphor-icons/react'
 import { useSyncExternalStore } from 'react'
 import { isPlaying, subscribePlaying } from '../refresh/audioStore'
 import { DESK_ICONS, deskDestination, type DeskIcon } from './desk'
@@ -67,7 +69,10 @@ const ICONS: Record<string, typeof ListChecks> = {
   '/namaz': MoonStars,
   '/accounts': IdentificationCard,
   '/refresh': SpeakerHigh,
-  '/timeline': Clock
+  '/timeline': Clock,
+  '/insights': ChartBar,
+  '/money': Tag,
+  '/ramadan': RamadanMoonIcon
 }
 
 function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) {
@@ -186,6 +191,14 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
     const speaker = sceneRef.current?.querySelector('g.spk')
     speaker?.classList.toggle('playing', playing)
   }, [playing])
+
+  // Phase 15: mark the rendered SVG root while Ramadan mode is active.
+  // The SVG file itself is never edited; a later phase can show a lantern.
+  const { active: ramadanActive } = useRamadan()
+  useEffect(() => {
+    const svg = sceneRef.current?.querySelector('svg')
+    svg?.classList.toggle('ramadan', ramadanActive)
+  }, [ramadanActive])
 
   const todayThree = useLiveQuery(async () => {
     const rows = await db.items.where('scheduledFor').equals(today).toArray()

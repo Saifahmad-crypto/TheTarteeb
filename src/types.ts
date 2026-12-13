@@ -195,6 +195,8 @@ export interface Settings {
   money: MoneySettings
   /** Insights preferences. */
   insights: InsightsSettings
+  /** Ramadan mode preferences. */
+  ramadan: RamadanSettings
 }
 
 export interface TimelineSettings {
@@ -274,6 +276,107 @@ export interface MoneySettings {
 export interface InsightsSettings {
   /** Include the neutral namaz card. */
   includeNamaz: boolean
+}
+
+export type RamadanMode = 'auto' | 'on' | 'off'
+export type RamadanQuranTarget = 'days' | 'pages'
+export type RamadanFastStatus = 'fasting' | 'not'
+export type RamadanTaraweeh = 'none' | 'some' | '8' | '20' | 'masjid'
+
+/** Preferences only. Per-season dates live in the `ramadanSeasons` table. */
+export interface RamadanSettings {
+  mode: RamadanMode
+  /** Minutes before Fajr that sehri ends. Default 10. */
+  sehriMarginMin: number
+  /** Minutes added to Maghrib for iftar. Default 0. */
+  iftarAdjustMin: number
+  quranTotalPages: number
+  quranTargetMode: RamadanQuranTarget
+  quranTargetDays: number
+  quranPagesPerDay: number
+  icsSehriAlarmMin: number
+  icsIftarAlarmMin: number
+  taraweehInIcs: boolean
+  pauseAtSehriIftar: boolean
+  weeklyIncludeRamadan: boolean
+  /** Never on the share card unless the user explicitly turns it on. */
+  shareIncludeRamadan: boolean
+  /** Editable "Qaza to make up" counter. */
+  qazaCount: number
+  /** Manual day 1 for devices without a Hijri calendar in Intl. */
+  manualStart: string | null
+  /** Season id whose "Ramadan is near" prompt was dismissed. */
+  autoPromptDismissedFor: string | null
+}
+
+/** One Ramadan per Hijri year. Old seasons are kept read-only in History. */
+export interface RamadanSeason {
+  /** Hijri year, e.g. '1448'. */
+  id: string
+  /** calendar-derived day 1 (before local moon-sighting shift). */
+  estimatedStart: string
+  /** YYYY-MM-DD actually used, after shift or manual entry. */
+  start: string
+  /** Local moon-sighting shift, -2..+2. */
+  shift: number
+  /** Manually entered day 1, if any. */
+  manualStart: string | null
+  /** 29 or 30 once known; null means the app does not assume. */
+  monthLength: 29 | 30 | null
+  eidDate: string | null
+  eidMark: 'tomorrow' | 'today' | null
+  setupDone: boolean
+  summary: RamadanMonthSummary | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface RamadanMonthSummary {
+  season: string
+  days: number
+  fasts: number
+  notFasting: number
+  qazaAtEnd: number
+  pagesRead: number
+  juzTicked: number
+  nightsMarked: number
+  sadaqah: number
+  generatedAt: string
+}
+
+/** A single Gregorian date within a Ramadan season. */
+export interface RamadanDay {
+  /** YYYY-MM-DD (local calendar date key). */
+  date: string
+  season: string
+  /** Ramadan day number, 1..30. */
+  day: number
+  fast: RamadanFastStatus | null
+  sehriDone: boolean
+  iftarDone: boolean
+  taraweeh: RamadanTaraweeh | null
+  quranPages: number
+  /** Current Juz, 1..30, or null. */
+  juz: number | null
+  sadaqah: boolean
+  sadaqahNote: string
+  /** Eid day only. */
+  eidFitrSadaqah: boolean
+  updatedAt: string
+}
+
+/** A night belongs to the Hijri day that starts at Maghrib the evening before. */
+export interface RamadanNight {
+  /** `${season}-${night}`, e.g. '1448-21'. */
+  id: string
+  season: string
+  /** 21..30. */
+  night: number
+  qiyam: boolean
+  quran: boolean
+  dua: boolean
+  dhikr: boolean
+  updatedAt: string
 }
 
 export interface MoneyEntry {
@@ -361,6 +464,8 @@ export type Page =
   | 'insights'
   | 'money'
   | 'habit'
+  | 'ramadan'
+  | 'ramadanHistory'
 
 export type SubjectType = 'theory' | 'lab'
 

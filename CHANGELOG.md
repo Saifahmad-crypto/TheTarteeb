@@ -2,6 +2,14 @@
 
 All notable changes to Tarteeb. The app is local-first; no backend or account is involved.
 
+## Phase 15 — Ramadan mode
+
+- **Ramadan mode** — Auto/On/Off setting; Auto starts 7 days before the Hijri-estimated start (gentle "Ramadan is near" card) through Eid day. Shift −2…+2 for the local moon sighting or enter day 1 manually; 29/30-day month only once Eid is marked. Hijri date shown beside Gregorian; past months read-only in History.
+- **Today screen** — sehri ends (Fajr − margin) and iftar (Maghrib + adjustment) with live countdown and the masjid-timetable confirmation line; optional one-tap check-ins with Undo (fast/not fasting with an editable Qaza counter and no reason asked, sehri/iftar done, taraweeh, Quran pages/Juz, sadaqah). Quran plan with recomputed daily target and a 30-cell Juz grid. Last ten nights from the 21st (begins at Maghrib on day 20) with odd nights gently marked. Warm Eid card with a month summary.
+- **Integrations** — Timeline sehri/iftar markers, one Evening review line, Home card, desk SVG `ramadan` class (file untouched), Pomodoro/ambient pause at sehri/iftar, optional Weekly summary section, share card only when toggled on, and a Ramadan .ics download with VALARMs and stable UIDs. Search never indexes check-ins.
+- **Data** — settings gain `ramadan`; Dexie v13 adds Ramadan tables with no existing-row changes; backup `schemaVersion` 16; app version 7.4.0.
+- **Tests** — Hijri/shift/month-length maths, night rule, Quran plan, sehri/iftar, ICS, migration from Phase 14 data, backup round trip, Playwright mocked-clock month walk. Scans clean; contrast 332 pairs 0 AA failures.
+
 ## Phase 14 — habit upgrade, Insights, Money tracker
 
 - **Habit upgrade** — schedule types (daily / X×week / weekdays), skip days without breaking streaks, pause until a date, archive instead of delete. Pure streak engine with documented rules; 30-day completion excludes skips. Detail screen with last-30-days editing, notes and backfill. Home shows "2/3 this week" for weekly habits.

@@ -12,6 +12,7 @@ import {
 } from '../db/actions'
 import { useSettings } from '../hooks/useSettings'
 import { computeDayPrayers } from '../features/namaz/prayer'
+import { ramadanTimesForDay } from '../lib/ramadanTimes'
 import { addDays, formatShort, todayKey } from '../lib/dates'
 import {
   clampBlock,
@@ -34,6 +35,7 @@ import { Button } from '../components/ui/Button'
 import { Modal } from '../components/ui/Modal'
 
 const PX_PER_HOUR = 64
+const EMPTY_SEASONS: Array<{ start: string; monthLength: 29 | 30 | null }> = []
 
 interface Placed extends TimelineBlock {
   title: string
@@ -80,15 +82,26 @@ export function TimelinePage({ onNavigate }: { onNavigate: (page: Page, options?
   const exams = useLiveQuery(() => db.exams.toArray(), []) ?? []
   const semesters = useLiveQuery(() => db.semesters.toArray(), []) ?? []
   const semester = semesters.find((s) => s.isCurrent)
+  const ramadanSeasons = useLiveQuery(() => db.ramadanSeasons.toArray(), []) ?? EMPTY_SEASONS
 
   const prayerSlots = useMemo(() => {
     try {
       const day = computeDayPrayers(date, settings.namaz)
-      return day.slots.map((slot) => ({ key: slot.key, time: slot.time }))
+      const base = day.slots.map((slot) => ({ key: slot.key as string, time: slot.time }))
+      // Phase 15: neutral Sehri-ends / Iftar markers during Ramadan (info only).
+      const season = ramadanSeasons.find((entry) => date >= entry.start && date <= addDays(entry.start, (entry.monthLength ?? 30) - 1))
+      if (season && settings.ramadan.mode !== 'off') {
+        const times = ramadanTimesForDay(date, settings.namaz, settings.ramadan)
+        base.push(
+          { key: 'sehri', time: times.sehriEnd },
+          { key: 'iftar', time: times.iftar }
+        )
+      }
+      return base
     } catch {
       return []
     }
-  }, [settings.namaz, date])
+  }, [settings.namaz, settings.ramadan, date, ramadanSeasons])
 
   useEffect(() => {
     if (!scrollRef.current) return
@@ -387,7 +400,7 @@ export function TimelinePage({ onNavigate }: { onNavigate: (page: Page, options?
               <div key={marker.key} className="absolute inset-x-0" style={{ top: (marker.startMin - dayStart) * pxPerMin }}>
                 <div className={cn('border-t', marker.isInfo ? 'border-line/60' : 'border-muted/30')} />
                 <span className={cn('absolute right-1 -top-2 label-text', marker.isInfo ? 'text-muted' : 'text-label')}>
-                  {t(`namaz.prayers.${marker.key}`, marker.key)}
+                  {marker.key === 'sehri' ? t('ramadan.sehriEnds') : marker.key === 'iftar' ? t('ramadan.iftar') : t(`namaz.prayers.${marker.key}`, marker.key)}
                 </span>
               </div>
             ))}

@@ -504,7 +504,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
       slots: unknown[]
     }
   }
-  expect(payload.schemaVersion).toBe(15)
+  expect(payload.schemaVersion).toBe(16)
   expect(payload.data.semesters.map((s) => s.label)).toContain('Semester 1')
   expect(payload.data.subjects.some((s) => s.name === 'Maths')).toBe(true)
   expect(payload.data.slots.length).toBeGreaterThan(0)
@@ -906,4 +906,52 @@ test('habit upgrade, insights and money tracker', async ({ page }) => {
     page.getByRole('button', { name: /CSV export|Export CSV/ }).click()
   ])
   expect(download.suggestedFilename()).toMatch(/^tarteeb-money-\d{4}-\d{2}\.csv$/)
+})
+
+test('ramadan mode: setup with -1 shift, check-ins, quran target, ics, last ten nights and eid', async ({ page }) => {
+  // Mocked clock on the expected first day of Ramadan 1448 (2027-02-08).
+  // 2027-02-09 (Tuesday) avoids the Monday weekly-focus picker.
+  await page.clock.install({ time: new Date('2027-02-09T10:00:00') })
+  await openApp(page)
+
+  await page.getByRole('button', { name: 'More pages' }).click()
+  const ramadanEntry = page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Ramadan/ }).first()
+  await ramadanEntry.scrollIntoViewIfNeeded()
+  await ramadanEntry.click()
+
+  // Setup: local moon-sighting shift of -1 day, then use Ramadan mode.
+  await page.getByRole('button', { name: '-1', exact: true }).click()
+  await page.getByRole('button', { name: /Ramadan mode chalao/ }).click()
+  await expect(page.getByRole('heading', { name: /Ramadan ka din 3/ })).toBeVisible()
+  await expect(page.getByText(/Sehri aur iftari apni local masjid timetable se confirm karo/)).toBeVisible()
+
+  // One-tap check-ins for today.
+  await page.getByRole('button', { name: /Roza rakha/ }).click()
+  await page.getByRole('button', { name: /Sehri ho gayi/ }).click()
+  await page.getByRole('button', { name: /Page padhe/ }).last().click()
+  await expect(page.getByRole('button', { name: /Roza rakha/ })).toHaveAttribute('aria-pressed', 'true')
+
+  // Change the Quran plan target mid-month.
+  const daysInput = page.getByRole('spinbutton', { name: 'Kitne din me khatam' })
+  await daysInput.fill('20')
+  await daysInput.blur()
+  await expect(page.getByText(/Aaj ke page/).first()).toBeVisible()
+
+  // Download the Ramadan .ics calendar file.
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: /Ramadan waqt/ }).click()
+  ])
+  expect(download.suggestedFilename()).toBe('tarteeb-ramadan-1448.ics')
+
+  // Evening of day 20 (after Maghrib): the last ten nights appear.
+  await page.clock.setSystemTime(new Date('2027-02-26T20:00:00'))
+  await page.reload()
+  await expect(page.getByText(/Aakhiri dus raatein/)).toBeVisible()
+
+  // Eid day (start + 30 days with a -1 shift): warm Eid card, no fasting tick.
+  await page.clock.setSystemTime(new Date('2027-03-09T10:00:00'))
+  await page.reload()
+  await expect(page.getByRole('heading', { name: /Eid Mubarak/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Fitr sadaqah/ })).toBeVisible()
 })
