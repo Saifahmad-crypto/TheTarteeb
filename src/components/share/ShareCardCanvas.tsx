@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { buildShareCardLayout, type ShareCardOptions } from '../../lib/shareCard'
 import { useSettings } from '../../hooks/useSettings'
+import { isDemoMode } from '../../lib/demo'
 
 interface ShareCardCanvasProps {
   options: ShareCardOptions
@@ -51,6 +52,7 @@ export function ShareCardCanvas({ options, onClose }: ShareCardCanvasProps) {
     if (blob) {
       const file = new File([blob], `tarteeb-week-${options.weekStart}.png`, { type: 'image/png' })
       const canShare =
+        !isDemoMode() &&
         typeof navigator !== 'undefined' &&
         typeof navigator.canShare === 'function' &&
         typeof navigator.share === 'function' &&

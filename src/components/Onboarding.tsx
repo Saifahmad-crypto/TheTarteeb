@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { storageKey } from '../lib/demo'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, DeviceMobile, DownloadSimple, LockSimple, X } from '@phosphor-icons/react'
@@ -41,7 +42,7 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
   // Settings still owns the truth; the hint only avoids a blank delay/flash.
   const [hintDone] = useState(() => {
     try {
-      return localStorage.getItem('tarteeb.onboardingDone') === '1'
+      return localStorage.getItem(storageKey('tarteeb.onboardingDone')) === '1'
     } catch {
       return false
     }
@@ -70,7 +71,7 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
   const last = step === CARDS.length
   const finish = async () => {
     try {
-      localStorage.setItem('tarteeb.onboardingDone', '1')
+      localStorage.setItem(storageKey('tarteeb.onboardingDone'), '1')
     } catch {
       // localStorage may be blocked; the settings flag still persists.
     }

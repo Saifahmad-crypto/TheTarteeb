@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, PushPin, Trash } from '@phosphor-icons/react'
 import { db } from '../../db/db'
+import { storageKey } from '../../lib/demo'
 import {
   createNote,
   deleteNoteWithUndo,
@@ -28,7 +29,7 @@ interface Draft {
 }
 
 function draftKey(noteId: number | null): string {
-  return `tarteeb.noteDraft.${noteId ?? 'new'}`
+  return storageKey(`tarteeb.noteDraft.${noteId ?? 'new'}`)
 }
 
 function readDraftBackup(noteId: number | null): (Draft & { at: number }) | null {

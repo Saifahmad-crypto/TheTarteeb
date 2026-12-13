@@ -1,4 +1,5 @@
 import type { ThemePreference } from '../types'
+import { storageKey } from './demo'
 
 /** Mirror of the saved theme so <head> can paint the right colours before React. */
 export const THEME_STORAGE_KEY = 'tarteeb.theme'
@@ -24,7 +25,7 @@ export function readStoredTheme(
   storage: Pick<Storage, 'getItem'> = localStorage
 ): ThemePreference | null {
   try {
-    return parseStoredTheme(storage.getItem(THEME_STORAGE_KEY))
+    return parseStoredTheme(storage.getItem(storageKey(THEME_STORAGE_KEY)))
   } catch {
     return null
   }
@@ -35,7 +36,7 @@ export function writeStoredTheme(
   storage: Pick<Storage, 'setItem'> = localStorage
 ): void {
   try {
-    storage.setItem(THEME_STORAGE_KEY, preference)
+    storage.setItem(storageKey(THEME_STORAGE_KEY), preference)
   } catch {
     // Private mode / quota — the inline boot script falls back to system.
   }

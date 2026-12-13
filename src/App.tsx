@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { storageKey } from './lib/demo'
 import { useTranslation } from 'react-i18next'
 import { X } from '@phosphor-icons/react'
 import type { Page } from './types'
@@ -229,7 +230,7 @@ export default function App() {
   const gChordRef = useRef<number | null>(null)
   const [introDone, setIntroDone] = useState(() => {
     try {
-      return localStorage.getItem('tarteeb.onboardingDone') === '1'
+      return localStorage.getItem(storageKey('tarteeb.onboardingDone')) === '1'
     } catch {
       return false
     }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { storageKey } from '../../lib/demo'
 import { useTranslation } from 'react-i18next'
 import {
   Bell,
@@ -64,7 +65,7 @@ function defaultReminderInput(item: Item): string {
 
 function needsNotificationIntro(): boolean {
   try {
-    return notificationPermission() === 'default' && !localStorage.getItem('tarteeb.notifAsked')
+    return notificationPermission() === 'default' && !localStorage.getItem(storageKey('tarteeb.notifAsked'))
   } catch {
     return false
   }
@@ -341,7 +342,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
 
   function finishNotificationIntro(allow: boolean) {
     try {
-      localStorage.setItem('tarteeb.notifAsked', '1')
+      localStorage.setItem(storageKey('tarteeb.notifAsked'), '1')
     } catch {
       // storage may be blocked; the in-app reminder still works
     }

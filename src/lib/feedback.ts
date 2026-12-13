@@ -1,4 +1,5 @@
 import { askNotificationPermission, notificationPermission } from './permissions'
+import { storageKey } from './demo'
 
 let audioContext: AudioContext | null = null
 
@@ -50,8 +51,8 @@ export function notify(title: string, body: string): void {
 export function maybeAskNotificationPermission(): void {
   try {
     if (notificationPermission() !== 'default') return
-    if (localStorage.getItem('tarteeb.notifAsked')) return
-    localStorage.setItem('tarteeb.notifAsked', '1')
+    if (localStorage.getItem(storageKey('tarteeb.notifAsked'))) return
+    localStorage.setItem(storageKey('tarteeb.notifAsked'), '1')
     void askNotificationPermission().catch(() => undefined)
   } catch {
     // optional API

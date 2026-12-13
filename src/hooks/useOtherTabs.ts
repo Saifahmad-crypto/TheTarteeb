@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import { storageKey } from '../lib/demo'
 
-const CHANNEL = 'tarteeb.tabs'
+const CHANNEL = storageKey('tarteeb.tabs')
 const HEARTBEAT_MS = 5_000
 const STALE_MS = 15_000
 

@@ -1,6 +1,8 @@
+import { isDemoMode, storageKey } from '../../lib/demo'
+
 export const SHARE_MAX_LENGTH = 5000
-export const PENDING_SHARE_KEY = 'tarteeb.pendingShare.v1'
-export const SHARE_GUARD_KEY = 'tarteeb.shareGuard.v1'
+export const PENDING_SHARE_KEY = storageKey('tarteeb.pendingShare.v1')
+export const SHARE_GUARD_KEY = storageKey('tarteeb.shareGuard.v1')
 export const SHARE_GUARD_MS = 10_000
 
 export interface ShareInput {
@@ -58,6 +60,11 @@ export function isShareTargetPath(pathname: string): boolean {
  * `main.tsx`, so a shared link opens straight to Home.
  */
 export function captureShareTarget(win: Window): boolean {
+  // The share target is ignored in demo mode: clean the URL, store nothing.
+  if (isDemoMode()) {
+    if (isShareTargetPath(win.location.pathname)) win.history.replaceState(null, '', '/#/')
+    return false
+  }
   if (!isShareTargetPath(win.location.pathname)) return false
   const text = buildShareTextFromParams(new URLSearchParams(win.location.search))
   const payload: PendingShare = { text, at: Date.now() }

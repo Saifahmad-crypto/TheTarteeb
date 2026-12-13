@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { storageKey } from '../lib/demo'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import {
@@ -138,7 +139,7 @@ export function FocusPage({
   useEffect(() => {
     if (!isGuitar || !idle || state.guitarItemId != null) return
     try {
-      const remembered = Number(window.localStorage.getItem('tarteeb.lastGuitarItem'))
+      const remembered = Number(window.localStorage.getItem(storageKey('tarteeb.lastGuitarItem')))
       if (Number.isInteger(remembered) && remembered > 0) {
         setLink({ linkedTaskId: state.linkedTaskId, projectId: state.projectId, guitarItemId: remembered })
       }
@@ -314,7 +315,7 @@ export function FocusPage({
                   setLink({ linkedTaskId: state.linkedTaskId, projectId: state.projectId, guitarItemId: value })
                   if (value != null) {
                     try {
-                      window.localStorage.setItem('tarteeb.lastGuitarItem', String(value))
+                      window.localStorage.setItem(storageKey('tarteeb.lastGuitarItem'), String(value))
                     } catch {
                       // best-effort
                     }

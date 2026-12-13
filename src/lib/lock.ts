@@ -4,6 +4,8 @@
  * outside Dexie, so backups never include it and imports never touch it.
  */
 
+import { isDemoMode } from './demo'
+
 export const LOCK_STORAGE_KEY = 'tarteeb.lock.v1'
 export const PIN_ITERATIONS = 310_000
 const KEY_BITS = 256
@@ -126,6 +128,8 @@ export function shouldLockOnVisible(
 }
 
 export function readLockConfig(): LockConfig | null {
+  // Demo mode never reads or writes the real lock (app lock is not shown in demo).
+  if (isDemoMode()) return null
   try {
     const raw = window.localStorage.getItem(LOCK_STORAGE_KEY)
     if (!raw) return null
@@ -138,6 +142,7 @@ export function readLockConfig(): LockConfig | null {
 }
 
 export function writeLockConfig(config: LockConfig): void {
+  if (isDemoMode()) return
   try {
     window.localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(config))
   } catch {
@@ -147,6 +152,7 @@ export function writeLockConfig(config: LockConfig): void {
 }
 
 export function clearLockConfig(): void {
+  if (isDemoMode()) return
   try {
     window.localStorage.removeItem(LOCK_STORAGE_KEY)
   } catch {
