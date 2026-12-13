@@ -15,7 +15,7 @@ async function dismissOnboarding(page: Page) {
 async function dismissWeeklyPicker(page: Page) {
   // Monday picker can appear seconds after first paint (live queries);
   // "Skip this week" marks it skipped so it cannot reopen.
-  if (new Date().getDay() !== 1) return
+  if ((await page.evaluate(() => new Date().getDay()).catch(() => -1)) !== 1) return
   const picker = page.getByRole('dialog', { name: /hafte ka focus|week's focus/i })
   const shown = await picker
     .waitFor({ state: 'visible', timeout: 20_000 })

@@ -20,7 +20,7 @@ async function dismissWeeklyPicker(page: Page) {
   // The weekly-focus picker auto-opens on Mondays (app-side effect in
   // HomePage) and can take seconds to appear (live queries); dismiss it via
   // "Skip this week" so it cannot reopen or intercept the test's clicks.
-  if (new Date().getDay() !== 1) return
+  if ((await page.evaluate(() => new Date().getDay()).catch(() => -1)) !== 1) return
   const picker = page.getByRole('dialog', { name: /hafte ka focus|week's focus/i })
   const shown = await picker
     .waitFor({ state: 'visible', timeout: 20_000 })
