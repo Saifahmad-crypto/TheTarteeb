@@ -182,6 +182,21 @@ export const WHATS_NEW: Array<{ version: string; en: string[]; hinglish: string[
       'Hafta review: paanch minute ka shaant jaiza, saaf-safai aur plan, goals Hafta par dikhte hain.',
       'Settings mein review ka din aur waqt chuno; namaz ki line tabhi aayegi jab tum on karo.'
     ]
+  },
+  {
+    version: '7.9.0',
+    en: [
+      'Guitar tracker is here: your course, module by module, with grades, lessons, songs and practice items.',
+      'Mark "I am here", tap a status to move it on, and log practice with minutes, BPM or your own metric.',
+      'Start a Guitar Pomodoro from Focus and the minutes roll up to the lesson, module and course.',
+      'Your course titles and links stay on this device and are included in backups, said plainly on the Backup screen.'
+    ],
+    hinglish: [
+      'Guitar tracker aa gaya: tumhara course, module dar module, grades, lessons, gaane aur practice items ke saath.',
+      '"I am here" mark karo, status tap karke aage badhao, aur minutes, BPM ya apna metric log karo.',
+      'Focus se Guitar Pomodoro shuru karo — minutes lesson, module aur course mein jud jayenge.',
+      'Course ke titles aur links isi device par rehte hain aur backups mein shaamil hote hain — Backup screen par saaf likha hai.'
+    ]
   }
 ]
 

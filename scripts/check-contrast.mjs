@@ -32,7 +32,8 @@ const ROUTES = [
   'backup',
   'about',
   'notes',
-  'weeklyReview'
+  'weeklyReview',
+  'guitar'
 ]
 
 function sleep(ms) {
