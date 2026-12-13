@@ -950,7 +950,11 @@
     "backupNoItems": "No items were found in the backup. The file was not imported.",
     "backupRead": "Could not read the file. Choose it again.",
     "backupJson": "The file is not JSON. Choose a valid Tarteeb backup.",
-    "undoMissing": "No undo snapshot found."
+    "undoMissing": "No undo snapshot found.",
+    "generic": "That did not finish. Your data on this device is safe — try again.",
+    "storageFull": "The device is low on space. Free some space, then try again. Your existing data is safe.",
+    "dbBusy": "The database is busy in another Tarteeb tab. Close the other tabs, then try again.",
+    "dbVersion": "Tarteeb was updated in another tab. Reload this tab to keep saving."
   },
   "deskSettings": {
     "section": "Home",
@@ -1968,5 +1972,15 @@
       "body": "Pichhle saal yahan dikhenge.",
       "action": "Open Ramadan"
     }
+  },
+  "status": {
+    "offlineTitle": "You're offline",
+    "offlineBody": "Tarteeb works the same. Everything stays saved on this device.",
+    "tabsTitle": "Open in another tab too",
+    "tabsBody": "Changes stay in sync. Reminders and celebrations play once, in the first tab.",
+    "dbUpdateTitle": "Tarteeb updated in another tab",
+    "dbUpdateBody": "Reload this tab so your changes keep saving.",
+    "dbBlockedTitle": "Another tab has an older Tarteeb",
+    "dbBlockedBody": "Close the other Tarteeb tabs, then reload this one."
   }
 }

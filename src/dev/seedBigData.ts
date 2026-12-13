@@ -17,6 +17,7 @@ import type {
   TomorrowPlan
 } from '../types'
 import { addDays, todayKey } from '../lib/dates'
+import { DEFAULT_SUBJECT_COLOR } from '../lib/subjectColors'
 
 /**
  * Dev-only large dataset for the Phase 17a performance audit.
@@ -328,7 +329,7 @@ export async function seedBigData(): Promise<SeedCounts> {
           type: index % 5 === 0 ? 'lab' : 'theory',
           credits: 3 + (index % 2),
           teacher: `Teacher ${index + 1}`,
-          color: '#7c8a6b',
+          color: DEFAULT_SUBJECT_COLOR,
           archived: false,
           createdAt: iso(addDays(todayDate, -120)),
           updatedAt: iso(addDays(todayDate, -120)),

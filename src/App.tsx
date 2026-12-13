@@ -14,6 +14,7 @@ import { Header } from './components/layout/Header'
 import { BottomNav } from './components/layout/BottomNav'
 import { MoreSheet } from './components/layout/MoreSheet'
 import { DbWarning } from './components/DbWarning'
+import { StatusBanners } from './components/StatusBanners'
 import { UpdatePrompt } from './components/UpdatePrompt'
 import { ReminderToaster } from './features/reminders/ReminderToaster'
 import { NamazPauseBanner } from './features/namaz/NamazPauseBanner'
@@ -287,7 +288,6 @@ export default function App() {
   }, [settingsReady, settings.shortcuts.enabled, searchOpen, paletteOpen, quickAddOpen, helpOpen, navigate])
 
   useEffect(() => {
-    void requestPersistence()
     void checkDatabase().then(setDatabase)
     void ensureFirstUse().catch(() => {
       setDatabase({ available: false, message: '' })
@@ -297,6 +297,28 @@ export default function App() {
         setRollover({ unscheduledIds: result.unscheduledIds, scheduledIds: result.scheduledIds })
       }
     })
+  }, [])
+
+  useEffect(() => {
+    // Persistence is best-effort. Some browsers only grant it after a user
+    // gesture, so retry once on the first tap or key press — silently.
+    let cancelled = false
+    let retried = false
+    const retry = () => {
+      if (retried) return
+      retried = true
+      void requestPersistence()
+    }
+    void requestPersistence().then((persisted) => {
+      if (persisted || cancelled) return
+      window.addEventListener('pointerdown', retry, { once: true, passive: true })
+      window.addEventListener('keydown', retry, { once: true })
+    })
+    return () => {
+      cancelled = true
+      window.removeEventListener('pointerdown', retry)
+      window.removeEventListener('keydown', retry)
+    }
   }, [])
 
   useEffect(() => {
@@ -315,6 +337,7 @@ export default function App() {
         <LanguageSync />
       <div className="min-h-dvh">
         <Header page={page} onHome={goHome} onMore={() => setMoreOpen(true)} onSearch={() => setSearchOpen(true)} onPalette={() => setPaletteOpen(true)} />
+        <StatusBanners />
         {database && !database.available && <DbWarning message={t('errors.dbUnavailable')} />}
         <NamazPauseBanner />
         <main

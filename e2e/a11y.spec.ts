@@ -1,0 +1,93 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+
+const ROUTES = [
+  '',
+  'focus',
+  'week',
+  'later',
+  'projects',
+  'learning',
+  'done',
+  'settings',
+  'backup',
+  'namaz',
+  'accounts',
+  'about',
+  'academics',
+  'eveningReview',
+  'consistency',
+  'refresh',
+  'whatsnew',
+  'timeline',
+  'insights',
+  'money',
+  'ramadan',
+  'ramadanHistory'
+]
+
+async function dismissOnboarding(page: Page) {
+  const dialog = page.getByRole('dialog', { name: 'Tarteeb tutorial' })
+  const shown = await dialog
+    .waitFor({ state: 'visible', timeout: 4_000 })
+    .then(() => true)
+    .catch(() => false)
+  if (!shown) return
+  await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
+  await expect(dialog).toBeHidden()
+}
+
+async function dismissWhatsNew(page: Page) {
+  const dialog = page.getByRole('dialog', { name: /Naya kya hai|What.s new/i })
+  if (await dialog.isVisible().catch(() => false)) {
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'hidden' }).catch(() => {})
+  }
+}
+
+async function scan(page: Page, label: string) {
+  await page.locator('main').waitFor({ state: 'visible' })
+  // Let the lazy route chunk and its data land before the scan.
+  await page.waitForTimeout(350)
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  const serious = results.violations.filter(
+    (violation) => violation.impact === 'serious' || violation.impact === 'critical'
+  )
+  const summary = serious
+    .map(
+      (violation) =>
+        `${violation.id} (${violation.impact}) ×${violation.nodes.length}: ${violation.help}\n` +
+        violation.nodes
+          .slice(0, 3)
+          .map((node) => `  ${node.target.join(' ')}`)
+          .join('\n')
+    )
+    .join('\n')
+  expect(summary, `${label}\n${summary}`).toBe('')
+}
+
+test('every screen is free of serious axe violations', async ({ page }) => {
+  await page.goto('/')
+  await dismissOnboarding(page)
+  await dismissWhatsNew(page)
+
+  // One real row so Later, Done and search render content, not only empty states.
+  await page.getByLabel('Brain dump').fill('Accessibility check task')
+  await page.getByLabel('Brain dump').press('Enter')
+
+  for (const route of ROUTES) {
+    await page.goto(`/#/${route}`)
+    await scan(page, `route /${route}`)
+  }
+
+  await page.goto('/')
+  await page.getByRole('button', { name: 'More pages' }).click()
+  await scan(page, 'dialog More')
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await scan(page, 'dialog Search')
+  await page.keyboard.press('Escape')
+})

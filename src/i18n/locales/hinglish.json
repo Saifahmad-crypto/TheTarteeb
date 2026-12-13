@@ -950,7 +950,11 @@
     "backupNoItems": "Backup me koi item nahi mila. File import nahi hui.",
     "backupRead": "File padhi nahi ja saki. Dobara chunno.",
     "backupJson": "File JSON nahi hai. Sahi Tarteeb backup chunno.",
-    "undoMissing": "Undo snapshot nahi mila."
+    "undoMissing": "Undo snapshot nahi mila.",
+    "generic": "Yeh kaam poora nahi hua. Is device par tumhara data safe hai — phir se try karo.",
+    "storageFull": "Device mein jagah kam hai. Thodi jagah khaali karke phir try karo. Purana data safe hai.",
+    "dbBusy": "Database doosre Tarteeb tab mein busy hai. Doosre tabs band karke phir try karo.",
+    "dbVersion": "Tarteeb doosre tab mein update ho gaya. Save karte rehne ke liye yeh tab reload karo."
   },
   "deskSettings": {
     "section": "Ghar",
@@ -1968,5 +1972,15 @@
       "body": "Pichhle saal yahan dikhenge.",
       "action": "Ramadan kholo"
     }
+  },
+  "status": {
+    "offlineTitle": "Tum offline ho",
+    "offlineBody": "Tarteeb waise hi chalega. Sab kuch is device par save rehta hai.",
+    "tabsTitle": "Doosre tab mein bhi khula hai",
+    "tabsBody": "Changes sync rehte hain. Reminder aur celebration ek hi baar, pehle tab mein chalte hain.",
+    "dbUpdateTitle": "Tarteeb doosre tab mein update ho gaya",
+    "dbUpdateBody": "Changes save hote rehne ke liye yeh tab reload karo.",
+    "dbBlockedTitle": "Doosre tab mein purana Tarteeb khula hai",
+    "dbBlockedBody": "Doosre Tarteeb tabs band karo, phir yeh tab reload karo."
   }
 }

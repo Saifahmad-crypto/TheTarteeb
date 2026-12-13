@@ -1,3 +1,5 @@
+import { askNotificationPermission, notificationPermission } from './permissions'
+
 let audioContext: AudioContext | null = null
 
 /** Soft two-note chime — low volume, no external asset. */
@@ -38,7 +40,7 @@ export function vibrate(pattern: number | number[] = [120, 80, 120]): void {
 
 export function notify(title: string, body: string): void {
   try {
-    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
+    if (notificationPermission() !== 'granted') return
     new Notification(title, { body, icon: '/icons/icon-192.png', tag: 'tarteeb-timer' })
   } catch {
     // optional API
@@ -47,10 +49,10 @@ export function notify(title: string, body: string): void {
 
 export function maybeAskNotificationPermission(): void {
   try {
-    if (typeof Notification === 'undefined' || Notification.permission !== 'default') return
+    if (notificationPermission() !== 'default') return
     if (localStorage.getItem('tarteeb.notifAsked')) return
     localStorage.setItem('tarteeb.notifAsked', '1')
-    void Notification.requestPermission().catch(() => undefined)
+    void askNotificationPermission().catch(() => undefined)
   } catch {
     // optional API
   }

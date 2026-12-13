@@ -20,6 +20,7 @@ import {
   type BackupPreview
 } from '../lib/backup'
 import { relativeBackupLabel } from '../lib/dates'
+import { userMessage } from '../lib/errors'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
@@ -86,7 +87,7 @@ export function BackupPage() {
     try {
       setPreview(await previewBackup(file))
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t('errors.backupRead'))
+      setError(userMessage(caught, 'errors.backupRead'))
     } finally {
       setBusy(null)
     }
@@ -107,7 +108,7 @@ export function BackupPage() {
       )
       setPreview(null)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t('settings.messages.importFail'))
+      setError(userMessage(caught, 'settings.messages.importFail'))
     } finally {
       setBusy(null)
     }
@@ -120,7 +121,7 @@ export function BackupPage() {
       flash(t('settings.messages.undoOk', { items: result.items }))
       setConfirmUndo(false)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t('settings.messages.undoFail'))
+      setError(userMessage(caught, 'settings.messages.undoFail'))
       setConfirmUndo(false)
     } finally {
       setBusy(null)

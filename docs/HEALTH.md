@@ -26,6 +26,8 @@ the entry script plus every `modulepreload` in `dist/index.html`.
 | --- | --- | --- | --- |
 | 2026-12-13 (before) | 259.6 KB | 4 | entry, react, dexie, adhan |
 | 2026-12-13 (step 1) | 253.0 KB | 4 | −6.6 KB (−2.5%), no Home regression |
+| 2026-12-13 (step 2–3) | 253.2 KB | 4 | +0.2 KB, index and list work |
+| 2026-12-13 (step 4) | 255.7 KB | 4 | +2.5 KB, status banners, error and permission helpers |
 
 `size-budget.json` holds 253.0 KB; `scripts/check-size-budget.mjs` fails when
 the build exceeds it by more than 5% (265.6 KB). Raise it only on purpose, in
@@ -179,6 +181,41 @@ that looked like a successful import. Now either both commit or neither does.
 
 Existing data is still preserved on every rejected file, and a valid import
 still records its undo snapshot.
+
+### Calm, central error sentences
+
+`src/lib/errors.ts` turns any thrown value into one short translated sentence.
+Browser storage errors (`QuotaExceededError`, `DatabaseClosedError`,
+`VersionError`, `SecurityError`, `AbortError`, `InvalidStateError`) get specific
+messages about space, a busy tab or a newer tab. Messages that already came from
+the translation files (the backup code throws these on purpose) pass through
+unchanged. Everything technical, such as `Failed to fetch` or
+`TypeError: x is undefined`, is replaced by a generic "your data is safe, try
+again" sentence. Both Backup and Settings use it, so raw browser text never
+reaches the screen. Tests cover each mapping in English and Hinglish.
+
+### Offline and multi-tab notices
+
+`StatusBanners` renders calm, non-blocking rows under the header:
+
+- **Offline:** "Tarteeb works the same. Everything stays saved on this device."
+  There is no network dependency, so the banner never disables anything.
+- **Another tab:** a small `BroadcastChannel` heartbeat counts other live tabs
+  and explains that changes stay in sync and reminders/celebrations play once.
+  It can be dismissed. Browsers without `BroadcastChannel` simply never see it.
+- **Database version change:** if another tab upgrades or blocks the database,
+  Dexie fires `versionchange`/`blocked`; the banner asks for a reload instead of
+  letting writes fail silently.
+
+### Persistence and permissions
+
+- Storage persistence is still requested quietly at startup. If the browser
+  only grants it after a gesture, the app retries once on the first tap or key
+  press, with no prompt and no visible change. The Settings page continues to
+  show the honest status.
+- `src/lib/permissions.ts` is the single place that reads or asks for
+  notification permission. Reminder setup and timers use it, so a denied or
+  missing permission reads as "in-app reminder only", never as an error.
 
 ## Accessibility
 

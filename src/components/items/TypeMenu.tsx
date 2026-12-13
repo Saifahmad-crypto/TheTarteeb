@@ -25,6 +25,7 @@ import {
   updateRecurrence
 } from '../../db/actions'
 import { RepeatField, type RepeatConfig } from '../../features/recurrence/RepeatField'
+import { askNotificationPermission, notificationPermission } from '../../lib/permissions'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
 import { Input, inputClass } from '../ui/Input'
@@ -61,11 +62,7 @@ function defaultReminderInput(item: Item): string {
 
 function needsNotificationIntro(): boolean {
   try {
-    return (
-      typeof Notification !== 'undefined' &&
-      Notification.permission === 'default' &&
-      !localStorage.getItem('tarteeb.notifAsked')
-    )
+    return notificationPermission() === 'default' && !localStorage.getItem('tarteeb.notifAsked')
   } catch {
     return false
   }
@@ -301,12 +298,10 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
   function finishNotificationIntro(allow: boolean) {
     try {
       localStorage.setItem('tarteeb.notifAsked', '1')
-      if (allow && typeof Notification !== 'undefined') {
-        void Notification.requestPermission().catch(() => undefined)
-      }
     } catch {
-      // storage/permission API optional
+      // storage may be blocked; the in-app reminder still works
     }
+    if (allow) void askNotificationPermission().catch(() => undefined)
     onClose()
   }
 

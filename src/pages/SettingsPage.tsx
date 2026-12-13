@@ -27,6 +27,7 @@ import {
   type BackupPreview
 } from '../lib/backup'
 import { relativeBackupLabel } from '../lib/dates'
+import { userMessage } from '../lib/errors'
 import { formatBytes, isStandalone, requestPersistence, storageInfo, type StorageInfo } from '../lib/storage'
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
 import { useSettings } from '../hooks/useSettings'
@@ -148,7 +149,7 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
     try {
       setPreview(await previewBackup(file))
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t('errors.backupRead'))
+      setError(userMessage(caught, 'errors.backupRead'))
     } finally {
       setBusy(null)
     }
@@ -169,7 +170,7 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
       )
       setPreview(null)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t('settings.messages.importFail'))
+      setError(userMessage(caught, 'settings.messages.importFail'))
     } finally {
       setBusy(null)
     }
@@ -182,7 +183,7 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
       flash(t('settings.messages.undoOk', { items: result.items }))
       setConfirmUndo(false)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t('settings.messages.undoFail'))
+      setError(userMessage(caught, 'settings.messages.undoFail'))
       setConfirmUndo(false)
     } finally {
       setBusy(null)
