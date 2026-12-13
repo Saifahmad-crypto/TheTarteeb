@@ -59,6 +59,10 @@ export function deskDestination(route: string): DeskDestination | null {
       return { page: 'money' }
     case '/ramadan':
       return { page: 'ramadan' }
+    case '/notes':
+      return { page: 'notes' }
+    case '/weeklyReview':
+      return { page: 'weeklyReview' }
     default:
       return null
   }

@@ -23,7 +23,9 @@ const ROUTES = [
   'insights',
   'money',
   'ramadan',
-  'ramadanHistory'
+  'ramadanHistory',
+  'notes',
+  'weeklyReview'
 ]
 
 async function dismissOnboarding(page: Page) {
@@ -100,6 +102,11 @@ test('every screen is free of serious axe violations', async ({ page }) => {
     await page.goto(`/#/${route}`)
     await scan(page, `route /${route}`)
   }
+
+  // The note editor is a sub-screen of /notes; scan it explicitly.
+  await page.goto('/#/notes')
+  await page.getByRole('button', { name: 'New note' }).first().click()
+  await scan(page, 'note editor')
 
   await page.goto('/')
   await page.getByRole('button', { name: 'More pages' }).click()

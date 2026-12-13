@@ -167,6 +167,21 @@ export const WHATS_NEW: Array<{ version: string; en: string[]; hinglish: string[
       'Optional app-icon badge overdue aur aaj ke tasks ke liye (ibadat ya paisa kabhi nahi ginta).',
       'Optional PIN app lock, one-time recovery code ke saath. Sirf is device par, backups mein nahi.'
     ]
+  },
+  {
+    version: '7.8.0',
+    en: [
+      'Notes are here: plain-text notes that save as you type, pinnable and attachable to projects, subjects, chapters or tasks.',
+      'Make a note straight from a brain-dump item, find notes in search, and know backups contain them too.',
+      'Weekly review: a calm five-minute look back, clean-up and plan, with goals that show on Hafta.',
+      'Choose your review day and time in settings; prayer lines stay off unless you turn them on.'
+    ],
+    hinglish: [
+      'Notes aa gaye: saade notes jo type karte hi save hote hain, pin bhi kar sakte ho aur project, subject, chapter ya task se jod sakte ho.',
+      'Brain-dump item se seedha note banao, notes search mein dhoondo, aur jaano backups mein notes bhi hote hain.',
+      'Hafta review: paanch minute ka shaant jaiza, saaf-safai aur plan, goals Hafta par dikhte hain.',
+      'Settings mein review ka din aur waqt chuno; namaz ki line tabhi aayegi jab tum on karo.'
+    ]
   }
 ]
 
