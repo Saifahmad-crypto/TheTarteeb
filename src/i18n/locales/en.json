@@ -54,7 +54,9 @@
     "money": "Money",
     "habit": "Habit detail",
     "ramadan": "Ramadan",
-    "ramadanHistory": "Ramadan history"
+    "ramadanHistory": "Ramadan history",
+    "notes": "Notes",
+    "weeklyReview": "Weekly review"
   },
   "nav": {
     "home": "Home",
@@ -102,6 +104,10 @@
     "dialogLabel": "More",
     "eveningReview": "Evening Review",
     "eveningReviewHint": "Review your day",
+    "notes": "Notes",
+    "notesHint": "Your plain-text notes",
+    "weeklyReview": "Weekly review",
+    "weeklyReviewHint": "A calm look back at your week",
     "consistency": "Consistency",
     "consistencyHint": "View your consistency heatmap",
     "refresh": "Refresh",
@@ -706,6 +712,45 @@
     "back": "Back",
     "deleteKey": "Delete"
   },
+  "notes": {
+    "title": "Notes",
+    "subtitle": "Plain-text notes, saved on this device.",
+    "new": "New note",
+    "emptyTitle": "Nothing here yet",
+    "emptyBody": "Write your first note — it saves as you type.",
+    "filterAll": "All",
+    "filterPinned": "Pinned",
+    "filterProjects": "Projects",
+    "filterSubjects": "Subjects",
+    "filterNone": "Unattached",
+    "pinned": "Pinned",
+    "unattached": "Unattached",
+    "parentProject": "Project",
+    "parentSubject": "Subject",
+    "parentChapter": "Chapter",
+    "parentItem": "Task",
+    "titlePlaceholder": "Title (optional)",
+    "bodyPlaceholder": "Write…",
+    "saved": "Saved",
+    "saving": "Saving…",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "delete": "Delete note",
+    "deleteBody": "This note will be deleted. You can undo right after.",
+    "charCount": "{{count}} / 20,000",
+    "cascadeTitle": "This has notes attached",
+    "cascadeBody": "{{count}} note(s) are attached. Keep them as unattached notes, or delete them together?",
+    "keepNotes": "Keep notes (unattached)",
+    "deleteNotesToo": "Delete notes too",
+    "conflictTitle": "This note changed in another tab",
+    "showTheirs": "Show their version",
+    "keepMine": "Keep mine",
+    "makeFromItem": "Make note",
+    "addNote": "Add note",
+    "attachTo": "Attach to",
+    "noParent": "No attachment",
+    "open": "Open note"
+  },
   "backup": {
     "section": "Backup & move",
     "heading": "Move your data safely",
@@ -721,6 +766,7 @@
     "downloaded": "Sharing is not available here, so {{filename}} was downloaded instead.",
     "privacyTitle": "Private file",
     "privacyBody": "The backup contains your tasks, notes, prayer history and account emails. Share it only with yourself. This version is not encrypted.",
+    "notesLine": "Backups also contain your notes and weekly reviews.",
     "shareConfirmTitle": "Share this backup?",
     "shareConfirmBody": "The backup contains private data. Send it only to yourself — for example to your own email or drive. It is not encrypted.",
     "shareConfirm": "Share",
@@ -990,6 +1036,7 @@
       "assessments": "Assessments",
       "accounts": "Accounts",
       "syllabus": "Syllabus",
+      "notes": "Notes",
       "exams": "Exams"
     }
   },
@@ -1087,7 +1134,9 @@
       "timeline": "Timeline",
       "insights": "Insights",
       "money": "Money",
-      "ramadan": "Ramadan"
+      "ramadan": "Ramadan",
+      "notes": "Notes",
+      "weeklyReview": "Week review"
     },
     "hotspots": {
       "todayThree": "Today's 3",
@@ -2076,6 +2125,11 @@
       "title": "No past Ramadan yet",
       "body": "Pichhle saal yahan dikhenge.",
       "action": "Open Ramadan"
+    },
+    "notes": {
+      "title": "Nothing here yet",
+      "body": "Write your first note — it saves as you type.",
+      "action": "New note"
     }
   },
   "status": {

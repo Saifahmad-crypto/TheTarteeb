@@ -92,5 +92,7 @@ export const DESK_ICONS: DeskIcon[] = [
   { labelKey: 'desk.icons.timeline', route: '/timeline', page: 'timeline' },
   { labelKey: 'desk.icons.insights', route: '/insights', page: 'insights' },
   { labelKey: 'desk.icons.money', route: '/money', page: 'money' },
-  { labelKey: 'desk.icons.ramadan', route: '/ramadan', page: 'ramadan' }
+  { labelKey: 'desk.icons.ramadan', route: '/ramadan', page: 'ramadan' },
+  { labelKey: 'desk.icons.notes', route: '/notes', page: 'notes' },
+  { labelKey: 'desk.icons.weeklyReview', route: '/weeklyReview', page: 'weeklyReview' }
 ]

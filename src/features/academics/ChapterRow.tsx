@@ -6,6 +6,7 @@ import {
   ArrowsClockwise,
   BookOpen,
   Circle,
+  Notebook,
   NotePencil,
   PencilSimple,
   Plus,
@@ -153,6 +154,16 @@ export function ChapterRow({ chapter, unit, subject, canUp, canDown, onNotice }:
             className="grid h-11 w-11 place-items-center rounded-full text-muted transition-colors hover:text-accent-text focus-ring"
           >
             <NotePencil size={14} />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              window.location.hash = `/notes?c=new:chapter:${chapter.id}`
+            }}
+            aria-label={t('notes.addNote')}
+            className="grid h-11 w-11 place-items-center rounded-full text-muted transition-colors hover:text-accent-text focus-ring"
+          >
+            <Notebook size={14} />
           </button>
           <button
             type="button"

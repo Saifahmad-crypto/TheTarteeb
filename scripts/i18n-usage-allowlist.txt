@@ -37,6 +37,7 @@ fallbackKey(...)
 dayLabel(...)
 labelKey(...)
 hintKey(...)
+kindKey(...)
 
 # BreaksTab builds `${key}.title` / `${key}.body` from META prefix constants;
 # those prefixes (refresh.breaks.water etc.) are checked as namespace

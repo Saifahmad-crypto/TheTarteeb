@@ -100,6 +100,7 @@ const CommandPalette = lazy(() =>
 const LockScreen = lazy(() =>
   import('./components/lock/LockScreen').then((module) => ({ default: module.LockScreen }))
 )
+const NotesPage = lazy(() => import('./pages/NotesPage').then((module) => ({ default: module.NotesPage })))
 
 interface AppRoute {
   page: Page
@@ -119,6 +120,19 @@ const SETTINGS_SECTIONS = [
   'privacy',
   'about'
 ] as const
+
+function parseNotePreset(category: string): { parentType: import('./types').NoteParentType; parentId: number } | null {
+  const [type, rawId] = category.split(':')
+  const id = Number(rawId)
+  if (
+    (type === 'project' || type === 'subject' || type === 'chapter' || type === 'item') &&
+    Number.isInteger(id) &&
+    id > 0
+  ) {
+    return { parentType: type, parentId: id }
+  }
+  return null
+}
 
 function readRoute(): AppRoute {
   const hash = window.location.hash.replace(/^#\/?/, '')
@@ -422,6 +436,17 @@ export default function App() {
                 {page === 'accounts' && <AccountsPage />}
                 {page === 'ramadan' && <RamadanPage onNavigate={navigate} />}
                 {page === 'ramadanHistory' && <RamadanHistoryPage onNavigate={navigate} />}
+                {page === 'notes' && (
+                  <NotesPage
+                    openNoteId={route.edit}
+                    autoNew={route.category === 'new' || (route.category?.startsWith('new:') ?? false)}
+                    presetParent={
+                      route.category && route.category !== 'new'
+                        ? parseNotePreset(route.category.replace(/^new:/, ''))
+                        : null
+                    }
+                  />
+                )}
               </>
             )}
           </Suspense>

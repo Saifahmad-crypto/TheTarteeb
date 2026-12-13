@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next'
 import {
   BookOpen,
   CalendarBlank,
+  CalendarCheck,
   CaretDown,
   ChartBar,
   Clock,
@@ -19,6 +20,7 @@ import {
   Laptop,
   ListChecks,
   MoonStars,
+  NotePencil,
   Notebook,
   SpeakerHigh,
   Tag,
@@ -73,7 +75,9 @@ const ICONS: Record<string, typeof ListChecks> = {
   '/timeline': Clock,
   '/insights': ChartBar,
   '/money': Tag,
-  '/ramadan': RamadanMoonIcon
+  '/ramadan': RamadanMoonIcon,
+  '/notes': NotePencil,
+  '/weeklyReview': CalendarCheck
 }
 
 function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) {

@@ -507,6 +507,51 @@ export type Page =
   | 'habit'
   | 'ramadan'
   | 'ramadanHistory'
+  | 'notes'
+  | 'weeklyReview'
+
+export type NoteParentType = 'project' | 'subject' | 'chapter' | 'item'
+
+export interface Note {
+  id?: number
+  title: string
+  body: string
+  parentType: NoteParentType | null
+  parentId: number | null
+  pinned: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface WeeklyReviewGoal {
+  id: string
+  text: string
+  done: boolean
+}
+
+export interface WeeklyReviewSnapshot {
+  focusMinutes: number
+  focusDeltaMinutes: number
+  goalMetDays: number
+  tasksDone: number
+  habitPercent: number
+  belowTargetSubjects: string[]
+  examsNext14Days: number
+  staleProjects: number
+  lastWeekGoalsDone: number
+  lastWeekGoalsTotal: number
+  prayerLine: string | null
+}
+
+export interface WeeklyReview {
+  /** Week start (YYYY-MM-DD, per weekStartsOn) this review belongs to. */
+  weekStart: string
+  completedAt: string | null
+  answers: { wentWell: string; gotInTheWay: string; changeOne: string }
+  goals: WeeklyReviewGoal[]
+  focusProjectId: number | null
+  snapshot: WeeklyReviewSnapshot | null
+}
 
 export type SubjectType = 'theory' | 'lab'
 

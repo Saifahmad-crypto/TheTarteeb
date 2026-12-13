@@ -1,4 +1,5 @@
 import { db } from '../../db/db'
+import { noteExcerpt, noteTitle } from '../../lib/notes'
 import type { Page } from '../../types'
 import { maskIdentifier } from '../accounts/accounts'
 
@@ -13,6 +14,7 @@ export type SearchGroup =
   | 'accounts'
   | 'syllabus'
   | 'exams'
+  | 'notes'
 
 export const SEARCH_GROUP_ORDER: SearchGroup[] = [
   'tasks',
@@ -24,6 +26,7 @@ export const SEARCH_GROUP_ORDER: SearchGroup[] = [
   'assessments',
   'accounts',
   'syllabus',
+  'notes',
   'exams'
 ]
 
@@ -73,11 +76,12 @@ export async function runSearch(query: string): Promise<SearchGroupResult[]> {
   const needle = query.trim()
   if (!needle) return []
 
-  const [items, subjects, assessments, accounts] = await Promise.all([
+  const [items, subjects, assessments, accounts, notes] = await Promise.all([
     db.items.toArray(),
     db.subjects.toArray(),
     db.assessments.toArray(),
-    db.accounts.toArray()
+    db.accounts.toArray(),
+    db.notes.toArray()
   ])
 
   const [units, chapters, exams] = await Promise.all([
@@ -97,6 +101,7 @@ export async function runSearch(query: string): Promise<SearchGroupResult[]> {
     assessments: [],
     accounts: [],
     syllabus: [],
+    notes: [],
     exams: []
   }
 
@@ -212,6 +217,18 @@ export async function runSearch(query: string): Promise<SearchGroupResult[]> {
       secondary: subject?.name ?? '',
       page: 'academics',
       category: 'syllabus'
+    })
+  }
+
+  for (const note of notes) {
+    if (!matchesQuery(note.title, needle) && !matchesQuery(note.body, needle)) continue
+    groups.notes.push({
+      key: `note-${note.id}`,
+      group: 'notes',
+      title: noteTitle(note) || note.title,
+      secondary: noteExcerpt(note, 120),
+      page: 'notes',
+      editId: note.id
     })
   }
 

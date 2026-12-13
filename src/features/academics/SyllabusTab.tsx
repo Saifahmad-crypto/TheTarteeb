@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { ParentNotes } from '../notes/ParentNotes'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { ArrowDown, ArrowUp, Books, PencilSimple, Plus, Trash } from '@phosphor-icons/react'
@@ -317,17 +318,19 @@ export function SyllabusTab() {
       ) : (
         <div className="space-y-3 px-4">
           {active.map((subject) => (
-            <SubjectSyllabus
-              key={subject.id}
-              subject={subject}
-              units={(units ?? [])
-                .filter((unit) => unit.subjectId === subject.id)
-                .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title))}
-              chapters={allChapters
-                .filter((chapter) => chapter.subjectId === subject.id)
-                .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title))}
-              onNotice={showNotice}
-            />
+            <div key={subject.id} className="space-y-3">
+              <SubjectSyllabus
+                subject={subject}
+                units={(units ?? [])
+                  .filter((unit) => unit.subjectId === subject.id)
+                  .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title))}
+                chapters={allChapters
+                  .filter((chapter) => chapter.subjectId === subject.id)
+                  .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title))}
+                onNotice={showNotice}
+              />
+              <ParentNotes parentType="subject" parentId={subject.id!} />
+            </div>
           ))}
         </div>
       )}

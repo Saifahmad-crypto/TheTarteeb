@@ -18,6 +18,7 @@ import type {
   NamazKey,
   NamazLog,
   NamazStatus,
+  Note,
   RamadanDay,
   RamadanNight,
   RamadanSeason,
@@ -32,7 +33,9 @@ import type {
   SyllabusChapter,
   SyllabusUnit,
   TomorrowPlan,
-  WeeklyFocus
+  WeeklyFocus,
+  WeeklyReview,
+  WeeklyReviewSnapshot
 } from '../types'
 import { todayKey } from '../lib/dates'
 import { setMeta } from '../db/actions'
@@ -43,7 +46,7 @@ import { DEFAULT_SUBJECT_COLOR } from '../lib/subjectColors'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
 import { MAX_SUBTASKS } from '../features/subtasks/subtasks'
 
-const SCHEMA_VERSION = 17
+const SCHEMA_VERSION = 18
 const KINDS: ItemKind[] = ['task', 'deadline', 'habit', 'lecture', 'project', 'learning']
 const STATUSES: LearningStatus[] = ['queued', 'active', 'done']
 const SESSION_TYPES: Session['type'][] = ['focus', 'break']
@@ -84,6 +87,8 @@ export interface BackupData {
   ramadanSeasons: RamadanSeason[]
   ramadanDays: RamadanDay[]
   ramadanNights: RamadanNight[]
+  notes: Note[]
+  weeklyReviews: WeeklyReview[]
 }
 
 export interface BackupFile {
@@ -122,6 +127,8 @@ export interface BackupCounts {
   ramadanSeasons: number
   ramadanDays: number
   ramadanNights: number
+  notes: number
+  weeklyReviews: number
 }
 
 export interface BackupPreview extends BackupCounts {
@@ -168,7 +175,7 @@ function filterSnapshotMeta(rows: Meta[]): Meta[] {
 }
 
 async function collectData(): Promise<BackupData> {
-  const [items, habitLogs, meta, sessions, namazLogs, accounts, recurrences, semesters, subjects, slots, attendance, assessments, semesterResults, syllabusUnits, syllabusChapters, exams, subtasks, tomorrowPlans, dailyNotes, eveningReviews, moneyEntries, moneyCategories, moneyTemplates, ramadanSeasons, ramadanDays, ramadanNights] = await Promise.all([
+  const [items, habitLogs, meta, sessions, namazLogs, accounts, recurrences, semesters, subjects, slots, attendance, assessments, semesterResults, syllabusUnits, syllabusChapters, exams, subtasks, tomorrowPlans, dailyNotes, eveningReviews, moneyEntries, moneyCategories, moneyTemplates, ramadanSeasons, ramadanDays, ramadanNights, notes, weeklyReviews] = await Promise.all([
     db.items.toArray(),
     db.habitLogs.toArray(),
     db.meta.toArray(),
@@ -194,7 +201,9 @@ async function collectData(): Promise<BackupData> {
     db.moneyTemplates.toArray(),
     db.ramadanSeasons.toArray(),
     db.ramadanDays.toArray(),
-    db.ramadanNights.toArray()
+    db.ramadanNights.toArray(),
+    db.notes.toArray(),
+    db.weeklyReviews.toArray()
   ])
   const settings = normalizeSettings(
     (() => {
@@ -237,7 +246,9 @@ async function collectData(): Promise<BackupData> {
     moneyTemplates,
     ramadanSeasons,
     ramadanDays,
-    ramadanNights
+    ramadanNights,
+    notes,
+    weeklyReviews
   }
 }
 
@@ -576,6 +587,29 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
   const eveningReviews = (Array.isArray(source.eveningReviews) ? source.eveningReviews : [])
     .map((review) => normalizeEveningReview(review as Partial<EveningReview>))
     .filter((review): review is EveningReview => review != null && Number.isFinite(review.id!))
+  const notes = (Array.isArray(source.notes) ? source.notes : [])
+    .map((note) => normalizeNote(note as Partial<Note>))
+    .filter((note): note is Note => note != null && Number.isFinite(note.id!))
+  const weeklyReviews = (Array.isArray(source.weeklyReviews) ? source.weeklyReviews : [])
+    .map((review) => normalizeWeeklyReview(review as Partial<WeeklyReview>))
+    .filter((review): review is WeeklyReview => review != null)
+  // Notes whose parent didn't survive the file become unattached.
+  const noteParentIds: Record<string, Set<number>> = {
+    project: new Set(items.filter((i) => i.kind === 'project').map((i) => i.id!)),
+    subject: new Set(subjects.map((s) => s.id!)),
+    chapter: chapterIds,
+    item: new Set(items.map((i) => i.id!))
+  }
+  for (const note of notes) {
+    if (
+      note.parentType &&
+      note.parentId != null &&
+      !noteParentIds[note.parentType].has(note.parentId)
+    ) {
+      note.parentType = null
+      note.parentId = null
+    }
+  }
   const moneyCategories = (Array.isArray(source.moneyCategories) ? source.moneyCategories : [])
     .map((category) => normalizeMoneyCategory(category as Partial<MoneyCategory>))
     .filter((category): category is MoneyCategory => category != null && Number.isFinite(category.id!))
@@ -662,7 +696,9 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
       moneyTemplates,
       ramadanSeasons,
       ramadanDays,
-      ramadanNights
+      ramadanNights,
+      notes,
+      weeklyReviews
     },
     counts: {
       items: items.length,
@@ -690,7 +726,9 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
       moneyTemplates: moneyTemplates.length,
       ramadanSeasons: ramadanSeasons.length,
       ramadanDays: ramadanDays.length,
-      ramadanNights: ramadanNights.length
+      ramadanNights: ramadanNights.length,
+      notes: notes.length,
+      weeklyReviews: weeklyReviews.length
     },
     exportedAt,
     lastModifiedAt,
@@ -770,7 +808,9 @@ const IMPORT_TABLES = [
   db.moneyTemplates,
   db.ramadanSeasons,
   db.ramadanDays,
-  db.ramadanNights
+  db.ramadanNights,
+  db.notes,
+  db.weeklyReviews
 ]
 
 export async function importBackup(file: File): Promise<BackupCounts> {
@@ -1026,6 +1066,72 @@ function normalizeEveningReview(raw: Partial<EveningReview>): EveningReview | nu
   }
 }
 
+const NOTE_PARENT_TYPES = new Set(['project', 'subject', 'chapter', 'item'])
+
+function normalizeNote(raw: Partial<Note>): Note | null {
+  if (!raw || typeof raw.body !== 'string') return null
+  const now = new Date().toISOString()
+  const parentType =
+    typeof raw.parentType === 'string' && NOTE_PARENT_TYPES.has(raw.parentType)
+      ? (raw.parentType as Note['parentType'])
+      : null
+  const parentId =
+    parentType && typeof raw.parentId === 'number' && Number.isFinite(raw.parentId) ? raw.parentId : null
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    title: asString(raw.title).slice(0, 500),
+    body: raw.body.slice(0, 20_000),
+    parentType: parentId == null ? null : parentType,
+    parentId,
+    pinned: raw.pinned === true,
+    createdAt: asString(raw.createdAt, now),
+    updatedAt: asString(raw.updatedAt, now)
+  }
+}
+
+function normalizeWeeklyReview(raw: Partial<WeeklyReview>): WeeklyReview | null {
+  if (!raw || typeof raw.weekStart !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.weekStart)) return null
+  const answers = (raw.answers && typeof raw.answers === 'object' ? raw.answers : {}) as Partial<WeeklyReview['answers']>
+  const goals = (Array.isArray(raw.goals) ? raw.goals : [])
+    .filter((g): g is WeeklyReview['goals'][number] => !!g && typeof g === 'object' && typeof (g as { text?: unknown }).text === 'string')
+    .slice(0, 3)
+    .map((g, i) => ({
+      id: typeof g.id === 'string' && g.id ? g.id : `goal-${i}`,
+      text: String(g.text).slice(0, 200),
+      done: g.done === true
+    }))
+  const snap = (raw.snapshot && typeof raw.snapshot === 'object' ? raw.snapshot : null) as Partial<WeeklyReviewSnapshot> | null
+  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
+  return {
+    weekStart: raw.weekStart,
+    completedAt: typeof raw.completedAt === 'string' ? raw.completedAt : null,
+    answers: {
+      wentWell: asString(answers.wentWell).slice(0, 2000),
+      gotInTheWay: asString(answers.gotInTheWay).slice(0, 2000),
+      changeOne: asString(answers.changeOne).slice(0, 2000)
+    },
+    goals,
+    focusProjectId: typeof raw.focusProjectId === 'number' && Number.isFinite(raw.focusProjectId) ? raw.focusProjectId : null,
+    snapshot: snap
+      ? {
+          focusMinutes: num(snap.focusMinutes),
+          focusDeltaMinutes: num(snap.focusDeltaMinutes),
+          goalMetDays: num(snap.goalMetDays),
+          tasksDone: num(snap.tasksDone),
+          habitPercent: num(snap.habitPercent),
+          belowTargetSubjects: Array.isArray(snap.belowTargetSubjects)
+            ? snap.belowTargetSubjects.filter((s): s is string => typeof s === 'string').slice(0, 50)
+            : [],
+          examsNext14Days: num(snap.examsNext14Days),
+          staleProjects: num(snap.staleProjects),
+          lastWeekGoalsDone: num(snap.lastWeekGoalsDone),
+          lastWeekGoalsTotal: num(snap.lastWeekGoalsTotal),
+          prayerLine: typeof snap.prayerLine === 'string' ? snap.prayerLine : null
+        }
+      : null
+  }
+}
+
 function normalizeMoneyCategory(raw: Partial<MoneyCategory>): MoneyCategory | null {
   if (!raw || typeof raw.name !== 'string' || !raw.name.trim()) return null
   return {
@@ -1179,7 +1285,9 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       db.moneyTemplates,
       db.ramadanSeasons,
       db.ramadanDays,
-      db.ramadanNights
+      db.ramadanNights,
+      db.notes,
+      db.weeklyReviews
     ],
     async () => {
       await db.items.clear()
@@ -1207,6 +1315,8 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       await db.ramadanSeasons.clear()
       await db.ramadanDays.clear()
       await db.ramadanNights.clear()
+      await db.notes.clear()
+      await db.weeklyReviews.clear()
       await db.meta.clear()
 
       await db.items.bulkAdd(data.items)
@@ -1234,6 +1344,8 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       if (data.ramadanSeasons.length > 0) await db.ramadanSeasons.bulkAdd(data.ramadanSeasons)
       if (data.ramadanDays.length > 0) await db.ramadanDays.bulkAdd(data.ramadanDays)
       if (data.ramadanNights.length > 0) await db.ramadanNights.bulkAdd(data.ramadanNights)
+      if (data.notes.length > 0) await db.notes.bulkAdd(data.notes)
+      if (data.weeklyReviews.length > 0) await db.weeklyReviews.bulkPut(data.weeklyReviews)
       for (const row of metaRows) await db.meta.put(row)
       await db.meta.put({ key: 'settings', value: JSON.stringify(data.settings) })
       if (data.weeklyFocus?.projectId != null) {

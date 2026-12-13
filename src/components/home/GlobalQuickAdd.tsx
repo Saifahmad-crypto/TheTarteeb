@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plus } from '@phosphor-icons/react'
+import { NotePencil, Plus } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { addItem, addRecurrence } from '../../db/actions'
 import { todayKey } from '../../lib/dates'
@@ -100,6 +100,16 @@ export function GlobalQuickAdd({
             <Plus size={14} weight="bold" /> {t('home.brainDump.add')}
           </Button>
         </div>
+        <button
+          type="button"
+          onClick={() => {
+            onClose()
+            window.location.hash = '/notes?c=new'
+          }}
+          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[3px] border border-line px-4 text-sm text-ink/90 transition-colors hover:border-accent/40 hover:bg-surface-2 focus-ring"
+        >
+          <NotePencil size={16} className="text-muted" /> {t('notes.new')}
+        </button>
       </form>
     </Modal>
   )

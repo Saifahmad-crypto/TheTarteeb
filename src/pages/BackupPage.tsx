@@ -230,6 +230,11 @@ export function BackupPage() {
 
       <p className="flex gap-2 rounded-[2px] border border-line bg-surface-2/50 px-3.5 py-3 label-text leading-relaxed text-muted">
         <Info size={15} className="mt-0.5 shrink-0" />
+        {t('backup.notesLine')}
+      </p>
+
+      <p className="flex gap-2 rounded-[2px] border border-line bg-surface-2/50 px-3.5 py-3 label-text leading-relaxed text-muted">
+        <Info size={15} className="mt-0.5 shrink-0" />
         {t('money.backupWarning')}
       </p>
 
