@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { storageKey } from './lib/demo'
+import { isDemoMode, storageKey } from './lib/demo'
 import { useTranslation } from 'react-i18next'
 import { X } from '@phosphor-icons/react'
 import type { Page } from './types'
@@ -237,6 +237,24 @@ export default function App() {
   })
   const page = route.page
 
+  // Demo mode: lazily seed the sample database once, before showing data.
+  const [demoReady, setDemoReady] = useState(() => !isDemoMode())
+  useEffect(() => {
+    if (!isDemoMode()) return
+    let cancelled = false
+    void import('./features/demo/seedDemo')
+      .then((m) => m.ensureDemoSeeded())
+      .then(() => {
+        if (!cancelled) setDemoReady(true)
+      })
+      .catch(() => {
+        if (!cancelled) setDemoReady(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   const finishIntro = useCallback(() => setIntroDone(true), [])
 
   const navigate = useCallback(
@@ -394,8 +412,12 @@ export default function App() {
         <ThemeSync />
         <LanguageSync />
       <div className="min-h-dvh">
-        <ReminderToaster hidden={locked} />
-        {locked ? (
+        <ReminderToaster hidden={locked || isDemoMode()} />
+        {!demoReady ? (
+          <main className="mx-auto w-full max-w-2xl px-4 pt-6">
+            <RouteFallback />
+          </main>
+        ) : locked ? (
           <Suspense fallback={null}>
             <LockScreen onUnlock={unlock} />
           </Suspense>
