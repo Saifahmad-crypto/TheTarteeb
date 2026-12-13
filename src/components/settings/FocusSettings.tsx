@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Plus, X } from '@phosphor-icons/react'
 import { useSettings } from '../../hooks/useSettings'
+import { appendGoalChange } from '../../lib/focusGoal'
+import { todayKey } from '../../lib/dates'
+import type { FocusGoalSettings } from '../../types'
 import { inputClass } from '../ui/Input'
 import { Card, SectionLabel } from '../ui/Card'
 
@@ -189,6 +192,22 @@ export function FocusSettings() {
     setNewCategory('')
   }
 
+  function applyGoal(next: FocusGoalSettings) {
+    const history = appendGoalChange(settings.focusGoalHistory, next, todayKey())
+    void updateSettings({ focusGoal: next, focusGoalHistory: history })
+  }
+
+  const goal = settings.focusGoal
+  const goalWeekdays: Array<{ day: number; labelKey: string }> = [
+    { day: 1, labelKey: 'academics.weekdaysShort.mo' },
+    { day: 2, labelKey: 'academics.weekdaysShort.tu' },
+    { day: 3, labelKey: 'academics.weekdaysShort.we' },
+    { day: 4, labelKey: 'academics.weekdaysShort.th' },
+    { day: 5, labelKey: 'academics.weekdaysShort.fr' },
+    { day: 6, labelKey: 'academics.weekdaysShort.sa' },
+    { day: 0, labelKey: 'academics.weekdaysShort.su' }
+  ]
+
   return (
     <>
       <Card>
@@ -243,22 +262,81 @@ export function FocusSettings() {
             checked={settings.vibration}
             onChange={(value) => void updateSettings({ vibration: value })}
           />
-          <label className="flex items-center justify-between gap-4 px-4 py-3">
-            <span className="min-w-0">
-              <span className="block label-text text-ink">{t('focus.settings.weekStart')}</span>
-              <span className="mt-0.5 block label-text text-muted">{t('focus.settings.weekStartHint')}</span>
-            </span>
-            <select
-              value={settings.weekStartsOn}
-              onChange={(event) => void updateSettings({ weekStartsOn: Number(event.target.value) })}
-              className="h-9 shrink-0 rounded-[2px] border border-field-line bg-field px-2 text-sm text-ink focus-ring"
-              aria-label={t('focus.settings.weekStart')}
-            >
-              <option value={1}>{t('focus.settings.monday')}</option>
-              <option value={0}>{t('focus.settings.sunday')}</option>
-            </select>
-          </label>
         </div>
+      </Card>
+
+      <Card>
+        <div className="px-4 pt-4">
+          <SectionLabel>{t('focus.settings.goalSection')}</SectionLabel>
+          <p className="mt-1.5 text-xs leading-relaxed text-muted">{t('focus.settings.goalHint')}</p>
+        </div>
+        <div className="divide-y divide-line border-t border-line">
+          <Toggle
+            label={t('focus.settings.goalSection')}
+            description={t('focus.settings.goalHint')}
+            checked={goal.enabled}
+            onChange={(value) => applyGoal({ ...goal, enabled: value })}
+          />
+        </div>
+        {goal.enabled && (
+          <div className="space-y-4 border-t border-line px-4 py-4">
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t('focus.settings.goalSection')}>
+              {[30, 60, 90, 120].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  aria-pressed={goal.minutes === preset}
+                  onClick={() => applyGoal({ ...goal, minutes: preset })}
+                  className={`focus-ring min-h-[44px] rounded-full border px-3 label-text font-medium transition-colors ${
+                    goal.minutes === preset
+                      ? 'border-accent bg-accent-soft text-accent-text'
+                      : 'border-line text-muted hover:border-accent/50 hover:text-accent-text'
+                  }`}
+                >
+                  {preset} {t('focus.settings.minutes')}
+                </button>
+              ))}
+            </div>
+            <NumberField
+              label={t('focus.settings.goalCustom')}
+              suffix={t('focus.settings.minutes')}
+              value={goal.minutes}
+              min={1}
+              max={1440}
+              onChange={(value) => applyGoal({ ...goal, minutes: value })}
+            />
+            <div>
+              <p className="mb-1.5 label-text uppercase tracking-label text-label">
+                {t('focus.settings.goalWeekdays')}
+              </p>
+              <div className="flex flex-wrap gap-2" role="group" aria-label={t('focus.settings.goalWeekdays')}>
+                {goalWeekdays.map(({ day, labelKey }) => {
+                  const active = goal.weekdays.includes(day)
+                  return (
+                    <button
+                      key={day}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        const weekdays = active
+                          ? goal.weekdays.filter((d) => d !== day)
+                          : [...goal.weekdays, day].sort((a, b) => a - b)
+                        if (weekdays.length > 0) applyGoal({ ...goal, weekdays })
+                      }}
+                      className={`focus-ring min-h-[44px] min-w-[44px] rounded-full border px-2.5 label-text font-medium transition-colors ${
+                        active
+                          ? 'border-accent bg-accent-soft text-accent-text'
+                          : 'border-line text-muted hover:border-accent/50 hover:text-accent-text'
+                      }`}
+                    >
+                      {t(labelKey)}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
+        )}
       </Card>
 
       <Card>

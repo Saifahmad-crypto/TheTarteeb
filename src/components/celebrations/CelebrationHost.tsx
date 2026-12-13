@@ -6,6 +6,7 @@ import { db } from '../../db/db'
 import { useSettings } from '../../hooks/useSettings'
 import { todayKey } from '../../lib/dates'
 import { habitStreaks } from '../../lib/habits'
+import { goalMinutesForDate } from '../../lib/focusGoal'
 import {
   completedSlotsToday,
   newlyEarned,
@@ -64,6 +65,16 @@ export function CelebrationHost() {
     () => db.sessions.where('type').equals('focus').filter((session) => session.completed).count(),
     []
   ) ?? 0
+  const todayFocusMinutes = useLiveQuery(async () => {
+    const rows = await db.sessions
+      .where('type')
+      .equals('focus')
+      .filter((session) => session.completed && session.startedAt.slice(0, 10) === today)
+      .toArray()
+    return rows.reduce((sum, session) => sum + session.durationMinutes, 0)
+  }, [today]) ?? 0
+  const goalToday = goalMinutesForDate(settings.focusGoalHistory, today)
+  const firedGoalRef = useRef<string | null>(null)
   const habitLogs = useLiveQuery(async () => {
     if (habits.length === 0) return []
     return db.habitLogs.where('habitId').anyOf(habits.map((habit) => habit.id)).toArray()
@@ -117,6 +128,19 @@ export function CelebrationHost() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [completed, today, celebrations.enabled, celebrations.lastThreeDate, reducedMotion])
+
+  // Daily focus goal reached, once per day.
+  useEffect(() => {
+    if (!celebrations.enabled) return
+    if (goalToday == null || todayFocusMinutes < goalToday) return
+    if (celebrations.goalMetDate === today || firedGoalRef.current === today) return
+    firedGoalRef.current = today
+    void updateSettings({ celebrations: { ...celebrations, goalMetDate: today } })
+    if (!reducedMotion) setConfettiKey((key) => key + 1)
+    vibrate()
+    pushToast(t('celebrations.goalMet', { minutes: goalToday }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [todayFocusMinutes, goalToday, today, celebrations.enabled, celebrations.goalMetDate, reducedMotion])
 
   // Data milestones, each once. While celebrations are off they are marked
   // seen silently so re-enabling does not replay old moments.

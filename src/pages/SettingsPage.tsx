@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import {
@@ -18,6 +18,7 @@ import {
 } from '@phosphor-icons/react'
 import { db } from '../db/db'
 import { versionLabel } from '../lib/version'
+import { badgeSupported } from '../lib/badge'
 import { deleteAllData, getMeta } from '../db/actions'
 import {
   exportBackup,
@@ -33,7 +34,16 @@ import { formatBytes, isStandalone, requestPersistence, storageInfo, type Storag
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
 import { useSettings } from '../hooks/useSettings'
 import { setLanguage } from '../i18n'
-import type { AppLanguage, ThemePreference } from '../types'
+import type { AppLanguage, Settings, ThemePreference } from '../types'
+import {
+  DEFAULT_ACADEMICS_SETTINGS,
+  DEFAULT_NAMAZ_SETTINGS,
+  DEFAULT_RAMADAN_SETTINGS,
+  DEFAULT_REFRESH_SETTINGS,
+  DEFAULT_SETTINGS,
+  DEFAULT_FOCUS_GOAL,
+  DEFAULT_VOICE_SETTINGS
+} from '../lib/settings'
 import { cn } from '../lib/cn'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
@@ -47,6 +57,7 @@ import { LocalNote } from './HomePage'
 import { AcademicsSettingsCard } from '../components/settings/AcademicsSettingsCard'
 import { AcademicsRemindersCard } from '../components/settings/AcademicsRemindersCard'
 import { VoiceSettingsCard } from '../components/settings/VoiceSettingsCard'
+import { LockSettingsCard } from '../components/settings/LockSettingsCard'
 import { ShareCardSettingsCard } from '../components/settings/ShareCardSettingsCard'
 import { TimelineSettingsCard } from '../components/settings/TimelineSettingsCard'
 import { MoneySettingsCard } from '../components/settings/MoneySettingsCard'
@@ -66,7 +77,111 @@ const THEME_OPTIONS: Array<{ value: ThemePreference; labelKey: string }> = [
   { value: 'system', labelKey: 'settings.theme.system' }
 ]
 
-export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => void }) {
+export type SettingsSectionId =
+  | 'general'
+  | 'home'
+  | 'focus'
+  | 'prayer'
+  | 'academics'
+  | 'reminders'
+  | 'data'
+  | 'privacy'
+  | 'about'
+
+function settingsSectionReset(id: SettingsSectionId, settings: Settings): Partial<Settings> | null {
+  switch (id) {
+    case 'general':
+      return {
+        language: 'en',
+        theme: 'system',
+        weekStartsOn: 1,
+        appBadge: false,
+        quickAdd: { smartParsing: true },
+        shortcuts: { enabled: true }
+      }
+    case 'home':
+      return {
+        deskView: true,
+        showDeskLabels: false,
+        swipe: { haptics: true },
+        celebrations: { ...settings.celebrations, enabled: true }
+      }
+    case 'focus':
+      return {
+        focusMinutes: 25,
+        shortBreakMinutes: 5,
+        longBreakMinutes: 15,
+        longBreakEvery: 4,
+        sound: true,
+        vibration: true,
+        refresh: DEFAULT_REFRESH_SETTINGS,
+        focusGoal: DEFAULT_FOCUS_GOAL,
+        focusGoalHistory: []
+      }
+    case 'prayer':
+      return { namaz: DEFAULT_NAMAZ_SETTINGS, ramadan: DEFAULT_RAMADAN_SETTINGS }
+    case 'academics':
+      return { academics: DEFAULT_ACADEMICS_SETTINGS, timeline: DEFAULT_SETTINGS.timeline }
+    case 'privacy':
+      return { voice: DEFAULT_VOICE_SETTINGS }
+    default:
+      return null
+  }
+}
+
+function SettingsSection({
+  id,
+  title,
+  desc,
+  visible,
+  highlighted,
+  onReset,
+  children
+}: {
+  id: SettingsSectionId
+  title: string
+  desc: string
+  visible: boolean
+  highlighted: boolean
+  onReset: (() => void) | null
+  children: ReactNode
+}) {
+  const { t } = useTranslation()
+  if (!visible) return null
+  return (
+    <section
+      id={`settings-section-${id}`}
+      data-section={id}
+      data-highlighted={highlighted || undefined}
+      aria-label={title}
+      className={cn(
+        'space-y-4 rounded-[3px] transition-shadow duration-500',
+        highlighted && 'ring-2 ring-accent ring-offset-2 ring-offset-page'
+      )}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3 px-1">
+        <div className="min-w-0">
+          <SectionLabel>{title}</SectionLabel>
+          <p className="mt-1.5 text-xs leading-relaxed text-muted">{desc}</p>
+        </div>
+        {onReset && (
+          <Button variant="ghost" size="sm" className="min-w-0" onClick={onReset}>
+            {t('settings.reset.button')}
+          </Button>
+        )}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+export function SettingsPage({
+  onNavigate,
+  section
+}: {
+  onNavigate: (page: 'backup') => void
+  section?: string | null
+}) {
   const { t } = useTranslation()
   const [info, setInfo] = useState<StorageInfo | null>(null)
   const [busy, setBusy] = useState<Busy>(null)
@@ -75,6 +190,10 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
   const [preview, setPreview] = useState<BackupPreview | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [confirmUndo, setConfirmUndo] = useState(false)
+  const [query, setQuery] = useState('')
+  const [highlighted, setHighlighted] = useState<string | null>(null)
+  const [resetTarget, setResetTarget] = useState<SettingsSectionId | null>(null)
+  const [undoResetPatch, setUndoResetPatch] = useState<Partial<Settings> | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const { settings, updateSettings } = useSettings()
 
@@ -104,6 +223,61 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
   useEffect(() => {
     void storageInfo().then(setInfo)
   }, [])
+
+  // Deep link (#/settings/<section>): scroll to the section and highlight it briefly.
+  useEffect(() => {
+    if (!section) return
+    const id = window.setTimeout(() => {
+      const el = document.getElementById(`settings-section-${section}`)
+      if (!el) return
+      const reduceMotion =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+      setHighlighted(section)
+    }, 80)
+    const clear = window.setTimeout(() => setHighlighted(null), 2800)
+    return () => {
+      window.clearTimeout(id)
+      window.clearTimeout(clear)
+    }
+  }, [section])
+
+  function sectionMatches(id: SettingsSectionId): boolean {
+    const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+    if (tokens.length === 0) return true
+    const haystack =
+      `${t(`settings.sections.${id}.title`)} ${t(`settings.sections.${id}.desc`)} ${t(`settings.searchKeywords.${id}`)}`.toLowerCase()
+    return tokens.every((token) => haystack.includes(token))
+  }
+
+  function sectionProps(id: SettingsSectionId) {
+    return {
+      visible: sectionMatches(id),
+      highlighted: highlighted === id,
+      onReset: settingsSectionReset(id, settings) ? () => setResetTarget(id) : null
+    }
+  }
+
+  async function resetSection(id: SettingsSectionId) {
+    const patch = settingsSectionReset(id, settings)
+    if (!patch) return
+    const undo: Partial<Settings> = {}
+    for (const key of Object.keys(patch) as Array<keyof Settings>) {
+      ;(undo as Record<string, unknown>)[key] = JSON.parse(JSON.stringify(settings[key])) as unknown
+    }
+    await updateSettings(patch)
+    setUndoResetPatch(undo)
+    setResetTarget(null)
+    flash(t('settings.reset.done'))
+  }
+
+  async function undoReset() {
+    if (!undoResetPatch) return
+    await updateSettings(undoResetPatch)
+    setUndoResetPatch(null)
+    flash(t('settings.reset.done'))
+  }
 
   function flash(text: string) {
     setMessage(text)
@@ -211,6 +385,63 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
 
   return (
     <div className="space-y-4">
+
+      <Card>
+        <div className="px-4 py-4">
+          <label className="block">
+            <span className="label-text font-semibold uppercase tracking-label text-label">
+              {t('settings.search.label')}
+            </span>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t('settings.search.hint')}
+              aria-label={t('settings.search.label')}
+              className="mt-2 min-h-[44px] w-full rounded-[2px] border border-field-line bg-field px-3 text-sm text-ink focus-ring"
+            />
+          </label>
+          {query.trim() !== '' &&
+            !(
+              ['general', 'home', 'focus', 'prayer', 'academics', 'reminders', 'data', 'privacy', 'about'] as const
+            ).some((id) => sectionMatches(id)) && (
+              <p className="mt-2 label-text leading-relaxed text-muted" role="status">
+                {t('settings.search.noResults')}
+              </p>
+            )}
+        </div>
+      </Card>
+
+      {message && (
+        <div className="flex items-start gap-2 rounded-[2px] border border-success/35 bg-success/[0.07] px-3 py-2.5 text-xs text-ink" role="status">
+          <CheckCircle size={16} className="mt-0.5 shrink-0 text-success" />
+          {message}
+        </div>
+      )}
+
+      {error && (
+        <div className="flex items-start gap-2 rounded-[2px] border border-danger/35 bg-danger/[0.07] px-3 py-2.5 text-xs text-ink" role="alert">
+          <WarningCircle size={16} className="mt-0.5 shrink-0 text-danger" weight="fill" />
+          {error}
+        </div>
+      )}
+
+      {undoResetPatch && (
+        <div className="flex items-center justify-between gap-3 rounded-[2px] border border-line bg-surface-2/50 px-3.5 py-3" role="status">
+          <p className="label-text leading-relaxed text-muted">{t('settings.reset.done')}</p>
+          <Button variant="ghost" size="sm" className="shrink-0" onClick={() => void undoReset()}>
+            {t('settings.reset.undo')}
+          </Button>
+        </div>
+      )}
+
+      <SettingsSection
+        id="general"
+        title={t('settings.sections.general.title')}
+        desc={t('settings.sections.general.desc')}
+        {...sectionProps('general')}
+      >
+
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('settings.language.section')}</SectionLabel>
@@ -335,18 +566,133 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
       </Card>
 
       <Card>
-        <div className="px-4 pt-4">
-          <SectionLabel>{t('whatsNew.title')}</SectionLabel>
-        </div>
-        <div className="px-4 py-3">
-          <a
-            href="#/whatsnew"
-            className="focus-ring inline-flex min-h-[44px] items-center gap-1.5 rounded-[2px] border border-line px-3 label-text font-medium text-ink transition-colors hover:border-accent/50 hover:text-accent-text"
-          >
-            {t('whatsNew.history')}
-          </a>
+        <div className="px-4 py-4">
+          <label className="flex min-h-[44px] items-center justify-between gap-4">
+            <span className="min-w-0">
+              <span className="block label-text text-ink">{t('focus.settings.weekStart')}</span>
+              <span className="mt-0.5 block label-text text-muted">{t('focus.settings.weekStartHint')}</span>
+            </span>
+            <select
+              value={settings.weekStartsOn}
+              onChange={(event) => void updateSettings({ weekStartsOn: Number(event.target.value) })}
+              className="min-h-[44px] shrink-0 rounded-[2px] border border-field-line bg-field px-2 text-sm text-ink focus-ring"
+              aria-label={t('focus.settings.weekStart')}
+            >
+              <option value={1}>{t('focus.settings.monday')}</option>
+              <option value={0}>{t('focus.settings.sunday')}</option>
+            </select>
+          </label>
         </div>
       </Card>
+
+      {badgeSupported() && (
+        <Card>
+          <div className="px-4 py-4">
+            <div className="flex min-h-[44px] items-center justify-between gap-3">
+              <span className="min-w-0">
+                <span className="block label-text text-ink">{t('settings.badge.title')}</span>
+                <span className="mt-0.5 block label-text leading-relaxed text-muted">
+                  {t('settings.badge.hint')}
+                </span>
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={settings.appBadge}
+                aria-label={t('settings.badge.title')}
+                onClick={() => void updateSettings({ appBadge: !settings.appBadge })}
+                className={cn(
+                  'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-ring',
+                  settings.appBadge ? 'bg-accent' : 'bg-line'
+                )}
+              >
+                <span
+                  className={cn(
+                    'block h-4 w-4 rounded-full bg-on-accent shadow-sm transition-transform',
+                    settings.appBadge ? 'translate-x-[24px]' : 'translate-x-0.5'
+                  )}
+                />
+              </button>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      </SettingsSection>
+
+      <SettingsSection
+        id="home"
+        title={t('settings.sections.home.title')}
+        desc={t('settings.sections.home.desc')}
+        {...sectionProps('home')}
+      >
+
+        <DeskSettingsCard />
+
+        <CelebrationsSettingsCard />
+
+        <ShareCardSettingsCard />
+
+        <MoneySettingsCard />
+
+      </SettingsSection>
+
+      <SettingsSection
+        id="focus"
+        title={t('settings.sections.focus.title')}
+        desc={t('settings.sections.focus.desc')}
+        {...sectionProps('focus')}
+      >
+
+        <FocusSettings />
+
+      </SettingsSection>
+
+      <SettingsSection
+        id="prayer"
+        title={t('settings.sections.prayer.title')}
+        desc={t('settings.sections.prayer.desc')}
+        {...sectionProps('prayer')}
+      >
+
+        <NamazSettingsCard />
+
+        <RamadanSettingsCard />
+
+      </SettingsSection>
+
+      <SettingsSection
+        id="academics"
+        title={t('settings.sections.academics.title')}
+        desc={t('settings.sections.academics.desc')}
+        {...sectionProps('academics')}
+      >
+
+        <AcademicsSettingsCard />
+
+        <AcademicsRemindersCard />
+
+        <TimelineSettingsCard />
+
+      </SettingsSection>
+
+      <SettingsSection
+        id="reminders"
+        title={t('settings.sections.reminders.title')}
+        desc={t('settings.sections.reminders.desc')}
+        {...sectionProps('reminders')}
+      >
+
+        <RemindersSettingsCard />
+
+      </SettingsSection>
+
+      <SettingsSection
+        id="data"
+        title={t('settings.sections.data.title')}
+        desc={t('settings.sections.data.desc')}
+        {...sectionProps('data')}
+      >
 
       <Card>
         <div className="px-4 pt-4">
@@ -373,20 +719,6 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
           ))}
         </div>
       </Card>
-
-      {message && (
-        <div className="flex items-start gap-2 rounded-[2px] border border-success/35 bg-success/[0.07] px-3 py-2.5 text-xs text-ink" role="status">
-          <CheckCircle size={16} className="mt-0.5 shrink-0 text-success" />
-          {message}
-        </div>
-      )}
-
-      {error && (
-        <div className="flex items-start gap-2 rounded-[2px] border border-danger/35 bg-danger/[0.07] px-3 py-2.5 text-xs text-ink" role="alert">
-          <WarningCircle size={16} className="mt-0.5 shrink-0 text-danger" weight="fill" />
-          {error}
-        </div>
-      )}
 
       <Card>
         <div className="px-4 pt-4">
@@ -436,28 +768,6 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
         <Info size={14} className="mt-0.5 shrink-0" />
         {t('share.installNote')}
       </p>
-
-      <DeskSettingsCard />
-
-      <FocusSettings />
-
-      <NamazSettingsCard />
-
-      <RemindersSettingsCard />
-
-      <AcademicsSettingsCard />
-
-      <AcademicsRemindersCard />
-
-      <VoiceSettingsCard />
-
-      <ShareCardSettingsCard />
-
-      <TimelineSettingsCard />
-
-      <MoneySettingsCard />
-      <RamadanSettingsCard />
-      <CelebrationsSettingsCard />
 
       <Card>
         <div className="px-4 pt-4">
@@ -512,6 +822,53 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
         </div>
       </Card>
 
+      <Card className="border-danger/25">
+        <div className="px-4 pt-4">
+          <h2 className="font-display text-[1.0625rem] text-ink">{t('settings.delete.heading')}</h2>
+          <p className="mt-1 label-text leading-relaxed text-muted">{t('settings.delete.body')}</p>
+        </div>
+        <div className="px-4 py-4">
+          <Button variant="danger" size="sm" onClick={() => setConfirmDelete(true)} disabled={busy != null}>
+            <Trash size={14} /> {t('settings.delete.button')}
+          </Button>
+        </div>
+      </Card>
+
+      </SettingsSection>
+
+      <SettingsSection
+        id="privacy"
+        title={t('settings.sections.privacy.title')}
+        desc={t('settings.sections.privacy.desc')}
+        {...sectionProps('privacy')}
+      >
+
+        <VoiceSettingsCard />
+        <LockSettingsCard />
+
+      </SettingsSection>
+
+      <SettingsSection
+        id="about"
+        title={t('settings.sections.about.title')}
+        desc={t('settings.sections.about.desc')}
+        {...sectionProps('about')}
+      >
+
+      <Card>
+        <div className="px-4 pt-4">
+          <SectionLabel>{t('whatsNew.title')}</SectionLabel>
+        </div>
+        <div className="px-4 py-3">
+          <a
+            href="#/whatsnew"
+            className="focus-ring inline-flex min-h-[44px] items-center gap-1.5 rounded-[2px] border border-line px-3 label-text font-medium text-ink transition-colors hover:border-accent/50 hover:text-accent-text"
+          >
+            {t('whatsNew.history')}
+          </a>
+        </div>
+      </Card>
+
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('settings.tutorial.section')}</SectionLabel>
@@ -545,17 +902,7 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
         </div>
       </Card>
 
-      <Card className="border-danger/25">
-        <div className="px-4 pt-4">
-          <h2 className="font-display text-[1.0625rem] text-ink">{t('settings.delete.heading')}</h2>
-          <p className="mt-1 label-text leading-relaxed text-muted">{t('settings.delete.body')}</p>
-        </div>
-        <div className="px-4 py-4">
-          <Button variant="danger" size="sm" onClick={() => setConfirmDelete(true)} disabled={busy != null}>
-            <Trash size={14} /> {t('settings.delete.button')}
-          </Button>
-        </div>
-      </Card>
+      </SettingsSection>
 
       <BackupPreviewDialog
         preview={preview}
@@ -586,6 +933,15 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
         confirmLabel={t('settings.confirmDelete.confirm')}
         tone="danger"
         busy={busy === 'delete'}
+      />
+
+      <ConfirmDialog
+        open={resetTarget !== null}
+        onClose={() => setResetTarget(null)}
+        onConfirm={() => resetTarget && void resetSection(resetTarget)}
+        title={t('settings.reset.title')}
+        body={t('settings.reset.body')}
+        confirmLabel={t('settings.reset.button')}
       />
     </div>
   )

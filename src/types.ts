@@ -199,6 +199,27 @@ export interface Settings {
   ramadan: RamadanSettings
   /** Celebrations preferences (never for worship data). */
   celebrations: CelebrationsSettings
+  /** Daily focus goal, current configuration. */
+  focusGoal: FocusGoalSettings
+  /** Goal changes with effective dates; past days judge against their own entry. */
+  focusGoalHistory: FocusGoalEntry[]
+  /** Home-screen app icon badge (Badging API). Off by default. */
+  appBadge: boolean
+}
+
+/** Weekdays use JS getDay() numbering: 0 = Sunday … 6 = Saturday. */
+export interface FocusGoalSettings {
+  enabled: boolean
+  minutes: number
+  weekdays: number[]
+}
+
+export interface FocusGoalEntry {
+  /** YYYY-MM-DD from which this goal applies. */
+  from: string
+  minutes: number
+  weekdays: number[]
+  enabled: boolean
 }
 
 export interface CelebrationsSettings {
@@ -215,6 +236,8 @@ export interface CelebrationsSettings {
   streak100: boolean
   firstBackup: boolean
   syllabus100: boolean
+  /** Last date (YYYY-MM-DD) the daily-goal celebration fired. */
+  goalMetDate: string | null
 }
 
 export interface TimelineSettings {

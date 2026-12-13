@@ -2,6 +2,16 @@
 
 All notable changes to Tarteeb. The app is local-first; no backend or account is involved.
 
+## Phase 17b — settings, focus goal, badge, app lock
+
+- **Settings reorganisation** — cards grouped into nine described sections (General, Home and desk, Focus and sounds, Prayer and Ramadan, Academics, Reminders and calendar, Data and backup, Privacy and security, About and what's new) with a keyword search box, `#/settings/<section>` deep links with brief highlight, and per-section reset to defaults with confirmation and Undo. Stored keys/values unchanged; week-start moved to General. Settings sections are in the command palette.
+- **Daily focus goal** — off by default; presets 30/60/90/120 plus custom minutes and goal weekdays. Progress ring on Focus, compact chip on Home, existing celebration once per day when reached (respects the Celebrations setting; missed days show nothing). Full effective-date history in settings: past days judge against their own goal. Weekly summary gains a goal-days line and Consistency gains a "Goal met" metric.
+- **App icon badge** — Badging API where supported; count is overdue + due-today tasks/deadlines only (never worship, money or other categories). Updates on open, data changes, becoming visible, and at midnight. Setting default off, hidden where unsupported, with honest "cannot update in the background" copy.
+- **App lock** — optional, default off. 4–6 digit PIN stored only as a salted PBKDF2 hash in device-local storage (never exported/imported); lock on open and on return from background after a chosen delay (immediately/1/5/15 min). Five wrong tries add persisted, increasing backoff (30s → 15m). One-time recovery code shown once at setup; without it, erase-to-start-over with typed confirmation. Honest non-encryption wording in Settings, Backup and About. While locked: reminders/notifications keep working (in-app toasts hidden), shared text still saves to the brain dump, running timers/audio keep running, and no private text reaches the DOM.
+- **Data** — settings gain `focusGoal`, `focusGoalHistory`, `appBadge` (all default-safe for 17a data/backups); no Dexie change, backup `schemaVersion` stays 17; app lock data is device-local and never in backups. App version 7.7.0.
+
+## Phase 17a — health, reliability, accessibility
+
 ## Phase 16a — in-app polish
 
 - **Living desk** — root classes `today-1/2/3` (cumulative completed slots, day‑reset), `ramadan` while active, `.spk.playing` while audio plays; the whiteboard ticks and lantern in the artwork reveal from those classes. No new hotspot.

@@ -4,6 +4,7 @@ import { getMeta } from '../db/actions'
 import type { Item, Settings } from '../types'
 import { addDays, todayKey } from '../lib/dates'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
+import { goalMetDays } from '../lib/focusGoal'
 import { namazWeekStats } from '../features/namaz/stats'
 import {
   bestDayIndex,
@@ -103,6 +104,10 @@ export function useWeeklyStats(weekStart: string, settings: Settings): WeeklySta
     const split = focusProjectSplit(focusSessions, focusProject?.id ?? null)
 
     const namaz = namazWeekStats(namazLogs, range.days, today)
+    const goalDays = goalMetDays(
+      settings.focusGoalHistory,
+      range.days.map((date, i) => ({ date, minutes: values[i] ?? 0 }))
+    )
     const summary = buildWeekSummary({
       focusMinutes: comparison.current,
       doneCount,
@@ -113,7 +118,8 @@ export function useWeeklyStats(weekStart: string, settings: Settings): WeeklySta
       stuck,
       namaz: settings.namaz.includeInSummary
         ? { marked: namaz.marked, total: namaz.total, streak: namaz.streak }
-        : undefined
+        : undefined,
+      goalMetDays: goalDays
     })
 
     return {
@@ -140,7 +146,7 @@ export function useWeeklyStats(weekStart: string, settings: Settings): WeeklySta
       focusSplit: split,
       summary
     }
-  }, [weekStart, settings.weekStartsOn, settings.categories, settings.namaz.includeInSummary])
+  }, [weekStart, settings.weekStartsOn, settings.categories, settings.namaz.includeInSummary, settings.focusGoalHistory])
 }
 
 /** Convenience: the Monday (or configured week start) of the current week. */

@@ -44,12 +44,33 @@ async function dismissOnboarding(page: Page, language: 'en' | 'hinglish') {
   await expect(dialog).toBeHidden()
 }
 
+
+async function dismissWeeklyPicker(page: Page) {
+  // Monday picker can appear seconds after first paint (live queries);
+  // "Skip this week" marks it skipped so it cannot reopen.
+  if ((await page.evaluate(() => new Date().getDay()).catch(() => -1)) !== 1) return
+  const picker = page.getByRole('dialog', { name: /hafte ka focus|week's focus/i })
+  const shown = await picker
+    .waitFor({ state: 'visible', timeout: 20_000 })
+    .then(() => true)
+    .catch(() => false)
+  if (!shown) return
+  const skip = picker.getByRole('button', { name: /Is hafte skip|Skip this week/i })
+  if (await skip.isVisible().catch(() => false)) {
+    await skip.click()
+  } else {
+    await page.keyboard.press('Escape')
+  }
+  await picker.waitFor({ state: 'hidden' }).catch(() => {})
+}
+
 async function dismissWhatsNew(page: Page) {
   const dialog = page.getByRole('dialog', { name: /Naya kya hai|What.s new/i })
   if (await dialog.isVisible().catch(() => false)) {
     await page.keyboard.press('Escape')
     await dialog.waitFor({ state: 'hidden' }).catch(() => {})
   }
+  await dismissWeeklyPicker(page)
 }
 
 async function checkLanguage(page: Page, language: 'en' | 'hinglish') {

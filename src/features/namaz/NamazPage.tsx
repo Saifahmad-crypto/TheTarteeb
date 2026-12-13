@@ -50,7 +50,7 @@ interface ChooserState {
   label: string
 }
 
-export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) {
+export function NamazPage({ onNavigate }: { onNavigate: (page: Page, options?: { section?: string }) => void }) {
   const { t } = useTranslation()
   const { settings } = useSettings()
   const namaz = settings.namaz
@@ -103,7 +103,7 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
               <span className="truncate">{namaz.locationLabel}</span>
               <button
                 type="button"
-                onClick={() => onNavigate('settings')}
+                onClick={() => onNavigate('settings', { section: 'prayer' })}
                 className="text-accent-text transition-colors hover:text-accent-text-hover focus-ring"
               >
                 {t('namaz.change')}
@@ -112,7 +112,7 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page) => void }) 
           </div>
           <button
             type="button"
-            onClick={() => onNavigate('settings')}
+            onClick={() => onNavigate('settings', { section: 'prayer' })}
             aria-label={t('namaz.settingsAria')}
             className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring"
           >

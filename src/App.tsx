@@ -27,6 +27,8 @@ import { goShortcutPage, shouldHandleShortcut } from './lib/keyboard'
 import { shouldShowWhatsNew } from './lib/whatsNew'
 import { appVersion } from './lib/version'
 import { undoLast } from './lib/undoService'
+import { useAppBadge } from './hooks/useAppBadge'
+import { useAppLock } from './hooks/useAppLock'
 import { rolloverToday, undoRollover } from './db/actions'
 import { ShareToast } from './features/share/ShareToast'
 import { useShareTarget } from './features/share/useShareTarget'
@@ -95,22 +97,46 @@ const RamadanHistoryPage = lazy(() =>
 const CommandPalette = lazy(() =>
   import('./components/command/CommandPalette').then((module) => ({ default: module.CommandPalette }))
 )
+const LockScreen = lazy(() =>
+  import('./components/lock/LockScreen').then((module) => ({ default: module.LockScreen }))
+)
 
 interface AppRoute {
   page: Page
   category: string | null
   edit: number | null
+  section: string | null
 }
+
+const SETTINGS_SECTIONS = [
+  'general',
+  'home',
+  'focus',
+  'prayer',
+  'academics',
+  'reminders',
+  'data',
+  'privacy',
+  'about'
+] as const
 
 function readRoute(): AppRoute {
   const hash = window.location.hash.replace(/^#\/?/, '')
   const [path, query = ''] = hash.split('?')
   const params = new URLSearchParams(query)
   const rawEdit = Number(params.get('edit'))
+  const [pagePart, sectionPart] = path.split('/')
+  const page = isPage(pagePart) ? pagePart : 'home'
   return {
-    page: isPage(path) ? path : 'home',
+    page,
     category: params.get('c'),
-    edit: Number.isInteger(rawEdit) && rawEdit > 0 ? rawEdit : null
+    edit: Number.isInteger(rawEdit) && rawEdit > 0 ? rawEdit : null,
+    section:
+      page === 'settings' &&
+      sectionPart &&
+      (SETTINGS_SECTIONS as readonly string[]).includes(sectionPart)
+        ? sectionPart
+        : null
   }
 }
 
@@ -180,6 +206,8 @@ export default function App() {
   const [helpOpen, setHelpOpen] = useState(false)
   const [whatsNewOpen, setWhatsNewOpen] = useState(false)
   const { settings, updateSettings, ready: settingsReady } = useSettings()
+  useAppBadge(settings.appBadge)
+  const { locked, unlock } = useAppLock()
   const gChordRef = useRef<number | null>(null)
   const [introDone, setIntroDone] = useState(() => {
     try {
@@ -192,15 +220,25 @@ export default function App() {
 
   const finishIntro = useCallback(() => setIntroDone(true), [])
 
-  const navigate = useCallback((next: Page, options?: { category?: string; edit?: number }) => {
-    const params = new URLSearchParams()
-    if (options?.category) params.set('c', options.category)
-    if (options?.edit != null) params.set('edit', String(options.edit))
-    const query = params.toString() ? `?${params.toString()}` : ''
-    window.location.hash = next === 'home' ? '/' : `/${next}${query}`
-    setRoute({ page: next, category: options?.category ?? null, edit: options?.edit ?? null })
-    window.scrollTo({ top: 0 })
-  }, [])
+  const navigate = useCallback(
+    (next: Page, options?: { category?: string; edit?: number; section?: string }) => {
+      const params = new URLSearchParams()
+      if (options?.category) params.set('c', options.category)
+      if (options?.edit != null) params.set('edit', String(options.edit))
+      const query = params.toString() ? `?${params.toString()}` : ''
+      const sectionPath =
+        next === 'settings' && options?.section ? `/${options.section}` : ''
+      window.location.hash = next === 'home' ? '/' : `/${next}${sectionPath}${query}`
+      setRoute({
+        page: next,
+        category: options?.category ?? null,
+        edit: options?.edit ?? null,
+        section: next === 'settings' ? (options?.section ?? null) : null
+      })
+      window.scrollTo({ top: 0 })
+    },
+    []
+  )
 
   const goHome = useCallback(() => {
     setMoreOpen(false)
@@ -337,6 +375,13 @@ export default function App() {
         <ThemeSync />
         <LanguageSync />
       <div className="min-h-dvh">
+        <ReminderToaster hidden={locked} />
+        {locked ? (
+          <Suspense fallback={null}>
+            <LockScreen onUnlock={unlock} />
+          </Suspense>
+        ) : (
+          <>
         <Header page={page} onHome={goHome} onMore={() => setMoreOpen(true)} onSearch={() => setSearchOpen(true)} onPalette={() => setPaletteOpen(true)} />
         <StatusBanners />
         {database && !database.available && <DbWarning message={t('errors.dbUnavailable')} />}
@@ -359,7 +404,7 @@ export default function App() {
                 {page === 'projects' && <ProjectsPage />}
                 {page === 'learning' && <LearningPage />}
                 {page === 'done' && <DonePage onNavigate={navigate} />}
-                {page === 'settings' && <SettingsPage onNavigate={navigate} />}
+                {page === 'settings' && <SettingsPage onNavigate={navigate} section={route.section} />}
                 {page === 'backup' && <BackupPage />}
                 {page === 'about' && <AboutPage />}
                 {page === 'academics' && <AcademicsPage initialTab={route.category} />}
@@ -381,7 +426,6 @@ export default function App() {
             )}
           </Suspense>
         </main>
-        <ReminderToaster />
         {share.toast && <ShareToast toast={share.toast} onDismiss={share.dismiss} onUndo={share.undo} />}
         {searchOpen && (
           <Suspense fallback={null}>
@@ -396,9 +440,11 @@ export default function App() {
             <Onboarding onDone={finishIntro} />
           </Suspense>
         )}
+          </>
+        )}
       </div>
 
-      {rollover && (
+      {!locked && rollover && (
         <div className="fixed inset-x-4 bottom-24 z-[55] mx-auto flex max-w-md items-center gap-3 rounded-sm border border-line bg-surface px-4 py-3 shadow-paper">
           <p className="min-w-0 flex-1 label-text text-ink">{t('home.rollover.toast')}</p>
           <button
@@ -422,9 +468,9 @@ export default function App() {
         </div>
       )}
 
-      <GlobalQuickAddButton onOpen={() => setQuickAddOpen(true)} hidden={hasBrainDump} />
-      <GlobalQuickAdd open={quickAddOpen} onClose={() => setQuickAddOpen(false)} />
-      {paletteOpen && (
+      {!locked && <GlobalQuickAddButton onOpen={() => setQuickAddOpen(true)} hidden={hasBrainDump} />}
+      <GlobalQuickAdd open={quickAddOpen && !locked} onClose={() => setQuickAddOpen(false)} />
+      {!locked && paletteOpen && (
         <Suspense fallback={null}>
           <CommandPalette
             open={paletteOpen}
@@ -434,7 +480,7 @@ export default function App() {
           />
         </Suspense>
       )}
-      {helpOpen && (
+      {!locked && helpOpen && (
         <Suspense fallback={null}>
           <KeyboardHelpSheet open={helpOpen} onClose={() => setHelpOpen(false)} />
         </Suspense>

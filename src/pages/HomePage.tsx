@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { DownloadSimple, LockSimple, X } from '@phosphor-icons/react'
@@ -99,10 +99,12 @@ export function HomePage({
   const focusRaw = useLiveQuery(() => getMeta('weeklyFocus'), [])
   const skippedWeek = useLiveQuery(() => getMeta('weeklyFocusSkipped'), [])
   const [pickerOpen, setPickerOpen] = useState(false)
+  const pickerDismissedRef = useRef(false)
 
   // Every Monday (first open of the week) ask which project gets this week.
   useEffect(() => {
     if (focusRaw === undefined || skippedWeek === undefined) return
+    if (pickerDismissedRef.current) return
     if (new Date().getDay() !== 1) return
     if (parseWeeklyFocus(focusRaw)?.weekStart === weekStart) return
     if (skippedWeek === weekStart) return
@@ -193,7 +195,10 @@ export function HomePage({
       <WeeklyFocusPicker
         open={pickerOpen}
         weekStart={weekStart}
-        onClose={() => setPickerOpen(false)}
+        onClose={() => {
+          pickerDismissedRef.current = true
+          setPickerOpen(false)
+        }}
       />
     </>
   )

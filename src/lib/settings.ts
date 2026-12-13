@@ -4,6 +4,8 @@ import type {
   AmbientId,
   CalculationMethodKey,
   CelebrationsSettings,
+  FocusGoalEntry,
+  FocusGoalSettings,
   InsightsSettings,
   MetronomePreset,
   MoneySettings,
@@ -166,7 +168,14 @@ export const DEFAULT_CELEBRATIONS_SETTINGS: CelebrationsSettings = {
   streak60: false,
   streak100: false,
   firstBackup: false,
-  syllabus100: false
+  syllabus100: false,
+  goalMetDate: null
+}
+
+export const DEFAULT_FOCUS_GOAL: FocusGoalSettings = {
+  enabled: false,
+  minutes: 60,
+  weekdays: [0, 1, 2, 3, 4, 5, 6]
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -202,7 +211,10 @@ export const DEFAULT_SETTINGS: Settings = {
   money: DEFAULT_MONEY_SETTINGS,
   insights: DEFAULT_INSIGHTS_SETTINGS,
   ramadan: DEFAULT_RAMADAN_SETTINGS,
-  celebrations: DEFAULT_CELEBRATIONS_SETTINGS
+  celebrations: DEFAULT_CELEBRATIONS_SETTINGS,
+  focusGoal: DEFAULT_FOCUS_GOAL,
+  focusGoalHistory: [],
+  appBadge: false
 }
 
 
@@ -391,7 +403,10 @@ export function normalizeSettings(raw: unknown): Settings {
     money: normalizeMoneySettings(input.money),
     insights: normalizeInsightsSettings(input.insights),
     ramadan: normalizeRamadanSettings(input.ramadan),
-    celebrations: normalizeCelebrationsSettings(input.celebrations)
+    celebrations: normalizeCelebrationsSettings(input.celebrations),
+    focusGoal: normalizeFocusGoal(input.focusGoal),
+    focusGoalHistory: normalizeFocusGoalHistory(input.focusGoalHistory),
+    appBadge: asBoolean(input.appBadge, DEFAULT_SETTINGS.appBadge)
   }
 }
 
@@ -410,8 +425,43 @@ function normalizeCelebrationsSettings(raw: unknown): CelebrationsSettings {
     streak60: flag(input.streak60),
     streak100: flag(input.streak100),
     firstBackup: flag(input.firstBackup),
-    syllabus100: flag(input.syllabus100)
+    syllabus100: flag(input.syllabus100),
+    goalMetDate: isValidDateKey(input.goalMetDate) ? input.goalMetDate : null
   }
+}
+
+function normalizeWeekdays(raw: unknown): number[] {
+  if (!Array.isArray(raw)) return [...DEFAULT_FOCUS_GOAL.weekdays]
+  const days = [...new Set(raw.filter((d) => Number.isInteger(d) && (d as number) >= 0 && (d as number) <= 6))].sort(
+    (a, b) => (a as number) - (b as number)
+  ) as number[]
+  return days.length > 0 ? days : [...DEFAULT_FOCUS_GOAL.weekdays]
+}
+
+function normalizeFocusGoal(raw: unknown): FocusGoalSettings {
+  const input = (raw && typeof raw === 'object' ? raw : {}) as Partial<FocusGoalSettings>
+  return {
+    enabled: input.enabled === true,
+    minutes: clampInt(input.minutes, DEFAULT_FOCUS_GOAL.minutes, 1, 1440),
+    weekdays: normalizeWeekdays(input.weekdays)
+  }
+}
+
+function normalizeFocusGoalHistory(raw: unknown): FocusGoalEntry[] {
+  if (!Array.isArray(raw)) return []
+  const out: FocusGoalEntry[] = []
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object') continue
+    const e = entry as Partial<FocusGoalEntry>
+    if (!isValidDateKey(e.from)) continue
+    out.push({
+      from: e.from,
+      minutes: clampInt(e.minutes, DEFAULT_FOCUS_GOAL.minutes, 1, 1440),
+      weekdays: normalizeWeekdays(e.weekdays),
+      enabled: e.enabled === true
+    })
+  }
+  return out.sort((a, b) => a.from.localeCompare(b.from)).slice(-366)
 }
 
 function normalizeRamadanSettings(raw: unknown): RamadanSettings {

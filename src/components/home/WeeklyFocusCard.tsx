@@ -7,6 +7,7 @@ import { useSettings } from '../../hooks/useSettings'
 import { useTimer } from '../../hooks/useTimer'
 import { parseWeeklyFocus } from '../../lib/weeklyFocus'
 import { startOfWeek } from '../../lib/stats'
+import { goalMinutesForDate } from '../../lib/focusGoal'
 import { todayKey } from '../../lib/dates'
 import type { Page } from '../../types'
 import { Card, SectionLabel } from '../ui/Card'
@@ -23,6 +24,14 @@ export function WeeklyFocusCard({ onNavigate, onPick }: WeeklyFocusCardProps) {
   const { state, start } = useTimer()
   const weekStart = startOfWeek(todayKey(), settings.weekStartsOn)
   const focusRaw = useLiveQuery(() => getMeta('weeklyFocus'), [])
+  const today = todayKey()
+  const todayMinutes = useLiveQuery(async () => {
+    const rows = await db.sessions.where('type').equals('focus').toArray()
+    return rows
+      .filter((s) => s.completed && s.startedAt.slice(0, 10) === today)
+      .reduce((sum, s) => sum + s.durationMinutes, 0)
+  }, [today]) ?? 0
+  const goalToday = goalMinutesForDate(settings.focusGoalHistory, today)
 
   const projects = useLiveQuery(async () => {
     const rows = await db.items.where('kind').equals('project').toArray()
@@ -58,15 +67,22 @@ export function WeeklyFocusCard({ onNavigate, onPick }: WeeklyFocusCardProps) {
       <div className="px-4 pb-3 pt-4">
         <div className="flex items-center justify-between gap-3">
           <SectionLabel>{t('weeklyFocus.section')}</SectionLabel>
-          {project && (
-            <button
-              type="button"
-              onClick={onPick}
-              className="shrink-0 label-text text-muted transition-colors hover:text-accent-text focus-ring"
-            >
-              {t('weeklyFocus.change')}
-            </button>
-          )}
+          <span className="flex shrink-0 items-center gap-2">
+            {goalToday != null && (
+              <span className="inline-flex min-h-[44px] items-center rounded-full border border-accent/40 bg-accent-soft px-2.5 label-text font-medium tabular-nums text-accent-text">
+                {t('focus.goalChip', { done: todayMinutes, goal: goalToday })}
+              </span>
+            )}
+            {project && (
+              <button
+                type="button"
+                onClick={onPick}
+                className="shrink-0 label-text text-muted transition-colors hover:text-accent-text focus-ring"
+              >
+                {t('weeklyFocus.change')}
+              </button>
+            )}
+          </span>
         </div>
 
         {project ? (

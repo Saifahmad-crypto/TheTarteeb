@@ -16,9 +16,30 @@ async function dismissOnboarding(page: Page) {
   }
 }
 
+async function dismissWeeklyPicker(page: Page) {
+  // The weekly-focus picker auto-opens on Mondays (app-side effect in
+  // HomePage) and can take seconds to appear (live queries); dismiss it via
+  // "Skip this week" so it cannot reopen or intercept the test's clicks.
+  if ((await page.evaluate(() => new Date().getDay()).catch(() => -1)) !== 1) return
+  const picker = page.getByRole('dialog', { name: /hafte ka focus|week's focus/i })
+  const shown = await picker
+    .waitFor({ state: 'visible', timeout: 20_000 })
+    .then(() => true)
+    .catch(() => false)
+  if (!shown) return
+  const skip = picker.getByRole('button', { name: /Is hafte skip|Skip this week/i })
+  if (await skip.isVisible().catch(() => false)) {
+    await skip.click()
+  } else {
+    await page.keyboard.press('Escape')
+  }
+  await picker.waitFor({ state: 'hidden' }).catch(() => {})
+}
+
 async function openApp(page: Page) {
   await page.goto('/')
   await dismissOnboarding(page)
+  await dismissWeeklyPicker(page)
   await expect(page.getByLabel('Brain dump')).toBeVisible()
 }
 
@@ -414,10 +435,22 @@ test('syllabus tracker, exam countdown and subtasks', async ({ page }) => {
   await expect(taskRow).toBeVisible()
   await taskRow.getByRole('button', { name: /Subtask jodo/ }).click()
   const input = taskRow.getByPlaceholder('Subtask…')
-  await input.fill('Read chapter')
-  await taskRow.getByRole('button', { name: 'Add', exact: true }).click()
-  await input.fill('Solve problems')
-  await taskRow.getByRole('button', { name: 'Add', exact: true }).click()
+  const addButton = taskRow.getByRole('button', { name: 'Add', exact: true })
+  // The row can remount while live queries settle, dropping the draft;
+  // refill until the Add button actually enables.
+  for (const title of ['Read chapter', 'Solve problems']) {
+    let added = false
+    for (let attempt = 0; attempt < 25 && !added; attempt++) {
+      await input.fill(title)
+      if (await addButton.isEnabled().catch(() => false)) {
+        await addButton.click()
+        added = true
+      } else {
+        await page.waitForTimeout(200)
+      }
+    }
+    expect(added).toBeTruthy()
+  }
   await expect(taskRow.getByText('0/2')).toBeVisible()
 
   // Completing the parent asks to mark subtasks done first.

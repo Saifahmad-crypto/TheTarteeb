@@ -16,6 +16,8 @@ type ActionId =
   | 'go-focus' | 'go-namaz' | 'go-academics' | 'go-week' | 'go-consistency' | 'go-timeline' | 'go-insights' | 'go-money' | 'go-ramadan' | 'go-ramadanHistory'
   | 'go-refresh' | 'go-accounts' | 'go-settings'
   | 'start-focus' | 'evening-review' | 'share-backup' | 'switch-theme' | 'switch-language'
+  | 'settings-general' | 'settings-home' | 'settings-focus' | 'settings-prayer'
+  | 'settings-academics' | 'settings-reminders' | 'settings-data' | 'settings-privacy' | 'settings-about'
 
 interface PaletteAction {
   id: ActionId
@@ -25,7 +27,7 @@ interface PaletteAction {
 }
 
 interface PaletteContext {
-  onNavigate: (page: Page, options?: { category?: string; edit?: number }) => void
+  onNavigate: (page: Page, options?: { category?: string; edit?: number; section?: string }) => void
   onClose: () => void
   onQuickAdd: () => void
   settings: ReturnType<typeof useSettings>['settings']
@@ -73,7 +75,7 @@ export function CommandPalette({
 }: {
   open: boolean
   onClose: () => void
-  onNavigate: (page: Page, options?: { category?: string; edit?: number }) => void
+  onNavigate: (page: Page, options?: { category?: string; edit?: number; section?: string }) => void
   onQuickAdd: () => void
 }) {
   const { t } = useTranslation()
@@ -122,7 +124,7 @@ export function CommandPalette({
   }, [onClose])
 
   const go = useCallback(
-    (page: Page, options?: { category?: string; edit?: number }) => {
+    (page: Page, options?: { category?: string; edit?: number; section?: string }) => {
       close()
       onNavigate(page, options)
     },
@@ -194,8 +196,26 @@ export function CommandPalette({
         close()
       }
     })
+    for (const sectionId of [
+      'general',
+      'home',
+      'focus',
+      'prayer',
+      'academics',
+      'reminders',
+      'data',
+      'privacy',
+      'about'
+    ] as const) {
+      base.push({
+        id: `settings-${sectionId}`,
+        labelKey: `settings.sections.${sectionId}.title`,
+        keywords: t(`settings.searchKeywords.${sectionId}`),
+        run: () => go('settings', { section: sectionId })
+      })
+    }
     return base
-  }, [go, close, onQuickAdd, settings, updateSettings])
+  }, [go, close, onQuickAdd, settings, updateSettings, t])
 
   const filteredActions = useMemo(() => {
     const needle = debounced.trim().toLowerCase()
