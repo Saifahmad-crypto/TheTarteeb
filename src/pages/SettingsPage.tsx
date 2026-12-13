@@ -17,6 +17,7 @@ import {
   WarningCircle
 } from '@phosphor-icons/react'
 import { db } from '../db/db'
+import { versionLabel } from '../lib/version'
 import { deleteAllData, getMeta } from '../db/actions'
 import {
   exportBackup,
@@ -536,7 +537,7 @@ export function SettingsPage({ onNavigate }: { onNavigate: (page: 'backup') => v
           <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">Tarteeb</h2>
           <p className="mt-1 text-xs text-muted">{t('common.tagline')}</p>
           <p className="mt-2 flex items-center gap-1.5 label-text text-muted">
-            <Info size={13} /> {t('settings.aboutCard.version')}
+            <Info size={13} /> {versionLabel()} · {t('settings.aboutCard.version')}
           </p>
         </div>
         <div className="px-4 py-4">

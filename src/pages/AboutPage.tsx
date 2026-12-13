@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { DeviceMobile, DownloadSimple, LockSimple, ShieldCheck } from '@phosphor-icons/react'
 import { Card, SectionLabel } from '../components/ui/Card'
+import { analyticsEnabled } from '../lib/analytics'
+import { versionLabel } from '../lib/version'
 import { LocalNote } from './HomePage'
 
 const NOT_COLLECTED_KEYS = ['identity', 'items', 'location', 'tracking'] as const
@@ -33,7 +35,9 @@ export function AboutPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 label-text leading-relaxed text-muted">{t('about.analytics')}</p>
+          <p className="mt-3 label-text leading-relaxed text-muted">
+            {analyticsEnabled() ? t('about.analyticsOn') : t('about.analyticsOff')}
+          </p>
           <p className="mt-3 label-text leading-relaxed text-muted">{t('about.voicePrivacy')}</p>
           <p className="mt-3 label-text leading-relaxed text-muted">{t('about.soundLocal')}</p>
           <a
@@ -50,7 +54,7 @@ export function AboutPage() {
       </Card>
 
       <Card>
-        <div className="px-4 pt-4">
+        <div className="px-4 pb-4 pt-4">
           <SectionLabel>{t('about.backupSection')}</SectionLabel><h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('about.backupHeading')}</h2>
           <p className="mt-2 text-xs leading-relaxed text-muted">{t('about.backupBody')}</p>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 label-text text-muted">
@@ -65,7 +69,7 @@ export function AboutPage() {
       </Card>
 
       <p className="px-1 text-center label-text uppercase tracking-label text-label">
-        {t('about.footer')}
+        {t('about.footer')} · {versionLabel()}
       </p>
     </div>
   )

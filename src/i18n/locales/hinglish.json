@@ -28,7 +28,8 @@
     "no": "Nahi, wapas",
     "on": "On",
     "off": "Off",
-    "showMore": "{{count}} aur dikhao"
+    "showMore": "{{count}} aur dikhao",
+    "done": "Ho gaya"
   },
   "pages": {
     "home": "Tarteeb",
@@ -67,7 +68,13 @@
     "timeline": "Timeline",
     "insights": "Insights",
     "money": "Paisaa",
-    "habit": "Habit"
+    "habit": "Habit",
+    "focus": "Focus",
+    "week": "Week",
+    "namaz": "Namaz",
+    "academics": "Academics",
+    "accounts": "Accounts",
+    "settings": "Settings"
   },
   "header": {
     "morePages": "More pages",
@@ -161,6 +168,7 @@
       "empty": "Koi deadline nahi.",
       "emptyHint": "Sukoon.",
       "noDate": "Date nahi",
+    "noTime": "Time nahi",
       "more": "+{{count}} aur",
       "total": "{{count}} total",
       "seeAll": "Sab dekho",
@@ -532,7 +540,7 @@
     },
     "aboutCard": {
       "section": "About",
-      "version": "v7.6.0 · local-first"
+      "version": "local-first"
     },
     "delete": {
       "heading": "Sab kuch mitana?",
@@ -654,13 +662,14 @@
       "location": "Location history ya contacts",
       "tracking": "Ads, fingerprinting ya third-party tracking"
     },
-    "analytics": "Analytics default me band hai. Agar owner env flag se cookieless Cloudflare analytics on kare, to sirf anonymous page visits count hoti hain — task, namaz ya account data kabhi nahi bhejta.",
+    "analyticsOff": "Koi analytics nahi. Tarteeb ke istemal ke baare mein kuch bhi track nahi hota.",
+    "analyticsOn": "Sirf anonymous page visits ginni jaati hain, aur kuch nahi.",
     "backupSection": "Backup",
     "backupHeading": "Data apne paas rakho",
     "backupBody": "Settings → Export backup ek versioned JSON file banata hai. Import se wahi data wapas aata hai. Import se pehle app ek snapshot rakhta hai, isliye ek baar “Undo import” kar sakte ho.",
     "backupFile": "tarteeb-backup-YYYY-MM-DD.json",
     "backupRestore": "Device badle to file se restore karo",
-    "footer": "Tarteeb · local-first · v6.0.0",
+    "footer": "Tarteeb · local-first",
     "voicePrivacy": "आवाज़ इनपुट आपके ब्राउज़र की स्पीच सेवा का उपयोग करता है, जो ऑडियो को गूगल को भेज सकता है। आपका और कुछ डिवाइस से बाहर नहीं जाता।",
     "soundLocal": "Awaazein aur metronome aapke device par bante hain. Kuch bhi download ya stream nahi hota."
   },
