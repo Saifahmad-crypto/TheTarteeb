@@ -101,6 +101,9 @@ const LockScreen = lazy(() =>
   import('./components/lock/LockScreen').then((module) => ({ default: module.LockScreen }))
 )
 const NotesPage = lazy(() => import('./pages/NotesPage').then((module) => ({ default: module.NotesPage })))
+const WeeklyReviewPage = lazy(() =>
+  import('./pages/WeeklyReviewPage').then((module) => ({ default: module.WeeklyReviewPage }))
+)
 
 interface AppRoute {
   page: Page
@@ -436,6 +439,7 @@ export default function App() {
                 {page === 'accounts' && <AccountsPage />}
                 {page === 'ramadan' && <RamadanPage onNavigate={navigate} />}
                 {page === 'ramadanHistory' && <RamadanHistoryPage onNavigate={navigate} />}
+                {page === 'weeklyReview' && <WeeklyReviewPage onNavigate={navigate} />}
                 {page === 'notes' && (
                   <NotesPage
                     openNoteId={route.edit}

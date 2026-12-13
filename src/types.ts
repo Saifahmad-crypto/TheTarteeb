@@ -205,6 +205,17 @@ export interface Settings {
   focusGoalHistory: FocusGoalEntry[]
   /** Home-screen app icon badge (Badging API). Off by default. */
   appBadge: boolean
+  /** Weekly review schedule and prayer-line inclusion. */
+  weeklyReview: WeeklyReviewSettings
+}
+
+export interface WeeklyReviewSettings {
+  enabled: boolean
+  /** getDay() numbering: 0 = Sunday … 6 = Saturday. */
+  day: number
+  /** HH:MM local time. */
+  time: string
+  includePrayer: boolean
 }
 
 /** Weekdays use JS getDay() numbering: 0 = Sunday … 6 = Saturday. */

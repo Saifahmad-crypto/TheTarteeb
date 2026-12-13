@@ -29,12 +29,51 @@ import { db } from '../db/db'
 import { useRamadan } from '../features/ramadan/useRamadan'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber'
+import { setReviewGoalDone } from '../db/weeklyReview'
 
 function AnimatedMinutes({ minutes }: { minutes: number }) {
   const animated = useAnimatedNumber(minutes)
   return <>{formatMinutes(animated)}</>
 }
 import type { Page } from '../types'
+
+function WeeklyGoalsSection({ weekStart, onNavigate }: { weekStart: string; onNavigate?: (page: Page) => void }) {
+  const { t } = useTranslation()
+  const review = useLiveQuery(() => db.weeklyReviews.get(weekStart), [weekStart])
+  const goals = review?.goals ?? []
+  return (
+    <Card>
+      <div className="px-4 py-4">
+        <SectionLabel>{t('weeklyReview.weekGoalsTitle')}</SectionLabel>
+        {goals.length === 0 ? (
+          <p className="mt-2 text-xs leading-relaxed text-muted">{t('weeklyReview.weekGoalsEmpty')}</p>
+        ) : (
+          <ul className="mt-2 space-y-1">
+            {goals.map((goal) => (
+              <li key={goal.id} className="flex min-h-[44px] items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={goal.done}
+                  onChange={(event) => void setReviewGoalDone(weekStart, goal.id, event.target.checked)}
+                  aria-label={goal.text}
+                  className="h-5 w-5 shrink-0 accent-[rgb(var(--accent))]"
+                />
+                <span className={goal.done ? 'text-sm text-muted line-through' : 'text-sm text-ink'}>{goal.text}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <button
+          type="button"
+          onClick={() => onNavigate?.('weeklyReview')}
+          className="focus-ring mt-2 inline-flex min-h-[44px] items-center label-text font-medium text-accent-text"
+        >
+          {t('weeklyReview.openReview')}
+        </button>
+      </div>
+    </Card>
+  )
+}
 
 function RamadanWeekLine({ weekStart, weekEnd }: { weekStart: string; weekEnd: string }) {
   const { t } = useTranslation()
@@ -417,6 +456,8 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
           </p>
         </div>
       </Card>
+
+      <WeeklyGoalsSection weekStart={stats.range.start} onNavigate={onNavigate} />
     </div>
   )
 }

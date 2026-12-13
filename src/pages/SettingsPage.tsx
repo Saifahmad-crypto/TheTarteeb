@@ -42,7 +42,8 @@ import {
   DEFAULT_REFRESH_SETTINGS,
   DEFAULT_SETTINGS,
   DEFAULT_FOCUS_GOAL,
-  DEFAULT_VOICE_SETTINGS
+  DEFAULT_VOICE_SETTINGS,
+  DEFAULT_WEEKLY_REVIEW
 } from '../lib/settings'
 import { cn } from '../lib/cn'
 import { Card, SectionLabel } from '../components/ui/Card'
@@ -58,6 +59,7 @@ import { AcademicsSettingsCard } from '../components/settings/AcademicsSettingsC
 import { AcademicsRemindersCard } from '../components/settings/AcademicsRemindersCard'
 import { VoiceSettingsCard } from '../components/settings/VoiceSettingsCard'
 import { LockSettingsCard } from '../components/settings/LockSettingsCard'
+import { WeeklyReviewSettingsCard } from '../components/settings/WeeklyReviewSettingsCard'
 import { ShareCardSettingsCard } from '../components/settings/ShareCardSettingsCard'
 import { TimelineSettingsCard } from '../components/settings/TimelineSettingsCard'
 import { MoneySettingsCard } from '../components/settings/MoneySettingsCard'
@@ -116,7 +118,8 @@ function settingsSectionReset(id: SettingsSectionId, settings: Settings): Partia
         vibration: true,
         refresh: DEFAULT_REFRESH_SETTINGS,
         focusGoal: DEFAULT_FOCUS_GOAL,
-        focusGoalHistory: []
+        focusGoalHistory: [],
+        weeklyReview: DEFAULT_WEEKLY_REVIEW
       }
     case 'prayer':
       return { namaz: DEFAULT_NAMAZ_SETTINGS, ramadan: DEFAULT_RAMADAN_SETTINGS }
@@ -645,6 +648,7 @@ export function SettingsPage({
       >
 
         <FocusSettings />
+        <WeeklyReviewSettingsCard />
 
       </SettingsSection>
 

@@ -17,7 +17,8 @@ import type {
   ShareCardSettings,
   ThemePreference,
   TimelineSettings,
-  VoiceSettings
+  VoiceSettings,
+  WeeklyReviewSettings
 } from '../types'
 import { CITIES, DEFAULT_CITY_ID, findCity } from '../features/namaz/cities'
 
@@ -178,6 +179,13 @@ export const DEFAULT_FOCUS_GOAL: FocusGoalSettings = {
   weekdays: [0, 1, 2, 3, 4, 5, 6]
 }
 
+export const DEFAULT_WEEKLY_REVIEW: WeeklyReviewSettings = {
+  enabled: true,
+  day: 0,
+  time: '18:00',
+  includePrayer: false
+}
+
 export const DEFAULT_SETTINGS: Settings = {
   focusMinutes: 25,
   shortBreakMinutes: 5,
@@ -214,7 +222,8 @@ export const DEFAULT_SETTINGS: Settings = {
   celebrations: DEFAULT_CELEBRATIONS_SETTINGS,
   focusGoal: DEFAULT_FOCUS_GOAL,
   focusGoalHistory: [],
-  appBadge: false
+  appBadge: false,
+  weeklyReview: DEFAULT_WEEKLY_REVIEW
 }
 
 
@@ -406,7 +415,8 @@ export function normalizeSettings(raw: unknown): Settings {
     celebrations: normalizeCelebrationsSettings(input.celebrations),
     focusGoal: normalizeFocusGoal(input.focusGoal),
     focusGoalHistory: normalizeFocusGoalHistory(input.focusGoalHistory),
-    appBadge: asBoolean(input.appBadge, DEFAULT_SETTINGS.appBadge)
+    appBadge: asBoolean(input.appBadge, DEFAULT_SETTINGS.appBadge),
+    weeklyReview: normalizeWeeklyReviewSettings(input.weeklyReview)
   }
 }
 
@@ -427,6 +437,20 @@ function normalizeCelebrationsSettings(raw: unknown): CelebrationsSettings {
     firstBackup: flag(input.firstBackup),
     syllabus100: flag(input.syllabus100),
     goalMetDate: isValidDateKey(input.goalMetDate) ? input.goalMetDate : null
+  }
+}
+
+function normalizeWeeklyReviewSettings(raw: unknown): WeeklyReviewSettings {
+  const input = (raw && typeof raw === 'object' ? raw : {}) as Partial<WeeklyReviewSettings>
+  const day = Number(input.day)
+  return {
+    enabled: input.enabled !== false,
+    day: Number.isInteger(day) && day >= 0 && day <= 6 ? day : DEFAULT_WEEKLY_REVIEW.day,
+    time:
+      typeof input.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(input.time)
+        ? input.time
+        : DEFAULT_WEEKLY_REVIEW.time,
+    includePrayer: input.includePrayer === true
   }
 }
 
