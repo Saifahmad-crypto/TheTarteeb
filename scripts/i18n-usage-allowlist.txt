@@ -1,0 +1,46 @@
+# Dynamic translation keys that check-i18n-usage.mjs cannot resolve statically.
+# One entry per line: a template-key prefix (pattern starts with it) or a
+# variable pattern (pattern ends with it). Entries were reviewed against the
+# call sites — the concrete key strings live in constants or enum maps next
+# to each call, and those literals are checked by the static pass.
+
+# Enum-templated keys: suffix comes from a closed union in the same file.
+academics.weekdaysShort.
+home.todayThree.reasons.
+items.kinds.
+nav.
+pages.
+more.
+settings.shareCard.cardThemes.
+settings.voice.langs.
+emptyStates.
+academics.exams.kinds.
+namaz.status.
+search.groups.
+about.notCollected.
+insights.
+namaz.prayers.
+
+# Variable-held keys: the dotted literal lives in the data definition
+# (labelKey/hintKey/titleKey/bodyKey/ariaKey/key fields), which the static
+# pass checks; these call sites only pass the variable through.
+.labelKey(...)
+.hintKey(...)
+.titleKey(...)
+.bodyKey(...)
+.ariaKey(...)
+.key(...)
+mapped(...)
+fallbackKey(...)
+dayLabel(...)
+labelKey(...)
+hintKey(...)
+
+# BreaksTab builds `${key}.title` / `${key}.body` from META prefix constants;
+# those prefixes (refresh.breaks.water etc.) are checked as namespace
+# prefixes and every .title/.body under them exists in both locales.
+${key}.title
+${key}.body
+
+# intl.ts plural helper appends _one/_other itself; base keys are checked.
+${key}_${suffix}

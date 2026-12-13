@@ -28,7 +28,8 @@
     "no": "No, go back",
     "on": "On",
     "off": "Off",
-    "showMore": "Show {{count}} more"
+    "showMore": "Show {{count}} more",
+    "done": "Done"
   },
   "pages": {
     "home": "Tarteeb",
@@ -67,7 +68,13 @@
     "timeline": "Timeline",
     "insights": "Insights",
     "money": "Money",
-    "habit": "Habit"
+    "habit": "Habit",
+    "focus": "Focus",
+    "week": "Week",
+    "namaz": "Namaz",
+    "academics": "Academics",
+    "accounts": "Accounts",
+    "settings": "Settings"
   },
   "header": {
     "morePages": "More pages",
@@ -161,6 +168,7 @@
       "empty": "No deadlines.",
       "emptyHint": "Peace.",
       "noDate": "No date",
+    "noTime": "No time",
       "more": "+{{count}} more",
       "total": "{{count}} total",
       "seeAll": "See all",

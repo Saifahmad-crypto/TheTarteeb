@@ -28,7 +28,8 @@
     "no": "Nahi, wapas",
     "on": "On",
     "off": "Off",
-    "showMore": "{{count}} aur dikhao"
+    "showMore": "{{count}} aur dikhao",
+    "done": "Ho gaya"
   },
   "pages": {
     "home": "Tarteeb",
@@ -67,7 +68,13 @@
     "timeline": "Timeline",
     "insights": "Insights",
     "money": "Paisaa",
-    "habit": "Habit"
+    "habit": "Habit",
+    "focus": "Focus",
+    "week": "Week",
+    "namaz": "Namaz",
+    "academics": "Academics",
+    "accounts": "Accounts",
+    "settings": "Settings"
   },
   "header": {
     "morePages": "More pages",
@@ -161,6 +168,7 @@
       "empty": "Koi deadline nahi.",
       "emptyHint": "Sukoon.",
       "noDate": "Date nahi",
+    "noTime": "Time nahi",
       "more": "+{{count}} aur",
       "total": "{{count}} total",
       "seeAll": "Sab dekho",

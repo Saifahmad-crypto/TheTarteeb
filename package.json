@@ -11,6 +11,7 @@
     "test": "vitest run",
     "lint": "eslint src --max-warnings=0",
     "i18n:scan": "node scripts/check-hardcoded-strings.mjs",
+    "i18n:usage": "node scripts/check-i18n-usage.mjs",
     "colors:scan": "node scripts/check-hardcoded-colors.mjs",
     "text:scan": "node scripts/check-small-text.mjs",
     "contrast:check": "node scripts/check-contrast.mjs",
@@ -22,7 +23,7 @@
     "size": "node scripts/check-size-budget.mjs",
     "deadcode": "ts-prune -p tsconfig.json",
     "perf": "node scripts/perf-scale.mjs",
-    "check": "npm run lint && npm test && npm run build && npm run size && npm run i18n:scan && npm run colors:scan && npm run text:scan && npm run contrast:check && npm run tap:check && npm run scale:check && npm run a11y && npm run test:e2e"
+    "check": "npm run lint && npm test && npm run build && npm run size && npm run i18n:scan && npm run i18n:usage && npm run colors:scan && npm run text:scan && npm run contrast:check && npm run tap:check && npm run scale:check && npm run a11y && npm run test:e2e"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.7",
