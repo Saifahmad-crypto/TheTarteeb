@@ -10,3 +10,5 @@ npm-debug.log*
 !.env.example
 test-results
 playwright-report
+stats.json
+stats.html

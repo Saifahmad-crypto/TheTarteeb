@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { visualizer } from 'rollup-plugin-visualizer'
 import { readFileSync } from 'node:fs'
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version?: string }
@@ -11,6 +12,16 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    ...(process.env.ANALYZE
+      ? [
+          visualizer({
+            filename: 'stats.json',
+            template: 'raw-data',
+            gzipSize: true,
+            brotliSize: true
+          })
+        ]
+      : []),
     VitePWA({
       // Never reload silently — the in-app UpdatePrompt asks first so a
       // running focus session is not interrupted.
@@ -65,6 +76,7 @@ export default defineConfig({
     })
   ],
   build: {
+    manifest: Boolean(process.env.ANALYZE),
     rollupOptions: {
       output: {
         manualChunks: {

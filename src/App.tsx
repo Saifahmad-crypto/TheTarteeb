@@ -14,17 +14,13 @@ import { Header } from './components/layout/Header'
 import { BottomNav } from './components/layout/BottomNav'
 import { MoreSheet } from './components/layout/MoreSheet'
 import { DbWarning } from './components/DbWarning'
-import { Onboarding } from './components/Onboarding'
 import { UpdatePrompt } from './components/UpdatePrompt'
 import { ReminderToaster } from './features/reminders/ReminderToaster'
 import { NamazPauseBanner } from './features/namaz/NamazPauseBanner'
-import { SearchOverlay } from './features/search/SearchOverlay'
 import { CompleteItemProvider } from './features/subtasks/CompleteItemProvider'
 import { AmbientBridge } from './features/refresh/AmbientBridge'
 import { UndoToast } from './components/ui/UndoToast'
 import { CelebrationHost } from './components/celebrations/CelebrationHost'
-import { WhatsNewSheet } from './components/command/WhatsNewSheet'
-import { KeyboardHelpSheet } from './components/command/KeyboardHelpSheet'
 import { GlobalQuickAdd, GlobalQuickAddButton } from './components/home/GlobalQuickAdd'
 import { goShortcutPage, shouldHandleShortcut } from './lib/keyboard'
 import { shouldShowWhatsNew } from './lib/whatsNew'
@@ -34,8 +30,18 @@ import { ShareToast } from './features/share/ShareToast'
 import { useShareTarget } from './features/share/useShareTarget'
 import { HomePage } from './pages/HomePage'
 
-// Route-level code splitting keeps the first paint small. Home stays eager
-// because it is the landing screen; Week also carries the chart code.
+// Route-level code splitting keeps the first paint small. Home is the landing
+// screen and therefore part of the shell; overlays load only when opened.
+const SearchOverlay = lazy(() =>
+  import('./features/search/SearchOverlay').then((module) => ({ default: module.SearchOverlay }))
+)
+const Onboarding = lazy(() => import('./components/Onboarding').then((module) => ({ default: module.Onboarding })))
+const WhatsNewSheet = lazy(() =>
+  import('./components/command/WhatsNewSheet').then((module) => ({ default: module.WhatsNewSheet }))
+)
+const KeyboardHelpSheet = lazy(() =>
+  import('./components/command/KeyboardHelpSheet').then((module) => ({ default: module.KeyboardHelpSheet }))
+)
 const FocusPage = lazy(() => import('./pages/FocusPage').then((module) => ({ default: module.FocusPage })))
 const WeekPage = lazy(() => import('./pages/WeekPage').then((module) => ({ default: module.WeekPage })))
 const LaterPage = lazy(() => import('./pages/LaterPage').then((module) => ({ default: module.LaterPage })))
@@ -353,11 +359,19 @@ export default function App() {
         </main>
         <ReminderToaster />
         {share.toast && <ShareToast toast={share.toast} onDismiss={share.dismiss} onUndo={share.undo} />}
-        <SearchOverlay open={searchOpen} onClose={closeSearch} onNavigate={navigate} />
+        {searchOpen && (
+          <Suspense fallback={null}>
+            <SearchOverlay open={searchOpen} onClose={closeSearch} onNavigate={navigate} />
+          </Suspense>
+        )}
         <UpdatePrompt />
         <BottomNav page={page} onNavigate={navigate} />
         <MoreSheet open={moreOpen} page={page} onClose={() => setMoreOpen(false)} onNavigate={navigate} />
-        <Onboarding onDone={finishIntro} />
+        {(!introDone || (settingsReady && !settings.onboardingDone)) && (
+          <Suspense fallback={null}>
+            <Onboarding onDone={finishIntro} />
+          </Suspense>
+        )}
       </div>
 
       {rollover && (
@@ -396,18 +410,26 @@ export default function App() {
           />
         </Suspense>
       )}
-      <KeyboardHelpSheet open={helpOpen} onClose={() => setHelpOpen(false)} />
+      {helpOpen && (
+        <Suspense fallback={null}>
+          <KeyboardHelpSheet open={helpOpen} onClose={() => setHelpOpen(false)} />
+        </Suspense>
+      )}
       <UndoToast />
       <CelebrationHost />
-      <WhatsNewSheet
-        open={whatsNewOpen}
-        version={(window as unknown as { __APP_VERSION__?: string }).__APP_VERSION__ ?? null}
-        onClose={() => {
-          setWhatsNewOpen(false)
-          const version = (window as unknown as { __APP_VERSION__?: string }).__APP_VERSION__
-          if (version) void updateSettings({ lastSeenVersion: version })
-        }}
-      />
+      {whatsNewOpen && (
+        <Suspense fallback={null}>
+          <WhatsNewSheet
+            open={whatsNewOpen}
+            version={(window as unknown as { __APP_VERSION__?: string }).__APP_VERSION__ ?? null}
+            onClose={() => {
+              setWhatsNewOpen(false)
+              const version = (window as unknown as { __APP_VERSION__?: string }).__APP_VERSION__
+              if (version) void updateSettings({ lastSeenVersion: version })
+            }}
+          />
+        </Suspense>
+      )}
       </CompleteItemProvider>
     </TimerProvider>
   )
