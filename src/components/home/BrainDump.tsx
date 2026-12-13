@@ -20,7 +20,6 @@ export function BrainDump({
   const { t } = useTranslation()
   const { settings, ready } = useSettings()
   const [value, setValue] = useState('')
-  const [adding, setAdding] = useState(false)
   const [dismissed, setDismissed] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const inboxCount = useLiveQuery(async () => {
@@ -33,8 +32,11 @@ export function BrainDump({
   async function submit(event: FormEvent) {
     event.preventDefault()
     const raw = value.trim()
-    if (!raw || adding) return
-    setAdding(true)
+    if (!raw) return
+    // Clear immediately: the save continues in the background, and text
+    // typed meanwhile must never be wiped or have its Enter swallowed.
+    setValue('')
+    setDismissed(false)
     try {
       let created = false
       if (ready && settings.quickAdd.smartParsing && !dismissed) {
@@ -50,9 +52,6 @@ export function BrainDump({
       }
       if (!created) await addItem('task', raw)
     } finally {
-      setValue('')
-      setDismissed(false)
-      setAdding(false)
       inputRef.current?.focus()
     }
   }
@@ -119,7 +118,7 @@ export function BrainDump({
         />
         <button
           type="submit"
-          disabled={!value.trim() || adding}
+          disabled={!value.trim()}
           aria-label={t('home.brainDump.add')}
           className="grid h-10 w-10 shrink-0 place-items-center rounded-xs bg-accent text-on-accent transition-colors duration-fast ease-out hover:bg-accent-hover active:translate-y-px active:bg-accent-pressed focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]"
         >

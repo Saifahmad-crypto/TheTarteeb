@@ -260,3 +260,52 @@ serious/critical in light and dark, smoke 29/29. Visual baselines for
 regenerated after reviewing the actuals — the only visible change is
 the intended 44px control growth. The two `pages.ramadan*` keys were
 added to both locales; no other new strings.
+
+## Step 6 — deps, `npm run check`, CI, v7.6.0
+
+- **Dependencies:** within-range updates applied via `npm update`
+  (@playwright/test 1.66.0, eslint 10.17.0, postcss 8.5.35, plus lockfile
+  transitives). Lint, 469 unit tests, build and size budget all re-verified
+  after the bump. **Major upgrades deliberately deferred** (each needs its
+  own migration pass, out of scope for a hardening phase): React 19,
+  Vite 8, Tailwind 4, TypeScript 7, Vitest 5, dexie-react-hooks 4,
+  vite-plugin-pwa 2, @vitejs/plugin-react 6. `npm outdated` now lists only
+  majors.
+- **`npm run check`** is the single aggregate gate: lint → unit tests →
+  build (typecheck included) → size budget → i18n/colours/text scans →
+  contrast → tap targets → 200% text → axe → full e2e (smoke in light and
+  dark, plus visual baselines). First full run: everything green except
+  one dark smoke test (`living desk ticks`), which exposed a real app
+  race — the brain-dump box cleared its text only after the database save
+  finished and swallowed an Enter pressed meanwhile. Fixed in the app
+  (input clears optimistically at submit; saves run concurrently) and the
+  affected tests pass in both themes (4/4 rerun).
+- **CI:** `.github/workflows/check.yml` runs `npm run check` on
+  `windows-latest` (visual baselines are win32 screenshots; Playwright
+  projects use the desktop Chrome channel, installed in the workflow).
+- **Version 7.6.0:** package/lockfile bumped, Settings version string in
+  both locales updated, and a 7.6.0 What's New entry added (4 bullets,
+  equal in English and Hinglish; unit-tested shape).
+- **Lighthouse** (production preview, mobile emulation, home route):
+  Performance 77, Accessibility 100, Best Practices 100, SEO 100.
+  FCP 0.8s, LCP 3.6s, TBT 530ms, CLS 0 under simulated throttling. The
+  performance score is the honest ceiling of a 255.7 KB-gzip initial JS
+  app on throttled mobile; the +5% budget from step 1 held throughout,
+  so no regression was introduced by this phase.
+
+### Phase 17a requirement status
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| No new features / no themes, fonts, desk SVG or data changes | Done | Diffs are fixes only; desk SVG untouched; backup `schemaVersion` still 17 |
+| Bundle audit + lazy overlays + size budget gate | Done | Step 1; budget fails over +5% (now 255.7 KB vs 265.6 KB limit) |
+| Big-data seed (DEV only) + measured perf fixes | Done | Step 2; Later 34.2s→3.4s, Done 17.1s→1.4s at seed scale, windowed lists |
+| Migration chain + atomic import + backup fuzz | Done | Step 3; chain tests v1→v14, import in one transaction, fuzz green |
+| Calm bilingual errors, offline + multi-tab notices, persistence, permissions | Done | Step 4; central `errors.ts`/`permissions.ts`, banners |
+| axe scans (light+dark), semantics, 200% text, tap/contrast scripts | Done | Step 5; 0 serious/critical, tap 20/20, scale 20/20, contrast 322 pairs |
+| `docs/ACCESSIBILITY.md` | Done | Step 5 |
+| Deps updated within range; majors deferred with reasons | Done | Step 6 (this section) |
+| `npm run check` + GitHub Actions | Done | Step 6; workflow on windows-latest |
+| Version 7.6.0 + What's New note | Done | Step 6 |
+| Initial JS ≤ +5% | Done | 255.7 KB gzip vs 253.0 KB budget (+5% = 265.6 KB) |
+| Landing page untouched | Done | Separate repo; no changes made there |

@@ -137,6 +137,21 @@ export const WHATS_NEW: Array<{ version: string; en: string[]; hinglish: string[
       'Chhoti jeeton ke liye shaant celebrations — namaz/roze ke liye kabhi nahi.',
       'Saaf empty states, smooth motion, aur repo me design guide.'
     ]
+  },
+  {
+    version: '7.6.0',
+    en: [
+      'Bigger tap targets, stronger text contrast, and screen-reader names on every switch.',
+      'Later and Done stay fast even with thousands of tasks; lists open in pages.',
+      'Calm notices when you go offline or open Tarteeb in another tab.',
+      'Backups import safely in one step — nothing half-replaced.'
+    ],
+    hinglish: [
+      'Bade tap targets, gehra text contrast, aur har switch ke screen-reader naam.',
+      'Later aur Done hazaaron tasks ke saath bhi tez; lists page/page mein khulti hain.',
+      'Offline jane ya dusri tab mein Tarteeb kholne par shaant notice, koi ghabrahat nahi.',
+      'Backup import ek hi safe step mein hota hai — aadha badla kuch nahi milta.'
+    ]
   }
 ]
 
