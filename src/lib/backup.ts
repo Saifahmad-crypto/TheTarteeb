@@ -7,6 +7,10 @@ import type {
   DailyNote,
   Exam,
   EveningReview,
+  GuitarCourse,
+  GuitarGrade,
+  GuitarItem,
+  GuitarModule,
   HabitLog,
   Item,
   ItemKind,
@@ -19,6 +23,7 @@ import type {
   NamazLog,
   NamazStatus,
   Note,
+  PracticeLog,
   RamadanDay,
   RamadanNight,
   RamadanSeason,
@@ -46,7 +51,7 @@ import { DEFAULT_SUBJECT_COLOR } from '../lib/subjectColors'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
 import { MAX_SUBTASKS } from '../features/subtasks/subtasks'
 
-const SCHEMA_VERSION = 18
+const SCHEMA_VERSION = 19
 const KINDS: ItemKind[] = ['task', 'deadline', 'habit', 'lecture', 'project', 'learning']
 const STATUSES: LearningStatus[] = ['queued', 'active', 'done']
 const SESSION_TYPES: Session['type'][] = ['focus', 'break']
@@ -89,6 +94,11 @@ export interface BackupData {
   ramadanNights: RamadanNight[]
   notes: Note[]
   weeklyReviews: WeeklyReview[]
+  guitarCourses: GuitarCourse[]
+  guitarGrades: GuitarGrade[]
+  guitarModules: GuitarModule[]
+  guitarItems: GuitarItem[]
+  practiceLogs: PracticeLog[]
 }
 
 export interface BackupFile {
@@ -129,6 +139,11 @@ export interface BackupCounts {
   ramadanNights: number
   notes: number
   weeklyReviews: number
+  guitarCourses: number
+  guitarGrades: number
+  guitarModules: number
+  guitarItems: number
+  practiceLogs: number
 }
 
 export interface BackupPreview extends BackupCounts {
@@ -175,7 +190,7 @@ function filterSnapshotMeta(rows: Meta[]): Meta[] {
 }
 
 async function collectData(): Promise<BackupData> {
-  const [items, habitLogs, meta, sessions, namazLogs, accounts, recurrences, semesters, subjects, slots, attendance, assessments, semesterResults, syllabusUnits, syllabusChapters, exams, subtasks, tomorrowPlans, dailyNotes, eveningReviews, moneyEntries, moneyCategories, moneyTemplates, ramadanSeasons, ramadanDays, ramadanNights, notes, weeklyReviews] = await Promise.all([
+  const [items, habitLogs, meta, sessions, namazLogs, accounts, recurrences, semesters, subjects, slots, attendance, assessments, semesterResults, syllabusUnits, syllabusChapters, exams, subtasks, tomorrowPlans, dailyNotes, eveningReviews, moneyEntries, moneyCategories, moneyTemplates, ramadanSeasons, ramadanDays, ramadanNights, notes, weeklyReviews, guitarCourses, guitarGrades, guitarModules, guitarItems, practiceLogs] = await Promise.all([
     db.items.toArray(),
     db.habitLogs.toArray(),
     db.meta.toArray(),
@@ -203,7 +218,12 @@ async function collectData(): Promise<BackupData> {
     db.ramadanDays.toArray(),
     db.ramadanNights.toArray(),
     db.notes.toArray(),
-    db.weeklyReviews.toArray()
+    db.weeklyReviews.toArray(),
+    db.guitarCourses.toArray(),
+    db.guitarGrades.toArray(),
+    db.guitarModules.toArray(),
+    db.guitarItems.toArray(),
+    db.practiceLogs.toArray()
   ])
   const settings = normalizeSettings(
     (() => {
@@ -248,7 +268,12 @@ async function collectData(): Promise<BackupData> {
     ramadanDays,
     ramadanNights,
     notes,
-    weeklyReviews
+    weeklyReviews,
+    guitarCourses,
+    guitarGrades,
+    guitarModules,
+    guitarItems,
+    practiceLogs
   }
 }
 
@@ -391,7 +416,12 @@ function normalizeItem(raw: Partial<Item>): Item | null {
   }
 }
 
-function normalizeSession(raw: Partial<Session>, itemIds: Set<number>, projectIds: Set<number>): Session | null {
+function normalizeSession(
+  raw: Partial<Session>,
+  itemIds: Set<number>,
+  projectIds: Set<number>,
+  guitarItemIds: Set<number> = new Set()
+): Session | null {
   if (!raw || typeof raw.startedAt !== 'string') return null
   const started = new Date(raw.startedAt)
   if (Number.isNaN(started.getTime())) return null
@@ -400,12 +430,14 @@ function normalizeSession(raw: Partial<Session>, itemIds: Set<number>, projectId
   const type = SESSION_TYPES.includes(raw.type as Session['type']) ? (raw.type as Session['type']) : 'focus'
   const linkedTaskId = raw.linkedTaskId == null ? null : Number(raw.linkedTaskId)
   const projectId = raw.projectId == null ? null : Number(raw.projectId)
+  const guitarItemId = raw.guitarItemId == null ? null : Number(raw.guitarItemId)
   const id = raw.id == null ? undefined : Number(raw.id)
   return {
     ...(id != null && Number.isFinite(id) ? { id } : {}),
     category: asString(raw.category, 'Study').slice(0, 80) || 'Study',
     linkedTaskId: linkedTaskId != null && itemIds.has(linkedTaskId) ? linkedTaskId : null,
     projectId: projectId != null && projectIds.has(projectId) ? projectId : null,
+    guitarItemId: guitarItemId != null && guitarItemIds.has(guitarItemId) ? guitarItemId : null,
     startedAt: started.toISOString(),
     endedAt: raw.endedAt ? asString(raw.endedAt) : null,
     durationMinutes: Math.min(24 * 60, Math.round(duration)),
@@ -492,8 +524,14 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
       status: log.status === 'skipped' ? 'skipped' : 'done'
     }))
 
+  const guitarItemIds = new Set(
+    (Array.isArray(source.guitarItems) ? source.guitarItems : [])
+      .map((g) => Number((g as Partial<GuitarItem>)?.id))
+      .filter((id) => Number.isFinite(id))
+  )
+
   const sessions = (Array.isArray(source.sessions) ? source.sessions : [])
-    .map((session) => normalizeSession(session as Partial<Session>, ids, projectIds))
+    .map((session) => normalizeSession(session as Partial<Session>, ids, projectIds, guitarItemIds))
     .filter((session): session is Session => session != null)
 
   // v1/v2 backups have no namaz/account data — normalize to empty arrays.
@@ -610,6 +648,49 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
       note.parentId = null
     }
   }
+  const guitarCourses = (Array.isArray(source.guitarCourses) ? source.guitarCourses : [])
+    .map((c) => normalizeGuitarCourse(c as Partial<GuitarCourse>))
+    .filter((c): c is GuitarCourse => c != null && Number.isFinite(c.id!))
+  const guitarCourseIds = new Set(guitarCourses.map((c) => c.id!))
+  const guitarGrades = (Array.isArray(source.guitarGrades) ? source.guitarGrades : [])
+    .map((g) => normalizeGuitarGrade(g as Partial<GuitarGrade>))
+    .filter((g): g is GuitarGrade => g != null && Number.isFinite(g.id!) && guitarCourseIds.has(g.courseId))
+  const guitarGradeIds = new Set(guitarGrades.map((g) => g.id!))
+  const guitarModules = (Array.isArray(source.guitarModules) ? source.guitarModules : [])
+    .map((m) => normalizeGuitarModule(m as Partial<GuitarModule>))
+    .filter(
+      (m): m is GuitarModule =>
+        m != null &&
+        Number.isFinite(m.id!) &&
+        guitarCourseIds.has(m.courseId) &&
+        (m.gradeId == null || guitarGradeIds.has(m.gradeId))
+    )
+  const guitarModuleIds = new Set(guitarModules.map((m) => m.id!))
+  const guitarItems = (Array.isArray(source.guitarItems) ? source.guitarItems : [])
+    .map((i) => normalizeGuitarItem(i as Partial<GuitarItem>))
+    .filter(
+      (i): i is GuitarItem =>
+        i != null &&
+        Number.isFinite(i.id!) &&
+        guitarCourseIds.has(i.courseId) &&
+        guitarModuleIds.has(i.moduleId)
+    )
+    .map((i) => ({ ...i, gradeId: i.gradeId != null && guitarGradeIds.has(i.gradeId) ? i.gradeId : null }))
+  const guitarItemIdSet = new Set(guitarItems.map((i) => i.id!))
+  for (const course of guitarCourses) {
+    if (course.currentItemId != null && !guitarItemIdSet.has(course.currentItemId)) {
+      course.currentItemId = null
+    }
+  }
+  const practiceLogs = (Array.isArray(source.practiceLogs) ? source.practiceLogs : [])
+    .map((l) => normalizePracticeLog(l as Partial<PracticeLog>))
+    .filter((l): l is PracticeLog => l != null && Number.isFinite(l.id!))
+    .map((l) => ({
+      ...l,
+      itemId: l.itemId != null && guitarItemIdSet.has(l.itemId) ? l.itemId : null,
+      moduleId: l.moduleId != null && guitarModuleIds.has(l.moduleId) ? l.moduleId : null
+    }))
+
   const moneyCategories = (Array.isArray(source.moneyCategories) ? source.moneyCategories : [])
     .map((category) => normalizeMoneyCategory(category as Partial<MoneyCategory>))
     .filter((category): category is MoneyCategory => category != null && Number.isFinite(category.id!))
@@ -698,7 +779,12 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
       ramadanDays,
       ramadanNights,
       notes,
-      weeklyReviews
+      weeklyReviews,
+      guitarCourses,
+      guitarGrades,
+      guitarModules,
+      guitarItems,
+      practiceLogs
     },
     counts: {
       items: items.length,
@@ -728,7 +814,12 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
       ramadanDays: ramadanDays.length,
       ramadanNights: ramadanNights.length,
       notes: notes.length,
-      weeklyReviews: weeklyReviews.length
+      weeklyReviews: weeklyReviews.length,
+      guitarCourses: guitarCourses.length,
+      guitarGrades: guitarGrades.length,
+      guitarModules: guitarModules.length,
+      guitarItems: guitarItems.length,
+      practiceLogs: practiceLogs.length
     },
     exportedAt,
     lastModifiedAt,
@@ -810,7 +901,12 @@ const IMPORT_TABLES = [
   db.ramadanDays,
   db.ramadanNights,
   db.notes,
-  db.weeklyReviews
+  db.weeklyReviews,
+  db.guitarCourses,
+  db.guitarGrades,
+  db.guitarModules,
+  db.guitarItems,
+  db.practiceLogs
 ]
 
 export async function importBackup(file: File): Promise<BackupCounts> {
@@ -1132,6 +1228,94 @@ function normalizeWeeklyReview(raw: Partial<WeeklyReview>): WeeklyReview | null 
   }
 }
 
+const GUITAR_ITEM_TYPES = new Set(['lesson', 'practice', 'song', 'exercise', 'other'])
+const GUITAR_STATUSES = new Set(['notStarted', 'watched', 'practising', 'comfortable'])
+
+function normalizeGuitarCourse(raw: Partial<GuitarCourse>): GuitarCourse | null {
+  if (!raw || typeof raw.name !== 'string' || !raw.name.trim()) return null
+  const now = new Date().toISOString()
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    name: raw.name.trim().slice(0, 200),
+    provider: asString(raw.provider).slice(0, 200),
+    url: asString(raw.url).slice(0, 500),
+    archived: raw.archived === true,
+    currentItemId:
+      typeof raw.currentItemId === 'number' && Number.isFinite(raw.currentItemId) ? raw.currentItemId : null,
+    createdAt: asString(raw.createdAt, now),
+    updatedAt: asString(raw.updatedAt, now)
+  }
+}
+
+function normalizeGuitarGrade(raw: Partial<GuitarGrade>): GuitarGrade | null {
+  if (!raw || typeof raw.title !== 'string' || !raw.title.trim()) return null
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    courseId: Number(raw.courseId),
+    title: raw.title.trim().slice(0, 200),
+    order: Math.max(0, Math.floor(Number(raw.order) || 0))
+  }
+}
+
+function normalizeGuitarModule(raw: Partial<GuitarModule>): GuitarModule | null {
+  if (!raw || typeof raw.title !== 'string' || !raw.title.trim()) return null
+  const checklist = (Array.isArray(raw.checklist) ? raw.checklist : [])
+    .filter((r): r is NonNullable<typeof r> => !!r && typeof r === 'object' && typeof (r as { text?: unknown }).text === 'string')
+    .slice(0, 50)
+    .map((r, i) => ({
+      id: typeof r.id === 'string' && r.id ? r.id : `row-${i}`,
+      text: String(r.text).slice(0, 200),
+      done: r.done === true
+    }))
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    courseId: Number(raw.courseId),
+    gradeId: typeof raw.gradeId === 'number' && Number.isFinite(raw.gradeId) ? raw.gradeId : null,
+    title: raw.title.trim().slice(0, 200),
+    order: Math.max(0, Math.floor(Number(raw.order) || 0)),
+    done: raw.done === true,
+    checklist,
+    note: asString(raw.note).slice(0, 2000)
+  }
+}
+
+function normalizeGuitarItem(raw: Partial<GuitarItem>): GuitarItem | null {
+  if (!raw || typeof raw.title !== 'string' || !raw.title.trim()) return null
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    courseId: Number(raw.courseId),
+    gradeId: typeof raw.gradeId === 'number' && Number.isFinite(raw.gradeId) ? raw.gradeId : null,
+    moduleId: Number(raw.moduleId),
+    title: raw.title.trim().slice(0, 200),
+    type: GUITAR_ITEM_TYPES.has(raw.type as string) ? (raw.type as GuitarItem['type']) : 'lesson',
+    status: GUITAR_STATUSES.has(raw.status as string) ? (raw.status as GuitarItem['status']) : 'notStarted',
+    url: asString(raw.url).slice(0, 500),
+    targetBpm:
+      typeof raw.targetBpm === 'number' && Number.isFinite(raw.targetBpm) ? Math.round(raw.targetBpm) : null,
+    order: Math.max(0, Math.floor(Number(raw.order) || 0))
+  }
+}
+
+function normalizePracticeLog(raw: Partial<PracticeLog>): PracticeLog | null {
+  if (!raw || typeof raw.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date)) return null
+  const minutes = Number(raw.minutes)
+  if (!Number.isFinite(minutes) || minutes < 0) return null
+  return {
+    id: raw.id == null ? undefined : Number(raw.id),
+    date: raw.date,
+    minutes: Math.round(minutes),
+    itemId: typeof raw.itemId === 'number' && Number.isFinite(raw.itemId) ? raw.itemId : null,
+    moduleId: typeof raw.moduleId === 'number' && Number.isFinite(raw.moduleId) ? raw.moduleId : null,
+    bpm: typeof raw.bpm === 'number' && Number.isFinite(raw.bpm) ? Math.round(raw.bpm) : null,
+    metricLabel: asString(raw.metricLabel).slice(0, 60),
+    metricValue:
+      typeof raw.metricValue === 'number' && Number.isFinite(raw.metricValue) ? raw.metricValue : null,
+    metricUnit: asString(raw.metricUnit).slice(0, 20),
+    note: asString(raw.note).slice(0, 500),
+    createdAt: asString(raw.createdAt, new Date().toISOString())
+  }
+}
+
 function normalizeMoneyCategory(raw: Partial<MoneyCategory>): MoneyCategory | null {
   if (!raw || typeof raw.name !== 'string' || !raw.name.trim()) return null
   return {
@@ -1287,7 +1471,12 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       db.ramadanDays,
       db.ramadanNights,
       db.notes,
-      db.weeklyReviews
+      db.weeklyReviews,
+      db.guitarCourses,
+      db.guitarGrades,
+      db.guitarModules,
+      db.guitarItems,
+      db.practiceLogs
     ],
     async () => {
       await db.items.clear()
@@ -1317,6 +1506,11 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       await db.ramadanNights.clear()
       await db.notes.clear()
       await db.weeklyReviews.clear()
+      await db.guitarCourses.clear()
+      await db.guitarGrades.clear()
+      await db.guitarModules.clear()
+      await db.guitarItems.clear()
+      await db.practiceLogs.clear()
       await db.meta.clear()
 
       await db.items.bulkAdd(data.items)
@@ -1346,6 +1540,11 @@ async function writePayload(parsed: ParsedBackup, keepSnapshot: boolean): Promis
       if (data.ramadanNights.length > 0) await db.ramadanNights.bulkAdd(data.ramadanNights)
       if (data.notes.length > 0) await db.notes.bulkAdd(data.notes)
       if (data.weeklyReviews.length > 0) await db.weeklyReviews.bulkPut(data.weeklyReviews)
+      if (data.guitarCourses.length > 0) await db.guitarCourses.bulkAdd(data.guitarCourses)
+      if (data.guitarGrades.length > 0) await db.guitarGrades.bulkAdd(data.guitarGrades)
+      if (data.guitarModules.length > 0) await db.guitarModules.bulkAdd(data.guitarModules)
+      if (data.guitarItems.length > 0) await db.guitarItems.bulkAdd(data.guitarItems)
+      if (data.practiceLogs.length > 0) await db.practiceLogs.bulkAdd(data.practiceLogs)
       for (const row of metaRows) await db.meta.put(row)
       await db.meta.put({ key: 'settings', value: JSON.stringify(data.settings) })
       if (data.weeklyFocus?.projectId != null) {

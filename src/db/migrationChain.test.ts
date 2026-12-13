@@ -63,6 +63,13 @@ function storesFor(version: number): Record<string, string> {
     stores.notes = '++id, updatedAt, pinned, parentType, parentId, [parentType+parentId], createdAt'
     stores.weeklyReviews = 'weekStart, completedAt'
   }
+  if (version >= 16) {
+    stores.guitarCourses = '++id, archived, createdAt'
+    stores.guitarGrades = '++id, courseId, order'
+    stores.guitarModules = '++id, courseId, gradeId, order, [courseId+order]'
+    stores.guitarItems = '++id, courseId, gradeId, moduleId, order, type, status, [moduleId+order]'
+    stores.practiceLogs = '++id, date, itemId, moduleId'
+  }
   return stores
 }
 
@@ -146,16 +153,18 @@ afterEach(async () => {
 })
 
 describe('Dexie migration chain', () => {
-  it('carries every shipped version (1…14, incl. 17b data) to the current schema', async () => {
-    for (let version = 1; version <= 14; version += 1) {
+  it('carries every shipped version (1…15, incl. 17c data) to the current schema', async () => {
+    for (let version = 1; version <= 15; version += 1) {
       await seedLegacy(version)
 
       const { db } = await import('./db')
       await db.open()
 
-      expect(db.verno, `upgraded from v${version}`).toBe(15)
+      expect(db.verno, `upgraded from v${version}`).toBe(16)
       expect(await db.notes.count()).toBe(0)
       expect(await db.weeklyReviews.count()).toBe(0)
+      expect(await db.guitarCourses.count()).toBe(0)
+      expect(await db.guitarItems.count()).toBe(0)
       expect(await db.items.count()).toBe(2)
       expect(await db.habitLogs.count()).toBe(1)
       expect(await db.meta.get('legacyFlag')).toEqual({ key: 'legacyFlag', value: 'kept' })

@@ -83,6 +83,8 @@ export interface Session {
   linkedTaskId: number | null
   /** Project the session belongs to (from linked task or direct link) */
   projectId: number | null
+  /** Guitar item linked for a Guitar-category session, if any. */
+  guitarItemId?: number | null
   /** ISO timestamp */
   startedAt: string
   /** ISO timestamp */
@@ -520,6 +522,74 @@ export type Page =
   | 'ramadanHistory'
   | 'notes'
   | 'weeklyReview'
+  | 'guitar'
+
+export type GuitarItemType = 'lesson' | 'practice' | 'song' | 'exercise' | 'other'
+export type GuitarItemStatus = 'notStarted' | 'watched' | 'practising' | 'comfortable'
+
+export interface GuitarCourse {
+  id?: number
+  name: string
+  provider: string
+  url: string
+  archived: boolean
+  /** "I am here" pointer: the current item of this course. */
+  currentItemId: number | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface GuitarGrade {
+  id?: number
+  courseId: number
+  title: string
+  order: number
+}
+
+export interface GuitarChecklistRow {
+  id: string
+  text: string
+  done: boolean
+}
+
+export interface GuitarModule {
+  id?: number
+  courseId: number
+  gradeId: number | null
+  title: string
+  order: number
+  done: boolean
+  checklist: GuitarChecklistRow[]
+  note: string
+}
+
+export interface GuitarItem {
+  id?: number
+  courseId: number
+  gradeId: number | null
+  moduleId: number
+  title: string
+  type: GuitarItemType
+  status: GuitarItemStatus
+  url: string
+  targetBpm: number | null
+  order: number
+}
+
+export interface PracticeLog {
+  id?: number
+  /** YYYY-MM-DD */
+  date: string
+  minutes: number
+  itemId: number | null
+  moduleId: number | null
+  bpm: number | null
+  metricLabel: string
+  metricValue: number | null
+  metricUnit: string
+  note: string
+  createdAt: string
+}
 
 export type NoteParentType = 'project' | 'subject' | 'chapter' | 'item'
 

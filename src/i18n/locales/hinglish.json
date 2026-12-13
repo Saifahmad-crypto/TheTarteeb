@@ -823,7 +823,7 @@
     "downloaded": "Yahan share available nahi hai, isliye {{filename}} download kar diya.",
     "privacyTitle": "Private file",
     "privacyBody": "Backup me aapke tasks, notes, namaz history aur account emails hote hain. Sirf apne aap ko bhejo. Yeh version encrypted nahi hai.",
-    "notesLine": "Backups mein aapke notes aur hafte ke reviews bhi hote hain.",
+    "notesLine": "Backups mein aapke notes, hafte ke reviews, aur guitar course ke title aur links bhi hote hain.",
     "shareConfirmTitle": "Yeh backup share karein?",
     "shareConfirmBody": "Backup me private data hai. Sirf apne aap ko bhejo — jaise apne email ya drive par. Yeh encrypted nahi hai.",
     "shareConfirm": "Share",

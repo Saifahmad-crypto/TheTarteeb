@@ -823,7 +823,7 @@
     "downloaded": "Sharing is not available here, so {{filename}} was downloaded instead.",
     "privacyTitle": "Private file",
     "privacyBody": "The backup contains your tasks, notes, prayer history and account emails. Share it only with yourself. This version is not encrypted.",
-    "notesLine": "Backups also contain your notes and weekly reviews.",
+    "notesLine": "Backups also contain your notes, weekly reviews, and guitar course titles and links.",
     "shareConfirmTitle": "Share this backup?",
     "shareConfirmBody": "The backup contains private data. Send it only to yourself — for example to your own email or drive. It is not encrypted.",
     "shareConfirm": "Share",
