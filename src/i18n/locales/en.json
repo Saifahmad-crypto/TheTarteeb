@@ -621,6 +621,40 @@
     "celebrations": {
       "section": "Celebrations",
       "title": "Celebrations"
+    },
+    "sections": {
+      "general": { "title": "General", "desc": "Language, theme, week start and everyday typing helpers." },
+      "home": { "title": "Home and desk", "desc": "What the home screen shows, the living desk, and gentle feedback." },
+      "focus": { "title": "Focus and sounds", "desc": "Pomodoro lengths, ambient sound, metronome and your daily focus goal." },
+      "prayer": { "title": "Prayer and Ramadan", "desc": "Prayer times, location, reminders and Ramadan settings." },
+      "academics": { "title": "Academics", "desc": "Subjects, attendance, timetable and class reminders." },
+      "reminders": { "title": "Reminders and calendar", "desc": "Task reminders and calendar files." },
+      "data": { "title": "Data and backup", "desc": "Backup, import, storage status and your last backup." },
+      "privacy": { "title": "Privacy and security", "desc": "Voice input and the optional app lock." },
+      "about": { "title": "About and what's new", "desc": "Tutorial, version history and about Tarteeb." }
+    },
+    "search": {
+      "label": "Search settings",
+      "hint": "Try “namaz”, “theme”, “aawaz”…",
+      "noResults": "No setting matches that search."
+    },
+    "searchKeywords": {
+      "general": "language bhasha theme rang week start din shuru time format ghadi smart parsing quick add shortcuts keyboard haptics vibrate",
+      "home": "home ghar desk mez simple view labels naam celebrations jashn haptics vibrate feedback money paisa amounts share card",
+      "focus": "focus dhyaan pomodoro timer ambient sound aawaz metronome goal lakshya daily roz categories",
+      "prayer": "namaz prayer salah ramadan roza sehri iftar quran location jagah timezone calculation madhab hijri",
+      "academics": "academics padhai subjects attendance hazri timetable time table classes exams grade timetable hijri waqt",
+      "reminders": "reminders yaad calendar ics alarm ghanti task reminders",
+      "data": "data backup import export storage bhandaar last backup pichla delete mitana install app lagana",
+      "privacy": "privacy suraksha voice aawaz bolna microphone lock taala pin password",
+      "about": "about baare mein whats new naya tutorial seekhna version history"
+    },
+    "reset": {
+      "button": "Reset this section to defaults",
+      "title": "Reset this section?",
+      "body": "Only this section returns to its defaults. Everything else stays as it is. You can undo right after.",
+      "done": "Section reset to defaults.",
+      "undo": "Undo"
     }
   },
   "backup": {

@@ -243,21 +243,6 @@ export function FocusSettings() {
             checked={settings.vibration}
             onChange={(value) => void updateSettings({ vibration: value })}
           />
-          <label className="flex items-center justify-between gap-4 px-4 py-3">
-            <span className="min-w-0">
-              <span className="block label-text text-ink">{t('focus.settings.weekStart')}</span>
-              <span className="mt-0.5 block label-text text-muted">{t('focus.settings.weekStartHint')}</span>
-            </span>
-            <select
-              value={settings.weekStartsOn}
-              onChange={(event) => void updateSettings({ weekStartsOn: Number(event.target.value) })}
-              className="h-9 shrink-0 rounded-[2px] border border-field-line bg-field px-2 text-sm text-ink focus-ring"
-              aria-label={t('focus.settings.weekStart')}
-            >
-              <option value={1}>{t('focus.settings.monday')}</option>
-              <option value={0}>{t('focus.settings.sunday')}</option>
-            </select>
-          </label>
         </div>
       </Card>
 

@@ -20,6 +20,8 @@ search.groups.
 about.notCollected.
 insights.
 namaz.prayers.
+settings.sections.
+settings.searchKeywords.
 
 # Variable-held keys: the dotted literal lives in the data definition
 # (labelKey/hintKey/titleKey/bodyKey/ariaKey/key fields), which the static

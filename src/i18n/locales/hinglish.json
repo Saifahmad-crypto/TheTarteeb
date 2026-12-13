@@ -621,6 +621,40 @@
     "celebrations": {
       "section": "Celebrations",
       "title": "Celebrations"
+    },
+    "sections": {
+      "general": { "title": "General", "desc": "Bhasha, theme, hafta shuru din aur roz ke typing helpers." },
+      "home": { "title": "Home aur desk", "desc": "Home screen par kya dikhega, zinda desk, aur halke feedback." },
+      "focus": { "title": "Focus aur awaazein", "desc": "Pomodoro lambaai, ambient awaaz, metronome aur roz ka focus goal." },
+      "prayer": { "title": "Namaz aur Ramadan", "desc": "Namaz ke waqt, jagah, reminders aur Ramadan settings." },
+      "academics": { "title": "Padhai", "desc": "Subjects, hazri, timetable aur class reminders." },
+      "reminders": { "title": "Yaad aur calendar", "desc": "Task reminders aur calendar files." },
+      "data": { "title": "Data aur backup", "desc": "Backup, import, storage haalat aur pichla backup." },
+      "privacy": { "title": "Privacy aur suraksha", "desc": "Voice input aur optional app lock." },
+      "about": { "title": "Baare mein aur naya kya hai", "desc": "Tutorial, version history aur Tarteeb ke baare mein." }
+    },
+    "search": {
+      "label": "Settings dhundho",
+      "hint": "Try karo “namaz”, “theme”, “aawaz”…",
+      "noResults": "Is search se koi setting nahi mili."
+    },
+    "searchKeywords": {
+      "general": "language bhasha theme rang week start din shuru time format ghadi smart parsing quick add shortcuts keyboard haptics vibrate",
+      "home": "home ghar desk mez simple view labels naam celebrations jashn haptics vibrate feedback money paisa amounts share card",
+      "focus": "focus dhyaan pomodoro timer ambient sound aawaz metronome goal lakshya daily roz categories",
+      "prayer": "namaz prayer salah ramadan roza sehri iftar quran location jagah timezone calculation madhab hijri",
+      "academics": "academics padhai subjects attendance hazri timetable time table classes exams grade waqt",
+      "reminders": "reminders yaad calendar ics alarm ghanti task reminders",
+      "data": "data backup import export storage bhandaar last backup pichla delete mitana install app lagana",
+      "privacy": "privacy suraksha voice aawaz bolna microphone lock taala pin password",
+      "about": "about baare mein whats new naya tutorial seekhna version history"
+    },
+    "reset": {
+      "button": "Is section ko default par reset karo",
+      "title": "Is section ko reset karein?",
+      "body": "Sirf yehi section default par wapas jayega. Baaki sab jaisa hai waisa hi rahega. Turant baad mein undo bhi kar sakte ho.",
+      "done": "Section default par reset ho gaya.",
+      "undo": "Undo karo"
     }
   },
   "backup": {

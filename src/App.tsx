@@ -100,17 +100,38 @@ interface AppRoute {
   page: Page
   category: string | null
   edit: number | null
+  section: string | null
 }
+
+const SETTINGS_SECTIONS = [
+  'general',
+  'home',
+  'focus',
+  'prayer',
+  'academics',
+  'reminders',
+  'data',
+  'privacy',
+  'about'
+] as const
 
 function readRoute(): AppRoute {
   const hash = window.location.hash.replace(/^#\/?/, '')
   const [path, query = ''] = hash.split('?')
   const params = new URLSearchParams(query)
   const rawEdit = Number(params.get('edit'))
+  const [pagePart, sectionPart] = path.split('/')
+  const page = isPage(pagePart) ? pagePart : 'home'
   return {
-    page: isPage(path) ? path : 'home',
+    page,
     category: params.get('c'),
-    edit: Number.isInteger(rawEdit) && rawEdit > 0 ? rawEdit : null
+    edit: Number.isInteger(rawEdit) && rawEdit > 0 ? rawEdit : null,
+    section:
+      page === 'settings' &&
+      sectionPart &&
+      (SETTINGS_SECTIONS as readonly string[]).includes(sectionPart)
+        ? sectionPart
+        : null
   }
 }
 
@@ -192,15 +213,25 @@ export default function App() {
 
   const finishIntro = useCallback(() => setIntroDone(true), [])
 
-  const navigate = useCallback((next: Page, options?: { category?: string; edit?: number }) => {
-    const params = new URLSearchParams()
-    if (options?.category) params.set('c', options.category)
-    if (options?.edit != null) params.set('edit', String(options.edit))
-    const query = params.toString() ? `?${params.toString()}` : ''
-    window.location.hash = next === 'home' ? '/' : `/${next}${query}`
-    setRoute({ page: next, category: options?.category ?? null, edit: options?.edit ?? null })
-    window.scrollTo({ top: 0 })
-  }, [])
+  const navigate = useCallback(
+    (next: Page, options?: { category?: string; edit?: number; section?: string }) => {
+      const params = new URLSearchParams()
+      if (options?.category) params.set('c', options.category)
+      if (options?.edit != null) params.set('edit', String(options.edit))
+      const query = params.toString() ? `?${params.toString()}` : ''
+      const sectionPath =
+        next === 'settings' && options?.section ? `/${options.section}` : ''
+      window.location.hash = next === 'home' ? '/' : `/${next}${sectionPath}${query}`
+      setRoute({
+        page: next,
+        category: options?.category ?? null,
+        edit: options?.edit ?? null,
+        section: next === 'settings' ? (options?.section ?? null) : null
+      })
+      window.scrollTo({ top: 0 })
+    },
+    []
+  )
 
   const goHome = useCallback(() => {
     setMoreOpen(false)
@@ -359,7 +390,7 @@ export default function App() {
                 {page === 'projects' && <ProjectsPage />}
                 {page === 'learning' && <LearningPage />}
                 {page === 'done' && <DonePage onNavigate={navigate} />}
-                {page === 'settings' && <SettingsPage onNavigate={navigate} />}
+                {page === 'settings' && <SettingsPage onNavigate={navigate} section={route.section} />}
                 {page === 'backup' && <BackupPage />}
                 {page === 'about' && <AboutPage />}
                 {page === 'academics' && <AcademicsPage initialTab={route.category} />}
