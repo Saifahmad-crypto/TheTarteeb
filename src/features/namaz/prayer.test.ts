@@ -47,7 +47,13 @@ describe('prayer wrapper', () => {
     const times = day.slots.map((slot) => slot.time.getTime())
     expect(times).toEqual([...times].sort((a, b) => a - b))
     expect(day.slots).toHaveLength(5)
-    expect(new Date(day.byKey.fajr).getDate()).toBe(10)
+    // Calendar day in the prayer's own timezone (Fajr is still the previous
+    // day in UTC, so a local-timezone getDate() would be machine-dependent).
+    const fajrDay = new Intl.DateTimeFormat('en-CA', {
+      timeZone: NAMAZ.timezone,
+      day: '2-digit'
+    }).format(day.byKey.fajr)
+    expect(Number(fajrDay)).toBe(10)
   })
 
   it('applies the per-prayer adjustment in whole minutes', () => {
