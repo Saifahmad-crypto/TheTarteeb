@@ -445,8 +445,12 @@ test('syllabus tracker, exam countdown and subtasks', async ({ page }) => {
     for (let attempt = 0; attempt < 25 && !added; attempt++) {
       await input.fill(title)
       if (await addButton.isEnabled().catch(() => false)) {
-        await addButton.click()
-        added = true
+        try {
+          await addButton.click({ timeout: 3_000 })
+          added = true
+        } catch {
+          await page.waitForTimeout(200)
+        }
       } else {
         await page.waitForTimeout(200)
       }
