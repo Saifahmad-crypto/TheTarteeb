@@ -250,6 +250,25 @@ async function scan(page, label, report) {
   report.push({ label, ...result })
 }
 
+async function dismissWeeklyPicker(page) {
+  // Monday picker can appear seconds after first paint (live queries);
+  // "Skip this week" marks it skipped so it cannot reopen.
+  if (new Date().getDay() !== 1) return
+  const picker = page.getByRole('dialog', { name: /hafte ka focus|week's focus/i })
+  const shown = await picker
+    .waitFor({ state: 'visible', timeout: 20_000 })
+    .then(() => true)
+    .catch(() => false)
+  if (!shown) return
+  const skip = picker.getByRole('button', { name: /Is hafte skip|Skip this week/i })
+  if (await skip.isVisible().catch(() => false)) {
+    await skip.click()
+  } else {
+    await page.keyboard.press('Escape')
+  }
+  await picker.waitFor({ state: 'hidden' }).catch(() => {})
+}
+
 async function dismissOnboarding(page, report) {
   const dialog = page.getByRole('dialog', { name: 'Tarteeb tutorial' })
   const shown = await dialog
@@ -262,6 +281,7 @@ async function dismissOnboarding(page, report) {
   if (await english.isVisible().catch(() => false)) await english.click()
   await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
   await dialog.waitFor({ state: 'hidden' })
+  await dismissWeeklyPicker(page)
 }
 
 async function main() {

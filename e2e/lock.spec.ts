@@ -11,6 +11,26 @@ async function dismissOnboarding(page: Page) {
   await expect(dialog).toBeHidden()
 }
 
+
+async function dismissWeeklyPicker(page: Page) {
+  // Monday picker can appear seconds after first paint (live queries);
+  // "Skip this week" marks it skipped so it cannot reopen.
+  if (new Date().getDay() !== 1) return
+  const picker = page.getByRole('dialog', { name: /hafte ka focus|week's focus/i })
+  const shown = await picker
+    .waitFor({ state: 'visible', timeout: 20_000 })
+    .then(() => true)
+    .catch(() => false)
+  if (!shown) return
+  const skip = picker.getByRole('button', { name: /Is hafte skip|Skip this week/i })
+  if (await skip.isVisible().catch(() => false)) {
+    await skip.click()
+  } else {
+    await page.keyboard.press('Escape')
+  }
+  await picker.waitFor({ state: 'hidden' }).catch(() => {})
+}
+
 async function dismissWhatsNew(page: Page) {
   const dialog = page.getByRole('dialog', { name: /Naya kya hai|What.s new/i })
   if (await dialog.isVisible().catch(() => false)) {
@@ -38,6 +58,7 @@ test('lock setup, locked DOM hides data, share writes while locked, forgot PIN, 
   await page.goto('/')
   await dismissOnboarding(page)
   await dismissWhatsNew(page)
+  await dismissWeeklyPicker(page)
 
   // A private-looking task that must never appear while locked.
   await page.getByLabel('Brain dump').fill('SecretAlphaTask')
@@ -123,6 +144,7 @@ test('erase from the lock screen clears the device after typing the word', async
   await page.goto('/#/settings/privacy')
   await dismissOnboarding(page)
   await dismissWhatsNew(page)
+  await dismissWeeklyPicker(page)
   const privacy = page.locator('section[data-section="privacy"]')
   await privacy.getByRole('button', { name: 'Set a PIN' }).click()
   await enterPinWithContinue(page, '4321')
