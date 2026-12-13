@@ -25,6 +25,7 @@ import { CelebrationHost } from './components/celebrations/CelebrationHost'
 import { GlobalQuickAdd, GlobalQuickAddButton } from './components/home/GlobalQuickAdd'
 import { goShortcutPage, shouldHandleShortcut } from './lib/keyboard'
 import { shouldShowWhatsNew } from './lib/whatsNew'
+import { appVersion } from './lib/version'
 import { undoLast } from './lib/undoService'
 import { rolloverToday, undoRollover } from './db/actions'
 import { ShareToast } from './features/share/ShareToast'
@@ -323,7 +324,7 @@ export default function App() {
 
   useEffect(() => {
     if (!settingsReady) return
-    const version = (window as unknown as { __APP_VERSION__?: string }).__APP_VERSION__ ?? '0.0.0'
+    const version = appVersion()
     setWhatsNewOpen(
       shouldShowWhatsNew(settings.lastSeenVersion, version, settings.lastSeenVersion === null && !settings.onboardingDone)
     )
@@ -444,10 +445,10 @@ export default function App() {
         <Suspense fallback={null}>
           <WhatsNewSheet
             open={whatsNewOpen}
-            version={(window as unknown as { __APP_VERSION__?: string }).__APP_VERSION__ ?? null}
+            version={appVersion()}
             onClose={() => {
               setWhatsNewOpen(false)
-              const version = (window as unknown as { __APP_VERSION__?: string }).__APP_VERSION__
+              const version = appVersion()
               if (version) void updateSettings({ lastSeenVersion: version })
             }}
           />

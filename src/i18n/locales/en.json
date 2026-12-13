@@ -540,7 +540,7 @@
     },
     "aboutCard": {
       "section": "About",
-      "version": "v7.6.0 · local-first"
+      "version": "local-first"
     },
     "delete": {
       "heading": "Erase everything?",
@@ -662,13 +662,14 @@
       "location": "Location history or contacts",
       "tracking": "Ads, fingerprinting or third-party tracking"
     },
-    "analytics": "Analytics are off by default. If the owner enables cookieless Cloudflare analytics with an environment flag, only anonymous page visits are counted — task, prayer or account data is never sent.",
+    "analyticsOff": "No analytics. Nothing about how you use Tarteeb is tracked.",
+    "analyticsOn": "Only anonymous page visits are counted, nothing else.",
     "backupSection": "Backup",
     "backupHeading": "Keep your data close",
     "backupBody": "Settings → Export backup creates a versioned JSON file. Import brings that same data back. Before importing, the app keeps a snapshot, so you can Undo import once.",
     "backupFile": "tarteeb-backup-YYYY-MM-DD.json",
     "backupRestore": "If you change devices, restore from the file",
-    "footer": "Tarteeb · local-first · v6.0.0",
+    "footer": "Tarteeb · local-first",
     "voicePrivacy": "Voice typing uses your browser’s speech service, which may send audio to Google. Nothing else leaves your device.",
     "soundLocal": "Sounds and the metronome are generated on your device. Nothing is downloaded or streamed."
   },
