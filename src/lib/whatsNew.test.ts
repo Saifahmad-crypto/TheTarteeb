@@ -36,4 +36,8 @@ describe('shouldShowWhatsNew', () => {
   it('does not show for unknown versions', () => {
     expect(shouldShowWhatsNew('6.0.0', '9.9.9', false)).toBe(false)
   })
+
+  it('does not show when no version was ever seen (fresh install)', () => {
+    expect(shouldShowWhatsNew(null, '7.1.0', false)).toBe(false)
+  })
 })

@@ -175,6 +175,9 @@ export function shouldShowWhatsNew(
   freshInstall: boolean
 ): boolean {
   if (freshInstall) return false
+  // No recorded seen-version means fresh install (or never acknowledged):
+  // the sheet is for upgraders, who carry their previous version.
+  if (lastSeenVersion === null) return false
   if (!currentVersion) return false
   if (lastSeenVersion === currentVersion) return false
   return WHATS_NEW.some((entry) => entry.version === currentVersion)
