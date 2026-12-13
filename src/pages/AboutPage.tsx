@@ -4,6 +4,8 @@ import { Card, SectionLabel } from '../components/ui/Card'
 import { analyticsEnabled } from '../lib/analytics'
 import { versionLabel } from '../lib/version'
 import { LocalNote } from './HomePage'
+import { DemoStartButton } from '../features/demo/DemoStartButton'
+import { isDemoMode } from '../lib/demo'
 
 const NOT_COLLECTED_KEYS = ['identity', 'items', 'location', 'tracking'] as const
 
@@ -41,6 +43,11 @@ export function AboutPage() {
           <p className="mt-3 label-text leading-relaxed text-muted">{t('settings.lock.honest')}</p>
           <p className="mt-3 label-text leading-relaxed text-muted">{t('about.voicePrivacy')}</p>
           <p className="mt-3 label-text leading-relaxed text-muted">{t('about.soundLocal')}</p>
+          {!isDemoMode() && (
+            <div className="mt-3">
+              <DemoStartButton />
+            </div>
+          )}
           <a
             href="#/whatsnew"
             className="focus-ring mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-[2px] border border-line px-3 label-text font-medium text-ink transition-colors hover:border-accent/50 hover:text-accent-text"

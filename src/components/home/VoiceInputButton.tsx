@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Microphone, MicrophoneSlash } from '@phosphor-icons/react'
 import { createRecognition, voiceErrorMessage, voiceSupported, type SpeechRecognitionLike, type VoiceState } from '../../lib/voice'
 import { useSettings } from '../../hooks/useSettings'
+import { isDemoMode } from '../../lib/demo'
 import { getMeta, setMeta } from '../../db/actions'
 import { cn } from '../../lib/cn'
 import { Modal } from '../ui/Modal'
@@ -25,7 +26,7 @@ export function VoiceInputButton({ onTranscript, disabled = false }: VoiceInputB
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
   const listeningRef = useRef(false)
 
-  const supported = voiceSupported() && !disabled && settings.voice.enabled
+  const supported = voiceSupported() && !disabled && settings.voice.enabled && !isDemoMode()
 
   // Cleanup on unmount.
   useEffect(() => {

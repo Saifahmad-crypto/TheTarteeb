@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { storageKey } from '../../lib/demo'
+import { isDemoMode, storageKey } from '../../lib/demo'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { BellRinging, CaretRight, X } from '@phosphor-icons/react'
@@ -51,6 +51,9 @@ export function RemindersBanner() {
       // session-only fallback
     }
   }
+
+  // Notifications/reminders are disabled in demo mode.
+  if (isDemoMode()) return null
 
   return (
     <Card className="border-accent/30">

@@ -27,6 +27,7 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { BackupPreviewDialog, type DeviceCounts } from '../components/backup/BackupPreviewDialog'
 import { ShareBackupButton } from '../components/backup/ShareBackupButton'
 import { cn } from '../lib/cn'
+import { isDemoMode } from '../lib/demo'
 
 type Busy = 'export' | 'preview' | 'import' | 'undo' | null
 
@@ -133,6 +134,21 @@ export function BackupPage() {
     setDragging(false)
     const file = event.dataTransfer.files?.[0]
     if (file) await handlePickFile(file)
+  }
+
+  // Backup actions are disabled in demo: they only ever touch real data.
+  if (isDemoMode()) {
+    return (
+      <div className="space-y-4">
+        <Card>
+          <div className="px-4 pb-4 pt-4">
+            <SectionLabel>{t('backup.section')}</SectionLabel>
+            <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('demo.disabledTitle')}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{t('demo.disabledBody')}</p>
+          </div>
+        </Card>
+      </div>
+    )
   }
 
   return (

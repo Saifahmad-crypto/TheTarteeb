@@ -9,6 +9,7 @@ import { QuickAddChip } from './QuickAddChip'
 import { Button } from '../ui/Button'
 import { Modal } from '../ui/Modal'
 import { inputClass } from '../ui/Input'
+import { isDemoMode } from '../../lib/demo'
 
 export function GlobalQuickAdd({
   open,
@@ -123,6 +124,7 @@ export function GlobalQuickAddButton({ onOpen, hidden }: { onOpen: () => void; h
       type="button"
       onClick={onOpen}
       aria-label={t('quickAdd.title')}
+      style={isDemoMode() ? { bottom: 'calc(env(safe-area-inset-bottom) + 172px)' } : undefined}
       className="fixed bottom-[calc(env(safe-area-inset-bottom)+84px)] right-4 z-[53] grid h-12 w-12 place-items-center rounded-full border border-accent bg-accent text-on-accent shadow-paper transition-colors hover:bg-accent-hover active:translate-y-px focus-ring"
     >
       <Plus size={20} weight="bold" />
