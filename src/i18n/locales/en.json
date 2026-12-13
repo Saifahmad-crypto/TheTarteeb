@@ -27,7 +27,8 @@
     "yes": "Yes",
     "no": "No, go back",
     "on": "On",
-    "off": "Off"
+    "off": "Off",
+    "showMore": "Show {{count}} more"
   },
   "pages": {
     "home": "Tarteeb",
@@ -340,7 +341,8 @@
     "delete": "Delete",
     "confirmTitle": "Delete forever?",
     "confirmBody": "\"{{title}}\" will leave the done log too.",
-    "confirm": "Yes, delete"
+    "confirm": "Yes, delete",
+    "moreDays": "Show {{count}} more days"
   },
   "items": {
     "kinds": {

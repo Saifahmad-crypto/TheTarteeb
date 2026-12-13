@@ -10,6 +10,7 @@ import { Card, SectionLabel } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
 import { KindChip } from '../components/ui/KindChip'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
+import { ShowMore } from '../components/ui/ShowMore'
 
 export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
   const { t } = useTranslation()
@@ -17,10 +18,10 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
   const [deleting, setDeleting] = useState(false)
 
   const done = useLiveQuery(async () => {
-    const rows = await db.items.toArray()
-    return rows
-      .filter((item) => item.done && item.completedAt != null && item.kind !== 'habit')
-      .sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? ''))
+    // completedAt is indexed: finished rows come back newest-first without
+    // touching open tasks.
+    const rows = await db.items.where('completedAt').above('').reverse().toArray()
+    return rows.filter((item) => item.done && item.kind !== 'habit')
   }, []) ?? []
   const subtaskCounts = useLiveQuery(async () => {
     const all = await db.subtasks.toArray()
@@ -46,6 +47,9 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
     groups.set(key, list)
   }
   const orderedGroups = [...groups.entries()].sort((a, b) => b[0].localeCompare(a[0]))
+  const [visibleDays, setVisibleDays] = useState(30)
+  const visibleGroups = orderedGroups.slice(0, visibleDays)
+  const hiddenDays = Math.max(0, orderedGroups.length - visibleDays)
 
   async function remove() {
     if (!toDelete) return
@@ -76,7 +80,7 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
           <EmptyState kind="done" onAction={() => onNavigate('home')} />
         </Card>
       ) : (
-        orderedGroups.map(([key, items]) => (
+        visibleGroups.map(([key, items]) => (
           <section key={key}>
             <div className="mb-2 flex items-center justify-between gap-3">
               <SectionLabel>{dayHeading(key)}</SectionLabel>
@@ -130,6 +134,12 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
             </Card>
           </section>
         ))
+      )}
+      {hiddenDays > 0 && (
+        <ShowMore
+          label={t('done.moreDays', { count: hiddenDays })}
+          onClick={() => setVisibleDays((value) => value + 30)}
+        />
       )}
 
       <ConfirmDialog

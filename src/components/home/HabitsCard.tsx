@@ -23,15 +23,18 @@ export function HabitsCard({ onOpenHabit }: { onOpenHabit?: (habitId: number) =>
   const [menuHabit, setMenuHabit] = useState<Item | null>(null)
   const { settings } = useSettings()
 
-  const habits = useLiveQuery(async () => {
-    const rows = await db.items.toArray()
-    return rows
-      .filter((item) => item.kind === 'habit' && !item.done && !item.archived)
+  const data = useLiveQuery(async () => {
+    const rows = await db.items.where('kind').equals('habit').toArray()
+    const habits = rows
+      .filter((item) => !item.done && !item.archived)
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-  }, []) ?? []
-
-  const logsQuery = useLiveQuery(() => db.habitLogs.toArray(), [])
-  const logs = useMemo(() => logsQuery ?? [], [logsQuery])
+    const logs = habits.length
+      ? await db.habitLogs.where('habitId').anyOf(habits.map((habit) => habit.id)).toArray()
+      : []
+    return { habits, logs }
+  }, [])
+  const habits = data?.habits ?? []
+  const logs = useMemo(() => data?.logs ?? [], [data])
 
   const logsByHabit = useMemo(() => {
     const map = new Map<number, typeof logs>()

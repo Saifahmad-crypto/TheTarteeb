@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-13T10:13:24.672Z",
+  "seedMs": 10899,
+  "coldLoadMs": 4768,
+  "heapMb": 36,
+  "screens": {
+    "home": 610,
+    "later": 34230,
+    "done": 17094,
+    "money": 1295,
+    "week": 1559
+  },
+  "renderedRows": {
+    "later": 5750,
+    "done": 2000
+  }
+}

@@ -17,7 +17,8 @@
     "test:e2e": "playwright test",
     "analyze": "node scripts/analyze-bundle.mjs",
     "size": "node scripts/check-size-budget.mjs",
-    "deadcode": "ts-prune -p tsconfig.json"
+    "deadcode": "ts-prune -p tsconfig.json",
+    "perf": "node scripts/perf-scale.mjs"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.7",

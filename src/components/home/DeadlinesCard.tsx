@@ -35,9 +35,9 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
   const [saving, setSaving] = useState(false)
 
   const deadlines = useLiveQuery(async () => {
-    const rows = await db.items.toArray()
+    const rows = await db.items.where('kind').equals('deadline').toArray()
     return rows
-      .filter((item) => item.kind === 'deadline' && !item.done)
+      .filter((item) => !item.done)
       .sort((a, b) => (a.dueDate ?? '9999-12-31').localeCompare(b.dueDate ?? '9999-12-31'))
   }, []) ?? []
 

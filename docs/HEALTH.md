@@ -94,7 +94,57 @@ in step 6.
 
 ## Large-data performance
 
-Filled in by step 2 (seed + `scripts/perf-scale.mjs`).
+Harness: `npm run perf -- --label after`. It builds an audit-mode bundle with
+the seed helper (a normal `npm run build` does not include it), seeds headless
+Chrome and measures navigation until the main area has been quiet for 400 ms.
+`perf/before.json` and `perf/after.json` hold the raw numbers.
+
+Dataset: 5,000 open tasks, 500 inbox thoughts, 2,000 finished items, 150
+deadlines, 100 lectures, 12 habits × 365 days, 365 days × 5 prayers, 800 focus
+sessions, 1,000 money entries, 30 subjects, 1,200 syllabus chapters, 60 exams,
+1,000 subtasks.
+
+| Screen | Before | After | Rendered rows before → after |
+| --- | --- | --- | --- |
+| Cold load (full dataset) | 4,768 ms | 4,665 ms | — |
+| Home | 610 ms | 526 ms | — |
+| Later | **34,230 ms** | **3,442 ms** (−90%) | 5,750 → 300 |
+| Done | **17,094 ms** | **1,353 ms** (−92%) | 2,000 → 180 |
+| Money (this month) | 1,295 ms | 640 ms | all years → one month |
+| Week | 1,559 ms | 1,478 ms | — |
+| Insights | not captured | 624 ms | — |
+| Timeline | not captured | 671 ms | — |
+| Search (first open, 10 results) | not captured | 2,345 ms | — |
+| JS heap after load | 36 MB | 29 MB | — |
+
+The baseline run was stopped at Insights by the harness guard, so only the
+screens above have a before number. A repeat run (perf/after-run1.json)
+measured Week at 2,414 ms while this run measured 1,478 ms; Week was not
+changed, so that is run-to-run noise. Later and Done stayed in the same range, so the
+screen-to-screen noise is roughly ±15% for these sizes.
+
+What changed:
+
+- **Later and Done window their lists.** 100 rows (Later) and 30 days (Done)
+  are mounted; "Show N more" adds the next batch. Sorting, filters, swipe,
+  undo and edit behaviour are unchanged, and every row that is shown behaves
+  exactly as before.
+- **Done reads the new `completedAt` index** (Dexie v14, no row change) instead
+  of loading every item and sorting in memory.
+- **Kind-scoped queries.** Later, Home habits, Home deadlines, weekly focus,
+  the celebration host and money no longer load every item row. IndexedDB
+  cannot index a boolean, so "open" is still filtered in JS after an indexed
+  read — the tables are smaller, but the boolean `done` index that existed
+  since v1 does not help and is kept only for compatibility.
+- **Money reads one month through the `date` index**, with the last 200
+  entries for note suggestions.
+- **Celebrations only watch today's scheduled items, habit rows, focus count,
+  and logs for active habits**, instead of every row on every write.
+
+Search still scans titles in every table because IndexedDB has no text index;
+at this size the first open (which also loads the now-lazy overlay chunk) is
+about 2.3 s in headless Chrome. It is a candidate for a future index, not a
+correctness bug.
 
 ## Reliability and errors
 

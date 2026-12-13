@@ -60,10 +60,24 @@ export function MoneyPage() {
   const [tmplCadence, setTmplCadence] = useState<'weekly' | 'monthly'>('monthly')
 
   const categoriesQuery = useLiveQuery(() => db.moneyCategories.toArray(), [])
-  const entriesQuery = useLiveQuery(() => db.moneyEntries.toArray(), [])
+  // Only the visible month is read through the date index; a long money
+  // history never lands in memory for a normal view.
+  const entriesQuery = useLiveQuery(
+    () =>
+      db.moneyEntries
+        .where('date')
+        .between(`${month}-01`, `${month}-31`, true, true)
+        .toArray(),
+    [month]
+  )
+  const recentQuery = useLiveQuery(
+    () => db.moneyEntries.orderBy('date').reverse().limit(200).toArray(),
+    []
+  )
   const templatesQuery = useLiveQuery(() => db.moneyTemplates.toArray(), [])
   const categories = useMemo(() => categoriesQuery ?? [], [categoriesQuery])
   const entries = useMemo(() => entriesQuery ?? [], [entriesQuery])
+  const recent = useMemo(() => recentQuery ?? [], [recentQuery])
   const templates = useMemo(() => templatesQuery ?? [], [templatesQuery])
 
   // Seed default categories once (writes cannot happen inside a live query).
@@ -97,7 +111,7 @@ export function MoneyPage() {
   const recentNotes = useMemo(() => {
     const seen = new Set<string>()
     const notes: string[] = []
-    for (const entry of [...entries].sort((a, b) => b.createdAt.localeCompare(a.createdAt))) {
+    for (const entry of [...recent].sort((a, b) => b.createdAt.localeCompare(a.createdAt))) {
       const note = entry.note.trim()
       if (note && !seen.has(note)) {
         seen.add(note)
@@ -106,7 +120,7 @@ export function MoneyPage() {
       }
     }
     return notes
-  }, [entries])
+  }, [recent])
 
   useEffect(() => {
     void generateDueTemplateEntries(today).then((created) => {

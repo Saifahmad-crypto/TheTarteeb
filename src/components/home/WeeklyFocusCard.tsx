@@ -25,9 +25,9 @@ export function WeeklyFocusCard({ onNavigate, onPick }: WeeklyFocusCardProps) {
   const focusRaw = useLiveQuery(() => getMeta('weeklyFocus'), [])
 
   const projects = useLiveQuery(async () => {
-    const rows = await db.items.toArray()
+    const rows = await db.items.where('kind').equals('project').toArray()
     return rows
-      .filter((item) => item.kind === 'project' && !item.done)
+      .filter((item) => !item.done)
       .sort((a, b) => a.title.localeCompare(b.title))
   }, []) ?? []
 

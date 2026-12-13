@@ -9,6 +9,8 @@ import { TypeMenu } from '../components/items/TypeMenu'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { MonthCalendar } from '../components/calendar/MonthCalendar'
 import { EmptyState } from '../components/ui/EmptyState'
+import { ShowMore } from '../components/ui/ShowMore'
+import { useWindowed } from '../hooks/useWindowed'
 import { cn } from '../lib/cn'
 import type { Page } from '../types'
 
@@ -34,20 +36,24 @@ export function LaterPage({
   )
 
   const data = useLiveQuery(async () => {
-    const [rows, projects] = await Promise.all([db.items.toArray(), db.items.where('kind').equals('project').toArray()])
-    const open = rows.filter((item) => !item.done)
+    // Read each kind through its index instead of loading every row in the
+    // table (done tasks dominate a long-lived install).
+    const [taskRows, deadlineRows, lectureRows, projects, todayRows] = await Promise.all([
+      db.items.where('kind').equals('task').toArray(),
+      db.items.where('kind').equals('deadline').toArray(),
+      db.items.where('kind').equals('lecture').toArray(),
+      db.items.where('kind').equals('project').toArray(),
+      db.items.where('scheduledFor').equals(today).toArray()
+    ])
+    const open = (rows: typeof taskRows) => rows.filter((item) => !item.done)
     return {
-      tasks: open
-        .filter((item) => item.kind === 'task')
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-      deadlines: open
-        .filter((item) => item.kind === 'deadline')
-        .sort((a, b) => (a.dueDate ?? '9999-12-31').localeCompare(b.dueDate ?? '9999-12-31')),
-      lectures: open
-        .filter((item) => item.kind === 'lecture')
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+      tasks: open(taskRows).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+      deadlines: open(deadlineRows).sort((a, b) =>
+        (a.dueDate ?? '9999-12-31').localeCompare(b.dueDate ?? '9999-12-31')
+      ),
+      lectures: open(lectureRows).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
       projects,
-      todayFull: open.filter((item) => item.scheduledFor === today).length >= 3
+      todayFull: todayRows.filter((item) => !item.done).length >= 3
     }
   }, [today])
 
@@ -56,6 +62,9 @@ export function LaterPage({
   const lectures = data?.lectures ?? []
   const projects = data?.projects ?? []
   const todayFull = data?.todayFull ?? false
+  const taskWindow = useWindowed(tasks)
+  const deadlineWindow = useWindowed(deadlines)
+  const lectureWindow = useWindowed(lectures)
   const total = tasks.length + deadlines.length + lectures.length
 
   return (
@@ -71,11 +80,19 @@ export function LaterPage({
           {tasks.length === 0 ? (
             <EmptyState kind="later" onAction={() => onNavigate?.('home')} />
           ) : (
-            <ul className="divide-y divide-line">
-              {tasks.map((item) => (
-                <ItemRow key={item.id} item={item} projects={projects} context="later" todayFull={todayFull} />
-              ))}
-            </ul>
+            <>
+              <ul className="divide-y divide-line">
+                {taskWindow.visible.map((item) => (
+                  <ItemRow key={item.id} item={item} projects={projects} context="later" todayFull={todayFull} />
+                ))}
+              </ul>
+              {taskWindow.hidden > 0 && (
+                <ShowMore
+                  label={t('common.showMore', { count: taskWindow.hidden })}
+                  onClick={taskWindow.showMore}
+                />
+              )}
+            </>
           )}
         </Card>
       </section>
@@ -98,11 +115,19 @@ export function LaterPage({
         {deadlineView === 'list' ? (
           deadlines.length > 0 ? (
             <Card>
-              <ul className="divide-y divide-line">
-                {deadlines.map((item) => (
-                  <ItemRow key={item.id} item={item} projects={projects} context="later" todayFull={todayFull} />
-                ))}
-              </ul>
+              <>
+                <ul className="divide-y divide-line">
+                  {deadlineWindow.visible.map((item) => (
+                    <ItemRow key={item.id} item={item} projects={projects} context="later" todayFull={todayFull} />
+                  ))}
+                </ul>
+                {deadlineWindow.hidden > 0 && (
+                  <ShowMore
+                    label={t('common.showMore', { count: deadlineWindow.hidden })}
+                    onClick={deadlineWindow.showMore}
+                  />
+                )}
+              </>
             </Card>
           ) : (
             <Card>
@@ -123,11 +148,19 @@ export function LaterPage({
             <span className="label-text tabular-nums text-muted">{lectures.length}</span>
           </div>
           <Card>
-            <ul className="divide-y divide-line">
-              {lectures.map((item) => (
-                <ItemRow key={item.id} item={item} projects={projects} context="later" todayFull={todayFull} />
-              ))}
-            </ul>
+            <>
+              <ul className="divide-y divide-line">
+                {lectureWindow.visible.map((item) => (
+                  <ItemRow key={item.id} item={item} projects={projects} context="later" todayFull={todayFull} />
+                ))}
+              </ul>
+              {lectureWindow.hidden > 0 && (
+                <ShowMore
+                  label={t('common.showMore', { count: lectureWindow.hidden })}
+                  onClick={lectureWindow.showMore}
+                />
+              )}
+            </>
           </Card>
         </section>
       )}

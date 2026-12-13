@@ -27,7 +27,8 @@
     "yes": "Haan",
     "no": "Nahi, wapas",
     "on": "On",
-    "off": "Off"
+    "off": "Off",
+    "showMore": "{{count}} aur dikhao"
   },
   "pages": {
     "home": "Tarteeb",
@@ -340,7 +341,8 @@
     "delete": "Delete karo",
     "confirmTitle": "Hamesha ke liye delete?",
     "confirmBody": "\"{{title}}\" done log se bhi chala jayega.",
-    "confirm": "Haan, delete"
+    "confirm": "Haan, delete",
+    "moreDays": "{{count}} aur din dikhao"
   },
   "items": {
     "kinds": {

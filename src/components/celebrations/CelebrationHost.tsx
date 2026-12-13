@@ -51,9 +51,23 @@ export function CelebrationHost() {
   const firedThreeRef = useRef<string | null>(null)
   const toastIdRef = useRef(0)
 
-  const items = useLiveQuery(() => db.items.toArray(), []) ?? []
-  const sessions = useLiveQuery(() => db.sessions.toArray(), []) ?? []
-  const habitLogs = useLiveQuery(() => db.habitLogs.toArray(), []) ?? []
+  const habits = useLiveQuery(
+    async () =>
+      (await db.items.where('kind').equals('habit').toArray()).filter((item) => !item.archived),
+    []
+  ) ?? []
+  const scheduledToday = useLiveQuery(
+    () => db.items.where('scheduledFor').equals(today).toArray(),
+    [today]
+  ) ?? []
+  const focusSessions = useLiveQuery(
+    () => db.sessions.where('type').equals('focus').filter((session) => session.completed).count(),
+    []
+  ) ?? 0
+  const habitLogs = useLiveQuery(async () => {
+    if (habits.length === 0) return []
+    return db.habitLogs.where('habitId').anyOf(habits.map((habit) => habit.id)).toArray()
+  }, [habits.map((habit) => habit.id).join(',')]) ?? []
   const chapters = useLiveQuery(() => db.syllabusChapters.toArray(), []) ?? []
 
   function pushToast(text: string) {
@@ -87,7 +101,7 @@ export function CelebrationHost() {
   }
 
   // 3/3 celebration, once per day.
-  const completed = completedSlotsToday(items, today)
+  const completed = completedSlotsToday(scheduledToday, today)
   useEffect(() => {
     if (!shouldCelebrateThree(celebrations, completed, today)) return
     if (firedThreeRef.current === today) return
@@ -106,7 +120,6 @@ export function CelebrationHost() {
 
   // Data milestones, each once. While celebrations are off they are marked
   // seen silently so re-enabling does not replay old moments.
-  const habits = items.filter((item) => item.kind === 'habit' && !item.archived)
   const doneToday = new Set(
     habitLogs.filter((log) => log.date === today && log.status === 'done').map((log) => log.habitId)
   )
@@ -127,7 +140,6 @@ export function CelebrationHost() {
     bySubject.set(chapter.subjectId, list)
   }
   const syllabusComplete = [...bySubject.values()].some((statuses) => subjectFullyStudied(statuses))
-  const focusSessions = sessions.filter((session) => session.type === 'focus' && session.completed).length
 
   useEffect(() => {
     const earned = newlyEarned({
