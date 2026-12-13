@@ -739,12 +739,48 @@ async function saveImportSnapshot(): Promise<void> {
   await db.meta.put({ key: SNAPSHOT_AT_KEY, value: new Date().toISOString() })
 }
 
+/**
+ * Every table the import reads or writes. The snapshot and the replacement
+ * rows share one transaction, so a failed write leaves both the data and the
+ * undo point exactly as they were.
+ */
+const IMPORT_TABLES = [
+  db.items,
+  db.habitLogs,
+  db.meta,
+  db.sessions,
+  db.namazLogs,
+  db.accounts,
+  db.recurrences,
+  db.semesters,
+  db.subjects,
+  db.slots,
+  db.attendance,
+  db.assessments,
+  db.semesterResults,
+  db.syllabusUnits,
+  db.syllabusChapters,
+  db.exams,
+  db.subtasks,
+  db.tomorrowPlans,
+  db.dailyNotes,
+  db.eveningReviews,
+  db.moneyEntries,
+  db.moneyCategories,
+  db.moneyTemplates,
+  db.ramadanSeasons,
+  db.ramadanDays,
+  db.ramadanNights
+]
+
 export async function importBackup(file: File): Promise<BackupCounts> {
   const parsed = normalizePayload(await readFileJson(file))
   pauseLastModifiedTracking()
   try {
-    await saveImportSnapshot()
-    await writePayload(parsed, true)
+    await db.transaction('rw', IMPORT_TABLES, async () => {
+      await saveImportSnapshot()
+      await writePayload(parsed, true)
+    })
   } finally {
     resumeLastModifiedTracking()
   }

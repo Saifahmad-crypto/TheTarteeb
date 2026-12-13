@@ -148,7 +148,37 @@ correctness bug.
 
 ## Reliability and errors
 
-Filled in by steps 3 and 4.
+### Database migrations
+
+`src/db/migrationChain.test.ts` rebuilds a real database at every shipped
+version (v1…v13) from the schema history and opens it with the current app. For
+each version it checks that the chain lands on **v14**, keeps every task, habit,
+log and meta row, applies the backfills (paused, reminders, repeat fields,
+syllabus link, time-block fields, habit fields, log status/note) and adds the
+new `completedAt` index. This guards the whole history, not just the last hop.
+
+The v14 bump itself is index-only: `items` gains `completedAt`; no row changes
+and the backup `schemaVersion` stays 17.
+
+### Backup and import safety
+
+`src/lib/backupVersions.test.ts` walks the version matrix in both shapes:
+nested `data` payloads and legacy top-level payloads, every version 1…17. It
+also checks that future/zero/non-integer versions, foreign files and incomplete
+files fail with the calm translated errors instead of a raw exception.
+
+`src/lib/importFuzz.test.ts` throws malformed input at `importBackup` (null,
+arrays, strings, wrong app, future version, wrong table types, duplicate ids) and
+fails a write mid-way. Every case must leave existing items and meta untouched
+and leave no undo snapshot behind.
+
+The import now runs the undo snapshot and the replacement rows in **one Dexie
+transaction** over every table it touches. Before, the snapshot was saved in its
+own transaction; a failure during the write could therefore leave a snapshot
+that looked like a successful import. Now either both commit or neither does.
+
+Existing data is still preserved on every rejected file, and a valid import
+still records its undo snapshot.
 
 ## Accessibility
 
