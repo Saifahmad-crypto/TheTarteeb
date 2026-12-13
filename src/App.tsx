@@ -28,6 +28,7 @@ import { shouldShowWhatsNew } from './lib/whatsNew'
 import { appVersion } from './lib/version'
 import { undoLast } from './lib/undoService'
 import { useAppBadge } from './hooks/useAppBadge'
+import { useAppLock } from './hooks/useAppLock'
 import { rolloverToday, undoRollover } from './db/actions'
 import { ShareToast } from './features/share/ShareToast'
 import { useShareTarget } from './features/share/useShareTarget'
@@ -95,6 +96,9 @@ const RamadanHistoryPage = lazy(() =>
 )
 const CommandPalette = lazy(() =>
   import('./components/command/CommandPalette').then((module) => ({ default: module.CommandPalette }))
+)
+const LockScreen = lazy(() =>
+  import('./components/lock/LockScreen').then((module) => ({ default: module.LockScreen }))
 )
 
 interface AppRoute {
@@ -203,6 +207,7 @@ export default function App() {
   const [whatsNewOpen, setWhatsNewOpen] = useState(false)
   const { settings, updateSettings, ready: settingsReady } = useSettings()
   useAppBadge(settings.appBadge)
+  const { locked, unlock } = useAppLock()
   const gChordRef = useRef<number | null>(null)
   const [introDone, setIntroDone] = useState(() => {
     try {
@@ -370,6 +375,13 @@ export default function App() {
         <ThemeSync />
         <LanguageSync />
       <div className="min-h-dvh">
+        <ReminderToaster hidden={locked} />
+        {locked ? (
+          <Suspense fallback={null}>
+            <LockScreen onUnlock={unlock} />
+          </Suspense>
+        ) : (
+          <>
         <Header page={page} onHome={goHome} onMore={() => setMoreOpen(true)} onSearch={() => setSearchOpen(true)} onPalette={() => setPaletteOpen(true)} />
         <StatusBanners />
         {database && !database.available && <DbWarning message={t('errors.dbUnavailable')} />}
@@ -414,7 +426,6 @@ export default function App() {
             )}
           </Suspense>
         </main>
-        <ReminderToaster />
         {share.toast && <ShareToast toast={share.toast} onDismiss={share.dismiss} onUndo={share.undo} />}
         {searchOpen && (
           <Suspense fallback={null}>
@@ -429,9 +440,11 @@ export default function App() {
             <Onboarding onDone={finishIntro} />
           </Suspense>
         )}
+          </>
+        )}
       </div>
 
-      {rollover && (
+      {!locked && rollover && (
         <div className="fixed inset-x-4 bottom-24 z-[55] mx-auto flex max-w-md items-center gap-3 rounded-sm border border-line bg-surface px-4 py-3 shadow-paper">
           <p className="min-w-0 flex-1 label-text text-ink">{t('home.rollover.toast')}</p>
           <button
@@ -455,9 +468,9 @@ export default function App() {
         </div>
       )}
 
-      <GlobalQuickAddButton onOpen={() => setQuickAddOpen(true)} hidden={hasBrainDump} />
-      <GlobalQuickAdd open={quickAddOpen} onClose={() => setQuickAddOpen(false)} />
-      {paletteOpen && (
+      {!locked && <GlobalQuickAddButton onOpen={() => setQuickAddOpen(true)} hidden={hasBrainDump} />}
+      <GlobalQuickAdd open={quickAddOpen && !locked} onClose={() => setQuickAddOpen(false)} />
+      {!locked && paletteOpen && (
         <Suspense fallback={null}>
           <CommandPalette
             open={paletteOpen}
@@ -467,7 +480,7 @@ export default function App() {
           />
         </Suspense>
       )}
-      {helpOpen && (
+      {!locked && helpOpen && (
         <Suspense fallback={null}>
           <KeyboardHelpSheet open={helpOpen} onClose={() => setHelpOpen(false)} />
         </Suspense>

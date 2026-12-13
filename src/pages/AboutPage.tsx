@@ -38,6 +38,7 @@ export function AboutPage() {
           <p className="mt-3 label-text leading-relaxed text-muted">
             {analyticsEnabled() ? t('about.analyticsOn') : t('about.analyticsOff')}
           </p>
+          <p className="mt-3 label-text leading-relaxed text-muted">{t('settings.lock.honest')}</p>
           <p className="mt-3 label-text leading-relaxed text-muted">{t('about.voicePrivacy')}</p>
           <p className="mt-3 label-text leading-relaxed text-muted">{t('about.soundLocal')}</p>
           <a

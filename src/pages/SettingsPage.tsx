@@ -57,6 +57,7 @@ import { LocalNote } from './HomePage'
 import { AcademicsSettingsCard } from '../components/settings/AcademicsSettingsCard'
 import { AcademicsRemindersCard } from '../components/settings/AcademicsRemindersCard'
 import { VoiceSettingsCard } from '../components/settings/VoiceSettingsCard'
+import { LockSettingsCard } from '../components/settings/LockSettingsCard'
 import { ShareCardSettingsCard } from '../components/settings/ShareCardSettingsCard'
 import { TimelineSettingsCard } from '../components/settings/TimelineSettingsCard'
 import { MoneySettingsCard } from '../components/settings/MoneySettingsCard'
@@ -843,6 +844,7 @@ export function SettingsPage({
       >
 
         <VoiceSettingsCard />
+        <LockSettingsCard />
 
       </SettingsSection>
 

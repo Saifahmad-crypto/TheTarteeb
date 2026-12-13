@@ -2,10 +2,12 @@ import { useTranslation } from 'react-i18next'
 import { BellRinging, X } from '@phosphor-icons/react'
 import { useReminders } from './useReminders'
 
-export function ReminderToaster() {
+export function ReminderToaster({ hidden = false }: { hidden?: boolean }) {
   const { t } = useTranslation()
   const { toasts, dismiss } = useReminders()
-  if (toasts.length === 0) return null
+  // While locked the watcher keeps firing system notifications, but no
+  // in-app toast (which would show private titles) is rendered.
+  if (hidden || toasts.length === 0) return null
 
   return (
     <div
