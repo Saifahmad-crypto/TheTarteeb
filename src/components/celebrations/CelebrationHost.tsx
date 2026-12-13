@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Check, X } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { useSettings } from '../../hooks/useSettings'
-import { todayKey } from '../../lib/dates'
+import { isoToDateKey, todayKey } from '../../lib/dates'
 import { habitStreaks } from '../../lib/habits'
 import { goalMinutesForDate } from '../../lib/focusGoal'
 import {
@@ -69,7 +69,7 @@ export function CelebrationHost() {
     const rows = await db.sessions
       .where('type')
       .equals('focus')
-      .filter((session) => session.completed && session.startedAt.slice(0, 10) === today)
+      .filter((session) => session.completed && isoToDateKey(session.startedAt) === today)
       .toArray()
     return rows.reduce((sum, session) => sum + session.durationMinutes, 0)
   }, [today]) ?? 0

@@ -17,6 +17,30 @@ npx playwright test --project=mobile-chrome
 `npm run analyze` writes `stats.json` (visualizer raw data) and
 `dist/.vite/manifest.json`. Both are gitignored.
 
+## Phase 17d — guitar course tracker (measured 2026-12-14)
+
+- **Unit tests**: 526 passed (55 files), including guitar progress weights,
+  catch-up, bulk parser, module-done rules, roll-ups, week bucketing, metric
+  history, and the Dexie chain test extended to v16 with 17c data intact.
+- **Scans**: lint clean; i18n scan clean; i18n-usage 1753 static keys, all
+  present in both locales; colour scan clean; no UI text below 12px.
+- **Contrast/tap/scale** (guitar route included): 376 contrast pairs, 0 AA
+  failures; 23 routes, 0 controls below 44px; 23 routes at 200% text, 0 problems.
+- **axe** (light + dark, every screen including `/guitar`): 0 serious/critical.
+- **E2E**: guitar spec 2/2 in both mobile-chrome and mobile-chrome-dark
+  (template course, bulk paste, catch-up, status+Undo, linked Pomodoro roll-up,
+  home card, lock hides guitar); visual light+dark pass; the full
+  mobile-chrome suite passes after two quality fixes (backup schemaVersion
+  expectation 18→19 in smoke, and CelebrationHost goal check now uses the
+  local date key instead of the UTC slice, which missed early-morning goals).
+- **Bundle**: initial JS 277.7 KB gzip (4 files) vs budget 265.9 KB
+  (+5% = 279.2 KB) — inside the gate with no rebase; the guitar screens are a
+  lazy route chunk, so the growth is the home card, timer link, search group
+  and both-locale strings in the initial bundle.
+- **Lighthouse** (local preview, mobile, home route): Performance 76,
+  Accessibility 100, Best Practices 100, SEO 100. FCP 0.8s, LCP 3.7s,
+  TBT 510ms, CLS 0 under simulated throttling.
+
 ## Initial JS budget
 
 The initial bundle is what the browser must fetch before the app can paint:

@@ -7,6 +7,7 @@ import {
   CheckSquare,
   Exam,
   FolderSimple,
+  Guitar,
   MagnifyingGlass,
   NotePencil,
   Robot,
@@ -35,6 +36,7 @@ const GROUP_ICON: Record<SearchGroup, typeof CheckSquare> = {
   accounts: Robot,
   syllabus: Books,
   notes: NotePencil,
+  guitar: Guitar,
   exams: Exam
 }
 

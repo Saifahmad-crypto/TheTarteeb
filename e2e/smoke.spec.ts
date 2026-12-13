@@ -445,8 +445,12 @@ test('syllabus tracker, exam countdown and subtasks', async ({ page }) => {
     for (let attempt = 0; attempt < 25 && !added; attempt++) {
       await input.fill(title)
       if (await addButton.isEnabled().catch(() => false)) {
-        await addButton.click()
-        added = true
+        try {
+          await addButton.click({ timeout: 3_000 })
+          added = true
+        } catch {
+          await page.waitForTimeout(200)
+        }
       } else {
         await page.waitForTimeout(200)
       }
@@ -539,7 +543,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
       slots: unknown[]
     }
   }
-  expect(payload.schemaVersion).toBe(18)
+  expect(payload.schemaVersion).toBe(19)
   expect(payload.data.semesters.map((s) => s.label)).toContain('Semester 1')
   expect(payload.data.subjects.some((s) => s.name === 'Maths')).toBe(true)
   expect(payload.data.slots.length).toBeGreaterThan(0)

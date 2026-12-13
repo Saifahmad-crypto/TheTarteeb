@@ -150,7 +150,7 @@ describe('Dexie migration v3 -> v5 (Phase 5 -> Phase 6)', () => {
 
     const { db } = await import('./db')
     await db.open()
-    expect(db.verno).toBe(15)
+    expect(db.verno).toBe(16)
 
     // Old rows survive untouched.
     const items = await db.items.toArray()
@@ -430,7 +430,7 @@ describe('Dexie migration v6 -> v7 (Phase 10a -> Phase 10b)', () => {
 
     const { db } = await import('./db')
     await db.open()
-    expect(db.verno).toBe(15)
+    expect(db.verno).toBe(16)
 
     // Old rows survive untouched.
     const items = await db.items.toArray()
@@ -542,7 +542,7 @@ describe('Dexie migration v11 -> v12 (Phase 13 -> Phase 14)', () => {
     await seedPhase13()
     const { db } = await import('./db')
     await db.open()
-    expect(db.verno).toBe(15)
+    expect(db.verno).toBe(16)
 
     const habit = await db.items.get(5)
     expect(habit?.habitScheduleType).toBeNull()
@@ -657,7 +657,7 @@ describe('Dexie migration v12 -> v13 (Phase 14 -> Phase 15)', () => {
     await seedPhase14()
     const { db } = await import('./db')
     await db.open()
-    expect(db.verno).toBe(15)
+    expect(db.verno).toBe(16)
 
     const habit = await db.items.get(7)
     expect(habit?.habitScheduleType).toBe('weekly')

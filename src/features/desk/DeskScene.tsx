@@ -77,6 +77,7 @@ const ICONS: Record<string, typeof ListChecks> = {
   '/money': Tag,
   '/ramadan': RamadanMoonIcon,
   '/notes': NotePencil,
+  '/guitar': Guitar,
   '/weeklyReview': CalendarCheck
 }
 

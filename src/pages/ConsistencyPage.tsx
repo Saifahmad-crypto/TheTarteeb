@@ -13,7 +13,7 @@ import type { Page } from '../types'
 import { Button } from '../components/ui/Button'
 import { Modal } from '../components/ui/Modal'
 
-const METRICS: HeatmapMetric[] = ['focus', 'tasks', 'habits', 'namaz', 'goal']
+const METRICS: HeatmapMetric[] = ['focus', 'tasks', 'habits', 'namaz', 'goal', 'guitar']
 
 export function ConsistencyPage({ onNavigate: _onNavigate }: { onNavigate: (page: Page) => void }) {
   const { t } = useTranslation()
@@ -26,11 +26,12 @@ export function ConsistencyPage({ onNavigate: _onNavigate }: { onNavigate: (page
   const habitLogs = useLiveQuery(() => db.habitLogs.toArray(), []) ?? []
   const namazLogs = useLiveQuery(() => db.namazLogs.toArray(), []) ?? []
   const sessions = useLiveQuery(() => db.sessions.toArray(), []) ?? []
+  const practiceLogs = useLiveQuery(() => db.practiceLogs.toArray(), []) ?? []
   const { settings } = useSettings()
   const reviewsThisWeek = useLiveQuery(() => getEveningReviewsThisWeek(today), [today]) ?? 0
 
   const data = buildHeatmap(
-    { items, habitLogs, namazLogs, sessions, focusGoalHistory: settings.focusGoalHistory },
+    { items, habitLogs, namazLogs, sessions, focusGoalHistory: settings.focusGoalHistory, practiceLogs },
     {
       metric,
       weekCount: 12,

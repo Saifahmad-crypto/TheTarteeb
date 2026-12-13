@@ -25,7 +25,8 @@ const ROUTES = [
   'ramadan',
   'ramadanHistory',
   'notes',
-  'weeklyReview'
+  'weeklyReview',
+  'guitar'
 ]
 
 async function dismissOnboarding(page: Page) {

@@ -59,6 +59,8 @@ export function deskDestination(route: string): DeskDestination | null {
       return { page: 'money' }
     case '/ramadan':
       return { page: 'ramadan' }
+    case '/guitar':
+      return { page: 'guitar' }
     case '/notes':
       return { page: 'notes' }
     case '/weeklyReview':
@@ -86,7 +88,7 @@ export const DESK_ICONS: DeskIcon[] = [
   { labelKey: 'desk.icons.deadlines', route: '/deadlines', page: 'later' },
   { labelKey: 'desk.icons.week', route: '/hafta', page: 'week' },
   { labelKey: 'desk.icons.learn', route: '/seekhna', page: 'learning' },
-  { labelKey: 'desk.icons.guitar', route: '/focus?c=guitar', page: 'focus', category: 'Guitar' },
+  { labelKey: 'desk.icons.guitar', route: '/guitar', page: 'guitar' },
   { labelKey: 'desk.icons.focus', route: '/focus', page: 'focus' },
   { labelKey: 'desk.icons.study', route: '/later', page: 'later' },
   { labelKey: 'desk.icons.projects', route: '/projects', page: 'projects' },

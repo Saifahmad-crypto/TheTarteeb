@@ -20,6 +20,9 @@ export interface ShareCardOptions {
   showRamadan?: boolean
   ramadanFasts?: number
   ramadanPages?: number
+  /** Phase 17d: guitar minutes only, only when the user turns it on. */
+  showGuitar?: boolean
+  guitarMinutesValue?: number
 }
 
 /** Pure layout function: data in, drawing instructions out. No side effects. */
@@ -43,7 +46,9 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
     language,
     showRamadan,
     ramadanFasts,
-    ramadanPages
+    ramadanPages,
+    showGuitar,
+    guitarMinutesValue
   } = options
 
   const isDark = cardTheme === 'dark'
@@ -229,11 +234,35 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
     })
   }
 
+  // Optional: Guitar minutes (minutes only — never titles or links)
+  let guitarOffset = 0
+  if (showGuitar) {
+    const guitarLabel = language === 'hinglish' ? 'गिटार मिनट' : 'Guitar Minutes'
+    const baseY = catY + (showNamaz ? 275 : 190)
+    draw.push({
+      type: 'text',
+      x: 80,
+      y: baseY,
+      text: guitarLabel,
+      font: 'bold 20px DM Sans',
+      fill: palette.body
+    })
+    draw.push({
+      type: 'text',
+      x: 80,
+      y: baseY + 35,
+      text: `${guitarMinutesValue ?? 0} min`,
+      font: '28px DM Sans',
+      fill: palette.positive
+    })
+    guitarOffset = 85
+  }
+
   // Optional: Ramadan (never unless explicitly toggled on)
   let ramadanOffset = 0
   if (showRamadan) {
     const ramadanLabel = language === 'hinglish' ? 'रमज़ान' : 'Ramadan'
-    const baseY = catY + (showNamaz ? 275 : 190)
+    const baseY = catY + (showNamaz ? 275 : 190) + guitarOffset
     draw.push({
       type: 'text',
       x: 80,
@@ -260,12 +289,12 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
     draw.push({
       type: 'text',
       x: 80,
-      y: catY + (showNamaz ? 275 : 190) + ramadanOffset,
+      y: catY + (showNamaz ? 275 : 190) + guitarOffset + ramadanOffset,
       text: tasksLabel2,
       font: 'bold 20px DM Sans',
       fill: palette.body
     })
-    let taskY = catY + (showNamaz ? 310 : 225) + ramadanOffset
+    let taskY = catY + (showNamaz ? 310 : 225) + guitarOffset + ramadanOffset
     for (const title of taskTitles.slice(0, 5)) {
       draw.push({
         type: 'text',

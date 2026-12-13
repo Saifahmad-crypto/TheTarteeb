@@ -36,6 +36,7 @@ export interface TimerState {
   category: string
   linkedTaskId: number | null
   projectId: number | null
+  guitarItemId: number | null
   /** ISO timestamp for the session currently being timed */
   startedAt: string | null
   focusCountInCycle: number
@@ -46,6 +47,7 @@ export interface StartOptions {
   category?: string
   linkedTaskId?: number | null
   projectId?: number | null
+  guitarItemId?: number | null
 }
 
 export interface CompletionInfo {
@@ -93,6 +95,7 @@ function fallbackState(): TimerState {
     category: 'Study',
     linkedTaskId: null,
     projectId: null,
+    guitarItemId: null,
     startedAt: null,
     focusCountInCycle: 0
   }
@@ -121,6 +124,7 @@ function readPersisted(): TimerState {
       category: typeof parsed.category === 'string' && parsed.category.trim() ? parsed.category : 'Study',
       linkedTaskId: parsed.linkedTaskId == null ? null : Number(parsed.linkedTaskId),
       projectId: parsed.projectId == null ? null : Number(parsed.projectId),
+      guitarItemId: parsed.guitarItemId == null ? null : Number(parsed.guitarItemId),
       startedAt: typeof parsed.startedAt === 'string' ? parsed.startedAt : null,
       focusCountInCycle: Number.isFinite(Number(parsed.focusCountInCycle)) ? Number(parsed.focusCountInCycle) : 0
     }
@@ -144,7 +148,7 @@ interface TimerContextValue {
   skipBreak: () => void
   resolveSavePrompt: (save: boolean) => Promise<void>
   setCategory: (category: string) => void
-  setLink: (link: { linkedTaskId: number | null; projectId: number | null }) => void
+  setLink: (link: { linkedTaskId: number | null; projectId: number | null; guitarItemId?: number | null }) => void
   dismissCompletion: () => void
 }
 
@@ -207,6 +211,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
         category: current.category,
         linkedTaskId: current.linkedTaskId,
         projectId: current.projectId,
+        guitarItemId: current.guitarItemId,
         startedAt,
         endedAt,
         durationMinutes,
@@ -440,7 +445,8 @@ export function TimerProvider({ children }: { children: ReactNode }) {
         startedAt: new Date().toISOString(),
         category: options?.category ?? current.category,
         linkedTaskId: options?.linkedTaskId !== undefined ? options.linkedTaskId : current.linkedTaskId,
-        projectId: options?.projectId !== undefined ? options.projectId : current.projectId
+        projectId: options?.projectId !== undefined ? options.projectId : current.projectId,
+        guitarItemId: options?.guitarItemId !== undefined ? options.guitarItemId : current.guitarItemId
       }
     })
   }, [])
@@ -498,6 +504,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
             category: current.category,
             linkedTaskId: current.linkedTaskId,
             projectId: current.projectId,
+            guitarItemId: current.guitarItemId,
             startedAt: current.startedAt,
             endedAt: new Date().toISOString(),
             durationMinutes: prompt.minutes,
@@ -517,7 +524,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     setState((current) => (current.status === 'idle' ? { ...current, category } : current))
   }, [])
 
-  const setLink = useCallback((link: { linkedTaskId: number | null; projectId: number | null }) => {
+  const setLink = useCallback((link: { linkedTaskId: number | null; projectId: number | null; guitarItemId?: number | null }) => {
     setState((current) => (current.status === 'idle' ? { ...current, ...link } : current))
   }, [])
 

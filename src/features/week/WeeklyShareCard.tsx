@@ -19,7 +19,10 @@ export function WeeklyShareCard({ onNavigate: _onNavigate }: { onNavigate: (page
   const [optionsOpen, setOptionsOpen] = useState(false)
 
   const items = useLiveQuery(() => db.items.toArray(), []) ?? []
-  const { settings } = useSettings()
+  const { settings, updateSettings } = useSettings()
+  const [showGuitar, setShowGuitar] = useState(settings.shareCard.guitarMinutes)
+  const guitarSessions = useLiveQuery(() => db.sessions.toArray(), []) ?? []
+  const guitarLogs = useLiveQuery(() => db.practiceLogs.toArray(), []) ?? []
   const ramadanActive = useRamadan().active
   const ramadanDays = useLiveQuery(() => db.ramadanDays.toArray(), []) ?? []
   const [showRamadan, setShowRamadan] = useState(settings.ramadan.shareIncludeRamadan)
@@ -33,6 +36,20 @@ export function WeeklyShareCard({ onNavigate: _onNavigate }: { onNavigate: (page
   )
 
   const totalFocusMinutes = weekItems.reduce((sum) => sum + 30, 0) // placeholder: 30min per completed task
+  const guitarMinutesThisWeek =
+    guitarSessions
+      .filter(
+        (s) =>
+          s.type === 'focus' &&
+          s.completed &&
+          s.category.toLowerCase() === 'guitar' &&
+          s.startedAt.slice(0, 10) >= weekStart &&
+          s.startedAt.slice(0, 10) <= weekEnd
+      )
+      .reduce((sum, s) => sum + s.durationMinutes, 0) +
+    guitarLogs
+      .filter((l) => l.date >= weekStart && l.date <= weekEnd)
+      .reduce((sum, l) => sum + l.minutes, 0)
   const tasksDone = weekItems.filter((i) => i.done).length
   const bestDay = weekStart
   const bestDayValue = weekItems.filter((i) => i.completedAt?.startsWith(weekStart)).length * 30
@@ -59,7 +76,9 @@ export function WeeklyShareCard({ onNavigate: _onNavigate }: { onNavigate: (page
     language: 'en' as const,
     showRamadan: ramadanActive && showRamadan,
     ramadanFasts: ramadanDays.filter((day) => day.date >= weekStart && day.date <= weekEnd && day.fast === 'fasting').length,
-    ramadanPages: ramadanDays.filter((day) => day.date >= weekStart && day.date <= weekEnd).reduce((sum, day) => sum + day.quranPages, 0)
+    ramadanPages: ramadanDays.filter((day) => day.date >= weekStart && day.date <= weekEnd).reduce((sum, day) => sum + day.quranPages, 0),
+    showGuitar: showGuitar && guitarMinutesThisWeek > 0,
+    guitarMinutesValue: guitarMinutesThisWeek
   }
 
   return (
@@ -144,6 +163,27 @@ export function WeeklyShareCard({ onNavigate: _onNavigate }: { onNavigate: (page
           <p className="label-text leading-relaxed text-muted">
             {t('week.shareRamadanHint')}
           </p>
+
+          <div className="flex items-center justify-between">
+            <span className="label-text text-ink">{t('settings.shareCard.guitarMinutes')}</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={showGuitar}
+              aria-label={t('settings.shareCard.guitarMinutes')}
+              onClick={() => {
+                const next = !showGuitar
+                setShowGuitar(next)
+                void updateSettings({ shareCard: { ...settings.shareCard, guitarMinutes: next } })
+              }}
+              className={cn(
+                'relative inline-flex shrink-0 h-6 w-11 rounded-full cursor-pointer transition-colors focus-ring',
+                showGuitar ? 'bg-accent' : 'bg-line'
+              )}
+            >
+              <span className="sr-only">{showGuitar ? t('common.on') : t('common.off')}</span>
+            </button>
+          </div>
 
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="ghost" onClick={() => setOptionsOpen(false)}>

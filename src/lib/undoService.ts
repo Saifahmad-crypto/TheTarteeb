@@ -1,5 +1,5 @@
 import { db } from '../db/db'
-import type { Item, MoneyEntry, Note, RamadanDay, RamadanNight, RamadanSeason, Subtask } from '../types'
+import type { GuitarItem, Item, MoneyEntry, Note, RamadanDay, RamadanNight, RamadanSeason, Subtask } from '../types'
 
 export type UndoableKind =
   | 'complete'
@@ -36,6 +36,10 @@ export interface UndoSnapshot {
   notes?: Note[]
   /** Note ids created by the action that undo must remove. */
   noteCreatedIds?: number[]
+  /** Guitar items to restore exactly (by id; re-added when missing). */
+  guitarItems?: GuitarItem[]
+  /** Guitar item ids created by the action that undo must remove. */
+  guitarItemCreatedIds?: number[]
 }
 
 /** Captures an item plus its subtasks for exact restore. */
@@ -50,7 +54,7 @@ export async function snapshotItem(itemId: number): Promise<UndoSnapshot | null>
 export async function restoreSnapshot(snapshot: UndoSnapshot): Promise<void> {
   await db.transaction(
     'rw',
-    [db.items, db.subtasks, db.moneyEntries, db.ramadanDays, db.ramadanNights, db.ramadanSeasons, db.notes],
+    [db.items, db.subtasks, db.moneyEntries, db.ramadanDays, db.ramadanNights, db.ramadanSeasons, db.notes, db.guitarItems],
     async () => {
       for (const id of snapshot.createdIds) {
         await db.subtasks.where('itemId').equals(id).delete()
@@ -85,6 +89,12 @@ export async function restoreSnapshot(snapshot: UndoSnapshot): Promise<void> {
       }
       for (const note of snapshot.notes ?? []) {
         await db.notes.put(note)
+      }
+      for (const id of snapshot.guitarItemCreatedIds ?? []) {
+        await db.guitarItems.delete(id)
+      }
+      for (const item of snapshot.guitarItems ?? []) {
+        await db.guitarItems.put(item)
       }
     }
   )

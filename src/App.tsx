@@ -104,6 +104,7 @@ const NotesPage = lazy(() => import('./pages/NotesPage').then((module) => ({ def
 const WeeklyReviewPage = lazy(() =>
   import('./pages/WeeklyReviewPage').then((module) => ({ default: module.WeeklyReviewPage }))
 )
+const GuitarPage = lazy(() => import('./pages/GuitarPage').then((module) => ({ default: module.GuitarPage })))
 
 interface AppRoute {
   page: Page
@@ -440,6 +441,12 @@ export default function App() {
                 {page === 'ramadan' && <RamadanPage onNavigate={navigate} />}
                 {page === 'ramadanHistory' && <RamadanHistoryPage onNavigate={navigate} />}
                 {page === 'weeklyReview' && <WeeklyReviewPage onNavigate={navigate} />}
+                {page === 'guitar' && (
+                  <GuitarPage
+                    onNavigate={navigate}
+                    initialCourseId={route.category && /^\d+$/.test(route.category) ? Number(route.category) : null}
+                  />
+                )}
                 {page === 'notes' && (
                   <NotesPage
                     openNoteId={route.edit}

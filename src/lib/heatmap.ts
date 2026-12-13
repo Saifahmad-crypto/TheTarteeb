@@ -1,8 +1,8 @@
-import type { HabitLog, Item, NamazLog, Session } from '../types'
+import type { HabitLog, Item, NamazLog, PracticeLog, Session } from '../types'
 import { goalMinutesForDate } from './focusGoal'
 import type { FocusGoalEntry } from '../types'
 
-export type HeatmapMetric = 'focus' | 'tasks' | 'habits' | 'namaz' | 'goal'
+export type HeatmapMetric = 'focus' | 'tasks' | 'habits' | 'namaz' | 'goal' | 'guitar'
 
 export interface HeatmapDay {
   /** YYYY-MM-DD */
@@ -143,6 +143,8 @@ export interface HeatmapSources {
   sessions?: Session[]
   /** Goal history; enables the goal-met metric. */
   focusGoalHistory?: readonly FocusGoalEntry[]
+  /** Manual practice logs; counted by the guitar metric. */
+  practiceLogs?: readonly PracticeLog[]
 }
 
 /**
@@ -174,6 +176,20 @@ export function buildHeatmap(sources: HeatmapSources, options: HeatmapOptions): 
         const minutes = values.get(day) ?? 0
         values.set(day, goal !== null && minutes >= goal ? minutes : 0)
       }
+    }
+  } else if (metric === 'guitar') {
+    for (const session of sources.sessions ?? []) {
+      if (
+        session.type !== 'focus' ||
+        !session.completed ||
+        session.category.toLowerCase() !== 'guitar'
+      ) {
+        continue
+      }
+      add(session.startedAt.slice(0, 10), Math.max(0, session.durationMinutes))
+    }
+    for (const log of sources.practiceLogs ?? []) {
+      add(log.date, Math.max(0, log.minutes))
     }
   } else if (metric === 'tasks') {
     for (const item of sources.items) {
@@ -224,6 +240,8 @@ export function metricLabel(metric: HeatmapMetric, t: (key: string) => string): 
       return t('heatmap.metricNamaz')
     case 'goal':
       return t('heatmap.metricGoal')
+    case 'guitar':
+      return t('heatmap.metricGuitar')
   }
 }
 
@@ -239,6 +257,8 @@ export function metricUnit(metric: HeatmapMetric): string {
       return '/5'
     case 'goal':
       return 'min'
+    case 'guitar':
+      return 'min'
   }
 }
 
@@ -253,5 +273,7 @@ export function streakHelpText(metric: HeatmapMetric, t: (key: string) => string
       return t('heatmap.streakNamaz')
     case 'goal':
       return t('heatmap.streakGoal')
+    case 'guitar':
+      return t('heatmap.streakGuitar')
   }
 }

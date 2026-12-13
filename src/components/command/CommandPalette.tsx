@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { Books, CalendarBlank, CheckSquare, FolderSimple, MagnifyingGlass, MoonStars, NotePencil, Robot, SquaresFour, X } from '@phosphor-icons/react'
+import { Books, CalendarBlank, CheckSquare, FolderSimple, Guitar, MagnifyingGlass, MoonStars, NotePencil, Robot, SquaresFour, X } from '@phosphor-icons/react'
 import { runSearch, splitHighlight, type SearchGroup } from '../../features/search/search'
 import { PALETTE_KEYWORDS } from './paletteKeywords'
 import { useSettings } from '../../hooks/useSettings'
@@ -18,7 +18,7 @@ type ActionId =
   | 'start-focus' | 'evening-review' | 'share-backup' | 'switch-theme' | 'switch-language'
   | 'settings-general' | 'settings-home' | 'settings-focus' | 'settings-prayer'
   | 'settings-academics' | 'settings-reminders' | 'settings-data' | 'settings-privacy' | 'settings-about'
-  | 'go-notes' | 'go-weeklyReview' | 'new-note'
+  | 'go-notes' | 'go-weeklyReview' | 'new-note' | 'go-guitar'
 
 interface PaletteAction {
   id: ActionId
@@ -55,6 +55,7 @@ const NAV_ACTIONS: Array<{ id: ActionId; page: Page; labelKey: string }> = [
   { id: 'go-accounts', page: 'accounts', labelKey: 'nav.accounts' },
   { id: 'go-settings', page: 'settings', labelKey: 'nav.settings' },
   { id: 'go-notes', page: 'notes', labelKey: 'more.notes' },
+  { id: 'go-guitar', page: 'guitar', labelKey: 'nav.guitar' },
   { id: 'go-weeklyReview', page: 'weeklyReview', labelKey: 'more.weeklyReview' }
 ]
 
@@ -289,6 +290,7 @@ export function CommandPalette({
     accounts: Robot,
     syllabus: Books,
     notes: NotePencil,
+    guitar: Guitar,
     exams: MoonStars
   }
 
