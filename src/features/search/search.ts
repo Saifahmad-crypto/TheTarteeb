@@ -15,6 +15,7 @@ export type SearchGroup =
   | 'syllabus'
   | 'exams'
   | 'notes'
+  | 'guitar'
 
 export const SEARCH_GROUP_ORDER: SearchGroup[] = [
   'tasks',
@@ -27,6 +28,7 @@ export const SEARCH_GROUP_ORDER: SearchGroup[] = [
   'accounts',
   'syllabus',
   'notes',
+  'guitar',
   'exams'
 ]
 
@@ -76,13 +78,18 @@ export async function runSearch(query: string): Promise<SearchGroupResult[]> {
   const needle = query.trim()
   if (!needle) return []
 
-  const [items, subjects, assessments, accounts, notes] = await Promise.all([
-    db.items.toArray(),
-    db.subjects.toArray(),
-    db.assessments.toArray(),
-    db.accounts.toArray(),
-    db.notes.toArray()
-  ])
+  const [items, subjects, assessments, accounts, notes, guitarCourses, guitarModules, guitarItems, practiceLogs] =
+    await Promise.all([
+      db.items.toArray(),
+      db.subjects.toArray(),
+      db.assessments.toArray(),
+      db.accounts.toArray(),
+      db.notes.toArray(),
+      db.guitarCourses.toArray(),
+      db.guitarModules.toArray(),
+      db.guitarItems.toArray(),
+      db.practiceLogs.toArray()
+    ])
 
   const [units, chapters, exams] = await Promise.all([
     db.syllabusUnits.toArray(),
@@ -102,6 +109,7 @@ export async function runSearch(query: string): Promise<SearchGroupResult[]> {
     accounts: [],
     syllabus: [],
     notes: [],
+    guitar: [],
     exams: []
   }
 
@@ -229,6 +237,57 @@ export async function runSearch(query: string): Promise<SearchGroupResult[]> {
       secondary: noteExcerpt(note, 120),
       page: 'notes',
       editId: note.id
+    })
+  }
+
+  const guitarCourseById = new Map(guitarCourses.map((c) => [c.id, c]))
+  const guitarModuleById = new Map(guitarModules.map((m) => [m.id, m]))
+  for (const course of guitarCourses) {
+    if (matchesQuery(course.name, needle)) {
+      groups.guitar.push({
+        key: `guitar-course-${course.id}`,
+        group: 'guitar',
+        title: course.name,
+        secondary: course.provider,
+        page: 'guitar',
+        category: String(course.id)
+      })
+    }
+  }
+  for (const mod of guitarModules) {
+    if (!matchesQuery(mod.title, needle)) continue
+    groups.guitar.push({
+      key: `guitar-module-${mod.id}`,
+      group: 'guitar',
+      title: mod.title,
+      secondary: guitarCourseById.get(mod.courseId)?.name ?? '',
+      page: 'guitar',
+      category: String(mod.courseId)
+    })
+  }
+  for (const item of guitarItems) {
+    if (!matchesQuery(item.title, needle)) continue
+    groups.guitar.push({
+      key: `guitar-item-${item.id}`,
+      group: 'guitar',
+      title: item.title,
+      secondary: guitarModuleById.get(item.moduleId)?.title ?? '',
+      page: 'guitar',
+      category: String(item.courseId)
+    })
+  }
+  for (const logEntry of practiceLogs) {
+    if (!matchesQuery(logEntry.note, needle)) continue
+    const itemTitle =
+      (logEntry.itemId != null ? guitarItems.find((i) => i.id === logEntry.itemId)?.title : undefined) ??
+      (logEntry.moduleId != null ? guitarModuleById.get(logEntry.moduleId)?.title : undefined) ??
+      logEntry.date
+    groups.guitar.push({
+      key: `guitar-log-${logEntry.id}`,
+      group: 'guitar',
+      title: itemTitle,
+      secondary: logEntry.note,
+      page: 'guitar'
     })
   }
 

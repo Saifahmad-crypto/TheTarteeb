@@ -108,6 +108,9 @@ export function useWeeklyStats(weekStart: string, settings: Settings): WeeklySta
       settings.focusGoalHistory,
       range.days.map((date, i) => ({ date, minutes: values[i] ?? 0 }))
     )
+    const guitarMinutes = focusSessions
+      .filter((s) => s.category.toLowerCase() === 'guitar')
+      .reduce((sum, s) => sum + Math.max(0, s.durationMinutes), 0)
     const summary = buildWeekSummary({
       focusMinutes: comparison.current,
       doneCount,
@@ -119,7 +122,8 @@ export function useWeeklyStats(weekStart: string, settings: Settings): WeeklySta
       namaz: settings.namaz.includeInSummary
         ? { marked: namaz.marked, total: namaz.total, streak: namaz.streak }
         : undefined,
-      goalMetDays: goalDays
+      goalMetDays: goalDays,
+      guitarMinutes
     })
 
     return {

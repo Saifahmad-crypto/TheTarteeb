@@ -30,6 +30,8 @@ export interface Item {
   /** Projects only — paused projects stay safe but leave the active list */
   paused: boolean
   /** One-off reminder, ISO timestamp (tasks, deadlines, lectures, habits) */
+  /** Guitar item linked to this task (Phase 17d), if created from a lesson. */
+  guitarItemId?: number | null
   reminderAt: string | null
   /** Daily reminder time for habits, HH:MM (24h) */
   reminderTime: string | null
@@ -312,6 +314,8 @@ export interface ShareCardSettings {
   showNamaz: boolean
   /** Include top task titles on the card. */
   showTaskTitles: boolean
+  /** Include guitar minutes (minutes only, no titles/links) on the card. */
+  guitarMinutes: boolean
   /** Card colour scheme. */
   cardTheme: 'light' | 'dark'
 }

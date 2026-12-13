@@ -370,7 +370,7 @@ function nullableIso(value: unknown): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString()
 }
 
-function normalizeItem(raw: Partial<Item>): Item | null {
+function normalizeItem(raw: Partial<Item>, guitarItemIds: Set<number> = new Set()): Item | null {
   if (!raw || typeof raw.title !== 'string') return null
   const kind = KINDS.includes(raw.kind as ItemKind) ? (raw.kind as ItemKind) : 'task'
   const status = STATUSES.includes(raw.learningStatus as LearningStatus)
@@ -410,6 +410,8 @@ function normalizeItem(raw: Partial<Item>): Item | null {
       : null,
     pausedUntil:
       typeof raw.pausedUntil === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.pausedUntil) ? raw.pausedUntil : null,
+    guitarItemId:
+      raw.guitarItemId != null && guitarItemIds.has(Number(raw.guitarItemId)) ? Number(raw.guitarItemId) : null,
     archived: raw.archived === true,
     createdAt: asString(raw.createdAt, new Date().toISOString()),
     updatedAt: asString(raw.updatedAt, new Date().toISOString())
@@ -502,8 +504,14 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
     throw new Error(i18n.t('errors.backupIncomplete'))
   }
 
+  const guitarItemIds = new Set(
+    (Array.isArray(source.guitarItems) ? source.guitarItems : [])
+      .map((g) => Number((g as Partial<GuitarItem>)?.id))
+      .filter((id) => Number.isFinite(id))
+  )
+
   const items = source.items
-    .map((item) => normalizeItem(item as Partial<Item>))
+    .map((item) => normalizeItem(item as Partial<Item>, guitarItemIds))
     .filter((item): item is Item => item != null && Number.isFinite(item.id))
 
   const ids = new Set(items.map((item) => item.id))
@@ -523,12 +531,6 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
       note: typeof log.note === 'string' ? log.note.slice(0, 200) : '',
       status: log.status === 'skipped' ? 'skipped' : 'done'
     }))
-
-  const guitarItemIds = new Set(
-    (Array.isArray(source.guitarItems) ? source.guitarItems : [])
-      .map((g) => Number((g as Partial<GuitarItem>)?.id))
-      .filter((id) => Number.isFinite(id))
-  )
 
   const sessions = (Array.isArray(source.sessions) ? source.sessions : [])
     .map((session) => normalizeSession(session as Partial<Session>, ids, projectIds, guitarItemIds))

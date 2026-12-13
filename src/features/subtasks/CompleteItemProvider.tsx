@@ -16,6 +16,7 @@ const CompleteItemContext = createContext<CompleteItemContextValue | null>(null)
 type Pending =
   | { step: 'subtasks'; item: Item; openCount: number }
   | { step: 'chapter'; item: Item }
+  | { step: 'guitar'; item: Item }
   | null
 
 export function CompleteItemProvider({ children }: { children: ReactNode }) {
@@ -35,7 +36,9 @@ export function CompleteItemProvider({ children }: { children: ReactNode }) {
       snapshot.createdIds = createdIds
       pushUndo(snapshot)
     }
-    if (item.syllabusChapterId != null) {
+    if (item.guitarItemId != null) {
+      setPending({ step: 'guitar', item })
+    } else if (item.syllabusChapterId != null) {
       setPending({ step: 'chapter', item })
     }
   }, [])
@@ -68,6 +71,29 @@ export function CompleteItemProvider({ children }: { children: ReactNode }) {
     setPending(null)
     await finish(pending.item)
     setBusy(false)
+  }
+
+  async function advanceGuitar() {
+    if (pending?.step !== 'guitar') return
+    setBusy(true)
+    try {
+      const guitarItemId = pending.item.guitarItemId
+      if (guitarItemId != null) {
+        const [{ snapshotGuitarItem, setItemStatus }, { nextStatus }] = await Promise.all([
+          import('../../db/guitar'),
+          import('../../lib/guitar')
+        ])
+        const guitarItem = await db.guitarItems.get(guitarItemId)
+        if (guitarItem) {
+          const snapshot = await snapshotGuitarItem(guitarItemId)
+          await setItemStatus(guitarItemId, nextStatus(guitarItem.status))
+          if (snapshot) pushUndo(snapshot)
+        }
+      }
+    } finally {
+      setBusy(false)
+      setPending(null)
+    }
   }
 
   async function markChapter() {
@@ -119,6 +145,25 @@ export function CompleteItemProvider({ children }: { children: ReactNode }) {
             </Button>
             <Button onClick={() => void markChapter()} disabled={busy}>
               {t('subtasks.chapterYes')}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+      <Modal
+        open={pending?.step === 'guitar'}
+        onClose={() => setPending(null)}
+        title={t('guitar.updateLessonStatus')}
+      >
+        <div className="space-y-5">
+          <p className="text-sm leading-relaxed text-muted">
+            {pending?.step === 'guitar' ? pending.item.title : ''}
+          </p>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button variant="ghost" onClick={() => setPending(null)} disabled={busy}>
+              {t('common.no')}
+            </Button>
+            <Button onClick={() => void advanceGuitar()} disabled={busy}>
+              {t('guitar.advanceStatus')}
             </Button>
           </div>
         </div>

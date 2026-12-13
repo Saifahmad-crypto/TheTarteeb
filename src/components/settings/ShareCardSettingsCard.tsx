@@ -90,6 +90,28 @@ export function ShareCardSettingsCard() {
             />
           </button>
         </div>
+
+        <div className="flex items-center justify-between gap-3">
+          <span className="label-text text-ink">{t('settings.shareCard.guitarMinutes')}</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={share.guitarMinutes}
+            aria-label={t('settings.shareCard.guitarMinutes')}
+            onClick={() => patch({ guitarMinutes: !share.guitarMinutes })}
+            className={cn(
+              'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-ring',
+              share.guitarMinutes ? 'bg-accent' : 'bg-line'
+            )}
+          >
+            <span
+              className={cn(
+                'block h-4 w-4 rounded-full bg-on-accent shadow-sm transition-transform',
+                share.guitarMinutes ? 'translate-x-[24px]' : 'translate-x-0.5'
+              )}
+            />
+          </button>
+        </div>
       </div>
     </Card>
   )

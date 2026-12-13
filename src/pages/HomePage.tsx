@@ -16,6 +16,7 @@ import { HabitsCard } from '../components/home/HabitsCard'
 import { FocusShortcut } from '../components/home/FocusShortcut'
 import { WeeklyFocusCard } from '../components/home/WeeklyFocusCard'
 import { WeeklyReviewCard } from '../components/home/WeeklyReviewCard'
+import { GuitarCard } from '../components/home/GuitarCard'
 import { WeeklyFocusPicker } from '../components/home/WeeklyFocusPicker'
 import { WeeklySummaryBanner } from '../components/home/WeeklySummaryBanner'
 import { NamazAajCard } from '../features/namaz/NamazAajCard'
@@ -157,6 +158,7 @@ export function HomePage({
             <div className="grid gap-4 sm:grid-cols-2">
               <WeeklyFocusCard onNavigate={onNavigate} onPick={() => setPickerOpen(true)} />
               <WeeklyReviewCard onNavigate={onNavigate} />
+              <GuitarCard onNavigate={onNavigate} />
               <FocusShortcut onNavigate={onNavigate} />
             </div>
           </DeferredSection>
@@ -171,6 +173,7 @@ export function HomePage({
         <div className="space-y-4">
           <WeeklyFocusCard onNavigate={onNavigate} onPick={() => setPickerOpen(true)} />
           <WeeklyReviewCard onNavigate={onNavigate} />
+          <GuitarCard onNavigate={onNavigate} />
           <WeeklySummaryBanner onNavigate={onNavigate} />
           <RemindersBanner />
           <NextExamCard onNavigate={onNavigate} />

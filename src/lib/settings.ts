@@ -103,6 +103,7 @@ export const DEFAULT_VOICE_SETTINGS: VoiceSettings = {
 export const DEFAULT_SHARE_CARD_SETTINGS: ShareCardSettings = {
   showNamaz: false,
   showTaskTitles: false,
+  guitarMinutes: false,
   cardTheme: 'light'
 }
 
@@ -627,6 +628,7 @@ function normalizeShareCardSettings(raw: unknown): ShareCardSettings {
   const input = (raw && typeof raw === 'object' ? raw : {}) as Partial<ShareCardSettings>
   return {
     showNamaz: asBoolean(input.showNamaz, DEFAULT_SHARE_CARD_SETTINGS.showNamaz),
+    guitarMinutes: asBoolean(input.guitarMinutes, DEFAULT_SHARE_CARD_SETTINGS.guitarMinutes),
     showTaskTitles: asBoolean(input.showTaskTitles, DEFAULT_SHARE_CARD_SETTINGS.showTaskTitles),
     cardTheme: input.cardTheme === 'dark' ? 'dark' : DEFAULT_SHARE_CARD_SETTINGS.cardTheme
   }

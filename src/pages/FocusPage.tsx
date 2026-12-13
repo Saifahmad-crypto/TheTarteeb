@@ -12,6 +12,7 @@ import {
   Timer
 } from '@phosphor-icons/react'
 import { db } from '../db/db'
+import { addPracticeLog } from '../db/guitar'
 import { addItem, scheduleToday } from '../db/actions'
 import { useTimer } from '../hooks/useTimer'
 import { isoToDateKey, timeOf, todayKey } from '../lib/dates'
@@ -67,6 +68,18 @@ export function FocusPage({
       .sort((a, b) => a.title.localeCompare(b.title))
   }, []) ?? []
 
+  const guitarItems = useLiveQuery(async () => {
+    const [its, mods] = await Promise.all([db.guitarItems.toArray(), db.guitarModules.toArray()])
+    const moduleTitle = new Map(mods.map((m) => [m.id, m.title]))
+    return its
+      .map((item) => ({ item, label: `${moduleTitle.get(item.moduleId) ?? ''} · ${item.title}` }))
+      .sort((a, b) => a.label.localeCompare(b.label))
+  }, []) ?? []
+  const [logBpm, setLogBpm] = useState('')
+  const [logMetricLabel, setLogMetricLabel] = useState('')
+  const [logMetricValue, setLogMetricValue] = useState('')
+  const [logSaved, setLogSaved] = useState(false)
+
   const todaySessions = useLiveQuery(async () => {
     const rows = await db.sessions.toArray()
     return rows
@@ -121,6 +134,20 @@ export function FocusPage({
 
   const isGuitar = state.category?.toLowerCase() === 'guitar'
 
+  // Remembered guitar item preselects when the Guitar category is chosen.
+  useEffect(() => {
+    if (!isGuitar || !idle || state.guitarItemId != null) return
+    try {
+      const remembered = Number(window.localStorage.getItem('tarteeb.lastGuitarItem'))
+      if (Number.isInteger(remembered) && remembered > 0) {
+        setLink({ linkedTaskId: state.linkedTaskId, projectId: state.projectId, guitarItemId: remembered })
+      }
+    } catch {
+      // storage blocked; picker stays manual
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isGuitar, idle])
+
   return (
     <div className="space-y-4">
       {completion && (
@@ -142,6 +169,62 @@ export function FocusPage({
                   })
                 : t('focus.completion.breakBody')}
             </p>
+            {completion.type === 'focus' &&
+              completion.category.toLowerCase() === 'guitar' &&
+              state.guitarItemId != null && (
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <Input
+                    type="number"
+                    inputMode="numeric"
+                    value={logBpm}
+                    onChange={(event) => setLogBpm(event.target.value)}
+                    placeholder={t('guitar.logBpm')}
+                    aria-label={t('guitar.logBpm')}
+                    className="min-h-[44px] w-24"
+                  />
+                  <Input
+                    value={logMetricLabel}
+                    onChange={(event) => setLogMetricLabel(event.target.value)}
+                    placeholder={t('guitar.logMetricLabel')}
+                    aria-label={t('guitar.logMetricLabel')}
+                    className="min-h-[44px] min-w-[10rem] flex-1"
+                  />
+                  <Input
+                    type="number"
+                    inputMode="decimal"
+                    value={logMetricValue}
+                    onChange={(event) => setLogMetricValue(event.target.value)}
+                    placeholder={t('guitar.logMetricValue')}
+                    aria-label={t('guitar.logMetricValue')}
+                    className="min-h-[44px] w-24"
+                  />
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      const linked = guitarItems.find((g) => g.item.id === state.guitarItemId)?.item
+                      void addPracticeLog({
+                        date: todayKey(),
+                        minutes: completion.minutes,
+                        itemId: state.guitarItemId,
+                        moduleId: linked?.moduleId ?? null,
+                        bpm: logBpm ? Number(logBpm) : (linked?.targetBpm ?? settings.refresh.metronome.bpm),
+                        metricLabel: logMetricLabel,
+                        metricValue: logMetricValue ? Number(logMetricValue) : null
+                      }).then(() => {
+                        setLogSaved(true)
+                        window.setTimeout(() => setLogSaved(false), 2500)
+                      })
+                    }}
+                  >
+                    {t('guitar.logSave')}
+                  </Button>
+                  {logSaved && (
+                    <span role="status" className="label-text text-success">
+                      {t('guitar.logSaved')}
+                    </span>
+                  )}
+                </div>
+              )}
           </div>
           <button
             type="button"
@@ -164,6 +247,14 @@ export function FocusPage({
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[2px] border border-line px-2 py-1 label-text uppercase tracking-label text-label">
             <Timer size={12} /> {t('focus.todayMinutes', { time: formatMinutes(todayMinutes) })}
           </span>
+          {isGuitar && (
+            <a
+              href="#/guitar"
+              className="focus-ring inline-flex min-h-[44px] shrink-0 items-center label-text font-medium text-accent-text"
+            >
+              {t('guitar.openTracker')}
+            </a>
+          )}
         </div>
 
         {goalMinutesForDate(settings.focusGoalHistory, today) != null && (
@@ -209,6 +300,38 @@ export function FocusPage({
               )
             })}
           </div>
+
+          {isGuitar && guitarItems.length > 0 && (
+            <label className="mt-3 block">
+              <span className="mb-1.5 flex items-center gap-1.5 label-text uppercase tracking-label text-label">
+                <LinkSimple size={12} /> {t('guitar.whatPractising')}
+              </span>
+              <select
+                value={state.guitarItemId != null ? String(state.guitarItemId) : ''}
+                disabled={!idle}
+                onChange={(event) => {
+                  const value = event.target.value ? Number(event.target.value) : null
+                  setLink({ linkedTaskId: state.linkedTaskId, projectId: state.projectId, guitarItemId: value })
+                  if (value != null) {
+                    try {
+                      window.localStorage.setItem('tarteeb.lastGuitarItem', String(value))
+                    } catch {
+                      // best-effort
+                    }
+                  }
+                }}
+                aria-label={t('guitar.whatPractising')}
+                className="h-10 w-full rounded-[2px] border border-field-line bg-field px-3 text-base text-ink focus-ring disabled:opacity-60 sm:text-sm"
+              >
+                <option value="">{t('guitar.noGuitarItem')}</option>
+                {guitarItems.map(({ item, label }) => (
+                  <option key={item.id} value={String(item.id)}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
 
           <label className="mt-3 block">
             <span className="mb-1.5 flex items-center gap-1.5 label-text uppercase tracking-label text-label">
