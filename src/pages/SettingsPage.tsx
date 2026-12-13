@@ -18,6 +18,7 @@ import {
 } from '@phosphor-icons/react'
 import { db } from '../db/db'
 import { versionLabel } from '../lib/version'
+import { badgeSupported } from '../lib/badge'
 import { deleteAllData, getMeta } from '../db/actions'
 import {
   exportBackup,
@@ -93,6 +94,7 @@ function settingsSectionReset(id: SettingsSectionId, settings: Settings): Partia
         language: 'en',
         theme: 'system',
         weekStartsOn: 1,
+        appBadge: false,
         quickAdd: { smartParsing: true },
         shortcuts: { enabled: true }
       }
@@ -581,6 +583,39 @@ export function SettingsPage({
           </label>
         </div>
       </Card>
+
+      {badgeSupported() && (
+        <Card>
+          <div className="px-4 py-4">
+            <div className="flex min-h-[44px] items-center justify-between gap-3">
+              <span className="min-w-0">
+                <span className="block label-text text-ink">{t('settings.badge.title')}</span>
+                <span className="mt-0.5 block label-text leading-relaxed text-muted">
+                  {t('settings.badge.hint')}
+                </span>
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={settings.appBadge}
+                aria-label={t('settings.badge.title')}
+                onClick={() => void updateSettings({ appBadge: !settings.appBadge })}
+                className={cn(
+                  'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-ring',
+                  settings.appBadge ? 'bg-accent' : 'bg-line'
+                )}
+              >
+                <span
+                  className={cn(
+                    'block h-4 w-4 rounded-full bg-on-accent shadow-sm transition-transform',
+                    settings.appBadge ? 'translate-x-[24px]' : 'translate-x-0.5'
+                  )}
+                />
+              </button>
+            </div>
+          </div>
+        </Card>
+      )}
 
       </SettingsSection>
 

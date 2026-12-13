@@ -203,6 +203,8 @@ export interface Settings {
   focusGoal: FocusGoalSettings
   /** Goal changes with effective dates; past days judge against their own entry. */
   focusGoalHistory: FocusGoalEntry[]
+  /** Home-screen app icon badge (Badging API). Off by default. */
+  appBadge: boolean
 }
 
 /** Weekdays use JS getDay() numbering: 0 = Sunday … 6 = Saturday. */

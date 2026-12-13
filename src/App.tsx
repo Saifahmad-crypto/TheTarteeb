@@ -27,6 +27,7 @@ import { goShortcutPage, shouldHandleShortcut } from './lib/keyboard'
 import { shouldShowWhatsNew } from './lib/whatsNew'
 import { appVersion } from './lib/version'
 import { undoLast } from './lib/undoService'
+import { useAppBadge } from './hooks/useAppBadge'
 import { rolloverToday, undoRollover } from './db/actions'
 import { ShareToast } from './features/share/ShareToast'
 import { useShareTarget } from './features/share/useShareTarget'
@@ -201,6 +202,7 @@ export default function App() {
   const [helpOpen, setHelpOpen] = useState(false)
   const [whatsNewOpen, setWhatsNewOpen] = useState(false)
   const { settings, updateSettings, ready: settingsReady } = useSettings()
+  useAppBadge(settings.appBadge)
   const gChordRef = useRef<number | null>(null)
   const [introDone, setIntroDone] = useState(() => {
     try {

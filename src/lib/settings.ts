@@ -213,7 +213,8 @@ export const DEFAULT_SETTINGS: Settings = {
   ramadan: DEFAULT_RAMADAN_SETTINGS,
   celebrations: DEFAULT_CELEBRATIONS_SETTINGS,
   focusGoal: DEFAULT_FOCUS_GOAL,
-  focusGoalHistory: []
+  focusGoalHistory: [],
+  appBadge: false
 }
 
 
@@ -404,7 +405,8 @@ export function normalizeSettings(raw: unknown): Settings {
     ramadan: normalizeRamadanSettings(input.ramadan),
     celebrations: normalizeCelebrationsSettings(input.celebrations),
     focusGoal: normalizeFocusGoal(input.focusGoal),
-    focusGoalHistory: normalizeFocusGoalHistory(input.focusGoalHistory)
+    focusGoalHistory: normalizeFocusGoalHistory(input.focusGoalHistory),
+    appBadge: asBoolean(input.appBadge, DEFAULT_SETTINGS.appBadge)
   }
 }
 

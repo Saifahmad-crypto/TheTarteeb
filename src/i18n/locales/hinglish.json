@@ -655,6 +655,10 @@
       "body": "Sirf yehi section default par wapas jayega. Baaki sab jaisa hai waisa hi rahega. Turant baad mein undo bhi kar sakte ho.",
       "done": "Section default par reset ho gaya.",
       "undo": "Undo karo"
+    },
+    "badge": {
+      "title": "App icon badge",
+      "hint": "Number tabhi update hota hai jab aap Tarteeb kholo; background mein update nahi ho sakta."
     }
   },
   "backup": {

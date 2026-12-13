@@ -655,6 +655,10 @@
       "body": "Only this section returns to its defaults. Everything else stays as it is. You can undo right after.",
       "done": "Section reset to defaults.",
       "undo": "Undo"
+    },
+    "badge": {
+      "title": "App icon badge",
+      "hint": "The number updates when you open Tarteeb; it cannot update in the background."
     }
   },
   "backup": {
