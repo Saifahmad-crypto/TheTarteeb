@@ -16,6 +16,7 @@ import { addItem, scheduleToday } from '../db/actions'
 import { useTimer } from '../hooks/useTimer'
 import { isoToDateKey, timeOf, todayKey } from '../lib/dates'
 import { formatMinutes } from '../lib/stats'
+import { goalMinutesForDate } from '../lib/focusGoal'
 import { cn } from '../lib/cn'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
@@ -164,6 +165,17 @@ export function FocusPage({
             <Timer size={12} /> {t('focus.todayMinutes', { time: formatMinutes(todayMinutes) })}
           </span>
         </div>
+
+        {goalMinutesForDate(settings.focusGoalHistory, today) != null && (
+          <GoalRing
+            done={todayMinutes}
+            goal={goalMinutesForDate(settings.focusGoalHistory, today) as number}
+            label={t('focus.goalRingLabel', {
+              done: todayMinutes,
+              goal: goalMinutesForDate(settings.focusGoalHistory, today) as number
+            })}
+          />
+        )}
 
         <div className="px-4 pt-5">
           <TimerRing
@@ -412,6 +424,49 @@ export function FocusPage({
         confirmLabel={t('common.save')}
         cancelLabel={t('focus.discard')}
       />
+    </div>
+  )
+}
+
+function GoalRing({ done, goal, label }: { done: number; goal: number; label: string }) {
+  const SIZE = 64
+  const STROKE = 6
+  const RADIUS = (SIZE - STROKE) / 2
+  const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+  const progress = goal > 0 ? Math.min(1, done / goal) : 0
+  return (
+    <div className="flex items-center justify-center gap-3 px-4 pt-4">
+      <svg
+        width={SIZE}
+        height={SIZE}
+        viewBox={`0 0 ${SIZE} ${SIZE}`}
+        role="img"
+        aria-label={label}
+        className="shrink-0"
+      >
+        <circle
+          cx={SIZE / 2}
+          cy={SIZE / 2}
+          r={RADIUS}
+          fill="none"
+          stroke="rgb(var(--line))"
+          strokeWidth={STROKE}
+        />
+        <circle
+          cx={SIZE / 2}
+          cy={SIZE / 2}
+          r={RADIUS}
+          fill="none"
+          stroke="rgb(var(--accent))"
+          strokeWidth={STROKE}
+          strokeLinecap="round"
+          strokeDasharray={CIRCUMFERENCE}
+          strokeDashoffset={CIRCUMFERENCE * (1 - progress)}
+          transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
+          className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-300"
+        />
+      </svg>
+      <p className="label-text font-medium tabular-nums text-ink">{label}</p>
     </div>
   )
 }

@@ -213,6 +213,8 @@ export interface SummaryInput {
   stuck: StuckProject[]
   /** Only passed when the user enabled namaz in the summary. */
   namaz?: { marked: number; total: number; streak: number }
+  /** Days in this week the daily focus goal was met (goal days only). */
+  goalMetDays?: number
 }
 
 /** Plain rules-based summary — no AI, no network. Templates come from i18n. */
@@ -241,6 +243,7 @@ export function buildWeekSummary(input: SummaryInput): string {
     )
   }
   if (input.doneCount > 0) parts.push(plural('summary.done', input.doneCount))
+  if ((input.goalMetDays ?? 0) > 0) parts.push(plural('summary.goalMet', input.goalMetDays ?? 0))
   if (input.namaz && input.namaz.marked > 0) {
     const { marked, total, streak } = input.namaz
     parts.push(

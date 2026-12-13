@@ -1,6 +1,8 @@
 import type { HabitLog, Item, NamazLog, Session } from '../types'
+import { goalMinutesForDate } from './focusGoal'
+import type { FocusGoalEntry } from '../types'
 
-export type HeatmapMetric = 'focus' | 'tasks' | 'habits' | 'namaz'
+export type HeatmapMetric = 'focus' | 'tasks' | 'habits' | 'namaz' | 'goal'
 
 export interface HeatmapDay {
   /** YYYY-MM-DD */
@@ -139,6 +141,8 @@ export interface HeatmapSources {
   namazLogs: NamazLog[]
   /** Optional focus history; enables the focus-minutes metric. */
   sessions?: Session[]
+  /** Goal history; enables the goal-met metric. */
+  focusGoalHistory?: readonly FocusGoalEntry[]
 }
 
 /**
@@ -158,10 +162,18 @@ export function buildHeatmap(sources: HeatmapSources, options: HeatmapOptions): 
     values.set(day, (values.get(day) ?? 0) + amount)
   }
 
-  if (metric === 'focus') {
+  if (metric === 'focus' || metric === 'goal') {
     for (const session of sources.sessions ?? []) {
       if (session.type !== 'focus' || !session.completed) continue
       add(session.startedAt.slice(0, 10), Math.max(0, session.durationMinutes))
+    }
+    if (metric === 'goal') {
+      const history = sources.focusGoalHistory ?? []
+      for (const day of allDays) {
+        const goal = goalMinutesForDate(history, day)
+        const minutes = values.get(day) ?? 0
+        values.set(day, goal !== null && minutes >= goal ? minutes : 0)
+      }
     }
   } else if (metric === 'tasks') {
     for (const item of sources.items) {
@@ -210,6 +222,8 @@ export function metricLabel(metric: HeatmapMetric, t: (key: string) => string): 
       return t('heatmap.metricHabits')
     case 'namaz':
       return t('heatmap.metricNamaz')
+    case 'goal':
+      return t('heatmap.metricGoal')
   }
 }
 
@@ -223,6 +237,8 @@ export function metricUnit(metric: HeatmapMetric): string {
       return '%'
     case 'namaz':
       return '/5'
+    case 'goal':
+      return 'min'
   }
 }
 
@@ -235,5 +251,7 @@ export function streakHelpText(metric: HeatmapMetric, t: (key: string) => string
       return t('heatmap.streakHabits')
     case 'namaz':
       return t('heatmap.streakNamaz')
+    case 'goal':
+      return t('heatmap.streakGoal')
   }
 }

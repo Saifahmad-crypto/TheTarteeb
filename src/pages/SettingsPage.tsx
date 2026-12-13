@@ -40,6 +40,7 @@ import {
   DEFAULT_RAMADAN_SETTINGS,
   DEFAULT_REFRESH_SETTINGS,
   DEFAULT_SETTINGS,
+  DEFAULT_FOCUS_GOAL,
   DEFAULT_VOICE_SETTINGS
 } from '../lib/settings'
 import { cn } from '../lib/cn'
@@ -110,7 +111,9 @@ function settingsSectionReset(id: SettingsSectionId, settings: Settings): Partia
         longBreakEvery: 4,
         sound: true,
         vibration: true,
-        refresh: DEFAULT_REFRESH_SETTINGS
+        refresh: DEFAULT_REFRESH_SETTINGS,
+        focusGoal: DEFAULT_FOCUS_GOAL,
+        focusGoalHistory: []
       }
     case 'prayer':
       return { namaz: DEFAULT_NAMAZ_SETTINGS, ramadan: DEFAULT_RAMADAN_SETTINGS }
