@@ -87,3 +87,38 @@ describe('academics attendance reminders', () => {
     expect(settings.academics.reminders.sequence).toBe(0)
   })
 })
+
+describe('phase 17a settings compatibility', () => {
+  it('17a-shaped settings (no focus goal / badge fields) gain safe defaults', () => {
+    // Shape as stored by Phase 17a: no focusGoal, focusGoalHistory or appBadge.
+    const settings = normalizeSettings({
+      language: 'hinglish',
+      theme: 'dark',
+      focusMinutes: 50,
+      celebrations: { enabled: false, lastThreeDate: '2026-12-01' }
+    })
+    expect(settings.language).toBe('hinglish')
+    expect(settings.theme).toBe('dark')
+    expect(settings.focusMinutes).toBe(50)
+    expect(settings.focusGoal).toEqual({ enabled: false, minutes: 60, weekdays: [0, 1, 2, 3, 4, 5, 6] })
+    expect(settings.focusGoalHistory).toEqual([])
+    expect(settings.appBadge).toBe(false)
+    expect(settings.celebrations.goalMetDate).toBeNull()
+  })
+
+  it('sanitizes malformed goal fields from old or hand-edited backups', () => {
+    const settings = normalizeSettings({
+      focusGoal: { enabled: true, minutes: 99999, weekdays: [1, 1, 9, -1, 'x'] },
+      focusGoalHistory: [
+        { from: '2026-01-01', minutes: 45, weekdays: [2], enabled: true },
+        { from: 'not-a-date', minutes: 10, weekdays: [1], enabled: true },
+        'garbage'
+      ],
+      appBadge: 'yes'
+    })
+    expect(settings.focusGoal.minutes).toBe(1440)
+    expect(settings.focusGoal.weekdays).toEqual([1])
+    expect(settings.focusGoalHistory).toHaveLength(1)
+    expect(settings.appBadge).toBe(false)
+  })
+})

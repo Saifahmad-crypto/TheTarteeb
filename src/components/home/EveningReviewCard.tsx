@@ -46,12 +46,14 @@ export function EveningReviewCard({
           <button
             type="button"
             onClick={() => onNavigate('eveningReview')}
+            aria-label={t('home.eveningReview.open')}
             className="grid h-10 w-10 place-items-center rounded-full border border-accent bg-accent text-on-accent transition-colors hover:bg-accent-hover active:bg-accent-pressed focus-ring"
           >
             <ArrowRight size={14} weight="bold" />
           </button>
           <button
             type="button"
+            aria-label={t('home.eveningReview.snooze')}
             onClick={() => {
               setSnoozed(true)
               void setMeta('eveningReviewSnoozedAt', new Date().toISOString())

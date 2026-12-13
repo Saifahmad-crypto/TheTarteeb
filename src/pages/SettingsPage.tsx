@@ -159,13 +159,13 @@ function SettingsSection({
         highlighted && 'ring-2 ring-accent ring-offset-2 ring-offset-page'
       )}
     >
-      <div className="flex items-start justify-between gap-3 px-1">
+      <div className="flex flex-wrap items-start justify-between gap-3 px-1">
         <div className="min-w-0">
           <SectionLabel>{title}</SectionLabel>
           <p className="mt-1.5 text-xs leading-relaxed text-muted">{desc}</p>
         </div>
         {onReset && (
-          <Button variant="ghost" size="sm" className="shrink-0" onClick={onReset}>
+          <Button variant="ghost" size="sm" className="min-w-0" onClick={onReset}>
             {t('settings.reset.button')}
           </Button>
         )}

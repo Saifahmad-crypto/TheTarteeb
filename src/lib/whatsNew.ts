@@ -152,6 +152,21 @@ export const WHATS_NEW: Array<{ version: string; en: string[]; hinglish: string[
       'Offline jane ya dusri tab mein Tarteeb kholne par shaant notice, koi ghabrahat nahi.',
       'Backup import ek hi safe step mein hota hai — aadha badla kuch nahi milta.'
     ]
+  },
+  {
+    version: '7.7.0',
+    en: [
+      'Settings regrouped into clear sections with search, deep links and per-section reset.',
+      'A daily focus goal with its own history — Home chip, Focus ring and a calm celebration when reached.',
+      'Optional app-icon badge for overdue and due-today tasks (never counts worship or money).',
+      'Optional PIN app lock with a one-time recovery code. Device-only, never in backups.'
+    ],
+    hinglish: [
+      'Settings ab saaf sections mein hain — search, direct links aur har section ka apna reset.',
+      'Roz ka focus goal apni history ke saath — Home chip, Focus ring, aur goal poora hone par shaant celebration.',
+      'Optional app-icon badge overdue aur aaj ke tasks ke liye (ibadat ya paisa kabhi nahi ginta).',
+      'Optional PIN app lock, one-time recovery code ke saath. Sirf is device par, backups mein nahi.'
+    ]
   }
 ]
 
