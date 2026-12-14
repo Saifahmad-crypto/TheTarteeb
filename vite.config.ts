@@ -61,6 +61,7 @@ export default defineConfig({
           { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ],
         shortcuts: [
+          { name: 'Quick add', short_name: 'Quick add', url: '/?quick=1', description: 'Turant task add karo' },
           { name: 'Brain dump', short_name: 'Brain dump', url: '/#/', description: 'Turant kuch likh do' },
           { name: 'Focus', short_name: 'Focus', url: '/#/focus', description: 'Pomodoro shuru karo' },
           { name: 'Namaz', short_name: 'Namaz', url: '/#/namaz', description: 'Aaj ki namaz dekho' }

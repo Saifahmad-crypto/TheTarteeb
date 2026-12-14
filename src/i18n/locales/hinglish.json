@@ -175,7 +175,8 @@
         "examWithin7Days": "Exam jald hai",
         "classToday": "Aaj class hai",
         "learningQueue": "Learning queue mein hai"
-      }
+      },
+      "print": "Print karo"
     },
     "deadlines": {
       "section": "Deadlines",
@@ -253,7 +254,8 @@
       "nextPrayer": "Agla: {{prayer}} {{time}} me",
       "sehriEnds": "Sehri khatam {{time}}",
       "iftar": "Iftar {{time}}",
-      "goal": "Lakshya {{done}}/{{goal}} min"
+      "goal": "Lakshya {{done}}/{{goal}} min",
+      "continue": "Aage badho: {{module}}"
     },
     "contextual": {
       "hideToday": "Aaj ke liye chhupao"
@@ -1034,7 +1036,10 @@
     "backupRestore": "Device badle to file se restore karo",
     "footer": "Tarteeb · local-first",
     "voicePrivacy": "आवाज़ इनपुट आपके ब्राउज़र की स्पीच सेवा का उपयोग करता है, जो ऑडियो को गूगल को भेज सकता है। आपका और कुछ डिवाइस से बाहर नहीं जाता।",
-    "soundLocal": "Awaazein aur metronome aapke device par bante hain. Kuch bhi download ya stream nahi hota."
+    "soundLocal": "Awaazein aur metronome aapke device par bante hain. Kuch bhi download ya stream nahi hota.",
+    "share": "Tarteeb share karo",
+    "shareText": "Tarteeb — students ke liye private daily planner. No login, offline chalta hai:",
+    "copied": "Link copy ho gaya"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -1437,7 +1442,8 @@
     "shareTaskTitlesHint": "कार्ड पर कार्य शीर्षक दिखाएं। गोपनीयता के लिए डिफ़ॉल्ट बंद।",
     "scheduledLine": "Scheduled: is hafte {{done}}/{{total}} blocks pure hue.",
     "shareRamadan": "Share card par Ramadan",
-    "shareRamadanHint": "Roze aur padhe page shaamil karo. By default band hai."
+    "shareRamadanHint": "Roze aur padhe page shaamil karo. By default band hai.",
+    "reviewDone": "Weekly review poora. Badhai ho."
   },
   "summary": {
     "empty": "Is hafte abhi koi focus ya done kaam nahi. Ek chhota session shuru karo.",

@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DeviceMobile, DownloadSimple, LockSimple, ShieldCheck } from '@phosphor-icons/react'
+import { Check, DeviceMobile, DownloadSimple, LockSimple, ShareNetwork, ShieldCheck } from '@phosphor-icons/react'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { analyticsEnabled } from '../lib/analytics'
 import { versionLabel } from '../lib/version'
@@ -9,8 +10,30 @@ import { isDemoMode } from '../lib/demo'
 
 const NOT_COLLECTED_KEYS = ['identity', 'items', 'location', 'tracking'] as const
 
+const LANDING_URL = 'https://tarteeblanding.vercel.app'
+
 export function AboutPage() {
   const { t } = useTranslation()
+  const [copied, setCopied] = useState(false)
+
+  async function shareTarteeb() {
+    const shareData = { title: 'Tarteeb', text: t('about.shareText'), url: LANDING_URL }
+    if (typeof navigator !== 'undefined' && 'share' in navigator) {
+      try {
+        await navigator.share(shareData)
+        return
+      } catch {
+        // User dismissed the sheet or share failed; fall through to copy.
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(LANDING_URL)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2500)
+    } catch {
+      // Clipboard unavailable; nothing else to do.
+    }
+  }
   return (
     <div className="space-y-4">
       <Card>
@@ -22,6 +45,20 @@ export function AboutPage() {
         <div className="mt-4 flex items-start gap-2.5 border-t border-line px-4 py-4">
           <LockSimple size={16} className="mt-0.5 shrink-0 text-success" />
           <p className="text-xs leading-relaxed text-muted">{t('about.localBody')}</p>
+        </div>
+        <div className="flex items-center gap-3 border-t border-line px-4 py-3">
+          <button
+            type="button"
+            onClick={() => void shareTarteeb()}
+            className="focus-ring inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-line px-3.5 text-sm font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent-text"
+          >
+            {copied ? (
+              <Check size={15} className="text-success" aria-hidden="true" />
+            ) : (
+              <ShareNetwork size={15} aria-hidden="true" />
+            )}
+            {copied ? t('about.copied') : t('about.share')}
+          </button>
         </div>
       </Card>
 

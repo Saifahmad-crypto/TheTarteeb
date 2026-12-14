@@ -46,6 +46,12 @@ function WeeklyGoalsSection({ weekStart, onNavigate }: { weekStart: string; onNa
     <Card>
       <div className="px-4 py-4">
         <SectionLabel>{t('weeklyReview.weekGoalsTitle')}</SectionLabel>
+        {review?.completedAt && (
+          <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-success" role="status">
+            <CheckCircle size={16} weight="fill" className="shrink-0" aria-hidden="true" />
+            {t('week.reviewDone')}
+          </p>
+        )}
         {goals.length === 0 ? (
           <p className="mt-2 text-xs leading-relaxed text-muted">{t('weeklyReview.weekGoalsEmpty')}</p>
         ) : (

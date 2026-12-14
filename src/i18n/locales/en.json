@@ -175,7 +175,8 @@
         "examWithin7Days": "Exam soon",
         "classToday": "Class today",
         "learningQueue": "In learning queue"
-      }
+      },
+      "print": "Print"
     },
     "deadlines": {
       "section": "Deadlines",
@@ -253,7 +254,8 @@
       "nextPrayer": "Next: {{prayer}} in {{time}}",
       "sehriEnds": "Sehri ends {{time}}",
       "iftar": "Iftar {{time}}",
-      "goal": "Goal {{done}}/{{goal}} min"
+      "goal": "Goal {{done}}/{{goal}} min",
+      "continue": "Continue: {{module}}"
     },
     "contextual": {
       "hideToday": "Hide for today"
@@ -1034,7 +1036,10 @@
     "backupRestore": "If you change devices, restore from the file",
     "footer": "Tarteeb · local-first",
     "voicePrivacy": "Voice typing uses your browser’s speech service, which may send audio to Google. Nothing else leaves your device.",
-    "soundLocal": "Sounds and the metronome are generated on your device. Nothing is downloaded or streamed."
+    "soundLocal": "Sounds and the metronome are generated on your device. Nothing is downloaded or streamed.",
+    "share": "Share Tarteeb",
+    "shareText": "Tarteeb — a private daily planner for students. No login, works offline:",
+    "copied": "Link copied"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -1437,7 +1442,8 @@
     "shareTaskTitlesHint": "Show task titles on the card. Off by default for privacy.",
     "scheduledLine": "Scheduled: {{done}}/{{total}} blocks completed this week.",
     "shareRamadan": "Ramadan on the share card",
-    "shareRamadanHint": "Include fasts and pages read. Off by default."
+    "shareRamadanHint": "Include fasts and pages read. Off by default.",
+    "reviewDone": "Weekly review complete. Nice work."
   },
   "summary": {
     "empty": "No focus or finished work this week yet. Start one small session.",

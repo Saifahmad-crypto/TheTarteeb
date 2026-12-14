@@ -226,6 +226,14 @@ export default function App() {
   const [rollover, setRollover] = useState<{ unscheduledIds: number[]; scheduledIds: number[] } | null>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [quickAddOpen, setQuickAddOpen] = useState(false)
+
+  // Android app shortcut "Quick add" lands with ?quick=1: open quick add
+  // once, then strip the query so reloads stay clean.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('quick') !== '1') return
+    setQuickAddOpen(true)
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.hash}`)
+  }, [])
   const [helpOpen, setHelpOpen] = useState(false)
   const [whatsNewOpen, setWhatsNewOpen] = useState(false)
   const { settings, updateSettings, ready: settingsReady } = useSettings()

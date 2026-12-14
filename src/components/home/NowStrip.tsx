@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { GraduationCap, MoonStars, Target } from '@phosphor-icons/react'
+import { ArrowRight, GraduationCap, MoonStars, Target } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { useSettings } from '../../hooks/useSettings'
 import { todayKey } from '../../lib/dates'
@@ -10,7 +10,7 @@ import { ramadanTimesForDay } from '../../lib/ramadanTimes'
 import { useNamazDay } from '../../features/namaz/useNamazDay'
 import { countdownLabel } from '../../features/namaz/prayer'
 import { useRamadan } from '../../features/ramadan/useRamadan'
-import { isModuleOn } from '../../modules/registry'
+import { MODULES, isModuleOn, isOptionalModuleId } from '../../modules/registry'
 import type { Page } from '../../types'
 
 type Navigate = (page: Page, options?: { category?: string }) => void
@@ -152,6 +152,26 @@ export function NowStrip({ onNavigate }: { onNavigate: Navigate }) {
         />
       )
     })
+  }
+
+  const continueId = [...Object.entries(settings.modules.lastUsed)]
+    .filter(([id]) => isOptionalModuleId(id) && isModuleOn(settings.modules, id))
+    .sort((a, b) => (a[1] < b[1] ? 1 : -1))[0]?.[0]
+  if (continueId && isOptionalModuleId(continueId)) {
+    const definition = MODULES[continueId]
+    const targetPage = definition.routes[0]
+    if (targetPage) {
+      chips.push({
+        id: 'continue',
+        node: (
+          <Chip
+            icon={<ArrowRight size={14} className="shrink-0 text-accent-text" aria-hidden="true" />}
+            label={t('home.now.continue', { module: t(definition.labelKey) })}
+            onClick={() => onNavigate(targetPage)}
+          />
+        )
+      })
+    }
   }
 
   if (chips.length === 0) return null
