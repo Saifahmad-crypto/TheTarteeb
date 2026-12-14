@@ -165,6 +165,7 @@ test('existing profile gets the one-time Tidy card', async ({ page }) => {
 test('modules settings and off screen have no serious axe violations', async ({ page }) => {
   await openApp(page)
   await openModules(page)
+  await page.waitForTimeout(800)
   const settingsAxe = await new AxeBuilder({ page }).analyze()
   expect(settingsAxe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
 
@@ -172,6 +173,7 @@ test('modules settings and off screen have no serious axe violations', async ({ 
   await expect(page.getByRole('switch', { name: 'Money', exact: true })).toHaveAttribute('aria-checked', 'false')
   await page.goto('/#/money')
   await expect(page.getByRole('heading', { name: 'This module is off' })).toBeVisible()
+  await page.waitForTimeout(800)
   const offAxe = await new AxeBuilder({ page }).analyze()
   expect(offAxe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
 })
