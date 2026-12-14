@@ -333,3 +333,50 @@ added to both locales; no other new strings.
 | Version 7.6.0 + What's New note | Done | Step 6 |
 | Initial JS ≤ +5% | Done | 255.7 KB gzip vs 253.0 KB budget (+5% = 265.6 KB) |
 | Landing page untouched | Done | Separate repo; no changes made there |
+
+## Phase 17e — demo mode with sample data (v7.10.0)
+
+Measured on this machine with the release build (`npm run build`, 285.4 KB
+gzip initial JS across 4 files).
+
+- **Unit:** 532 tests in 56 files, all green. Six of them are new
+  (`buildDemoDataset.test.ts`): determinism for the same seed, the promised
+  persona shape (3 projects, 4 habits, 5 subjects, 6 notes, 2 accounts,
+  2 exams, 1 guitar course, Today's 3 partly done, one subject below its
+  attendance target, syllabus in all three statuses), every date relative to
+  "now" with only 1–4 intended overdue items, no personal data beyond
+  `@example.com`, Hinglish localization, and the whole dataset passing the
+  backup importer's schema checks via `previewBackup`.
+- **Playwright:** 110 tests in 12 files across the four projects, all green.
+  The new `e2e/demo.spec.ts` (6 tests per theme project) proves isolation
+  behaviourally: a real task plus a byte-level snapshot of the real Dexie
+  database and real localStorage → full demo session (adds, completions,
+  settings, reset, exit) → snapshots identical again; `indexedDB.open` never
+  receives the real name in demo (init-script recorder on
+  `IDBFactory.prototype.open`); `Notification.requestPermission`,
+  `setAppBadge`/`clearAppBadge`, `geolocation.getCurrentPosition` and
+  `navigator.share` are never called; backup surfaces are absent; a cold
+  `/?demo=1` opens only `tarteeb-demo` and strips the query; the app still
+  works offline after the first load; and a real app-lock user is asked for
+  the PIN again after a demo round-trip. The demo banner also passes axe
+  (serious/critical) in English and Hinglish, light and dark.
+- **Axe:** existing suite re-run on every route in light and dark: 2/2 green
+  (0 serious/critical).
+- **Static gates:** i18n scan clean (no hard-coded Hinglish), i18n usage
+  1769 static keys / 81 dynamic call sites / 35 allowlist entries, colours
+  scan clean, no UI text below 12px, contrast 379 pairs with 0 AA failures,
+  tap targets 23 routes with 0 controls under 44px, 200% text 23 routes with
+  0 problems.
+- **One test updated, no app bug:** the onboarding walkthrough gained the
+  optional "Explore with sample data" card, so the smoke test now clicks
+  "Aage" until the finish button appears instead of a fixed count.
+- **Lighthouse** (production preview, mobile emulation, home route):
+  Performance 62, Accessibility 100, Best Practices 100, SEO 100.
+  FCP 3.2 s, LCP 4.2 s, TBT 680 ms, CLS 0. Accessibility stays perfect; the
+  performance number on this machine has always varied by ±3 points per run
+  (77 in the 7.6.0 section, 86–87 in 17a), and this phase mainly added
+  strings, so the honest read is "no meaningful change beyond run noise".
+- **Bundle:** initial JS 285.4 KB gzip vs the deliberately rebased 282.7 KB
+  baseline (limit +5% = 296.8 KB), so the budget gate is green. The entire
+  seed generator stays in a lazy chunk (`seedDemo-*.js`, 13.3 KB raw) and is
+  never part of the first load.

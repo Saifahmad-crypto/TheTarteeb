@@ -263,8 +263,9 @@ test('tutorial shows once and can be replayed from Settings', async ({ page }) =
   const dialog = page.getByRole('dialog', { name: 'Tarteeb tutorial' })
   await expect(dialog).toBeVisible()
   await dialog.getByRole('button', { name: 'Hinglish' }).click()
-  await dialog.getByRole('button', { name: /Aage/ }).click()
-  await dialog.getByRole('button', { name: /Aage/ }).click()
+  // Walk every card (the count grows when a new card is added, e.g. the demo card).
+  const next = dialog.getByRole('button', { name: /Aage/ })
+  for (let i = 0; i < 10 && (await next.isVisible()); i++) await next.click()
   await dialog.getByRole('button', { name: 'Samajh gaya' }).click()
   await expect(dialog).toBeHidden()
 
