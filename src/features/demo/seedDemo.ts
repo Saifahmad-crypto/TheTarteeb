@@ -1,7 +1,7 @@
 import { db } from '../../db/db'
 import { DEFAULT_SETTINGS, SETTINGS_KEY } from '../../lib/settings'
 import { appVersion } from '../../lib/version'
-import { isDemoMode, readDemoSettingsCopy, browserLanguage } from '../../lib/demo'
+import { isDemoMode, readDemoSettingsCopy, browserLanguage, storageKey } from '../../lib/demo'
 import { addDays, isoToDateKey } from '../../lib/dates'
 import en from '../../i18n/locales/en.json'
 import hinglish from '../../i18n/locales/hinglish.json'
@@ -25,6 +25,11 @@ export async function ensureDemoSeeded(now: Date = new Date()): Promise<void> {
   if (!isDemoMode()) return
   const existing = await db.meta.get(DEMO_SEEDED_KEY)
   if (existing) return
+  try {
+    window.localStorage.setItem(storageKey('tarteeb.onboardingDone'), '1')
+  } catch {
+    // settings flag still marks onboarding done in demo
+  }
 
   const locale = demoLocale()
   const copy = readDemoSettingsCopy()

@@ -130,11 +130,23 @@ export function browserLanguage(): 'en' | 'hinglish' {
   }
 }
 
-/** Exit demo: clear the flag (the demo ends with this tab anyway) and reload into the real app. */
+/** Remove every `demo:`-prefixed key this tab wrote. Real keys are never touched. */
+function clearDemoKeys(store: Storage): void {
+  const doomed: string[] = []
+  for (let i = 0; i < store.length; i++) {
+    const key = store.key(i)
+    if (key?.startsWith(DEMO_PREFIX)) doomed.push(key)
+  }
+  for (const key of doomed) store.removeItem(key)
+}
+
+/** Exit demo: drop the flag, copied settings and demo-prefixed keys, then reload into the real app. */
 export function exitDemo(): void {
   try {
     window.sessionStorage.removeItem(DEMO_FLAG_KEY)
     window.sessionStorage.removeItem(DEMO_COPY_KEY)
+    clearDemoKeys(window.localStorage)
+    clearDemoKeys(window.sessionStorage)
   } catch {
     // ignore
   }
