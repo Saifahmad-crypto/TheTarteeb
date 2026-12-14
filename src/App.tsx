@@ -546,7 +546,7 @@ export default function App() {
             <SearchOverlay open={searchOpen} onClose={closeSearch} onNavigate={navigate} />
           </Suspense>
         )}
-        <UpdatePrompt />
+        <UpdatePrompt hidden={page === 'home'} />
         {isDemoMode() && demoReady && <DemoBanner />}
         <BottomNav page={page} onNavigate={navigate} />
         {(!introDone || (settingsReady && !settings.onboardingDone)) && (

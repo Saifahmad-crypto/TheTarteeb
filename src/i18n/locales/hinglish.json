@@ -247,6 +247,37 @@
     "rollover": {
       "toast": "Aaj ka plan load ho gaya.",
       "undo": "Undo"
+    },
+    "now": {
+      "nextClass": "Agli class {{time}}",
+      "nextPrayer": "Agla: {{prayer}} {{time}} me",
+      "sehriEnds": "Sehri khatam {{time}}",
+      "iftar": "Iftar {{time}}",
+      "goal": "Lakshya {{done}}/{{goal}} min"
+    },
+    "contextual": {
+      "hideToday": "Aaj ke liye chhupao"
+    },
+    "customize": {
+      "title": "Home customize karo",
+      "desc": "Base cards dikhao, chhupao ya order badlo. Quick input hamesha pehle rahega.",
+      "open": "Home customize karo",
+      "reset": "Default par wapas",
+      "applied": "Lag gaya.",
+      "undo": "Undo",
+      "up": "{{card}} ko upar karo",
+      "down": "{{card}} ko neeche karo",
+      "show": "{{card}} dikhao",
+      "hide": "{{card}} chhupao"
+    },
+    "layout": {
+      "todaysThree": "Aaj ke 3",
+      "deadlines": "Deadlines",
+      "habits": "Aadatein",
+      "namaz": "Aaj ki namaz"
+    },
+    "banner": {
+      "tipDismiss": "Tip band karo"
     }
   },
   "weeklyFocus": {

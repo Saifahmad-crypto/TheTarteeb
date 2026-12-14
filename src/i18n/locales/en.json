@@ -247,6 +247,37 @@
     "rollover": {
       "toast": "Loaded your plan for today.",
       "undo": "Undo"
+    },
+    "now": {
+      "nextClass": "Next class {{time}}",
+      "nextPrayer": "Next: {{prayer}} in {{time}}",
+      "sehriEnds": "Sehri ends {{time}}",
+      "iftar": "Iftar {{time}}",
+      "goal": "Goal {{done}}/{{goal}} min"
+    },
+    "contextual": {
+      "hideToday": "Hide for today"
+    },
+    "customize": {
+      "title": "Customize Home",
+      "desc": "Show, hide or reorder the base cards. The quick input always stays first.",
+      "open": "Customize Home",
+      "reset": "Reset to default",
+      "applied": "Applied.",
+      "undo": "Undo",
+      "up": "Move {{card}} up",
+      "down": "Move {{card}} down",
+      "show": "Show {{card}}",
+      "hide": "Hide {{card}}"
+    },
+    "layout": {
+      "todaysThree": "Today's 3",
+      "deadlines": "Deadlines",
+      "habits": "Habits",
+      "namaz": "Namaz today"
+    },
+    "banner": {
+      "tipDismiss": "Dismiss tip"
     }
   },
   "weeklyFocus": {
