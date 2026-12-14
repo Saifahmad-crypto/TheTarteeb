@@ -226,15 +226,16 @@ export function AppsPage({ onNavigate }: { onNavigate: Navigate }) {
 
       <section aria-label={t('apps.title')}>
         <div className="grid grid-cols-2 gap-2.5">
-          {enabledTiles.map((id) => {
+          {enabledTiles.map((id, index) => {
             const definition = MODULES[id]
             const Icon = definition.icon
+            const spansRow = enabledTiles.length % 2 === 1 && index === enabledTiles.length - 1
             return (
               <button
                 key={id}
                 type="button"
                 onClick={() => onNavigate(TILE_PAGES[id] ?? 'apps')}
-                className="focus-ring flex min-h-[96px] flex-col items-start rounded-[6px] border border-line bg-surface px-4 py-3.5 text-left transition-colors hover:border-accent/40"
+                className={`focus-ring flex min-h-[96px] flex-col items-start rounded-[6px] border border-line bg-surface px-4 py-3.5 text-left transition-colors hover:border-accent/40 ${spansRow ? 'col-span-2' : ''}`}
               >
                 <span className="grid h-10 w-10 place-items-center rounded-full border border-line text-accent-text">
                   <Icon size={19} aria-hidden="true" />

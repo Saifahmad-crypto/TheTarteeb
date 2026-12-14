@@ -161,7 +161,8 @@ test('existing profile gets the one-time Tidy card', async ({ page }) => {
   await page.reload()
   await dismissWeeklyPicker(page)
   await expect(page.getByText(/Tidy your app/)).toBeVisible()
-  await page.getByRole('button', { name: 'Not now' }).first().click()
+  // Last "Not now": the guidance card (also "Not now") sits earlier in the DOM.
+  await page.getByRole('button', { name: 'Not now' }).last().click()
   await expect(page.getByText(/Tidy your app/)).toBeHidden()
   await page.reload()
   await expect(page.getByText(/Tidy your app/)).toBeHidden()

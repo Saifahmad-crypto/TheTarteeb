@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, GraduationCap, MoonStars, Target } from '@phosphor-icons/react'
+import { ArrowRight, Exam, GraduationCap, MoonStars, Target } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { useSettings } from '../../hooks/useSettings'
 import { todayKey } from '../../lib/dates'
@@ -73,6 +73,24 @@ export function NowStrip({ onNavigate }: { onNavigate: Navigate }) {
     [today, academicsOn]
   )
 
+  const nextExam = useLiveQuery(
+    async () => {
+      if (!academicsOn) return null
+      const rows = await db.exams.where('date').aboveOrEqual(today).toArray()
+      if (rows.length === 0) return null
+      rows.sort((a, b) => a.date.localeCompare(b.date))
+      const exam = rows[0]
+      const in30 = new Date(`${today}T00:00:00`).getTime() + 30 * 86_400_000
+      if (new Date(`${exam.date}T00:00:00`).getTime() > in30) return null
+      const subject = exam.subjectId != null ? await db.subjects.get(exam.subjectId) : undefined
+      const days = Math.round(
+        (new Date(`${exam.date}T00:00:00`).getTime() - new Date(`${today}T00:00:00`).getTime()) / 86_400_000
+      )
+      return { name: subject?.name ?? exam.customName ?? '', days }
+    },
+    [today, academicsOn]
+  )
+
   const namazDay = useNamazDay()
   const ramadan = useRamadan()
   const goal = settings.focusGoal.enabled ? goalMinutesForDate(settings.focusGoalHistory, today) : null
@@ -139,6 +157,19 @@ export function NowStrip({ onNavigate }: { onNavigate: Navigate }) {
         )
       })
     }
+  }
+
+  if (nextExam) {
+    chips.push({
+      id: 'exam',
+      node: (
+        <Chip
+          icon={<Exam size={14} className="shrink-0 text-accent-text" aria-hidden="true" />}
+          label={t('home.now.exam', { name: nextExam.name, days: nextExam.days })}
+          onClick={() => onNavigate('academics', { category: 'exams' })}
+        />
+      )
+    })
   }
 
   if (goal != null) {

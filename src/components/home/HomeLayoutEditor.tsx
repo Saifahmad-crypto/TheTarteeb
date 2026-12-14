@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowDown, ArrowUp } from '@phosphor-icons/react'
 import { useSettings } from '../../hooks/useSettings'
 import { cn } from '../../lib/cn'
-import { DEFAULT_HOME_LAYOUT, moveHomeCard } from '../../lib/homeLayout'
+import { DEFAULT_HOME_LAYOUT, moveHomeCard, reorderHomeCard } from '../../lib/homeLayout'
 import { isModuleOn } from '../../modules/registry'
 import { Button } from '../ui/Button'
 import type { HomeCardId, HomeLayoutSettings } from '../../types'
@@ -35,6 +35,8 @@ export function HomeLayoutEditor() {
     void apply({ ...layout, order: moveHomeCard(layout.order, id, dir) })
   }
 
+  const [draggedId, setDraggedId] = useState<HomeCardId | null>(null)
+
   function toggleHidden(id: HomeCardId) {
     const hidden = layout.hidden.includes(id)
       ? layout.hidden.filter((h) => h !== id)
@@ -52,7 +54,21 @@ export function HomeLayoutEditor() {
           return (
             <div
               key={id}
-              className="flex min-h-[44px] flex-wrap items-center gap-2 rounded-[3px] border border-line bg-surface px-3 py-1.5"
+              draggable
+              onDragStart={() => setDraggedId(id)}
+              onDragEnd={() => setDraggedId(null)}
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault()
+                if (draggedId && draggedId !== id) {
+                  void apply({ ...layout, order: reorderHomeCard(layout.order, draggedId, id) })
+                }
+                setDraggedId(null)
+              }}
+              className={cn(
+                'flex min-h-[44px] flex-wrap items-center gap-2 rounded-[3px] border border-line bg-surface px-3 py-1.5',
+                draggedId === id && 'opacity-50'
+              )}
             >
               <span className="min-w-0 flex-1">
                 <span className={cn('block truncate text-sm text-ink', hidden && 'text-muted line-through')}>

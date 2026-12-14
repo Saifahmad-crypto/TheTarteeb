@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Suspense, lazy, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { EyeSlash } from '@phosphor-icons/react'
@@ -11,12 +11,19 @@ import { useRamadan } from '../../features/ramadan/useRamadan'
 import { isDemoMode } from '../../lib/demo'
 import { pickContextualCards, type ContextualCardId } from '../../lib/homeContextual'
 import { isModuleOn } from '../../modules/registry'
-import { EveningReviewCard } from './EveningReviewCard'
-import { WeeklyReviewCard } from './WeeklyReviewCard'
-import { NextExamCard } from './NextExamCard'
-import { RamadanCard } from './RamadanCard'
-import { GuitarCard } from './GuitarCard'
-import { TidyCard } from './TidyCard'
+// Lazy so Home's initial bundle stays lean (bundle audit, 6–12 fix 12).
+const EveningReviewCard = lazy(() =>
+  import('./EveningReviewCard').then((m) => ({ default: m.EveningReviewCard }))
+)
+const WeeklyReviewCard = lazy(() =>
+  import('./WeeklyReviewCard').then((m) => ({ default: m.WeeklyReviewCard }))
+)
+const NextExamCard = lazy(() =>
+  import('./NextExamCard').then((m) => ({ default: m.NextExamCard }))
+)
+const RamadanCard = lazy(() => import('./RamadanCard').then((m) => ({ default: m.RamadanCard })))
+const GuitarCard = lazy(() => import('./GuitarCard').then((m) => ({ default: m.GuitarCard })))
+const TidyCard = lazy(() => import('./TidyCard').then((m) => ({ default: m.TidyCard })))
 import type { Page } from '../../types'
 
 type Navigate = (page: Page, options?: { category?: string; section?: string; edit?: number }) => void
@@ -149,7 +156,7 @@ export function ContextualZone({ onNavigate }: { onNavigate: Navigate }) {
     <div className="space-y-4">
       {picked.map((id) => (
         <ContextualWrapper key={id} id={id} onHide={hideForToday}>
-          {renderers[id]()}
+          <Suspense fallback={null}>{renderers[id]()}</Suspense>
         </ContextualWrapper>
       ))}
     </div>

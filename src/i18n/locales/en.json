@@ -255,7 +255,8 @@
       "sehriEnds": "Sehri ends {{time}}",
       "iftar": "Iftar {{time}}",
       "goal": "Goal {{done}}/{{goal}} min",
-      "continue": "Continue: {{module}}"
+      "continue": "Continue: {{module}}",
+      "exam": "Exam {{name}} · {{days}}d"
     },
     "contextual": {
       "hideToday": "Hide for today"
@@ -280,6 +281,12 @@
     },
     "banner": {
       "tipDismiss": "Dismiss tip"
+    },
+    "guidance": {
+      "title": "Start here",
+      "body": "Write anything on your mind above, or make your first project. Everything stays on this device.",
+      "task": "Write above",
+      "project": "Create a project"
     }
   },
   "weeklyFocus": {

@@ -24,6 +24,18 @@ export function moveHomeCard(order: HomeCardId[], id: HomeCardId, dir: -1 | 1): 
   return next
 }
 
+/** Move `id` to the position of `targetId` (drag-and-drop reorder). */
+export function reorderHomeCard(order: HomeCardId[], id: HomeCardId, targetId: HomeCardId): HomeCardId[] {
+  if (id === targetId) return [...order]
+  const next = [...order]
+  const from = next.indexOf(id)
+  const to = next.indexOf(targetId)
+  if (from < 0 || to < 0) return next
+  const [moved] = next.splice(from, 1)
+  next.splice(to, 0, moved)
+  return next
+}
+
 export function normalizeHomeLayout(raw: unknown): HomeLayoutSettings {
   const input = (raw && typeof raw === 'object' ? raw : {}) as Partial<HomeLayoutSettings>
   const seen = new Set<HomeCardId>()
