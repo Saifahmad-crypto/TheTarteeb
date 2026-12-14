@@ -2151,7 +2151,16 @@
     "weekdayWed": "Budhwar",
     "weekdayThu": "Guruvar",
     "weekdayFri": "Shukrawar",
-    "weekdaySat": "Shaniwar"
+    "weekdaySat": "Shaniwar",
+    "year": {
+      "title": "Is saal ab tak tum",
+      "focusHours": "{{hours}} ghante focus",
+      "tasksDone": "{{count}} tasks poore",
+      "habitTicks": "{{count}} aadat ticks",
+      "topCategory": "Sabse zyada: {{name}}",
+      "share": "Mera saal share karo",
+      "shareText": "Is saal Tarteeb mein mera safar: {{hours}} ghante focus, {{tasks}} tasks poore."
+    }
   },
   "money": {
     "section": "Paisaa",

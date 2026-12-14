@@ -2151,7 +2151,16 @@
     "weekdayWed": "Wednesdays",
     "weekdayThu": "Thursdays",
     "weekdayFri": "Fridays",
-    "weekdaySat": "Saturdays"
+    "weekdaySat": "Saturdays",
+    "year": {
+      "title": "Your year so far",
+      "focusHours": "{{hours}}h of focus",
+      "tasksDone": "{{count}} tasks done",
+      "habitTicks": "{{count}} habit ticks",
+      "topCategory": "Top category: {{name}}",
+      "share": "Share my year",
+      "shareText": "My year in Tarteeb so far: {{hours}}h focus, {{tasks}} tasks done."
+    }
   },
   "money": {
     "section": "Money",
