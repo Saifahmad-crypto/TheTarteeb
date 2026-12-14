@@ -31,6 +31,7 @@ import { NextExamCard } from '../components/home/NextExamCard'
 import { EveningReviewCard } from '../components/home/EveningReviewCard'
 import { RamadanCard } from '../components/home/RamadanCard'
 import { isModuleOn, type OptionalModuleId } from '../modules/registry'
+import { TidyCard } from '../components/home/TidyCard'
 
 const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000
 const DISMISS_FOR = 3 * 24 * 60 * 60 * 1000
@@ -88,7 +89,7 @@ export function LocalNote() {
   )
 }
 
-type Navigate = (page: Page, options?: { category?: string; edit?: number }) => void
+type Navigate = (page: Page, options?: { category?: string; edit?: number; section?: string }) => void
 
 export function HomePage({
   onNavigate,
@@ -130,6 +131,7 @@ export function HomePage({
       {deskView ? (
         <div className="space-y-4">
           <BrainDump highlight={shareHighlight} />
+          <TidyCard onNavigate={onNavigate} />
           <RemindersBanner />
           {on('academics') && <NextExamCard onNavigate={onNavigate} />}
           {on('reviews') && <EveningReviewCard onNavigate={onNavigate} />}
@@ -174,6 +176,7 @@ export function HomePage({
         </div>
       ) : (
         <div className="space-y-4">
+          <TidyCard onNavigate={onNavigate} />
           <WeeklyFocusCard onNavigate={onNavigate} onPick={() => setPickerOpen(true)} />
           {on('reviews') && <WeeklyReviewCard onNavigate={onNavigate} />}
           {on('guitar') && <GuitarCard onNavigate={onNavigate} />}
