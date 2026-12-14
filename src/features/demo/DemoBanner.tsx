@@ -57,6 +57,10 @@ export function DemoBanner() {
         open={confirmReset}
         onClose={() => setConfirmReset(false)}
         onConfirm={() => {
+          // Close first: the wipe + reload is async and the modal must never
+          // linger over the last screen (it would swallow clicks while the
+          // demo database is being deleted).
+          setConfirmReset(false)
           void wipeDemo().then(() => window.location.reload())
         }}
         title={t('demo.resetConfirmTitle')}
@@ -67,6 +71,7 @@ export function DemoBanner() {
         open={confirmExit}
         onClose={() => setConfirmExit(false)}
         onConfirm={() => {
+          setConfirmExit(false)
           void wipeDemo().then(() => exitDemo())
         }}
         title={t('demo.exit')}

@@ -192,16 +192,22 @@ test('demo round-trip leaves real data byte-for-byte identical', async ({ page }
   expect(calls.share).toBe(0)
 
   // Reset sample data: the demo-only completed task returns to seeded state.
+  // The banner is always visible, so wait for the actual reload instead.
   await page.getByRole('button', { name: 'Reset sample data' }).click()
-  await page.getByRole('button', { name: 'Reset samples' }).click()
+  await Promise.all([
+    page.waitForEvent('load', { timeout: 60_000 }),
+    page.getByRole('button', { name: 'Reset samples' }).click()
+  ])
   await expect(page.getByText(BANNER_TEXT)).toBeVisible({ timeout: 20_000 })
   await page.goto('/#/later')
   await expect(page.getByRole('listitem').filter({ hasText: 'DemoOnlyTask' })).toHaveCount(0)
 
   // Exit demo: full reload into the real app.
   await page.getByRole('button', { name: 'Exit demo' }).first().click()
-  await page.getByRole('button', { name: 'Exit demo' }).last().click()
-  await page.waitForTimeout(2_500)
+  await Promise.all([
+    page.waitForEvent('load', { timeout: 60_000 }),
+    page.getByRole('button', { name: 'Exit demo' }).last().click()
+  ])
   await expect(page.getByText(BANNER_TEXT)).toHaveCount(0)
   await page.goto('/#/later')
   await expect(page.getByRole('listitem').filter({ hasText: 'RealTaskKept' })).toBeVisible()

@@ -264,9 +264,17 @@ test('tutorial shows once and can be replayed from Settings', async ({ page }) =
   await expect(dialog).toBeVisible()
   await dialog.getByRole('button', { name: 'Hinglish' }).click()
   // Walk every card (the count grows when a new card is added, e.g. the demo card).
+  // Wait for the finish button to actually appear instead of sampling
+  // isVisible() right after a click: the card swap re-renders asynchronously.
+  const finish = dialog.getByRole('button', { name: 'Samajh gaya' })
   const next = dialog.getByRole('button', { name: /Aage/ })
-  for (let i = 0; i < 10 && (await next.isVisible()); i++) await next.click()
-  await dialog.getByRole('button', { name: 'Samajh gaya' }).click()
+  for (let i = 0; i < 10; i++) {
+    if (await finish.isVisible().catch(() => false)) break
+    await next.click()
+    await finish.waitFor({ state: 'visible', timeout: 2_000 }).catch(() => {})
+  }
+  await expect(finish).toBeVisible()
+  await finish.click()
   await expect(dialog).toBeHidden()
 
   await page.reload()

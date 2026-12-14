@@ -367,9 +367,13 @@ gzip initial JS across 4 files).
   scan clean, no UI text below 12px, contrast 379 pairs with 0 AA failures,
   tap targets 23 routes with 0 controls under 44px, 200% text 23 routes with
   0 problems.
-- **One test updated, no app bug:** the onboarding walkthrough gained the
-  optional "Explore with sample data" card, so the smoke test now clicks
-  "Aage" until the finish button appears instead of a fixed count.
+- **Two CI-only flakes fixed on the first run:** the onboarding walkthrough
+  gained the optional "Explore with sample data" card, so its test now waits
+  for the finish button instead of sampling visibility mid-re-render; and the
+  reset/exit confirm dialogs now close immediately before the async demo
+  wipe, so they can never intercept clicks while the database is deleted
+  (the tests also wait for the real reload instead of the always-visible
+  banner). Both failures reproduced only on the slower Windows runner.
 - **Lighthouse** (production preview, mobile emulation, home route):
   Performance 62, Accessibility 100, Best Practices 100, SEO 100.
   FCP 3.2 s, LCP 4.2 s, TBT 680 ms, CLS 0. Accessibility stays perfect; the
