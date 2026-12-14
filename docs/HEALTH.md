@@ -408,10 +408,14 @@ gzip initial JS across 4 files).
   200% text 23 routes 0 problems. Axe zero serious/critical on Modules
   settings, choice card and module-off screens (en + hi via demo/i18n
   suites, light + dark).
-- **Bundle:** initial JS 291.6 KB gzip (282.7 KB baseline, +5% limit =
+- **Bundle:** initial JS 292.1 KB gzip (282.7 KB baseline, +5% limit =
   296.8 KB) — the gate is green; the Modules settings card lives in the lazy
   Settings chunk, and off modules add nothing to the first load beyond the
   shared registry wiring.
+- **Lighthouse** (production preview, mobile emulation, home route):
+  Performance 80, Accessibility 100, Best Practices 100, SEO 100.
+  FCP 2.9 s, LCP 4.1 s, TBT 150 ms, CLS 0 (same run-noise band as previous
+  phases on this machine).
 - **Onboarding note:** skipping the tutorial from the language card (before
   the choice card is shown) hides nothing; skipping on the choice card keeps
   its selection, which defaults to Minimal.
