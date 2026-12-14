@@ -35,6 +35,8 @@ import { rolloverToday, undoRollover } from './db/actions'
 import { ShareToast } from './features/share/ShareToast'
 import { useShareTarget } from './features/share/useShareTarget'
 import { HomePage } from './pages/HomePage'
+import { isModuleOn, moduleForPage } from './modules/registry'
+import { ModuleOffPage } from './modules/ModuleOffPage'
 
 // Route-level code splitting keeps the first paint small. Home is the landing
 // screen and therefore part of the shell; overlays load only when opened.
@@ -237,6 +239,8 @@ export default function App() {
     }
   })
   const page = route.page
+  const offModule = moduleForPage(page)
+  const moduleOff = settingsReady && offModule != null && !isModuleOn(settings.modules, offModule)
 
   // Demo mode: lazily seed the sample database once, before showing data.
   const [demoReady, setDemoReady] = useState(() => !isDemoMode())
@@ -437,6 +441,14 @@ export default function App() {
           <Suspense fallback={<RouteFallback />}>
             {!introDone ? (
               <div className="min-h-[55vh]" aria-hidden="true" />
+            ) : moduleOff && offModule ? (
+              <ModuleOffPage
+                moduleId={offModule}
+                onBack={() => {
+                  if (window.history.length > 1) window.history.back()
+                  else navigate('home')
+                }}
+              />
             ) : (
               <>
                 {page === 'home' && <HomePage onNavigate={navigate} shareHighlight={share.highlight} />}

@@ -178,7 +178,7 @@
       "empty": "No deadlines.",
       "emptyHint": "Peace.",
       "noDate": "No date",
-    "noTime": "No time",
+      "noTime": "No time",
       "more": "+{{count}} more",
       "total": "{{count}} total",
       "seeAll": "See all",
@@ -610,7 +610,7 @@
     "shareCard": {
       "showNamaz": "Include namaz total",
       "showTaskTitles": "Include top task titles",
-    "guitarMinutes": "Guitar minutes",
+      "guitarMinutes": "Guitar minutes",
       "cardTheme": "Card theme",
       "cardThemes": {
         "light": "Light",
@@ -634,15 +634,42 @@
       "title": "Celebrations"
     },
     "sections": {
-      "general": { "title": "General", "desc": "Language, theme, week start and everyday typing helpers." },
-      "home": { "title": "Home and desk", "desc": "What the home screen shows, the living desk, and gentle feedback." },
-      "focus": { "title": "Focus and sounds", "desc": "Pomodoro lengths, ambient sound, metronome and your daily focus goal." },
-      "prayer": { "title": "Prayer and Ramadan", "desc": "Prayer times, location, reminders and Ramadan settings." },
-      "academics": { "title": "Academics", "desc": "Subjects, attendance, timetable and class reminders." },
-      "reminders": { "title": "Reminders and calendar", "desc": "Task reminders and calendar files." },
-      "data": { "title": "Data and backup", "desc": "Backup, import, storage status and your last backup." },
-      "privacy": { "title": "Privacy and security", "desc": "Voice input and the optional app lock." },
-      "about": { "title": "About and what's new", "desc": "Tutorial, version history and about Tarteeb." }
+      "general": {
+        "title": "General",
+        "desc": "Language, theme, week start and everyday typing helpers."
+      },
+      "home": {
+        "title": "Home and desk",
+        "desc": "What the home screen shows, the living desk, and gentle feedback."
+      },
+      "focus": {
+        "title": "Focus and sounds",
+        "desc": "Pomodoro lengths, ambient sound, metronome and your daily focus goal."
+      },
+      "prayer": {
+        "title": "Prayer and Ramadan",
+        "desc": "Prayer times, location, reminders and Ramadan settings."
+      },
+      "academics": {
+        "title": "Academics",
+        "desc": "Subjects, attendance, timetable and class reminders."
+      },
+      "reminders": {
+        "title": "Reminders and calendar",
+        "desc": "Task reminders and calendar files."
+      },
+      "data": {
+        "title": "Data and backup",
+        "desc": "Backup, import, storage status and your last backup."
+      },
+      "privacy": {
+        "title": "Privacy and security",
+        "desc": "Voice input and the optional app lock."
+      },
+      "about": {
+        "title": "About and what's new",
+        "desc": "Tutorial, version history and about Tarteeb."
+      }
     },
     "search": {
       "label": "Search settings",
@@ -2302,7 +2329,7 @@
     }
   },
   "demo": {
-  "banner": "You are viewing sample data. Your own data is untouched.",
+    "banner": "You are viewing sample data. Your own data is untouched.",
     "reset": "Reset sample data",
     "exit": "Exit demo",
     "resetConfirmTitle": "Reset sample data?",
@@ -2429,5 +2456,116 @@
     "dbUpdateBody": "Reload this tab so your changes keep saving.",
     "dbBlockedTitle": "Another tab has an older Tarteeb",
     "dbBlockedBody": "Close the other Tarteeb tabs, then reload this one."
+  },
+  "modules": {
+    "title": "Modules",
+    "subtitle": "Choose what you use. Everything else stays quietly out of the way.",
+    "intro": "Switching a module off only hides it. Nothing is deleted, and your data comes back when you switch it on again.",
+    "safe": "Your data stays safe on this device.",
+    "offMarker": "off",
+    "turnOn": "Turn on {{module}}",
+    "notNow": "Not now",
+    "back": "Back",
+    "off": {
+      "title": "This module is off",
+      "body": "{{module}} is hidden right now. Its data is still safe on this device.",
+      "turnedOn": "{{module}} is on again."
+    },
+    "ask": {
+      "title": "Turn on {{module}}?",
+      "body": "Its data is already here. Turning it on shows it again.",
+      "turnOn": "Turn on"
+    },
+    "dependency": {
+      "namazOffTitle": "Ramadan will turn off too",
+      "namazOffBody": "Ramadan needs prayer times. Switching Namaz off also hides Ramadan. Its data stays safe.",
+      "ramadanOnNote": "Ramadan needs Namaz, so Namaz turns on too."
+    },
+    "onboarding": {
+      "title": "What will you use Tarteeb for?",
+      "body": "Pick anything that sounds useful. Nothing is assumed, and you can change this any time in Settings.",
+      "minimalHint": "Minimal keeps only the core: Today, Later, Projects, Habits, Focus and Hafta.",
+      "note": "You can change this any time in Settings",
+      "skipHint": "Skipping keeps Minimal."
+    },
+    "tidy": {
+      "title": "Tidy your app: choose what you use",
+      "body": "Everything is still on from before. Hide the parts you do not use; your data stays safe.",
+      "open": "Choose modules",
+      "dismiss": "Not now"
+    },
+    "settings": {
+      "title": "What you use",
+      "desc": "Switch optional parts on or off. Hidden modules keep their data and come back untouched.",
+      "open": "Modules",
+      "hint": "Changes apply instantly. Nothing is deleted.",
+      "countOne": "{{count}} entry stays safe on this device",
+      "countMany": "{{count}} entries stay safe on this device",
+      "on": "On",
+      "off": "Off",
+      "undo": "Change undone",
+      "presetTitle": "Apply {{preset}}?",
+      "presetHide": "This will hide: {{list}}",
+      "presetShow": "This will show: {{list}}",
+      "presetApply": "Apply",
+      "presetCancel": "Cancel",
+      "usageDismiss": "Hide it",
+      "usageKeep": "Keep it"
+    },
+    "usage": "You have not used {{module}} for a while. Hide it? Your data stays safe.",
+    "labels": {
+      "on": "On",
+      "off": "Off"
+    },
+    "academics": {
+      "label": "Academics",
+      "description": "Timetable, attendance, marks, syllabus and exams."
+    },
+    "namaz": {
+      "label": "Namaz",
+      "description": "Prayer times and a simple prayer tracker."
+    },
+    "ramadan": {
+      "label": "Ramadan",
+      "description": "Sehri and iftar times with the Ramadan tracker."
+    },
+    "money": {
+      "label": "Money",
+      "description": "A calm record of what comes in and goes out."
+    },
+    "guitar": {
+      "label": "Guitar",
+      "description": "Courses, practice items and guitar focus sessions."
+    },
+    "notes": {
+      "label": "Notes",
+      "description": "Notes attached to projects, subjects and tasks."
+    },
+    "accounts": {
+      "label": "Accounts",
+      "description": "A private list of AI tool accounts and their status."
+    },
+    "insights": {
+      "label": "Insights",
+      "description": "Insights and consistency screens for your own patterns."
+    },
+    "reviews": {
+      "label": "Reviews",
+      "description": "Evening review and weekly review, at your own pace."
+    },
+    "presets": {
+      "minimal": {
+        "label": "Minimal",
+        "description": "Core only"
+      },
+      "student": {
+        "label": "Student",
+        "description": "Core, academics, notes and reviews"
+      },
+      "everything": {
+        "label": "Everything",
+        "description": "All optional modules"
+      }
+    }
   }
 }

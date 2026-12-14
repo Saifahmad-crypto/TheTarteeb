@@ -10,6 +10,7 @@ import { exportBackup } from '../../lib/backup'
 import { isDemoMode, startDemo } from '../../lib/demo'
 import type { Page } from '../../types'
 import { cn } from '../../lib/cn'
+import { isModuleOn, moduleForPage, type OptionalModuleId } from '../../modules/registry'
 
 type ActionId =
   | 'add-note'
@@ -144,40 +145,48 @@ export function CommandPalette({
       settings,
       updateSettings
     })
-    const base: PaletteAction[] = NAV_ACTIONS.map((entry) => ({
+    const base: PaletteAction[] = NAV_ACTIONS.filter((entry) => {
+      const moduleId = moduleForPage(entry.page)
+      return moduleId == null || isModuleOn(settings.modules, moduleId)
+    }).map((entry) => ({
       id: entry.id,
       labelKey: entry.labelKey,
       keywords: PALETTE_KEYWORDS[entry.id] ?? '',
       run: () => go(entry.page)
     }))
+    const on = (id: OptionalModuleId) => isModuleOn(settings.modules, id)
 
-    base.push({
-      id: 'new-note',
-      labelKey: 'notes.new',
-      keywords: PALETTE_KEYWORDS['add-note'] ?? '',
-      run: () => go('notes', { category: 'new' })
-    })
-    base.push({
-      id: 'add-note',
-      labelKey: 'palette.addNote',
-      keywords: PALETTE_KEYWORDS['add-note'],
-      run: () => {
-        close()
-        ctx().onQuickAdd()
-      }
-    })
+    if (on('notes')) {
+      base.push({
+        id: 'new-note',
+        labelKey: 'notes.new',
+        keywords: PALETTE_KEYWORDS['add-note'] ?? '',
+        run: () => go('notes', { category: 'new' })
+      })
+      base.push({
+        id: 'add-note',
+        labelKey: 'palette.addNote',
+        keywords: PALETTE_KEYWORDS['add-note'],
+        run: () => {
+          close()
+          ctx().onQuickAdd()
+        }
+      })
+    }
     base.push({
       id: 'start-focus',
       labelKey: 'palette.startFocus',
       keywords: PALETTE_KEYWORDS['start-focus'],
       run: () => go('focus')
     })
-    base.push({
-      id: 'evening-review',
-      labelKey: 'palette.eveningReview',
-      keywords: PALETTE_KEYWORDS['evening-review'],
-      run: () => go('eveningReview')
-    })
+    if (on('reviews')) {
+      base.push({
+        id: 'evening-review',
+        labelKey: 'palette.eveningReview',
+        keywords: PALETTE_KEYWORDS['evening-review'],
+        run: () => go('eveningReview')
+      })
+    }
     if (!isDemoMode()) {
       base.push({
         id: 'share-backup',
@@ -229,6 +238,8 @@ export function CommandPalette({
       'privacy',
       'about'
     ] as const) {
+      if (sectionId === 'prayer' && !on('namaz')) continue
+      if (sectionId === 'academics' && !on('academics')) continue
       base.push({
         id: `settings-${sectionId}`,
         labelKey: `settings.sections.${sectionId}.title`,

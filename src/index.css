@@ -399,6 +399,15 @@
     transform: none;
   }
 
+  /* Phase 18a: a hotspot whose module is off is dimmed, without hover glow. */
+  .desk-scene .hs.module-off {
+    opacity: 0.35;
+  }
+
+  .desk-scene .hs.module-off:hover {
+    filter: none;
+  }
+
   .desk-lamp-glow {
     left: 5%;
     top: 41%;

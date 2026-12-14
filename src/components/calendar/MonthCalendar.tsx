@@ -16,6 +16,7 @@ import { hijriDay } from '../../lib/hijri'
 import { swipeAction } from '../../lib/swipe'
 import { cn } from '../../lib/cn'
 import type { Page } from '../../types'
+import { isModuleOn } from '../../modules/registry'
 import { Button } from '../ui/Button'
 import { Modal } from '../ui/Modal'
 
@@ -37,6 +38,8 @@ export function MonthCalendar({ onNavigate }: { onNavigate?: (page: Page) => voi
   const exams = useLiveQuery(() => db.exams.toArray(), []) ?? []
   const namazLogs = useLiveQuery(() => db.namazLogs.toArray(), []) ?? []
 
+  const academicsOn = isModuleOn(settings.modules, 'academics')
+  const namazOn = isModuleOn(settings.modules, 'namaz')
   const grid = buildMonthGrid(view.year, view.month, settings.weekStartsOn, today)
   const weekdayOrder = Array.from({ length: 7 }, (_, i) => (i + settings.weekStartsOn) % 7)
   const language = i18n.language?.startsWith('hi') ? 'hi' : 'en'
@@ -55,16 +58,16 @@ export function MonthCalendar({ onNavigate }: { onNavigate?: (page: Page) => voi
   }
 
   const agendaDays = Array.from({ length: 14 }, (_, i) => addDays(today, i))
-    .map((date) => ({ date, indicators: aggregateDay(date, items, exams) }))
+    .map((date) => ({ date, indicators: aggregateDay(date, items, academicsOn ? exams : []) }))
     .filter((day) => day.indicators.total > 0)
 
   const selectedItems = selected
     ? {
-        exams: exams.filter((e) => e.date === selected),
+        exams: academicsOn ? exams.filter((e) => e.date === selected) : [],
         deadlines: items.filter((i) => i.dueDate === selected && i.kind === 'deadline'),
         scheduled: items.filter((i) => i.scheduledStart?.slice(0, 10) === selected),
-        classes: items.filter((i) => i.scheduledFor === selected).length,
-        namaz: namazLogs.filter((l) => l.date === selected).length
+        classes: academicsOn ? items.filter((i) => i.scheduledFor === selected).length : 0,
+        namaz: namazOn ? namazLogs.filter((l) => l.date === selected).length : 0
       }
     : null
 
@@ -126,7 +129,7 @@ export function MonthCalendar({ onNavigate }: { onNavigate?: (page: Page) => voi
           {grid.weeks.map((week, wi) => (
             <div key={wi} className="grid grid-cols-7">
               {week.map((cell) => {
-                const indicators = aggregateDay(cell.date, items, exams)
+                const indicators = aggregateDay(cell.date, items, academicsOn ? exams : [])
                 const chips = truncateIndicators(indicators, 3)
                 const overflow = indicatorOverflow(indicators, 3)
                 const hijri = settings.timeline.showHijri ? hijriDay(cell.date, language) : null
@@ -187,8 +190,8 @@ export function MonthCalendar({ onNavigate }: { onNavigate?: (page: Page) => voi
                 </ul>
               </div>
             )}
-            <p className="label-text text-muted">{t('timeline.classesCount', { count: selectedItems.classes })}</p>
-            <p className="label-text text-muted">{t('timeline.namazCount', { count: selectedItems.namaz })}</p>
+            {academicsOn && <p className="label-text text-muted">{t('timeline.classesCount', { count: selectedItems.classes })}</p>}
+            {namazOn && <p className="label-text text-muted">{t('timeline.namazCount', { count: selectedItems.namaz })}</p>}
 
             <div className="flex flex-wrap gap-2 pt-1">
               {onNavigate && (

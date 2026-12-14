@@ -30,6 +30,7 @@ import { ShareBackupButton } from '../components/backup/ShareBackupButton'
 import { NextExamCard } from '../components/home/NextExamCard'
 import { EveningReviewCard } from '../components/home/EveningReviewCard'
 import { RamadanCard } from '../components/home/RamadanCard'
+import { isModuleOn, type OptionalModuleId } from '../modules/registry'
 
 const TWO_WEEKS = 14 * 24 * 60 * 60 * 1000
 const DISMISS_FOR = 3 * 24 * 60 * 60 * 1000
@@ -98,6 +99,7 @@ export function HomePage({
 }) {
   const { t } = useTranslation()
   const { settings, updateSettings } = useSettings()
+  const on = (id: OptionalModuleId) => isModuleOn(settings.modules, id)
   const weekStart = startOfWeek(todayKey(), settings.weekStartsOn)
   const focusRaw = useLiveQuery(() => getMeta('weeklyFocus'), [])
   const skippedWeek = useLiveQuery(() => getMeta('weeklyFocusSkipped'), [])
@@ -129,9 +131,9 @@ export function HomePage({
         <div className="space-y-4">
           <BrainDump highlight={shareHighlight} />
           <RemindersBanner />
-          <NextExamCard onNavigate={onNavigate} />
-          <EveningReviewCard onNavigate={onNavigate} />
-          <RamadanCard onNavigate={onNavigate} />
+          {on('academics') && <NextExamCard onNavigate={onNavigate} />}
+          {on('reviews') && <EveningReviewCard onNavigate={onNavigate} />}
+          {on('ramadan') && <RamadanCard onNavigate={onNavigate} />}
 
           <HomeQuickStrip onNavigate={onNavigate} onOpenToday={openToday} />
 
@@ -144,7 +146,7 @@ export function HomePage({
           <div id="todays-three">
             <TodaysThree onNavigate={onNavigate} />
           </div>
-          <AajKiClassesCard onNavigate={onNavigate} />
+          {on('academics') && <AajKiClassesCard onNavigate={onNavigate} />}
           <DeferredSection minHeight={300} label={t('home.deferred.deadlinesHabits')}>
             <div className="grid gap-4 sm:grid-cols-2">
               <DeadlinesCard onNavigate={onNavigate} />
@@ -152,14 +154,14 @@ export function HomePage({
             </div>
           </DeferredSection>
           <DeferredSection minHeight={150} label={t('home.deferred.namaz')}>
-            <NamazAajCard onNavigate={onNavigate} />
+            {on('namaz') && <NamazAajCard onNavigate={onNavigate} />}
           </DeferredSection>
 
           <DeferredSection minHeight={220} label={t('home.deferred.weekFocus')}>
             <div className="grid gap-4 sm:grid-cols-2">
               <WeeklyFocusCard onNavigate={onNavigate} onPick={() => setPickerOpen(true)} />
-              <WeeklyReviewCard onNavigate={onNavigate} />
-              <GuitarCard onNavigate={onNavigate} />
+              {on('reviews') && <WeeklyReviewCard onNavigate={onNavigate} />}
+              {on('guitar') && <GuitarCard onNavigate={onNavigate} />}
               <FocusShortcut onNavigate={onNavigate} />
             </div>
           </DeferredSection>
@@ -173,23 +175,23 @@ export function HomePage({
       ) : (
         <div className="space-y-4">
           <WeeklyFocusCard onNavigate={onNavigate} onPick={() => setPickerOpen(true)} />
-          <WeeklyReviewCard onNavigate={onNavigate} />
-          <GuitarCard onNavigate={onNavigate} />
+          {on('reviews') && <WeeklyReviewCard onNavigate={onNavigate} />}
+          {on('guitar') && <GuitarCard onNavigate={onNavigate} />}
           <WeeklySummaryBanner onNavigate={onNavigate} />
           <RemindersBanner />
-          <NextExamCard onNavigate={onNavigate} />
-          <EveningReviewCard onNavigate={onNavigate} />
-          <RamadanCard onNavigate={onNavigate} />
+          {on('academics') && <NextExamCard onNavigate={onNavigate} />}
+          {on('reviews') && <EveningReviewCard onNavigate={onNavigate} />}
+          {on('ramadan') && <RamadanCard onNavigate={onNavigate} />}
           <BackupBanner onNavigate={onNavigate} />
           <FocusShortcut onNavigate={onNavigate} />
           <DeferredSection minHeight={150} label={t('home.deferred.namaz')}>
-            <NamazAajCard onNavigate={onNavigate} />
+            {on('namaz') && <NamazAajCard onNavigate={onNavigate} />}
           </DeferredSection>
           <BrainDump highlight={shareHighlight} />
           <div id="todays-three">
             <TodaysThree onNavigate={onNavigate} />
           </div>
-          <AajKiClassesCard onNavigate={onNavigate} />
+          {on('academics') && <AajKiClassesCard onNavigate={onNavigate} />}
           <DeferredSection minHeight={320} label={t('home.deferred.deadlinesHabits')}>
             <div className="grid gap-4 sm:grid-cols-2">
               <DeadlinesCard onNavigate={onNavigate} />
