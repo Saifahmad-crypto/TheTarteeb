@@ -211,6 +211,21 @@ export interface Settings {
   appBadge: boolean
   /** Weekly review schedule and prayer-line inclusion. */
   weeklyReview: WeeklyReviewSettings
+  /** Optional-module switches and local usage hints (Phase 18a). */
+  modules: ModulesSettings
+}
+
+export interface ModulesSettings {
+  /** Missing/false means the module is off; unknown ids stay on. */
+  enabled: Record<string, boolean>
+  /** The new-user "What will you use Tarteeb for?" card is finished. */
+  onboardingChoiceDone: boolean
+  /** The one-time "Tidy your app" Home card has been dismissed. */
+  tidyCardSeen: boolean
+  /** Local-only date of last use per optional module. */
+  lastUsed: Record<string, string>
+  /** Per-module snooze for the quiet usage hint. */
+  hintDismissedUntil: Record<string, string>
 }
 
 export interface WeeklyReviewSettings {

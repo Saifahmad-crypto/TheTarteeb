@@ -46,6 +46,11 @@ export async function ensureDemoSeeded(now: Date = new Date()): Promise<void> {
     onboardingDone: true,
     lastSeenVersion: appVersion(),
     appBadge: false,
+    modules: {
+      ...DEFAULT_SETTINGS.modules,
+      onboardingChoiceDone: true,
+      tidyCardSeen: true
+    },
     focusGoal: { enabled: true, minutes: 60, weekdays: allDays },
     focusGoalHistory: [{ from: goalFrom, minutes: 60, weekdays: allDays, enabled: true }],
     money: { ...DEFAULT_SETTINGS.money, monthlyBudgetPaise: 500_000, lastCategoryId: 1 },
