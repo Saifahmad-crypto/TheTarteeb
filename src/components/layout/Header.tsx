@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { DotsThreeOutline, MagnifyingGlass } from '@phosphor-icons/react'
+import { GearSix, MagnifyingGlass } from '@phosphor-icons/react'
 import type { Page } from '../../types'
 import { formatHeaderDate } from '../../lib/dates'
 import { cn } from '../../lib/cn'
@@ -7,14 +7,12 @@ import { cn } from '../../lib/cn'
 interface HeaderProps {
   page: Page
   onHome: () => void
-  onMore: () => void
+  onSettings: () => void
   onSearch: () => void
   onPalette?: () => void
 }
 
-const MORE_PAGES: Page[] = ['focus', 'week', 'namaz', 'accounts', 'settings']
-
-export function Header({ page, onHome, onMore, onSearch, onPalette }: HeaderProps) {
+export function Header({ page, onHome, onSettings, onSearch, onPalette }: HeaderProps) {
   const { t } = useTranslation()
   return (
     <header className="border-b border-line bg-page">
@@ -86,17 +84,16 @@ export function Header({ page, onHome, onMore, onSearch, onPalette }: HeaderProp
           </button>
           <button
             type="button"
-            onClick={onMore}
-            aria-label={t('nav.morePages')}
-            aria-haspopup="dialog"
+            onClick={onSettings}
+            aria-label={t('nav.settings')}
             className={cn(
               'grid h-10 w-10 shrink-0 place-items-center rounded-xs border transition-colors focus-ring',
-              MORE_PAGES.includes(page)
+              page === 'settings'
                 ? 'border-accent bg-accent-soft text-accent-text'
                 : 'border-line text-muted hover:border-accent/40 hover:text-accent-text'
             )}
           >
-            <DotsThreeOutline size={19} weight="fill" />
+            <GearSix size={19} />
           </button>
         </div>
       </div>

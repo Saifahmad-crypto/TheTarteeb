@@ -542,6 +542,8 @@ export type Page =
   | 'notes'
   | 'weeklyReview'
   | 'guitar'
+  | 'apps'
+  | 'deadlines'
 
 export type GuitarItemType = 'lesson' | 'practice' | 'song' | 'exercise' | 'other'
 export type GuitarItemStatus = 'notStarted' | 'watched' | 'practising' | 'comfortable'

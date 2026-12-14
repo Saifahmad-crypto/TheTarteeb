@@ -57,7 +57,9 @@
     "ramadanHistory": "Ramadan history",
     "notes": "Notes",
     "weeklyReview": "Weekly review",
-    "guitar": "Guitar"
+    "guitar": "Guitar",
+    "apps": "Apps",
+    "deadlines": "Deadlines"
   },
   "nav": {
     "home": "Home",
@@ -78,7 +80,11 @@
     "academics": "Academics",
     "accounts": "Accounts",
     "settings": "Settings",
-    "guitar": "Guitar"
+    "guitar": "Guitar",
+    "plan": "Plan",
+    "review": "Review",
+    "apps": "Apps",
+    "timer": "Timer"
   },
   "header": {
     "morePages": "More pages",
@@ -2574,6 +2580,30 @@
         "label": "Everything",
         "description": "All optional modules"
       }
+    }
+  },
+  "apps": {
+    "title": "Apps",
+    "recentlyUsed": "Recently used",
+    "quietSection": "Always here",
+    "tryDemo": "Try with sample data",
+    "settingsHint": "App settings",
+    "backupHint": "Backup and move",
+    "aboutHint": "About Tarteeb",
+    "whatsNewHint": "What is new",
+    "demoHint": "Sample data only. Your own data is never touched.",
+    "status": {
+      "nextClass": "Next class {{time}}",
+      "noClassToday": "No more classes today",
+      "nextPrayer": "Next prayer {{prayer}} {{time}}",
+      "ramadanDay": "Day {{day}} · Iftar {{time}}",
+      "ramadanStarts": "Starts {{date}}",
+      "ramadanIdle": "Not active",
+      "moneyBalance": "Balance {{amount}}",
+      "guitarStep": "Current: {{title}}",
+      "guitarIdle": "No current step",
+      "notesCount": "{{count}} notes",
+      "accountsCount": "{{count}} accounts"
     }
   }
 }
