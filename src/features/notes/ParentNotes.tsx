@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
+import { useModuleEnabled } from '../../modules/useModules'
 import { Notebook, Plus } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { noteExcerpt, noteTitle, sortNotes } from '../../lib/notes'
@@ -17,11 +18,13 @@ export function ParentNotes({
   parentId: number
 }) {
   const { t } = useTranslation()
+  const notesOn = useModuleEnabled('notes')
   const notes = useLiveQuery(
     () => db.notes.where('[parentType+parentId]').equals([parentType, parentId]).toArray(),
     [parentType, parentId]
   ) ?? []
   const sorted = sortNotes(notes)
+  if (!notesOn) return null
 
   return (
     <div className="border-t border-line px-4 py-3">

@@ -11,6 +11,7 @@ import { ShareCardCanvas } from '../../components/share/ShareCardCanvas'
 import { cn } from '../../lib/cn'
 import { useSettings } from '../../hooks/useSettings'
 import { useRamadan } from '../ramadan/useRamadan'
+import { isModuleOn } from '../../modules/registry'
 
 export function WeeklyShareCard({ onNavigate: _onNavigate }: { onNavigate: (page: string) => void }) {
   const { t } = useTranslation()
@@ -77,7 +78,7 @@ export function WeeklyShareCard({ onNavigate: _onNavigate }: { onNavigate: (page
     showRamadan: ramadanActive && showRamadan,
     ramadanFasts: ramadanDays.filter((day) => day.date >= weekStart && day.date <= weekEnd && day.fast === 'fasting').length,
     ramadanPages: ramadanDays.filter((day) => day.date >= weekStart && day.date <= weekEnd).reduce((sum, day) => sum + day.quranPages, 0),
-    showGuitar: showGuitar && guitarMinutesThisWeek > 0,
+    showGuitar: isModuleOn(settings.modules, 'guitar') && showGuitar && guitarMinutesThisWeek > 0,
     guitarMinutesValue: guitarMinutesThisWeek
   }
 

@@ -35,6 +35,7 @@ import { Input, inputClass } from '../ui/Input'
 import { cn } from '../../lib/cn'
 import { buildIcs, downloadIcs } from '../../features/reminders/ics'
 import { icsEventForReminder } from '../../features/reminders/reminders'
+import { useModuleEnabled } from '../../modules/useModules'
 
 const TYPE_OPTIONS: Array<{ kind: ItemKind; Icon: typeof CheckSquare }> = [
   { kind: 'task', Icon: CheckSquare },
@@ -82,6 +83,7 @@ type Step = 'types' | 'deadline' | 'reminder' | 'repeat' | 'repeat-scope' | 'del
 
 export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
   const { t } = useTranslation()
+  const notesOn = useModuleEnabled('notes')
   const [step, setStep] = useState<Step>('types')
   const [due, setDue] = useState(addDays(todayKey(), 3))
   const [busy, setBusy] = useState(false)
@@ -519,6 +521,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
             </div>
           )}
 
+          {notesOn && (
           <div>
             <p className="mb-2 label-text uppercase tracking-label text-label">{t('notes.title')}</p>
             <div className="space-y-2">
@@ -554,6 +557,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
               </button>
             </div>
           </div>
+          )}
 
           <button
             type="button"

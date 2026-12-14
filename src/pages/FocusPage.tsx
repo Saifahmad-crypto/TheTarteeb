@@ -26,6 +26,7 @@ import { Input } from '../components/ui/Input'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { TimerRing } from '../components/focus/TimerRing'
 import { BreakSuggestionCard } from '../features/refresh/BreakSuggestionCard'
+import { isModuleOn } from '../modules/registry'
 
 export function FocusPage({
   presetCategory = null,
@@ -134,10 +135,11 @@ export function FocusPage({
   }
 
   const isGuitar = state.category?.toLowerCase() === 'guitar'
+  const guitarOn = isModuleOn(settings.modules, 'guitar')
 
   // Remembered guitar item preselects when the Guitar category is chosen.
   useEffect(() => {
-    if (!isGuitar || !idle || state.guitarItemId != null) return
+    if (!guitarOn || !isGuitar || !idle || state.guitarItemId != null) return
     try {
       const remembered = Number(window.localStorage.getItem(storageKey('tarteeb.lastGuitarItem')))
       if (Number.isInteger(remembered) && remembered > 0) {
@@ -171,6 +173,7 @@ export function FocusPage({
                 : t('focus.completion.breakBody')}
             </p>
             {completion.type === 'focus' &&
+              guitarOn &&
               completion.category.toLowerCase() === 'guitar' &&
               state.guitarItemId != null && (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -248,7 +251,7 @@ export function FocusPage({
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[2px] border border-line px-2 py-1 label-text uppercase tracking-label text-label">
             <Timer size={12} /> {t('focus.todayMinutes', { time: formatMinutes(todayMinutes) })}
           </span>
-          {isGuitar && (
+          {guitarOn && isGuitar && (
             <a
               href="#/guitar"
               className="focus-ring inline-flex min-h-[44px] shrink-0 items-center label-text font-medium text-accent-text"
@@ -302,7 +305,7 @@ export function FocusPage({
             })}
           </div>
 
-          {isGuitar && guitarItems.length > 0 && (
+          {guitarOn && isGuitar && guitarItems.length > 0 && (
             <label className="mt-3 block">
               <span className="mb-1.5 flex items-center gap-1.5 label-text uppercase tracking-label text-label">
                 <LinkSimple size={12} /> {t('guitar.whatPractising')}
