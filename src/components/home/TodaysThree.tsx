@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Check, Plus, Sparkle } from '@phosphor-icons/react'
+import { ArrowRight, Check, Plus, Printer, Sparkle } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { isActionable, scheduleToday } from '../../db/actions'
 import { deadlineLabel, deadlineUrgency, todayKey } from '../../lib/dates'
@@ -103,6 +103,15 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
           <p className="label-text text-muted">{t('home.todayThree.footer')}</p>
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              aria-label={t('home.todayThree.print')}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-line px-2.5 label-text font-medium text-muted transition-colors hover:text-ink focus-ring"
+            >
+              <Printer size={14} className="shrink-0" aria-hidden="true" />
+              {t('home.todayThree.print')}
+            </button>
             {openSlots > 0 && (
               <button
                 type="button"

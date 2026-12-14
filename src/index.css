@@ -725,3 +725,12 @@
 @media (prefers-reduced-motion: reduce) {
   .breathe { animation: none; }
 }
+
+/* Print: Today's 3 clean page (Phase 18b review fix 16) */
+@media print {
+  body * { visibility: hidden; }
+  #todays-three-card, #todays-three-card * { visibility: visible; }
+  #todays-three-card { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  #todays-three-card button { display: none; }
+}
+
