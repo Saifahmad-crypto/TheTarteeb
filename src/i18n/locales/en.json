@@ -669,6 +669,10 @@
       "about": {
         "title": "About and what's new",
         "desc": "Tutorial, version history and about Tarteeb."
+      },
+      "modules": {
+        "title": "Modules",
+        "desc": "Choose what you use. Hidden parts keep their data and come back untouched."
       }
     },
     "search": {
@@ -685,7 +689,8 @@
       "reminders": "reminders yaad calendar ics alarm ghanti task reminders",
       "data": "data backup import export storage bhandaar last backup pichla delete mitana install app lagana",
       "privacy": "privacy suraksha voice aawaz bolna microphone lock taala pin password",
-      "about": "about baare mein whats new naya tutorial seekhna version history"
+      "about": "about baare mein whats new naya tutorial seekhna version history",
+      "modules": "modules parts optional hide show minimal student everything academics namaz money guitar notes accounts insights reviews ramadan"
     },
     "reset": {
       "button": "Reset this section to defaults",
@@ -2510,7 +2515,10 @@
       "presetApply": "Apply",
       "presetCancel": "Cancel",
       "usageDismiss": "Hide it",
-      "usageKeep": "Keep it"
+      "usageKeep": "Keep it",
+      "confirmOff": "Turn off",
+      "undoAction": "Undo",
+      "applied": "Applied."
     },
     "usage": "You have not used {{module}} for a while. Hide it? Your data stays safe.",
     "labels": {

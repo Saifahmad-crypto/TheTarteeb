@@ -35,7 +35,7 @@ import { rolloverToday, undoRollover } from './db/actions'
 import { ShareToast } from './features/share/ShareToast'
 import { useShareTarget } from './features/share/useShareTarget'
 import { HomePage } from './pages/HomePage'
-import { isModuleOn, moduleForPage } from './modules/registry'
+import { isModuleOn, moduleForPage, stampUsage } from './modules/registry'
 import { ModuleOffPage } from './modules/ModuleOffPage'
 
 // Route-level code splitting keeps the first paint small. Home is the landing
@@ -118,6 +118,7 @@ interface AppRoute {
 }
 
 const SETTINGS_SECTIONS = [
+  'modules',
   'general',
   'home',
   'focus',
@@ -241,6 +242,23 @@ export default function App() {
   const page = route.page
   const offModule = moduleForPage(page)
   const moduleOff = settingsReady && offModule != null && !isModuleOn(settings.modules, offModule)
+
+  // Record local last-used stamps for the quiet 60-day Modules hint.
+  const usageStampRef = useRef<string>('')
+  useEffect(() => {
+    if (!settingsReady || isDemoMode() || !offModule) return
+    if (!isModuleOn(settings.modules, offModule)) return
+    const stampKey = `${offModule}:${new Date().toISOString().slice(0, 10)}`
+    if (usageStampRef.current === stampKey) return
+    usageStampRef.current = stampKey
+    void updateSettings({
+      modules: {
+        ...settings.modules,
+        lastUsed: stampUsage(settings.modules.lastUsed, offModule)
+      }
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, settingsReady])
 
   // Demo mode: lazily seed the sample database once, before showing data.
   const [demoReady, setDemoReady] = useState(() => !isDemoMode())

@@ -65,6 +65,7 @@ import { WeeklyReviewSettingsCard } from '../components/settings/WeeklyReviewSet
 import { ShareCardSettingsCard } from '../components/settings/ShareCardSettingsCard'
 import { TimelineSettingsCard } from '../components/settings/TimelineSettingsCard'
 import { MoneySettingsCard } from '../components/settings/MoneySettingsCard'
+import { ModulesSettingsCard } from '../components/settings/ModulesSettingsCard'
 import { RamadanSettingsCard } from '../components/settings/RamadanSettingsCard'
 import { CelebrationsSettingsCard } from '../components/settings/CelebrationsSettingsCard'
 
@@ -82,6 +83,7 @@ const THEME_OPTIONS: Array<{ value: ThemePreference; labelKey: string }> = [
 ]
 
 export type SettingsSectionId =
+  | 'modules'
   | 'general'
   | 'home'
   | 'focus'
@@ -450,6 +452,17 @@ export function SettingsPage({
           </Button>
         </div>
       )}
+
+      <SettingsSection
+        id="modules"
+        title={t('settings.sections.modules.title')}
+        desc={t('settings.sections.modules.desc')}
+        {...sectionProps('modules')}
+      >
+
+        <ModulesSettingsCard />
+
+      </SettingsSection>
 
       <SettingsSection
         id="general"

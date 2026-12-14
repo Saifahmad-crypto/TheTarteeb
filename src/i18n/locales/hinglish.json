@@ -669,6 +669,10 @@
       "about": {
         "title": "Baare mein aur naya kya hai",
         "desc": "Tutorial, version history aur Tarteeb ke baare mein."
+      },
+      "modules": {
+        "title": "Modules",
+        "desc": "Jo use karte ho wahi rakho. Chhupe hisse ka data bacha rehta hai aur wapas aata hai."
       }
     },
     "search": {
@@ -685,7 +689,8 @@
       "reminders": "reminders yaad calendar ics alarm ghanti task reminders",
       "data": "data backup import export storage bhandaar last backup pichla delete mitana install app lagana",
       "privacy": "privacy suraksha voice aawaz bolna microphone lock taala pin password",
-      "about": "about baare mein whats new naya tutorial seekhna version history"
+      "about": "about baare mein whats new naya tutorial seekhna version history",
+      "modules": "modules hisse optional chhupao dikhao minimal student everything academics namaz money guitar notes accounts insights reviews ramadan"
     },
     "reset": {
       "button": "Is section ko default par reset karo",
@@ -2510,7 +2515,10 @@
       "presetApply": "Lagao",
       "presetCancel": "Cancel",
       "usageDismiss": "Chhupa do",
-      "usageKeep": "Rakho"
+      "usageKeep": "Rakho",
+      "confirmOff": "Off karo",
+      "undoAction": "Undo",
+      "applied": "Lag gaya."
     },
     "usage": "{{module}} kaafi waqt se use nahi hua. Chhupa dein? Data safe rahega.",
     "labels": {

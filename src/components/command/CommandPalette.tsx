@@ -18,7 +18,7 @@ type ActionId =
   | 'go-focus' | 'go-namaz' | 'go-academics' | 'go-week' | 'go-consistency' | 'go-timeline' | 'go-insights' | 'go-money' | 'go-ramadan' | 'go-ramadanHistory'
   | 'go-refresh' | 'go-accounts' | 'go-settings'
   | 'start-focus' | 'evening-review' | 'share-backup' | 'switch-theme' | 'switch-language'
-  | 'settings-general' | 'settings-home' | 'settings-focus' | 'settings-prayer'
+  | 'settings-modules' | 'settings-general' | 'settings-home' | 'settings-focus' | 'settings-prayer'
   | 'settings-academics' | 'settings-reminders' | 'settings-data' | 'settings-privacy' | 'settings-about'
   | 'go-notes' | 'go-weeklyReview' | 'new-note' | 'go-guitar' | 'try-demo'
 
@@ -228,6 +228,7 @@ export function CommandPalette({
       }
     })
     for (const sectionId of [
+      'modules',
       'general',
       'home',
       'focus',
