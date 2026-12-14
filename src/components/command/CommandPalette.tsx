@@ -16,9 +16,9 @@ type ActionId =
   | 'add-note'
   | 'go-home' | 'go-later' | 'go-projects' | 'go-learning' | 'go-done'
   | 'go-focus' | 'go-namaz' | 'go-academics' | 'go-week' | 'go-consistency' | 'go-timeline' | 'go-insights' | 'go-money' | 'go-ramadan' | 'go-ramadanHistory'
-  | 'go-refresh' | 'go-accounts' | 'go-settings'
+  | 'go-refresh' | 'go-accounts' | 'go-settings' | 'go-apps' | 'settings-modules'
   | 'start-focus' | 'evening-review' | 'share-backup' | 'switch-theme' | 'switch-language'
-  | 'settings-modules' | 'settings-general' | 'settings-home' | 'settings-focus' | 'settings-prayer'
+  | 'settings-general' | 'settings-home' | 'settings-focus' | 'settings-prayer'
   | 'settings-academics' | 'settings-reminders' | 'settings-data' | 'settings-privacy' | 'settings-about'
   | 'go-notes' | 'go-weeklyReview' | 'new-note' | 'go-guitar' | 'try-demo'
 
@@ -56,6 +56,7 @@ const NAV_ACTIONS: Array<{ id: ActionId; page: Page; labelKey: string }> = [
   { id: 'go-refresh', page: 'refresh', labelKey: 'more.refresh' },
   { id: 'go-accounts', page: 'accounts', labelKey: 'nav.accounts' },
   { id: 'go-settings', page: 'settings', labelKey: 'nav.settings' },
+  { id: 'go-apps', page: 'apps', labelKey: 'nav.apps' },
   { id: 'go-notes', page: 'notes', labelKey: 'more.notes' },
   { id: 'go-guitar', page: 'guitar', labelKey: 'nav.guitar' },
   { id: 'go-weeklyReview', page: 'weeklyReview', labelKey: 'more.weeklyReview' }
