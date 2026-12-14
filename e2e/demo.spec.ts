@@ -250,6 +250,25 @@ test('demo works offline after the first load', async ({ page }) => {
   await page.waitForTimeout(3_000)
   await page.reload()
   await expect(page.getByText(BANNER_TEXT)).toBeVisible({ timeout: 20_000 })
+  // Wait until the service worker actually controls this page, reloading
+  // until it does: precache activation timing varies, and a page loaded
+  // mid-install stays uncontrolled until the next navigation.
+  await expect
+    .poll(
+      async () => {
+        const controlled = await page
+          .evaluate(async () => {
+            const reg = await navigator.serviceWorker.ready
+            return !!reg.active && !!navigator.serviceWorker.controller
+          })
+          .catch(() => false)
+        if (!controlled) await page.reload().catch(() => {})
+        return controlled
+      },
+      { timeout: 90_000, intervals: [2_000] }
+    )
+    .toBe(true)
+  await expect(page.getByText(BANNER_TEXT)).toBeVisible({ timeout: 20_000 })
   await page.context().setOffline(true)
   await page.reload()
   await expect(page.getByText(BANNER_TEXT)).toBeVisible({ timeout: 30_000 })

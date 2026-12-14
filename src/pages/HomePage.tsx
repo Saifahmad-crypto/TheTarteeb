@@ -17,6 +17,7 @@ import { WeeklyFocusCard } from '../components/home/WeeklyFocusCard'
 import { WeeklyFocusPicker } from '../components/home/WeeklyFocusPicker'
 import { WeeklySummaryBanner } from '../components/home/WeeklySummaryBanner'
 import { NamazAajCard } from '../features/namaz/NamazAajCard'
+import { AajKiClassesCard } from '../features/academics/AajKiClassesCard'
 import { RemindersBanner } from '../features/reminders/RemindersBanner'
 import { DeskScene } from '../features/desk/DeskScene'
 import { NowStrip } from '../components/home/NowStrip'
@@ -120,6 +121,10 @@ export function HomePage({
         <RemindersBanner />
 
         {visibleBase.map((id) => renderBaseCard(id))}
+
+        {isModuleOn(settings.modules, 'academics') && (
+          <AajKiClassesCard onNavigate={onNavigate} />
+        )}
 
         <ContextualZone onNavigate={onNavigate} />
 

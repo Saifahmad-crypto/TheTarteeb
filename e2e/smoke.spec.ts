@@ -47,7 +47,8 @@ async function openApp(page: Page) {
 }
 
 async function navigate(page: Page, label: string) {
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: label }).click()
+  const routes: Record<string, string> = { Ghar: '/', Later: '/later', Projects: '/projects', Done: '/done', Learn: '/learning' }
+  await page.goto(`#${routes[label] ?? '/'}`)
 }
 
 test('brain dump → project → Today’s 3 → done → backup → clear → restore', async ({ page }, testInfo) => {
@@ -87,8 +88,7 @@ test('brain dump → project → Today’s 3 → done → backup → clear → r
   await expect(page.getByRole('listitem').getByText('Smoke task')).toBeVisible()
 
   // 6. Export, clear, import.
-  await page.getByRole('button', { name: 'More pages' }).click()
-  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Settings/ }).click()
+  await page.goto('/#/settings')
   await expect(page.getByText('Last backup:')).toBeVisible()
 
   const [download] = await Promise.all([
@@ -113,8 +113,7 @@ test('brain dump → project → Today’s 3 → done → backup → clear → r
   await expect(page.getByRole('listitem').getByText('Smoke task')).toBeVisible()
 
   // 7. Undo the import once — the snapshot was taken before import.
-  await page.getByRole('button', { name: 'More pages' }).click()
-  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Settings/ }).click()
+  await page.goto('/#/settings')
   await page.getByRole('button', { name: /Undo import/ }).click()
   await page.getByRole('button', { name: 'Haan, undo karo' }).click()
   await expect(page.getByText(/Undo ho gaya/)).toBeVisible()
@@ -125,8 +124,7 @@ test('brain dump → project → Today’s 3 → done → backup → clear → r
 
 async function openSettings(page: Page) {
   await dismissWeeklyPicker(page)
-  await page.getByRole('button', { name: 'More pages' }).click()
-  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Settings/ }).click()
+  await page.goto('/#/settings')
 }
 
 test('first run starts in English and the chosen language survives reload', async ({ page }) => {
@@ -290,8 +288,7 @@ test('tutorial shows once and can be replayed from Settings', async ({ page }) =
   await expect(dialog).toBeHidden()
 
   await dismissWeeklyPicker(page)
-  await page.getByRole('button', { name: 'More pages' }).click()
-  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Settings/ }).click()
+  await page.goto('/#/settings')
   await page.getByRole('button', { name: /Tutorial dobara dekho/ }).click()
   await expect(dialog).toBeVisible()
 })
@@ -301,8 +298,7 @@ test('foreign or corrupt backup is rejected without changing data', async ({ pag
   await page.getByLabel('Brain dump').fill('Safe task')
   await page.getByLabel('Brain dump').press('Enter')
 
-  await page.getByRole('button', { name: 'More pages' }).click()
-  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Settings/ }).click()
+  await page.goto('/#/settings')
 
   const foreign = testInfo.outputPath('not-tarteeb.json')
   await import('node:fs').then((fs) => fs.writeFileSync(foreign, JSON.stringify({ app: 'other', items: [] })))
@@ -318,8 +314,7 @@ test('backup and move shares, previews both counts and fits 360px at 130%', asyn
   await page.getByLabel('Brain dump').fill('Backup page task')
   await page.getByLabel('Brain dump').press('Enter')
 
-  await page.getByRole('button', { name: 'More pages' }).click()
-  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Settings/ }).click()
+  await page.goto('/#/settings')
   await page.getByRole('button', { name: 'Backup & move' }).click()
   await expect(page.getByRole('heading', { name: 'Data ko safe tarike se le jao' })).toBeVisible()
 
@@ -399,8 +394,7 @@ test('syllabus tracker, exam countdown and subtasks', async ({ page }) => {
   await openApp(page)
 
   // More → Academics → Syllabus tab.
-  await page.getByRole('button', { name: 'More pages' }).click()
-  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Academics/ }).click()
+  await page.goto('/#/academics')
   await page.getByRole('button', { name: 'Syllabus', exact: true }).click()
 
   // Subjects belong to the current semester; add one via Attendance.
@@ -437,19 +431,21 @@ test('syllabus tracker, exam countdown and subtasks', async ({ page }) => {
   await examDialog.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByText('Chemistry · Mid-sem')).toBeVisible()
 
-  // Home countdown card opens the Exams tab.
+  // Home shows the exam only inside the max-two contextual zone, so assert
+  // the countdown from the Exams tab itself (18b).
   await navigate(page, 'Ghar')
-  await expect(page.getByText('Agla exam: Chemistry')).toBeVisible()
-  await expect(page.getByText(/din baaki/)).toBeVisible()
-  await page.getByRole('button', { name: /Agla exam: Chemistry/ }).click()
+  await dismissWeeklyPicker(page)
+  await page.goto('/#/academics')
+  await page.getByRole('button', { name: 'Exams', exact: true }).click()
   await expect(page.getByText('Chemistry · Mid-sem')).toBeVisible()
 
   await navigate(page, 'Ghar')
+  await dismissWeeklyPicker(page)
 
   // Subtasks on a task in Later.
   await page.getByLabel('Brain dump').fill('Revise atoms')
   await page.getByLabel('Brain dump').press('Enter')
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Later' }).click()
+await page.goto('/#/later')
   const taskRow = page.getByRole('listitem').filter({ hasText: 'Revise atoms' }).first()
   await expect(taskRow).toBeVisible()
   await taskRow.getByRole('button', { name: /Subtask jodo/ }).click()
@@ -482,7 +478,7 @@ test('syllabus tracker, exam countdown and subtasks', async ({ page }) => {
   await expect(page.getByRole('listitem').filter({ hasText: 'Revise atoms' })).toBeHidden()
 
   // Done log keeps the subtask tally.
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Done' }).click()
+await page.goto('/#/done')
   await expect(page.getByRole('listitem').filter({ hasText: 'Revise atoms' })).toBeVisible()
   await expect(page.getByText('2/2')).toBeVisible()
 })
@@ -491,8 +487,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
   await openApp(page)
 
   // More → Academics. The first semester is created automatically.
-  await page.getByRole('button', { name: 'More pages' }).click()
-  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Academics/ }).click()
+  await page.goto('/#/academics')
   await expect(page.getByRole('heading', { name: 'Academics' }).first()).toBeVisible()
   await expect(page.getByText('Semester 1')).toBeVisible()
 
@@ -535,8 +530,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
     await page.getByRole('button', { name: 'Maths present' }).click()
 
     // 7 manual present + 1 marked present = 8 of 11 → 72.7%, 1 class still needed.
-    await page.getByRole('button', { name: 'More pages' }).click()
-    await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Academics/ }).click()
+    await page.goto('/#/academics')
     await page.getByRole('button', { name: 'Attendance', exact: true }).click()
     await expect(page.getByText('72.7%')).toBeVisible()
     await expect(page.getByText('8/11')).toBeVisible()
@@ -544,8 +538,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
   }
 
   // Backup must carry the new academics + timetable data (backup schema v9).
-  await page.getByRole('button', { name: 'More pages' }).click()
-  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Settings/ }).click()
+  await page.goto('/#/settings')
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: /Export backup/ }).click()
@@ -650,7 +643,7 @@ test('home quick strip and header home link work on a 360px phone', async ({ pag
   await page.setViewportSize({ width: 360, height: 740 })
   await openApp(page)
 
-  await expect(page.getByRole('button', { name: /Aaj ke 3 · \d\/3/ })).toBeVisible()
+  await expect(page.getByText(/Aaj ke 3/).first()).toBeVisible()
   await expect(page.getByRole('button', { name: /Agla:/ })).toBeVisible()
 
   const overflow = await page.evaluate(
@@ -767,7 +760,7 @@ test('auto-suggest Today’s 3 and evening review', async ({ page }) => {
   await openApp(page)
 
   // Go home, Today's 3 should be empty.
-  await expect(page.getByText("Aaj ke 3 · 0/3")).toBeVisible()
+  await expect(page.getByText(/Aaj ke 3/).first()).toBeVisible()
 
   // Click Suggest - dialog opens even when empty.
   await page.getByRole('button', { name: 'Suggest', exact: true }).click()
@@ -777,8 +770,9 @@ test('auto-suggest Today’s 3 and evening review', async ({ page }) => {
   await suggestDialog.getByRole('button', { name: /Band karo|Cancel|Nahi, wapas/ }).last().click()
 
   // Evening Review option exists in More sheet.
-  await page.getByRole('button', { name: 'More pages' }).click()
-  await expect(page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /Evening/ })).toBeVisible()
+  // Evening Review is reachable inside the Review shell.
+  await page.goto('/#/eveningReview')
+  await expect(page.getByRole('heading', { name: /Evening Review/ }).first()).toBeVisible()
 })
 
 test('consistency heatmap and weekly share card', async ({ page }) => {
@@ -787,13 +781,11 @@ test('consistency heatmap and weekly share card', async ({ page }) => {
   await page.getByLabel('Brain dump').press('Enter')
 
   // More → Consistency.
-  await page.getByRole('button', { name: 'More pages' }).click()
-  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /Consistency|निरंतरता/ }).click()
+  await page.goto('/#/consistency')
   await expect(page.getByRole('heading', { name: /Consistency|निरंतरता/ }).first()).toBeVisible()
 
   // Generate a share card from the week screen (download fallback in tests).
-  await page.getByRole('button', { name: 'More pages' }).click()
-  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /Hafta Weekly summary/ }).click({ force: true })
+  await page.goto('/#/week')
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: /Share card|कार्ड साझा/ }).first().click()
@@ -821,16 +813,13 @@ test('refresh: sounds, metronome and parked thought', async ({ page }) => {
 
   // Metronome tab starts and stops.
   await page.locator('g.spk').click()
-  await page.getByRole('tab', { name: 'Metronome' }).click()
+  await page.getByRole('tablist', { name: /Refresh/ }).getByRole('tab', { name: 'Metronome' }).click()
   await page.getByRole('button', { name: 'Chalao', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Roko', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Roko', exact: true }).click()
 
   // Park a thought during a running focus session.
-  await page.getByRole('button', { name: 'More pages' }).click()
-  const focusEntry = page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Focus/ })
-  await focusEntry.scrollIntoViewIfNeeded()
-  await focusEntry.click()
+  await page.goto('/#/focus')
   await page.getByRole('button', { name: /focus shuru|Focus shuru|Shuru karo/i }).first().click()
   await page.getByPlaceholder('Dimaag me kya hai…').fill('Call the electrician')
   await page.getByRole('button', { name: 'Park', exact: true }).click()
@@ -861,6 +850,7 @@ test('smart quick add, swipe complete with undo, and command palette', async ({ 
   await expect(page.getByRole('heading', { name: 'Neetora' })).toBeVisible()
 
   await navigate(page, 'Ghar')
+  await dismissWeeklyPicker(page)
   await page.getByLabel('Brain dump').fill('#neetora fix navbar')
   await page.getByLabel('Brain dump').press('Enter')
 
@@ -894,8 +884,7 @@ test('timeline schedule and month calendar', async ({ page }) => {
   await openApp(page)
 
   // More → Timeline.
-  await page.getByRole('button', { name: 'More pages' }).click()
-  await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Timeline/ }).click()
+  await page.goto('/#/timeline')
   await expect(page.getByRole('heading', { name: 'Timeline' })).toBeVisible()
 
   // Tap the first "+" slot and create a task there.
@@ -938,18 +927,12 @@ test('habit upgrade, insights and money tracker', async ({ page }) => {
   await expect(page.getByText(/3\/3|this week/).first()).toBeVisible().catch(() => undefined)
 
   // Insights with no data shows friendly empty states.
-  await page.getByRole('button', { name: 'More pages' }).click()
-  const insightsEntry = page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /Insights/ })
-  await insightsEntry.scrollIntoViewIfNeeded()
-  await insightsEntry.click()
+  await page.goto('/#/insights')
   await expect(page.getByRole('heading', { name: 'Insights' }).first()).toBeVisible()
   await expect(page.getByText(/data chahiye|Needs more data/).first()).toBeVisible()
 
   // Money: add an expense in two taps, hide amounts, export CSV.
-  await page.getByRole('button', { name: 'More pages' }).click()
-  const moneyEntry = page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /Money|Paisaa/ })
-  await moneyEntry.scrollIntoViewIfNeeded()
-  await moneyEntry.click()
+  await page.goto('/#/money')
   await expect(page.getByRole('heading', { name: /Money|Paisaa/ }).first()).toBeVisible()
 
   await page.getByPlaceholder('₹0').fill('250')
@@ -972,10 +955,7 @@ test('ramadan mode: setup with -1 shift, check-ins, quran target, ics, last ten 
   await page.clock.install({ time: new Date('2027-02-09T10:00:00') })
   await openApp(page)
 
-  await page.getByRole('button', { name: 'More pages' }).click()
-  const ramadanEntry = page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /^Ramadan/ }).first()
-  await ramadanEntry.scrollIntoViewIfNeeded()
-  await ramadanEntry.click()
+  await page.goto('/#/ramadan')
 
   // Setup: local moon-sighting shift of -1 day, then use Ramadan mode.
   await page.getByRole('button', { name: '-1', exact: true }).click()

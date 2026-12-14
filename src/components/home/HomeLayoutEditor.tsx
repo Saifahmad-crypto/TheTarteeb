@@ -52,7 +52,7 @@ export function HomeLayoutEditor() {
           return (
             <div
               key={id}
-              className="flex min-h-[44px] items-center gap-2 rounded-[3px] border border-line bg-surface px-3 py-1.5"
+              className="flex min-h-[44px] flex-wrap items-center gap-2 rounded-[3px] border border-line bg-surface px-3 py-1.5"
             >
               <span className="min-w-0 flex-1">
                 <span className={cn('block truncate text-sm text-ink', hidden && 'text-muted line-through')}>
