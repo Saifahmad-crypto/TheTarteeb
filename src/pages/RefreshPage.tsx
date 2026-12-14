@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MusicNotes, Waveform, WaveTriangle } from '@phosphor-icons/react'
 import type { Page } from '../types'
@@ -12,15 +12,22 @@ type RefreshTab = 'sounds' | 'breaks' | 'metronome'
 
 export function RefreshPage({
   onNavigate: _onNavigate,
-  initialTab = null
+  initialTab = null,
+  hideTabs = false
 }: {
   onNavigate: (page: Page, options?: { category?: string }) => void
   initialTab?: string | null
+  /** Hide the page's own tab bar when the Focus shell drives the tabs. */
+  hideTabs?: boolean
 }) {
   const { t } = useTranslation()
-  const [tab, setTab] = useState<RefreshTab>(() =>
+  const propTab: RefreshTab =
     initialTab === 'metronome' || initialTab === 'breaks' || initialTab === 'sounds' ? initialTab : 'sounds'
-  )
+  const [tab, setTab] = useState<RefreshTab>(propTab)
+
+  useEffect(() => {
+    setTab(propTab)
+  }, [propTab])
 
   const tabs: Array<{ key: RefreshTab; label: string; Icon: typeof MusicNotes }> = [
     { key: 'sounds', label: t('refresh.tabSounds'), Icon: MusicNotes },
@@ -36,6 +43,7 @@ export function RefreshPage({
         <p className="mt-1 text-sm leading-relaxed text-muted">{t('refresh.intro')}</p>
       </div>
 
+      {!hideTabs && (
       <div className="flex gap-1 overflow-x-auto" role="tablist" aria-label={t('refresh.section')}>
         {tabs.map(({ key, label, Icon }) => (
           <button
@@ -55,6 +63,7 @@ export function RefreshPage({
           </button>
         ))}
       </div>
+      )}
 
       {tab === 'sounds' && <AmbientTab />}
       {tab === 'breaks' && <BreaksTab />}

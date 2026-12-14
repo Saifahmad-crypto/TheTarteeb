@@ -60,7 +60,9 @@ export function HomeBannerSlot({ onNavigate }: { onNavigate: Navigate }) {
       (window.matchMedia?.('(display-mode: standalone)').matches ||
         (window.navigator as unknown as { standalone?: boolean }).standalone === true)
   )
-  const tipVisible = !standalone && !tipDismissedAt && !isDemoMode()
+  // The install tip waits until the user has done something here (at least
+  // one item) — a first visit should start with the brain dump, not a tip.
+  const tipVisible = !standalone && !tipDismissedAt && !isDemoMode() && (itemCount ?? 0) > 0
 
   const banner = pickBanner({
     dbError,

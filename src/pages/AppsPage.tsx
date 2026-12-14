@@ -13,7 +13,7 @@ import { db } from '../db/db'
 import { useSettings } from '../hooks/useSettings'
 import { isDemoMode, startDemo } from '../lib/demo'
 import { formatMoney } from '../lib/money'
-import { todayKey } from '../lib/dates'
+import { formatShort, todayKey } from '../lib/dates'
 import { useNamazDay } from '../features/namaz/useNamazDay'
 import { countdownLabel } from '../features/namaz/prayer'
 import { useRamadan } from '../features/ramadan/useRamadan'
@@ -96,7 +96,7 @@ function useRamadanStatus(): string {
     })()
     return t('apps.status.ramadanDay', { day: dayNumber, time: iftar })
   }
-  return t('apps.status.ramadanStarts', { date: season.start })
+  return t('apps.status.ramadanStarts', { date: formatShort(season.start) })
 }
 
 function useMoneyStatus(): string {

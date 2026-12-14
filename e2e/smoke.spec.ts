@@ -813,7 +813,7 @@ test('refresh: sounds, metronome and parked thought', async ({ page }) => {
 
   // Metronome tab starts and stops.
   await page.locator('g.spk').click()
-  await page.getByRole('tablist', { name: /Refresh/ }).getByRole('tab', { name: 'Metronome' }).click()
+  await page.getByRole('tablist', { name: 'Main navigation' }).getByRole('tab', { name: 'Metronome' }).click()
   await page.getByRole('button', { name: 'Chalao', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Roko', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Roko', exact: true }).click()

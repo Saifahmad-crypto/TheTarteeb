@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { EyeSlash } from '@phosphor-icons/react'
 import { db } from '../../db/db'
-import { getEveningReviewTime } from '../../db/actions'
+import { getEveningReviewTime, getMeta } from '../../db/actions'
 import { useSettings } from '../../hooks/useSettings'
 import { todayKey, addDays } from '../../lib/dates'
 import { reviewCardVisible } from '../../lib/weeklyReview'
@@ -62,9 +62,12 @@ export function ContextualZone({ onNavigate }: { onNavigate: Navigate }) {
     () => db.eveningReviews.where('date').equals(today).first(),
     [today]
   )
+  const eveningSnoozedAt = useLiveQuery(() => getMeta('eveningReviewSnoozedAt'), [])
+
   const eveningDue = ((): boolean => {
     if (!isModuleOn(settings.modules, 'reviews')) return false
     if (eveningRow?.done) return false
+    if (eveningSnoozedAt && new Date(eveningSnoozedAt).toISOString().slice(0, 10) === today) return false
     const [hour, minute] = (eveningReviewTime ?? '21:00').split(':').map(Number)
     const due = new Date()
     due.setHours(hour ?? 21, minute ?? 0, 0, 0)
