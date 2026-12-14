@@ -7,7 +7,7 @@ import { useSettings } from '../hooks/useSettings'
 import { setLanguage } from '../i18n'
 import type { AppLanguage } from '../types'
 import { Button } from './ui/Button'
-import { MODULE_LIST, PRESET_IDS, PRESET_LABEL_KEYS, enabledForPreset, isModuleOn, minimalModules, toggleModule, type OptionalModuleId } from '../modules/registry'
+import { MODULE_LIST, PRESET_IDS, PRESET_LABEL_KEYS, allModulesEnabled, enabledForPreset, isModuleOn, minimalModules, toggleModule, type OptionalModuleId } from '../modules/registry'
 
 const CARDS = [
   {
@@ -87,9 +87,13 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
     }
     if (!choiceSavedRef.current) {
       choiceSavedRef.current = true
+      // Skipping from the language card (before the choice card is shown)
+      // hides nothing. Skipping on the choice card keeps its selection,
+      // which defaults to Minimal.
+      const enabled = step === 1 ? choice : allModulesEnabled()
       await updateSettings({
         onboardingDone: true,
-        modules: { ...settings.modules, enabled: minimalModules(), onboardingChoiceDone: true }
+        modules: { ...settings.modules, enabled, onboardingChoiceDone: true, tidyCardSeen: true }
       })
     } else {
       await updateSettings({ onboardingDone: true })

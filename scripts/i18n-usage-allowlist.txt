@@ -50,3 +50,10 @@ ${key}.body
 
 # intl.ts plural helper appends _one/_other itself; base keys are checked.
 ${key}_${suffix}
+# ModulesSettingsCard resolves label/description keys from the module registry
+# and preset maps; every value in those maps exists in both locales.
+PRESET_LABEL_KEYS[preset](...)
+PRESET_DESCRIPTION_KEYS[preset](...)
+PRESET_LABEL_KEYS[pendingPreset](...)
+PRESET_DESCRIPTION_KEYS[pendingPreset](...)
+definition.descriptionKey(...)

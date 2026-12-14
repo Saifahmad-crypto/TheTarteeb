@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { db } from '../../db/db'
@@ -231,7 +232,8 @@ export function ModulesSettingsCard() {
         </div>
       )}
 
-      {pendingToggle && (
+      {pendingToggle &&
+        createPortal(
         <div
           className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
           role="dialog"
@@ -278,10 +280,11 @@ export function ModulesSettingsCard() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {pendingPreset && (
+      {pendingPreset && createPortal(
         <div
           className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
           role="dialog"
@@ -328,7 +331,8 @@ export function ModulesSettingsCard() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </Card>
   )

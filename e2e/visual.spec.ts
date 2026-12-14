@@ -37,6 +37,9 @@ async function dismissOnboarding(page: Page) {
   if (!shown) return
   const english = dialog.getByRole('button', { name: /^English/ })
   if (await english.isVisible().catch(() => false)) await english.click()
+
+  const everything = dialog.getByRole('button', { name: /^Everything/ })
+  if (await everything.isVisible().catch(() => false)) await everything.click()
   await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
   await expect(dialog).toBeHidden()
 }

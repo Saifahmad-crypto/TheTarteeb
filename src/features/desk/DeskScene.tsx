@@ -7,6 +7,7 @@ import {
   type PointerEvent
 } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import {
   BookOpen,
@@ -439,7 +440,8 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
 
       <IconGrid onNavigate={onNavigate} />
 
-      {pendingModule && (
+      {pendingModule &&
+        createPortal(
         <div
           className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
           role="dialog"
@@ -482,7 +484,8 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   )
