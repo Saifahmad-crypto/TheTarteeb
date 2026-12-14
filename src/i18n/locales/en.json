@@ -1059,6 +1059,12 @@
       "tooShort": "Use at least 4 characters.",
       "unlock": "Unlock backup",
       "encrypt": "Download encrypted"
+    },
+    "csv": {
+      "button": "Import CSV tasks",
+      "ok": "Imported {{count}} tasks from CSV.",
+      "empty": "No tasks found in that CSV.",
+      "fail": "Could not read that CSV."
     }
   },
   "about": {

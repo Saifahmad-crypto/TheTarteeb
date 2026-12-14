@@ -1059,6 +1059,12 @@
       "tooShort": "Kam se kam 4 akshar rakho.",
       "unlock": "Backup kholo",
       "encrypt": "Encrypted download karo"
+    },
+    "csv": {
+      "button": "CSV tasks import karo",
+      "ok": "CSV se {{count}} tasks import hue.",
+      "empty": "Us CSV mein koi task nahi mila.",
+      "fail": "Woh CSV padh nahi paye."
     }
   },
   "about": {

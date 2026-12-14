@@ -25,6 +25,8 @@ import {
   type BackupPreview
 } from '../lib/backup'
 import { isEncryptedBackupText } from '../lib/cryptoBackup'
+import { parseTasksCsv } from '../lib/csvImport'
+import { addItem } from '../db/actions'
 import { Modal } from '../components/ui/Modal'
 import { inputClass } from '../components/ui/Input'
 import { relativeBackupLabel } from '../lib/dates'
@@ -124,6 +126,7 @@ export function BackupPage() {
   const [confirmUndo, setConfirmUndo] = useState(false)
   const [dragging, setDragging] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  const csvRef = useRef<HTMLInputElement>(null)
 
   const lastBackup = useLiveQuery(() => getMeta('lastBackupAt'), [])
   const lastModified = useLiveQuery(() => getMeta('lastModifiedAt'), [])
@@ -254,6 +257,52 @@ export function BackupPage() {
     }
   }
 
+  async function handleCsvFile(file: File) {
+    setBusy('import')
+    setError('')
+    try {
+      const rows = parseTasksCsv(await file.text())
+      if (rows.length === 0) {
+        setError(t('backup.csv.empty'))
+        return
+      }
+      const projects = await db.items.where('kind').equals('project').toArray()
+      const projectIdByTitle = new Map(
+        projects.map((p) => [p.title.trim().toLowerCase(), p.id ?? -1])
+      )
+      let imported = 0
+      for (const row of rows) {
+        let projectId: number | null = null
+        if (row.projectTitle) {
+          const key = row.projectTitle.trim().toLowerCase()
+          projectId = projectIdByTitle.get(key) ?? null
+          if (projectId == null) {
+            projectId = await addItem('project', row.projectTitle, { nextStep: row.title })
+            projectIdByTitle.set(key, projectId)
+          }
+        }
+        if (row.dueDate) {
+          await addItem('deadline', row.title, {
+            projectId,
+            dueDate: row.dueDate,
+            note: row.note || undefined
+          })
+        } else {
+          await addItem('task', row.title, {
+            projectId,
+            note: row.note || undefined
+          })
+        }
+        imported++
+      }
+      flash(t('backup.csv.ok', { count: imported }))
+    } catch {
+      setError(t('backup.csv.fail'))
+    } finally {
+      setBusy(null)
+    }
+  }
+
   async function handleDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault()
     setDragging(false)
@@ -310,6 +359,21 @@ export function BackupPage() {
             <LockSimple size={16} />
             {t('backup.encrypted.exportButton')}
           </Button>
+          <Button variant="ghost" onClick={() => csvRef.current?.click()} disabled={busy != null}>
+            <UploadSimple size={16} />
+            {t('backup.csv.button')}
+          </Button>
+          <input
+            ref={csvRef}
+            type="file"
+            accept=".csv,text/csv"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0] ?? null
+              if (file) void handleCsvFile(file)
+              event.target.value = ''
+            }}
+          />
           <input
             ref={fileRef}
             type="file"
