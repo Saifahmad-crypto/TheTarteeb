@@ -483,7 +483,7 @@ export default function App() {
                 {inFocus && (
                   <SegmentedShell segments={FOCUS_SEGMENTS} activeId={segmentIdForPage(FOCUS_SEGMENTS, page, route.category)} onSelect={(seg) => navigate(seg.page, { category: seg.category, replace: true })}>
                     {page === 'focus' && <FocusPage presetCategory={route.category} onNavigate={navigate} />}
-                    {page === 'refresh' && <RefreshPage onNavigate={navigate} initialTab={route.category} />}
+                    {page === 'refresh' && <RefreshPage onNavigate={navigate} initialTab={route.category} hideTabs />}
                   </SegmentedShell>
                 )}
                 {inReview && (

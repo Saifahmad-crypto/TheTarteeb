@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, Moon, X } from '@phosphor-icons/react'
 import { db } from '../../db/db'
-import { getEveningReviewTime, setMeta } from '../../db/actions'
+import { getEveningReviewTime, getMeta, setMeta } from '../../db/actions'
 import { todayKey } from '../../lib/dates'
 import type { Page } from '../../types'
 import { Card } from '../ui/Card'
@@ -21,6 +21,10 @@ export function EveningReviewCard({
     today
   ])
   const reviewTime = useLiveQuery(() => getEveningReviewTime(), [])
+  const snoozedAt = useLiveQuery(() => getMeta('eveningReviewSnoozedAt'), [])
+  const snoozedToday =
+    snoozed ||
+    (!!snoozedAt && new Date(snoozedAt).toISOString().slice(0, 10) === today)
 
   const reviewDone = review?.done ?? false
   const now = new Date()
@@ -28,7 +32,7 @@ export function EveningReviewCard({
   const [hour, minute] = reviewTimeValue.split(':').map(Number)
   const dueTime = new Date()
   dueTime.setHours(hour ?? 21, minute ?? 0, 0, 0)
-  const isDue = now >= dueTime && !reviewDone && !snoozed
+  const isDue = now >= dueTime && !reviewDone && !snoozedToday
 
   if (!isDue) return null
 
