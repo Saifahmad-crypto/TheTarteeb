@@ -53,7 +53,7 @@ export function ModuleOffPage({
           {t('modules.back')}
         </Button>
       </div>
-      <p className="mt-5 label-text leading-relaxed text-muted">{t('modules.safe')}</p>
+      <p className="mt-5 label-text leading-relaxed text-label">{t('modules.safe')}</p>
     </div>
   )
 }
