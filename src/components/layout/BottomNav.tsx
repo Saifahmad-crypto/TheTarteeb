@@ -1,45 +1,68 @@
 import { useTranslation } from 'react-i18next'
-import { Books, ClockCounterClockwise, FolderSimple, House, Stack } from '@phosphor-icons/react'
+import { CalendarCheck, CalendarBlank, House, SquaresFour, Timer } from '@phosphor-icons/react'
 import type { Page } from '../../types'
 import { cn } from '../../lib/cn'
+import {
+  NAV_GROUP_IDS,
+  NAV_GROUP_HOME,
+  NAV_GROUP_LABEL_KEYS,
+  routeGroupForPage,
+  type NavGroupId
+} from '../../modules/registry'
 
-const TABS = [
-  { key: 'home', Icon: House },
-  { key: 'later', Icon: Stack },
-  { key: 'projects', Icon: FolderSimple },
-  { key: 'learning', Icon: Books },
-  { key: 'done', Icon: ClockCounterClockwise }
-] as const
+const GROUP_ICONS: Record<NavGroupId, typeof House> = {
+  home: House,
+  plan: CalendarBlank,
+  focus: Timer,
+  review: CalendarCheck,
+  apps: SquaresFour
+}
 
 interface BottomNavProps {
   page: Page
-  onNavigate: (page: Page) => void
+  onNavigate: (page: Page, options?: { category?: string }) => void
 }
 
+/**
+ * Five-item bar (Phase 18b). On screens at least 900px wide the same bar
+ * becomes a left rail. The active item comes from the registry's single
+ * route-to-group map.
+ */
 export function BottomNav({ page, onNavigate }: BottomNavProps) {
   const { t } = useTranslation()
+  const activeGroup = routeGroupForPage(page)
   return (
     <nav
       aria-label={t('nav.mainNavigation')}
-      className="fixed bottom-0 left-1/2 z-40 w-full max-w-2xl -translate-x-1/2 border-t border-line bg-surface sm:border-x"
+      className="fixed bottom-0 left-1/2 z-40 w-full max-w-2xl -translate-x-1/2 border-t border-line bg-surface min-[900px]:left-0 min-[900px]:top-0 min-[900px]:h-full min-[900px]:w-[76px] min-[900px]:max-w-none min-[900px]:translate-x-0 min-[900px]:border-r min-[900px]:border-t-0 sm:border-x min-[900px]:border-x-0"
     >
-      <div className="grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
-        {TABS.map(({ key, Icon }) => {
-          const active = page === key || (page === 'week' && key === 'done')
+      <div className="grid grid-cols-5 pb-[env(safe-area-inset-bottom)] min-[900px]:flex min-[900px]:flex-col min-[900px]:pb-0 min-[900px]:pt-4">
+        {NAV_GROUP_IDS.map((group) => {
+          const Icon = GROUP_ICONS[group]
+          const active = activeGroup === group
           return (
             <button
-              key={key}
+              key={group}
               type="button"
-              onClick={() => onNavigate(key)}
+              onClick={() => onNavigate(NAV_GROUP_HOME[group])}
               aria-current={active ? 'page' : undefined}
+              aria-label={t(NAV_GROUP_LABEL_KEYS[group])}
               className={cn(
-                'relative flex h-[58px] flex-col items-center justify-center gap-1 px-0.5 transition-colors focus-ring',
+                'relative flex h-[58px] flex-col items-center justify-center gap-1 px-0.5 transition-colors focus-ring min-[900px]:h-16',
                 active ? 'text-accent-text' : 'text-muted hover:text-ink'
               )}
             >
-              {active && <span className="absolute inset-x-0 top-0 mx-auto h-[2px] w-8 bg-accent" aria-hidden="true" />}
-              <Icon size={20} weight={active ? 'fill' : 'regular'} />
-              <span className={cn('max-w-full truncate text-xs leading-tight', active ? 'font-semibold' : 'font-medium')}>{t(`nav.${key}`)}</span>
+              <span
+                className={cn(
+                  'absolute inset-x-0 top-0 mx-auto h-[2px] w-8 bg-accent min-[900px]:inset-y-0 min-[900px]:left-0 min-[900px]:top-auto min-[900px]:mx-0 min-[900px]:h-full min-[900px]:w-[3px]',
+                  !active && 'opacity-0'
+                )}
+                aria-hidden="true"
+              />
+              <Icon size={20} weight={active ? 'fill' : 'regular'} aria-hidden="true" />
+              <span className={cn('max-w-full truncate text-xs leading-tight', active ? 'font-semibold' : 'font-medium')}>
+                {t(NAV_GROUP_LABEL_KEYS[group])}
+              </span>
             </button>
           )
         })}

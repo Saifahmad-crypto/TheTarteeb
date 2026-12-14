@@ -4,7 +4,7 @@ import { DemoBanner } from './features/demo/DemoBanner'
 import { useTranslation } from 'react-i18next'
 import { X } from '@phosphor-icons/react'
 import type { Page } from './types'
-import { isPage } from './lib/routes'
+import { resolvePageAlias } from './lib/routes'
 import { ensureFirstUse } from './db/actions'
 import { checkDatabase, type DatabaseHealth } from './db/health'
 import { requestPersistence } from './lib/storage'
@@ -14,7 +14,6 @@ import { setLanguage } from './i18n'
 import { applyTheme, writeStoredTheme } from './lib/theme'
 import { Header } from './components/layout/Header'
 import { BottomNav } from './components/layout/BottomNav'
-import { MoreSheet } from './components/layout/MoreSheet'
 import { DbWarning } from './components/DbWarning'
 import { StatusBanners } from './components/StatusBanners'
 import { UpdatePrompt } from './components/UpdatePrompt'
@@ -35,7 +34,8 @@ import { rolloverToday, undoRollover } from './db/actions'
 import { ShareToast } from './features/share/ShareToast'
 import { useShareTarget } from './features/share/useShareTarget'
 import { HomePage } from './pages/HomePage'
-import { isModuleOn, moduleForPage, stampUsage } from './modules/registry'
+import { FOCUS_SEGMENTS, PLAN_SEGMENTS, isModuleOn, moduleForPage, reviewSegments, routeGroupForPage, stampUsage } from './modules/registry'
+import { SegmentedShell, segmentIdForPage } from './components/layout/SegmentedShell'
 import { ModuleOffPage } from './modules/ModuleOffPage'
 
 // Route-level code splitting keeps the first paint small. Home is the landing
@@ -109,6 +109,7 @@ const WeeklyReviewPage = lazy(() =>
   import('./pages/WeeklyReviewPage').then((module) => ({ default: module.WeeklyReviewPage }))
 )
 const GuitarPage = lazy(() => import('./pages/GuitarPage').then((module) => ({ default: module.GuitarPage })))
+const AppsPage = lazy(() => import('./pages/AppsPage').then((module) => ({ default: module.AppsPage })))
 
 interface AppRoute {
   page: Page
@@ -149,7 +150,7 @@ function readRoute(): AppRoute {
   const params = new URLSearchParams(query)
   const rawEdit = Number(params.get('edit'))
   const [pagePart, sectionPart] = path.split('/')
-  const page = isPage(pagePart) ? pagePart : 'home'
+  const page = resolvePageAlias(pagePart) ?? 'home'
   return {
     page,
     category: params.get('c'),
@@ -219,7 +220,6 @@ function ThemeSync() {
 export default function App() {
   const { t } = useTranslation()
   const [route, setRoute] = useState<AppRoute>(readRoute)
-  const [moreOpen, setMoreOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const share = useShareTarget()
   const [database, setDatabase] = useState<DatabaseHealth | null>(null)
@@ -242,6 +242,12 @@ export default function App() {
   const page = route.page
   const offModule = moduleForPage(page)
   const moduleOff = settingsReady && offModule != null && !isModuleOn(settings.modules, offModule)
+
+  const navGroup = routeGroupForPage(page)
+  const inPlan = navGroup === 'plan'
+  const inFocus = navGroup === 'focus'
+  const inReview = navGroup === 'review'
+  const reviewSegs = reviewSegments(settings.modules)
 
   // Record local last-used stamps for the quiet 60-day Modules hint.
   const usageStampRef = useRef<string>('')
@@ -281,27 +287,31 @@ export default function App() {
   const finishIntro = useCallback(() => setIntroDone(true), [])
 
   const navigate = useCallback(
-    (next: Page, options?: { category?: string; edit?: number; section?: string }) => {
+    (next: Page, options?: { category?: string; edit?: number; section?: string; replace?: boolean }) => {
       const params = new URLSearchParams()
       if (options?.category) params.set('c', options.category)
       if (options?.edit != null) params.set('edit', String(options.edit))
       const query = params.toString() ? `?${params.toString()}` : ''
       const sectionPath =
         next === 'settings' && options?.section ? `/${options.section}` : ''
-      window.location.hash = next === 'home' ? '/' : `/${next}${sectionPath}${query}`
+      const hashPath = next === 'home' ? '/' : `/${next}${sectionPath}${query}`
+      if (options?.replace) {
+        window.history.replaceState(null, '', `#${hashPath}`)
+      } else {
+        window.location.hash = hashPath
+      }
       setRoute({
         page: next,
         category: options?.category ?? null,
         edit: options?.edit ?? null,
         section: next === 'settings' ? (options?.section ?? null) : null
       })
-      window.scrollTo({ top: 0 })
+      if (!options?.replace) window.scrollTo({ top: 0 })
     },
     []
   )
 
   const goHome = useCallback(() => {
-    setMoreOpen(false)
     setSearchOpen(false)
     if (page === 'home') {
       window.scrollTo({ top: 0 })
@@ -434,7 +444,7 @@ export default function App() {
         <AmbientBridge />
         <ThemeSync />
         <LanguageSync />
-      <div className="min-h-dvh">
+      <div className="min-h-dvh min-[900px]:pl-[76px]">
         <ReminderToaster hidden={locked || isDemoMode()} />
         {!demoReady ? (
           <main className="mx-auto w-full max-w-2xl px-4 pt-6">
@@ -446,12 +456,12 @@ export default function App() {
           </Suspense>
         ) : (
           <>
-        <Header page={page} onHome={goHome} onMore={() => setMoreOpen(true)} onSearch={() => setSearchOpen(true)} onPalette={() => setPaletteOpen(true)} />
+        <Header page={page} onHome={goHome} onSettings={() => navigate('settings')} onSearch={() => setSearchOpen(true)} onPalette={() => setPaletteOpen(true)} />
         <StatusBanners />
         {database && !database.available && <DbWarning message={t('errors.dbUnavailable')} />}
         <NamazPauseBanner />
         <main
-          key={page}
+          key={routeGroupForPage(page)}
           className={`mx-auto w-full max-w-2xl animate-rise px-4 pt-5 ${isDemoMode() ? 'pb-48' : 'pb-28'} ${
             page === 'home' ? 'min-[900px]:max-w-[1060px]' : ''
           }`}
@@ -470,31 +480,45 @@ export default function App() {
             ) : (
               <>
                 {page === 'home' && <HomePage onNavigate={navigate} shareHighlight={share.highlight} />}
-                {page === 'focus' && <FocusPage presetCategory={route.category} onNavigate={navigate} />}
-                {page === 'week' && <WeekPage onNavigate={navigate} />}
-                {page === 'later' && <LaterPage editItemId={route.edit} onNavigate={navigate} />}
-                {page === 'projects' && <ProjectsPage />}
-                {page === 'learning' && <LearningPage />}
-                {page === 'done' && <DonePage onNavigate={navigate} />}
+                {inFocus && (
+                  <SegmentedShell segments={FOCUS_SEGMENTS} activeId={segmentIdForPage(FOCUS_SEGMENTS, page, route.category)} onSelect={(seg) => navigate(seg.page, { category: seg.category, replace: true })}>
+                    {page === 'focus' && <FocusPage presetCategory={route.category} onNavigate={navigate} />}
+                    {page === 'refresh' && <RefreshPage onNavigate={navigate} initialTab={route.category} />}
+                  </SegmentedShell>
+                )}
+                {inReview && (
+                  <SegmentedShell segments={reviewSegs} activeId={segmentIdForPage(reviewSegs, page, route.category)} onSelect={(seg) => navigate(seg.page, { replace: true })}>
+                    {page === 'week' && <WeekPage onNavigate={navigate} />}
+                    {page === 'done' && <DonePage onNavigate={navigate} />}
+                    {page === 'insights' && <InsightsPage />}
+                    {page === 'consistency' && <ConsistencyPage onNavigate={navigate} />}
+                    {page === 'weeklyReview' && <WeeklyReviewPage onNavigate={navigate} />}
+                    {page === 'eveningReview' && <EveningReviewPage onNavigate={navigate} />}
+                  </SegmentedShell>
+                )}
+                {inPlan && (
+                  <SegmentedShell segments={PLAN_SEGMENTS} activeId={segmentIdForPage(PLAN_SEGMENTS, page, route.category)} onSelect={(seg) => navigate(seg.page, { replace: true })}>
+                    {page === 'later' && <LaterPage editItemId={route.edit} onNavigate={navigate} />}
+                    {page === 'deadlines' && <LaterPage editItemId={route.edit} onNavigate={navigate} deadlinesFocus />}
+                    {page === 'projects' && <ProjectsPage />}
+                    {page === 'learning' && <LearningPage />}
+                    {page === 'timeline' && <TimelinePage onNavigate={navigate} />}
+                  </SegmentedShell>
+                )}
                 {page === 'settings' && <SettingsPage onNavigate={navigate} section={route.section} />}
                 {page === 'backup' && <BackupPage />}
                 {page === 'about' && <AboutPage />}
                 {page === 'academics' && <AcademicsPage initialTab={route.category} />}
                 {page === 'namaz' && <NamazPage onNavigate={navigate} />}
-                {page === 'eveningReview' && <EveningReviewPage onNavigate={navigate} />}
-                {page === 'consistency' && <ConsistencyPage onNavigate={navigate} />}
-                {page === 'refresh' && <RefreshPage onNavigate={navigate} initialTab={route.category} />}
                 {page === 'whatsnew' && <WhatsNewPage />}
-                {page === 'timeline' && <TimelinePage onNavigate={navigate} />}
-                {page === 'insights' && <InsightsPage />}
                 {page === 'money' && <MoneyPage />}
                 {page === 'habit' && route.edit != null && (
                   <HabitDetailPage habitId={route.edit} onBack={() => navigate('home')} />
                 )}
+                {page === 'apps' && <AppsPage onNavigate={navigate} />}
                 {page === 'accounts' && <AccountsPage />}
                 {page === 'ramadan' && <RamadanPage onNavigate={navigate} />}
                 {page === 'ramadanHistory' && <RamadanHistoryPage onNavigate={navigate} />}
-                {page === 'weeklyReview' && <WeeklyReviewPage onNavigate={navigate} />}
                 {page === 'guitar' && (
                   <GuitarPage
                     onNavigate={navigate}
@@ -522,10 +546,9 @@ export default function App() {
             <SearchOverlay open={searchOpen} onClose={closeSearch} onNavigate={navigate} />
           </Suspense>
         )}
-        <UpdatePrompt />
+        <UpdatePrompt hidden={page === 'home'} />
         {isDemoMode() && demoReady && <DemoBanner />}
         <BottomNav page={page} onNavigate={navigate} />
-        <MoreSheet open={moreOpen} page={page} onClose={() => setMoreOpen(false)} onNavigate={navigate} />
         {(!introDone || (settingsReady && !settings.onboardingDone)) && (
           <Suspense fallback={null}>
             <Onboarding onDone={finishIntro} />

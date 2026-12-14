@@ -319,10 +319,9 @@ async function main() {
       await scan(page, `route /${route}`, report)
     }
 
-    await page.goto(`${baseUrl}/`)
-    await page.getByRole('button', { name: 'More pages' }).click()
-    await scan(page, 'dialog More', report)
-    await page.keyboard.press('Escape')
+    await page.goto(`${baseUrl}/#/apps`)
+    await page.locator('main').waitFor({ state: 'visible' })
+    await scan(page, 'apps screen', report)
 
     await page.getByRole('button', { name: 'Search', exact: true }).click()
     await scan(page, 'dialog Search empty', report)

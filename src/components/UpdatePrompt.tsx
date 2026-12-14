@@ -8,7 +8,7 @@ import { isDemoMode } from '../lib/demo'
  * Prompt instead of autoUpdate: an open focus timer is never cut off.
  * The user decides when to load the new shell.
  */
-export function UpdatePrompt() {
+export function UpdatePrompt({ hidden = false }: { hidden?: boolean }) {
   const { t } = useTranslation()
   const {
     needRefresh: [needRefresh, setNeedRefresh],
@@ -16,7 +16,8 @@ export function UpdatePrompt() {
   } = useRegisterSW()
 
   // Service-worker update prompts are suppressed while demo is running.
-  if (!needRefresh || isDemoMode()) return null
+  // On Home the single banner slot owns the update message (Phase 18b).
+  if (!needRefresh || hidden || isDemoMode()) return null
 
   return (
     <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+76px)] z-40 mx-auto max-w-md rounded-[4px] border border-line bg-surface px-4 py-3 shadow-paper">

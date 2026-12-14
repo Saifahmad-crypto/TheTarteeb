@@ -22,6 +22,7 @@ import type {
 } from '../types'
 import { CITIES, DEFAULT_CITY_ID, findCity } from '../features/namaz/cities'
 import { allModulesEnabled, normalizeModulesSettings } from '../modules/registry'
+import { DEFAULT_HOME_LAYOUT, normalizeHomeLayout } from './homeLayout'
 
 export const SETTINGS_KEY = 'settings'
 
@@ -226,6 +227,7 @@ export const DEFAULT_SETTINGS: Settings = {
   focusGoalHistory: [],
   appBadge: false,
   weeklyReview: DEFAULT_WEEKLY_REVIEW,
+  homeLayout: DEFAULT_HOME_LAYOUT,
   modules: {
     enabled: allModulesEnabled(),
     onboardingChoiceDone: false,
@@ -426,7 +428,8 @@ export function normalizeSettings(raw: unknown): Settings {
     focusGoalHistory: normalizeFocusGoalHistory(input.focusGoalHistory),
     appBadge: asBoolean(input.appBadge, DEFAULT_SETTINGS.appBadge),
     weeklyReview: normalizeWeeklyReviewSettings(input.weeklyReview),
-    modules: normalizeModulesSettings(input.modules)
+    modules: normalizeModulesSettings(input.modules),
+    homeLayout: normalizeHomeLayout(input.homeLayout)
   }
 }
 

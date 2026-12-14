@@ -57,7 +57,9 @@
     "ramadanHistory": "Ramadan history",
     "notes": "Notes",
     "weeklyReview": "Weekly review",
-    "guitar": "Guitar"
+    "guitar": "Guitar",
+    "apps": "Apps",
+    "deadlines": "Deadlines"
   },
   "nav": {
     "home": "Home",
@@ -78,7 +80,11 @@
     "academics": "Academics",
     "accounts": "Accounts",
     "settings": "Settings",
-    "guitar": "Guitar"
+    "guitar": "Guitar",
+    "plan": "Plan",
+    "review": "Review",
+    "apps": "Apps",
+    "timer": "Timer"
   },
   "header": {
     "morePages": "More pages",
@@ -241,6 +247,37 @@
     "rollover": {
       "toast": "Loaded your plan for today.",
       "undo": "Undo"
+    },
+    "now": {
+      "nextClass": "Next class {{time}}",
+      "nextPrayer": "Next: {{prayer}} in {{time}}",
+      "sehriEnds": "Sehri ends {{time}}",
+      "iftar": "Iftar {{time}}",
+      "goal": "Goal {{done}}/{{goal}} min"
+    },
+    "contextual": {
+      "hideToday": "Hide for today"
+    },
+    "customize": {
+      "title": "Customize Home",
+      "desc": "Show, hide or reorder the base cards. The quick input always stays first.",
+      "open": "Customize Home",
+      "reset": "Reset to default",
+      "applied": "Applied.",
+      "undo": "Undo",
+      "up": "Move {{card}} up",
+      "down": "Move {{card}} down",
+      "show": "Show {{card}}",
+      "hide": "Hide {{card}}"
+    },
+    "layout": {
+      "todaysThree": "Today's 3",
+      "deadlines": "Deadlines",
+      "habits": "Habits",
+      "namaz": "Namaz today"
+    },
+    "banner": {
+      "tipDismiss": "Dismiss tip"
     }
   },
   "weeklyFocus": {
@@ -2574,6 +2611,30 @@
         "label": "Everything",
         "description": "All optional modules"
       }
+    }
+  },
+  "apps": {
+    "title": "Apps",
+    "recentlyUsed": "Recently used",
+    "quietSection": "Always here",
+    "tryDemo": "Try with sample data",
+    "settingsHint": "App settings",
+    "backupHint": "Backup and move",
+    "aboutHint": "About Tarteeb",
+    "whatsNewHint": "What is new",
+    "demoHint": "Sample data only. Your own data is never touched.",
+    "status": {
+      "nextClass": "Next class {{time}}",
+      "noClassToday": "No more classes today",
+      "nextPrayer": "Next prayer {{prayer}} {{time}}",
+      "ramadanDay": "Day {{day}} · Iftar {{time}}",
+      "ramadanStarts": "Starts {{date}}",
+      "ramadanIdle": "Not active",
+      "moneyBalance": "Balance {{amount}}",
+      "guitarStep": "Current: {{title}}",
+      "guitarIdle": "No current step",
+      "notesCount": "{{count}} notes",
+      "accountsCount": "{{count}} accounts"
     }
   }
 }

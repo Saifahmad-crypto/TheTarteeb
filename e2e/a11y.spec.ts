@@ -109,10 +109,8 @@ test('every screen is free of serious axe violations', async ({ page }) => {
   await page.getByRole('button', { name: 'New note' }).first().click()
   await scan(page, 'note editor')
 
-  await page.goto('/')
-  await page.getByRole('button', { name: 'More pages' }).click()
-  await scan(page, 'dialog More')
-  await page.keyboard.press('Escape')
+  await page.goto('/#/apps')
+  await scan(page, 'apps screen')
 
   await page.getByRole('button', { name: 'Search', exact: true }).click()
   await scan(page, 'dialog Search')

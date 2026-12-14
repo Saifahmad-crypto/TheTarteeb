@@ -9,24 +9,7 @@ import {
 import { useLiveQuery } from 'dexie-react-hooks'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import {
-  BookOpen,
-  CalendarBlank,
-  CalendarCheck,
-  CaretDown,
-  ChartBar,
-  Clock,
-  Guitar,
-  IdentificationCard,
-  Laptop,
-  ListChecks,
-  MoonStars,
-  NotePencil,
-  Notebook,
-  SpeakerHigh,
-  Tag,
-  Timer
-} from '@phosphor-icons/react'
+import { Tag } from '@phosphor-icons/react'
 import deskSvg from '../../assets/tarteeb-desk.svg?raw'
 import { db } from '../../db/db'
 import { todayKey } from '../../lib/dates'
@@ -34,10 +17,9 @@ import { cn } from '../../lib/cn'
 import { useTimer } from '../../hooks/useTimer'
 import { useNamazDay } from '../namaz/useNamazDay'
 import { useRamadan } from '../ramadan/useRamadan'
-import { MoonStars as RamadanMoonIcon } from '@phosphor-icons/react'
 import { useSyncExternalStore } from 'react'
 import { isPlaying, subscribePlaying } from '../refresh/audioStore'
-import { DESK_ICONS, deskDestination, deskRootClasses, type DeskIcon } from './desk'
+import { deskDestination, deskRootClasses } from './desk'
 import {
   MODULES,
   OPTIONAL_MODULE_IDS,
@@ -76,77 +58,6 @@ function moduleForRoute(route: string): OptionalModuleId | null {
   }
   const destination = deskDestination(route)
   return destination ? moduleForPage(destination.page) : null
-}
-
-const ICONS: Record<string, typeof ListChecks> = {
-  '/': ListChecks,
-  '/deadlines': CalendarBlank,
-  '/hafta': ChartBar,
-  '/seekhna': BookOpen,
-  '/focus?c=guitar': Guitar,
-  '/focus': Timer,
-  '/later': Notebook,
-  '/projects': Laptop,
-  '/namaz': MoonStars,
-  '/accounts': IdentificationCard,
-  '/refresh': SpeakerHigh,
-  '/timeline': Clock,
-  '/insights': ChartBar,
-  '/money': Tag,
-  '/ramadan': RamadanMoonIcon,
-  '/notes': NotePencil,
-  '/guitar': Guitar,
-  '/weeklyReview': CalendarCheck
-}
-
-function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) {
-  const { t } = useTranslation()
-  const { settings } = useSettings()
-  const [open, setOpen] = useState(true)
-  const entries = DESK_ICONS.filter((entry) => {
-    const moduleId = moduleForPage(entry.page)
-    return moduleId == null || isModuleOn(settings.modules, moduleId)
-  })
-
-  function go(entry: DeskIcon) {
-    onNavigate(entry.page, entry.category ? { category: entry.category } : undefined)
-  }
-
-  return (
-    <div className="ui-chrome min-[900px]:hidden">
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        aria-expanded={open}
-        className="flex w-full items-center justify-between rounded-xs border border-line px-3 py-2 label-text uppercase tracking-label text-label transition-colors hover:text-ink focus-ring"
-      >
-        <span className="flex items-center gap-1.5">
-          <ListChecks size={13} /> {t('desk.destinations')}
-        </span>
-        <CaretDown size={12} className={cn('transition-transform', open && 'rotate-180')} />
-      </button>
-
-      {open && (
-        <div className="mt-2 grid grid-cols-5 gap-1.5">
-          {entries.map((entry) => {
-            const Icon = ICONS[entry.route] ?? ListChecks
-            return (
-              <button
-                key={entry.route}
-                type="button"
-                onClick={() => go(entry)}
-                aria-label={t('desk.openAria', { label: t(entry.labelKey) })}
-                className="flex min-h-[58px] flex-col items-center justify-center gap-1 rounded-xs border border-line px-1 py-2 text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring"
-              >
-                <Icon size={17} />
-                <span className="text-center label-text leading-tight">{t(entry.labelKey)}</span>
-              </button>
-            )
-          })}
-        </div>
-      )}
-    </div>
-  )
 }
 
 function localizeDesk(svg: Element, t: (key: string) => string, playing: boolean) {
@@ -385,8 +296,8 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
         aria-label={t('desk.sceneAria')}
         className={cn('desk-scene ui-chrome relative mx-auto w-full overflow-hidden rounded-lg border border-scene-line bg-surface', labelsVisible && 'desk-labels-on')}
         style={{
-          maxWidth: 'min(var(--scene-max-width), calc(var(--scene-max-height) * 0.75))',
-          maxHeight: 'var(--scene-max-height)',
+          maxWidth: 'min(var(--scene-max-width), calc(40dvh * 0.75))',
+          maxHeight: '40dvh',
           aspectRatio: '3 / 4'
         }}
         onPointerDown={onPointerDown}
@@ -438,7 +349,6 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
         <span className="label-text text-muted">{t('desk.hint')}</span>
       </div>
 
-      <IconGrid onNavigate={onNavigate} />
 
       {pendingModule &&
         createPortal(

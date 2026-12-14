@@ -54,6 +54,7 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { BackupPreviewDialog } from '../components/backup/BackupPreviewDialog'
 import { FocusSettings } from '../components/settings/FocusSettings'
 import { DeskSettingsCard } from '../components/settings/DeskSettingsCard'
+import { HomeLayoutEditor } from '../components/home/HomeLayoutEditor'
 import { NamazSettingsCard } from '../features/namaz/NamazSettingsCard'
 import { RemindersSettingsCard } from '../features/reminders/RemindersSettingsCard'
 import { LocalNote } from './HomePage'
@@ -657,6 +658,16 @@ export function SettingsPage({
       >
 
         <DeskSettingsCard />
+
+        <Card>
+          <div className="px-4 pt-4">
+            <SectionLabel>{t('home.customize.open')}</SectionLabel>
+            <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('home.customize.title')}</h2>
+          </div>
+          <div className="px-4 pb-4 pt-3">
+            <HomeLayoutEditor />
+          </div>
+        </Card>
 
         <CelebrationsSettingsCard />
 

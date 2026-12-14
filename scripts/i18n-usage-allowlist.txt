@@ -57,3 +57,7 @@ PRESET_DESCRIPTION_KEYS[preset](...)
 PRESET_LABEL_KEYS[pendingPreset](...)
 PRESET_DESCRIPTION_KEYS[pendingPreset](...)
 definition.descriptionKey(...)
+# 18b: HomeLayoutEditor and BottomNav resolve label keys from checked maps
+# (CARD_LABEL_KEYS / NAV_GROUP_LABEL_KEYS); every value exists in both locales.
+CARD_LABEL_KEYS[id](...)
+NAV_GROUP_LABEL_KEYS[group](...)

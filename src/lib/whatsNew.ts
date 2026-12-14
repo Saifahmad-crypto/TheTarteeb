@@ -223,6 +223,19 @@ export const WHATS_NEW: Array<{ version: string; en: string[]; hinglish: string[
       'Naye ho? Welcome cards ab poochte hain ki Tarteeb kis kaam ke liye use karoge (default Minimal). Pehle se use kar rahe ho to sab kuch on rahega, Home par ek baar ka Tidy card milega.',
       'Ramadan ko Namaz chahiye, isliye Namaz off karne se Ramadan bhi chhup jata hai — app confirm karne se pehle hamesha batata hai. Chhupe module ke purane links par shant screen khulti hai, Turn on button ke saath.'
     ]
+  },
+  {
+    version: '7.12.0',
+    en: [
+      'A calmer Home: brain dump first, a smaller desk, a Now strip (next class, next prayer, goal), then your base cards in your own order.',
+      'New bottom bar: Home, Plan (Later, Projects, Learn, Deadlines, Timeline), Focus (Timer, Sounds, Breaks, Metronome), Review (Week, Done, Insights, Consistency, Weekly review) and Apps with tiles for every module you use.',
+      'Customize Home in Settings (Home and desk) or from the Home button: reorder or hide base cards, reset any time. Old links and shortcuts still work.'
+    ],
+    hinglish: [
+      'Shant Home: pehle brain dump, chhota desk, Now strip (agli class, agli namaz, lakshya), phir tumhare base cards tumhare order mein.',
+      'Naya bottom bar: Home, Plan (Later, Projects, Learn, Deadlines, Timeline), Focus (Timer, Sounds, Breaks, Metronome), Review (Week, Done, Insights, Consistency, Weekly review) aur Apps — har module ke liye tile.',
+      'Home ko Settings (Home and desk) ya Home button se customize karo: base cards ka order badlo ya chhupao, kabhi bhi reset karo. Purane links aur shortcuts ab bhi kaam karte hain.'
+    ]
   }
 ]
 

@@ -27,8 +27,20 @@ export const PAGES: Page[] = [
   'ramadanHistory',
   'notes',
   'weeklyReview',
-  'guitar'
+  'guitar',
+  'apps',
+  'deadlines'
 ]
+
+/** Friendly aliases that resolve to a real page (desk routes use these). */
+export const PAGE_ALIASES: Record<string, Page> = {
+  learn: 'learning'
+}
+
+export function resolvePageAlias(value: string): Page | null {
+  if (isPage(value)) return value
+  return PAGE_ALIASES[value] ?? null
+}
 
 export function isPage(value: string): value is Page {
   return (PAGES as string[]).includes(value)

@@ -57,12 +57,10 @@ test('Minimal preset hides optional surfaces, chunk stays unloaded, deep link is
   await expect(page.getByRole('button', { name: 'Turn on Money' })).toBeVisible()
   expect(moneyChunks).toEqual([])
 
-  // More sheet no longer offers Money.
-  await page.goto('/')
-  await page.getByRole('button', { name: /More pages/i }).click()
-  await expect(page.getByRole('dialog', { name: /More|Zyada/i })).toBeVisible()
+  // Apps screen no longer offers a Money tile.
+  await page.goto('/#/apps')
+  await expect(page.getByRole('heading', { name: 'Apps' }).first()).toBeVisible()
   await expect(page.getByRole('button', { name: /Money/ }).first()).toBeHidden()
-  await page.keyboard.press('Escape')
 
   // Turning it on from the off screen loads the real page.
   await page.goto('/#/money')
@@ -144,6 +142,13 @@ test('existing profile gets the one-time Tidy card', async ({ page }) => {
         academics: true, namaz: true, ramadan: true, money: true, guitar: true,
         notes: true, accounts: true, insights: true, reviews: true
       }
+    }
+    // 18b: Tidy competes in the max-two contextual zone; hide the higher
+    // priority cards for today so the Tidy card itself is the one picked.
+    const today = new Date().toISOString().slice(0, 10)
+    settings.homeLayout = {
+      ...(settings.homeLayout as Record<string, unknown>),
+      hideContextualUntil: { eveningReview: today, weeklyReview: today, exam: today, ramadan: today, guitar: today }
     }
     settings.onboardingDone = true
     await new Promise<void>((resolve, reject) => {

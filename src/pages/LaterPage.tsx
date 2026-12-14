@@ -16,10 +16,12 @@ import type { Page } from '../types'
 
 export function LaterPage({
   editItemId = null,
-  onNavigate
+  onNavigate,
+  deadlinesFocus = false
 }: {
   editItemId?: number | null
   onNavigate?: (page: Page) => void
+  deadlinesFocus?: boolean
 }) {
   const { t } = useTranslation()
   const today = todayKey()
@@ -29,6 +31,16 @@ export function LaterPage({
   useEffect(() => {
     if (editItemId != null) setEditingId(editItemId)
   }, [editItemId])
+
+  useEffect(() => {
+    if (!deadlinesFocus) return
+    const target = document.getElementById('later-deadlines')
+    if (!target) return
+    const reduce =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    target.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
+  }, [deadlinesFocus])
 
   const editItem = useLiveQuery(
     async () => (editingId != null ? ((await db.items.get(editingId)) ?? null) : null),
@@ -97,7 +109,7 @@ export function LaterPage({
         </Card>
       </section>
 
-      <section>
+      <section id="later-deadlines" className="scroll-mt-4">
         <div className="mb-2 flex items-center justify-between gap-3">
           <SectionLabel>{t('later.deadlines')}</SectionLabel>
           <div className="flex items-center gap-2">

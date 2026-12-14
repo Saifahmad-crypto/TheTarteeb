@@ -57,7 +57,9 @@
     "ramadanHistory": "Ramadan ka itihaas",
     "notes": "Notes",
     "weeklyReview": "Weekly review",
-    "guitar": "Guitar"
+    "guitar": "Guitar",
+    "apps": "Apps",
+    "deadlines": "Deadlines"
   },
   "nav": {
     "home": "Ghar",
@@ -78,7 +80,11 @@
     "academics": "Academics",
     "accounts": "Accounts",
     "settings": "Settings",
-    "guitar": "Guitar"
+    "guitar": "Guitar",
+    "plan": "Plan",
+    "review": "Review",
+    "apps": "Apps",
+    "timer": "Timer"
   },
   "header": {
     "morePages": "More pages",
@@ -241,6 +247,37 @@
     "rollover": {
       "toast": "Aaj ka plan load ho gaya.",
       "undo": "Undo"
+    },
+    "now": {
+      "nextClass": "Agli class {{time}}",
+      "nextPrayer": "Agla: {{prayer}} {{time}} me",
+      "sehriEnds": "Sehri khatam {{time}}",
+      "iftar": "Iftar {{time}}",
+      "goal": "Lakshya {{done}}/{{goal}} min"
+    },
+    "contextual": {
+      "hideToday": "Aaj ke liye chhupao"
+    },
+    "customize": {
+      "title": "Home customize karo",
+      "desc": "Base cards dikhao, chhupao ya order badlo. Quick input hamesha pehle rahega.",
+      "open": "Home customize karo",
+      "reset": "Default par wapas",
+      "applied": "Lag gaya.",
+      "undo": "Undo",
+      "up": "{{card}} ko upar karo",
+      "down": "{{card}} ko neeche karo",
+      "show": "{{card}} dikhao",
+      "hide": "{{card}} chhupao"
+    },
+    "layout": {
+      "todaysThree": "Aaj ke 3",
+      "deadlines": "Deadlines",
+      "habits": "Aadatein",
+      "namaz": "Aaj ki namaz"
+    },
+    "banner": {
+      "tipDismiss": "Tip band karo"
     }
   },
   "weeklyFocus": {
@@ -2574,6 +2611,30 @@
         "label": "Everything",
         "description": "Saare optional modules"
       }
+    }
+  },
+  "apps": {
+    "title": "Apps",
+    "recentlyUsed": "Recently used",
+    "quietSection": "Hamesha yahan",
+    "tryDemo": "Sample data ke saath try karo",
+    "settingsHint": "App ki settings",
+    "backupHint": "Backup aur transfer",
+    "aboutHint": "Tarteeb ke baare mein",
+    "whatsNewHint": "Naya kya hai",
+    "demoHint": "Sirf sample data. Tumhara apna data kabhi touch nahi hota.",
+    "status": {
+      "nextClass": "Agli class {{time}}",
+      "noClassToday": "Aaj aur class nahi",
+      "nextPrayer": "Agli namaz {{prayer}} {{time}}",
+      "ramadanDay": "Din {{day}} · Iftar {{time}}",
+      "ramadanStarts": "Shuru {{date}}",
+      "ramadanIdle": "Abhi active nahi",
+      "moneyBalance": "Balance {{amount}}",
+      "guitarStep": "Abhi: {{title}}",
+      "guitarIdle": "Koi current step nahi",
+      "notesCount": "{{count}} notes",
+      "accountsCount": "{{count}} accounts"
     }
   }
 }

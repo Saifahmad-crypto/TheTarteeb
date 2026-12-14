@@ -16,6 +16,8 @@ import {
   moduleForPage,
   modulesDependingOn,
   normalizeModulesSettings,
+  routeGroupForPage,
+  reviewSegments,
   snoozeUntil,
   stampUsage,
   toggleModule,
@@ -54,6 +56,26 @@ describe('module registry routes', () => {
   it('declares a dependency chain for ramadan', () => {
     expect(moduleDependencies('ramadan')).toEqual(['namaz'])
     expect(modulesDependingOn('namaz')).toContain('ramadan')
+  })
+})
+
+describe('navigation groups (18b)', () => {
+  it('maps every router page to exactly one group', () => {
+    for (const page of PAGES) {
+      expect(routeGroupForPage(page), `${page} has no nav group`).toBeTruthy()
+    }
+    expect(routeGroupForPage('notes')).toBe('apps')
+    expect(routeGroupForPage('projects')).toBe('plan')
+    expect(routeGroupForPage('deadlines')).toBe('plan')
+    expect(routeGroupForPage('habit')).toBe('home')
+    expect(routeGroupForPage('eveningReview')).toBe('review')
+  })
+
+  it('gates review segments by module', () => {
+    const all = reviewSegments({ enabled: {} }).map((s) => s.id)
+    expect(all).toEqual(['week', 'done', 'insights', 'consistency', 'weeklyReview'])
+    const minimal = reviewSegments({ enabled: { insights: false, reviews: false } }).map((s) => s.id)
+    expect(minimal).toEqual(['week', 'done'])
   })
 })
 

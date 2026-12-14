@@ -211,6 +211,8 @@ export interface Settings {
   appBadge: boolean
   /** Weekly review schedule and prayer-line inclusion. */
   weeklyReview: WeeklyReviewSettings
+  /** Home base-card order/visibility (Phase 18b). */
+  homeLayout: HomeLayoutSettings
   /** Optional-module switches and local usage hints (Phase 18a). */
   modules: ModulesSettings
 }
@@ -226,6 +228,17 @@ export interface ModulesSettings {
   lastUsed: Record<string, string>
   /** Per-module snooze for the quiet usage hint. */
   hintDismissedUntil: Record<string, string>
+}
+
+export type HomeCardId = 'todaysThree' | 'deadlines' | 'habits' | 'namaz'
+
+export interface HomeLayoutSettings {
+  /** Base cards in display order. */
+  order: HomeCardId[]
+  /** Base cards hidden by the user on Home. */
+  hidden: HomeCardId[]
+  /** Contextual card id -> last date (YYYY-MM-DD) it stays hidden ("Hide for today"). */
+  hideContextualUntil: Record<string, string>
 }
 
 export interface WeeklyReviewSettings {
@@ -542,6 +555,8 @@ export type Page =
   | 'notes'
   | 'weeklyReview'
   | 'guitar'
+  | 'apps'
+  | 'deadlines'
 
 export type GuitarItemType = 'lesson' | 'practice' | 'song' | 'exercise' | 'other'
 export type GuitarItemStatus = 'notStarted' | 'watched' | 'practising' | 'comfortable'

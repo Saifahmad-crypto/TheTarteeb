@@ -51,7 +51,9 @@ export const CORE_PAGES = [
   'timeline',
   'refresh',
   'whatsnew',
-  'habit'
+  'habit',
+  'apps',
+  'deadlines'
 ] as const satisfies readonly Page[]
 
 export type CorePage = (typeof CORE_PAGES)[number]
@@ -505,6 +507,109 @@ export function usageHintCandidates(
 
 export function snoozeUntil(now: Date = new Date()): string {
   return new Date(now.getTime() + HINT_DISMISS_DAYS * DAY_MS).toISOString()
+}
+
+/* ------------------------------------------------------------------ */
+/* Navigation groups (Phase 18b)                                       */
+/* ------------------------------------------------------------------ */
+
+export type NavGroupId = 'home' | 'plan' | 'focus' | 'review' | 'apps'
+
+export const NAV_GROUP_IDS: NavGroupId[] = ['home', 'plan', 'focus', 'review', 'apps']
+
+export const NAV_GROUP_LABEL_KEYS: Record<NavGroupId, string> = {
+  home: 'nav.home',
+  plan: 'nav.plan',
+  focus: 'nav.focus',
+  review: 'nav.review',
+  apps: 'nav.apps'
+}
+
+/** Default landing page for each bottom-bar item. */
+export const NAV_GROUP_HOME: Record<NavGroupId, Page> = {
+  home: 'home',
+  plan: 'later',
+  focus: 'focus',
+  review: 'week',
+  apps: 'apps'
+}
+
+/**
+ * Single route-to-group map. Every page in the router must appear here;
+ * the registry-consistency test asserts completeness.
+ */
+export const ROUTE_GROUPS: Record<Page, NavGroupId> = {
+  home: 'home',
+  later: 'plan',
+  projects: 'plan',
+  learning: 'plan',
+  deadlines: 'plan',
+  timeline: 'plan',
+  focus: 'focus',
+  refresh: 'focus',
+  week: 'review',
+  done: 'review',
+  insights: 'review',
+  consistency: 'review',
+  weeklyReview: 'review',
+  eveningReview: 'review',
+  academics: 'apps',
+  namaz: 'apps',
+  ramadan: 'apps',
+  ramadanHistory: 'apps',
+  money: 'apps',
+  guitar: 'apps',
+  notes: 'apps',
+  accounts: 'apps',
+  apps: 'apps',
+  settings: 'apps',
+  backup: 'apps',
+  about: 'apps',
+  whatsnew: 'apps',
+  habit: 'home'
+}
+
+export function routeGroupForPage(page: Page): NavGroupId {
+  return ROUTE_GROUPS[page]
+}
+
+export interface ShellSegment {
+  id: string
+  labelKey: string
+  page: Page
+  category?: string
+}
+
+/** Plan shell segments, in bar order. */
+export const PLAN_SEGMENTS: ShellSegment[] = [
+  { id: 'later', labelKey: 'nav.later', page: 'later' },
+  { id: 'projects', labelKey: 'nav.projects', page: 'projects' },
+  { id: 'learning', labelKey: 'nav.learning', page: 'learning' },
+  { id: 'deadlines', labelKey: 'later.deadlines', page: 'deadlines' },
+  { id: 'timeline', labelKey: 'nav.timeline', page: 'timeline' }
+]
+
+/** Focus shell segments; Sounds/Breaks/Metronome open Refresh tabs. */
+export const FOCUS_SEGMENTS: ShellSegment[] = [
+  { id: 'timer', labelKey: 'nav.timer', page: 'focus' },
+  { id: 'sounds', labelKey: 'refresh.tabSounds', page: 'refresh', category: 'sounds' },
+  { id: 'breaks', labelKey: 'refresh.tabBreaks', page: 'refresh', category: 'breaks' },
+  { id: 'metronome', labelKey: 'refresh.tabMetronome', page: 'refresh', category: 'metronome' }
+]
+
+export function reviewSegments(modules: { enabled?: Record<string, boolean> } | null | undefined): ShellSegment[] {
+  const segments: ShellSegment[] = [
+    { id: 'week', labelKey: 'nav.week', page: 'week' },
+    { id: 'done', labelKey: 'nav.done', page: 'done' }
+  ]
+  if (isModuleOn(modules, 'insights')) {
+    segments.push({ id: 'insights', labelKey: 'nav.insights', page: 'insights' })
+    segments.push({ id: 'consistency', labelKey: 'more.consistency', page: 'consistency' })
+  }
+  if (isModuleOn(modules, 'reviews')) {
+    segments.push({ id: 'weeklyReview', labelKey: 'more.weeklyReview', page: 'weeklyReview' })
+  }
+  return segments
 }
 
 export function stampUsage(
