@@ -766,6 +766,26 @@
       "idle5": "5 minute",
       "idle15": "15 minute",
       "backupNote": "App lock aur uska PIN isi device par rehta hai. Ye backups, exports ya imports mein shamil nahi hota."
+    },
+    "accent": {
+      "section": "Accent rang",
+      "heading": "Accent rang",
+      "body": "Buttons aur highlights ke liye main rang.",
+      "label": "Accent rang",
+      "crimson": "Crimson",
+      "blue": "Neela",
+      "green": "Hara",
+      "violet": "Baingani",
+      "amber": "Amber"
+    },
+    "fontSize": {
+      "section": "Text ka size",
+      "heading": "Text ka size",
+      "body": "Bada text sab padhna aasan karta hai. Layout apne aap adjust hota hai.",
+      "label": "Text ka size",
+      "normal": "Normal",
+      "large": "Bada",
+      "xlarge": "Bahut bada"
     }
   },
   "lock": {

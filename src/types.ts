@@ -213,6 +213,10 @@ export interface Settings {
   weeklyReview: WeeklyReviewSettings
   /** Home base-card order/visibility (Phase 18b). */
   homeLayout: HomeLayoutSettings
+  /** Accent colour preset id (extras 3). */
+  accentColor: AccentColorId
+  /** Base font-size preset id (extras 4). */
+  fontSize: FontSizeId
   /** Optional-module switches and local usage hints (Phase 18a). */
   modules: ModulesSettings
 }
@@ -229,6 +233,10 @@ export interface ModulesSettings {
   /** Per-module snooze for the quiet usage hint. */
   hintDismissedUntil: Record<string, string>
 }
+
+export type AccentColorId = 'crimson' | 'blue' | 'green' | 'violet' | 'amber'
+
+export type FontSizeId = 'normal' | 'large' | 'xlarge'
 
 export type HomeCardId = 'todaysThree' | 'deadlines' | 'habits' | 'namaz'
 

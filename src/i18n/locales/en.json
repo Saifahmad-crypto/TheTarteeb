@@ -766,6 +766,26 @@
       "idle5": "5 minutes",
       "idle15": "15 minutes",
       "backupNote": "The app lock and its PIN stay on this device. They are not included in backups, exports or imports."
+    },
+    "accent": {
+      "section": "Accent colour",
+      "heading": "Accent colour",
+      "body": "The main colour used for buttons and highlights.",
+      "label": "Accent colour",
+      "crimson": "Crimson",
+      "blue": "Blue",
+      "green": "Green",
+      "violet": "Violet",
+      "amber": "Amber"
+    },
+    "fontSize": {
+      "section": "Text size",
+      "heading": "Text size",
+      "body": "Bigger text makes everything easier to read. The layout adjusts automatically.",
+      "label": "Text size",
+      "normal": "Normal",
+      "large": "Large",
+      "xlarge": "Extra large"
     }
   },
   "lock": {

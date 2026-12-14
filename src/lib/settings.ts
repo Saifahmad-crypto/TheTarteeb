@@ -228,6 +228,8 @@ export const DEFAULT_SETTINGS: Settings = {
   appBadge: false,
   weeklyReview: DEFAULT_WEEKLY_REVIEW,
   homeLayout: DEFAULT_HOME_LAYOUT,
+  accentColor: 'crimson',
+  fontSize: 'normal',
   modules: {
     enabled: allModulesEnabled(),
     onboardingChoiceDone: false,
@@ -429,7 +431,13 @@ export function normalizeSettings(raw: unknown): Settings {
     appBadge: asBoolean(input.appBadge, DEFAULT_SETTINGS.appBadge),
     weeklyReview: normalizeWeeklyReviewSettings(input.weeklyReview),
     modules: normalizeModulesSettings(input.modules),
-    homeLayout: normalizeHomeLayout(input.homeLayout)
+    homeLayout: normalizeHomeLayout(input.homeLayout),
+    accentColor:
+      input.accentColor === 'blue' || input.accentColor === 'green' || input.accentColor === 'violet' || input.accentColor === 'amber'
+        ? input.accentColor
+        : 'crimson',
+    fontSize:
+      input.fontSize === 'large' || input.fontSize === 'xlarge' ? input.fontSize : 'normal'
   }
 }
 

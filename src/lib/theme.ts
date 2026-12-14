@@ -1,4 +1,4 @@
-import type { ThemePreference } from '../types'
+import type { AccentColorId, FontSizeId, ThemePreference } from '../types'
 import { storageKey } from './demo'
 
 /** Mirror of the saved theme so <head> can paint the right colours before React. */
@@ -62,4 +62,14 @@ export function applyTheme(
   const meta = document.querySelector('meta[name="theme-color"]')
   if (meta) meta.setAttribute('content', themeColor(resolved))
   return resolved
+}
+
+/** Apply accent preset and base font size (extras 3–4) via html attributes. */
+export function applyAppearance(
+  accent: AccentColorId,
+  fontSize: FontSizeId,
+  root: HTMLElement = document.documentElement
+): void {
+  root.setAttribute('data-accent', accent)
+  root.setAttribute('data-fontsize', fontSize)
 }
