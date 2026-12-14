@@ -35,6 +35,8 @@ import { rolloverToday, undoRollover } from './db/actions'
 import { ShareToast } from './features/share/ShareToast'
 import { useShareTarget } from './features/share/useShareTarget'
 import { HomePage } from './pages/HomePage'
+import { isModuleOn, moduleForPage, stampUsage } from './modules/registry'
+import { ModuleOffPage } from './modules/ModuleOffPage'
 
 // Route-level code splitting keeps the first paint small. Home is the landing
 // screen and therefore part of the shell; overlays load only when opened.
@@ -116,6 +118,7 @@ interface AppRoute {
 }
 
 const SETTINGS_SECTIONS = [
+  'modules',
   'general',
   'home',
   'focus',
@@ -237,6 +240,25 @@ export default function App() {
     }
   })
   const page = route.page
+  const offModule = moduleForPage(page)
+  const moduleOff = settingsReady && offModule != null && !isModuleOn(settings.modules, offModule)
+
+  // Record local last-used stamps for the quiet 60-day Modules hint.
+  const usageStampRef = useRef<string>('')
+  useEffect(() => {
+    if (!settingsReady || isDemoMode() || !offModule) return
+    if (!isModuleOn(settings.modules, offModule)) return
+    const stampKey = `${offModule}:${new Date().toISOString().slice(0, 10)}`
+    if (usageStampRef.current === stampKey) return
+    usageStampRef.current = stampKey
+    void updateSettings({
+      modules: {
+        ...settings.modules,
+        lastUsed: stampUsage(settings.modules.lastUsed, offModule)
+      }
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, settingsReady])
 
   // Demo mode: lazily seed the sample database once, before showing data.
   const [demoReady, setDemoReady] = useState(() => !isDemoMode())
@@ -437,6 +459,14 @@ export default function App() {
           <Suspense fallback={<RouteFallback />}>
             {!introDone ? (
               <div className="min-h-[55vh]" aria-hidden="true" />
+            ) : moduleOff && offModule ? (
+              <ModuleOffPage
+                moduleId={offModule}
+                onBack={() => {
+                  if (window.history.length > 1) window.history.back()
+                  else navigate('home')
+                }}
+              />
             ) : (
               <>
                 {page === 'home' && <HomePage onNavigate={navigate} shareHighlight={share.highlight} />}

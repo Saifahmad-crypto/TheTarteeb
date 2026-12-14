@@ -11,6 +11,7 @@ import {
   WarningCircle
 } from '@phosphor-icons/react'
 import { useSettings } from '../hooks/useSettings'
+import { isModuleOn } from '../modules/registry'
 import { useWeeklyStats } from '../hooks/useWeeklyStats'
 import { addDays, formatShort, todayKey } from '../lib/dates'
 import {
@@ -365,7 +366,7 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
         )}
       </Card>
 
-      <NamazWeekSection days={stats.range.days} today={todayKey()} />
+      {isModuleOn(settings.modules, 'namaz') && <NamazWeekSection days={stats.range.days} today={todayKey()} />}
 
       <WeeklyShareCard onNavigate={(page) => onNavigate?.(page as Page)} />
 
@@ -448,7 +449,7 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
           <SectionLabel>{t('week.summarySection')}</SectionLabel>
           <p className="mt-2 label-text leading-relaxed text-ink">{stats.summary}</p>
           <ScheduledLine weekStart={stats.range.start} weekEnd={stats.range.end} />
-          <RamadanWeekLine weekStart={stats.range.start} weekEnd={stats.range.end} />
+          {isModuleOn(settings.modules, 'ramadan') && <RamadanWeekLine weekStart={stats.range.start} weekEnd={stats.range.end} />}
           <p className="mt-2 label-text uppercase tracking-label text-label">
             {t('week.summaryFooter', {
               day: settings.weekStartsOn === 1 ? t('week.monday') : t('week.sunday')
@@ -457,7 +458,7 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
         </div>
       </Card>
 
-      <WeeklyGoalsSection weekStart={stats.range.start} onNavigate={onNavigate} />
+      {isModuleOn(settings.modules, 'reviews') && <WeeklyGoalsSection weekStart={stats.range.start} onNavigate={onNavigate} />}
     </div>
   )
 }

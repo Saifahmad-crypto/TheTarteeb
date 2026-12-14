@@ -4,6 +4,7 @@ import { useSettings } from '../../hooks/useSettings'
 import type { ShareCardSettings } from '../../types'
 import { Card, SectionLabel } from '../ui/Card'
 import { cn } from '../../lib/cn'
+import { isModuleOn } from '../../modules/registry'
 
 const THEMES: ShareCardSettings['cardTheme'][] = ['light', 'dark']
 
@@ -11,6 +12,8 @@ export function ShareCardSettingsCard() {
   const { t } = useTranslation()
   const { settings, updateSettings } = useSettings()
   const share = settings.shareCard
+  const namazOn = isModuleOn(settings.modules, 'namaz')
+  const guitarOn = isModuleOn(settings.modules, 'guitar')
 
   const patch = (next: Partial<ShareCardSettings>) =>
     void updateSettings({ shareCard: { ...share, ...next } })
@@ -45,6 +48,7 @@ export function ShareCardSettingsCard() {
           </div>
         </div>
 
+        {namazOn && (
         <div className="flex items-center justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 label-text text-ink">
             <Share size={14} /> {t('settings.shareCard.showNamaz')}
@@ -68,6 +72,7 @@ export function ShareCardSettingsCard() {
             />
           </button>
         </div>
+        )}
 
         <div className="flex items-center justify-between gap-3">
           <span className="label-text text-ink">{t('settings.shareCard.showTaskTitles')}</span>
@@ -91,6 +96,7 @@ export function ShareCardSettingsCard() {
           </button>
         </div>
 
+        {guitarOn && (
         <div className="flex items-center justify-between gap-3">
           <span className="label-text text-ink">{t('settings.shareCard.guitarMinutes')}</span>
           <button
@@ -112,6 +118,7 @@ export function ShareCardSettingsCard() {
             />
           </button>
         </div>
+        )}
       </div>
     </Card>
   )

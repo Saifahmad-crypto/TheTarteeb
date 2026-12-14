@@ -178,7 +178,7 @@
       "empty": "Koi deadline nahi.",
       "emptyHint": "Sukoon.",
       "noDate": "Date nahi",
-    "noTime": "Time nahi",
+      "noTime": "Time nahi",
       "more": "+{{count}} aur",
       "total": "{{count}} total",
       "seeAll": "Sab dekho",
@@ -610,7 +610,7 @@
     "shareCard": {
       "showNamaz": "नमाज़ कुल शामिल करें",
       "showTaskTitles": "शीर्ष कार्य शीर्षक शामिल करें",
-    "guitarMinutes": "गिटार मिनट",
+      "guitarMinutes": "गिटार मिनट",
       "cardTheme": "कार्ड थीम",
       "cardThemes": {
         "light": "लाइट",
@@ -634,15 +634,46 @@
       "title": "Celebrations"
     },
     "sections": {
-      "general": { "title": "General", "desc": "Bhasha, theme, hafta shuru din aur roz ke typing helpers." },
-      "home": { "title": "Home aur desk", "desc": "Home screen par kya dikhega, zinda desk, aur halke feedback." },
-      "focus": { "title": "Focus aur awaazein", "desc": "Pomodoro lambaai, ambient awaaz, metronome aur roz ka focus goal." },
-      "prayer": { "title": "Namaz aur Ramadan", "desc": "Namaz ke waqt, jagah, reminders aur Ramadan settings." },
-      "academics": { "title": "Padhai", "desc": "Subjects, hazri, timetable aur class reminders." },
-      "reminders": { "title": "Yaad aur calendar", "desc": "Task reminders aur calendar files." },
-      "data": { "title": "Data aur backup", "desc": "Backup, import, storage haalat aur pichla backup." },
-      "privacy": { "title": "Privacy aur suraksha", "desc": "Voice input aur optional app lock." },
-      "about": { "title": "Baare mein aur naya kya hai", "desc": "Tutorial, version history aur Tarteeb ke baare mein." }
+      "general": {
+        "title": "General",
+        "desc": "Bhasha, theme, hafta shuru din aur roz ke typing helpers."
+      },
+      "home": {
+        "title": "Home aur desk",
+        "desc": "Home screen par kya dikhega, zinda desk, aur halke feedback."
+      },
+      "focus": {
+        "title": "Focus aur awaazein",
+        "desc": "Pomodoro lambaai, ambient awaaz, metronome aur roz ka focus goal."
+      },
+      "prayer": {
+        "title": "Namaz aur Ramadan",
+        "desc": "Namaz ke waqt, jagah, reminders aur Ramadan settings."
+      },
+      "academics": {
+        "title": "Padhai",
+        "desc": "Subjects, hazri, timetable aur class reminders."
+      },
+      "reminders": {
+        "title": "Yaad aur calendar",
+        "desc": "Task reminders aur calendar files."
+      },
+      "data": {
+        "title": "Data aur backup",
+        "desc": "Backup, import, storage haalat aur pichla backup."
+      },
+      "privacy": {
+        "title": "Privacy aur suraksha",
+        "desc": "Voice input aur optional app lock."
+      },
+      "about": {
+        "title": "Baare mein aur naya kya hai",
+        "desc": "Tutorial, version history aur Tarteeb ke baare mein."
+      },
+      "modules": {
+        "title": "Modules",
+        "desc": "Jo use karte ho wahi rakho. Chhupe hisse ka data bacha rehta hai aur wapas aata hai."
+      }
     },
     "search": {
       "label": "Settings dhundho",
@@ -658,7 +689,8 @@
       "reminders": "reminders yaad calendar ics alarm ghanti task reminders",
       "data": "data backup import export storage bhandaar last backup pichla delete mitana install app lagana",
       "privacy": "privacy suraksha voice aawaz bolna microphone lock taala pin password",
-      "about": "about baare mein whats new naya tutorial seekhna version history"
+      "about": "about baare mein whats new naya tutorial seekhna version history",
+      "modules": "modules hisse optional chhupao dikhao minimal student everything academics namaz money guitar notes accounts insights reviews ramadan"
     },
     "reset": {
       "button": "Is section ko default par reset karo",
@@ -2302,7 +2334,7 @@
     }
   },
   "demo": {
-  "banner": "Tum sample data dekh rahe ho. Tumhara apna data bilkul safe hai.",
+    "banner": "Tum sample data dekh rahe ho. Tumhara apna data bilkul safe hai.",
     "reset": "Sample data reset karo",
     "exit": "Demo se bahar niklo",
     "resetConfirmTitle": "Sample data reset karein?",
@@ -2429,5 +2461,119 @@
     "dbUpdateBody": "Changes save hote rehne ke liye yeh tab reload karo.",
     "dbBlockedTitle": "Doosre tab mein purana Tarteeb khula hai",
     "dbBlockedBody": "Doosre Tarteeb tabs band karo, phir yeh tab reload karo."
+  },
+  "modules": {
+    "title": "Modules",
+    "subtitle": "Jo use karte ho wahi rakho. Baaki cheezein chup-chaap raaste se hat jayengi.",
+    "intro": "Module band karne se sirf chhupta hai. Kuch delete nahi hota, aur wapas on karne par data waisa hi milta hai.",
+    "safe": "Tumhara data is device par safe rehta hai.",
+    "offMarker": "off",
+    "turnOn": "{{module}} on karo",
+    "notNow": "Abhi nahi",
+    "back": "Wapas",
+    "off": {
+      "title": "Ye module off hai",
+      "body": "{{module}} abhi chhupa hua hai. Iska data is device par safe hai.",
+      "turnedOn": "{{module}} phir se on hai."
+    },
+    "ask": {
+      "title": "{{module}} on karein?",
+      "body": "Iska data pehle se yahin hai. On karne par phir dikhega.",
+      "turnOn": "On karo"
+    },
+    "dependency": {
+      "namazOffTitle": "Ramadan bhi off ho jayega",
+      "namazOffBody": "Ramadan ko namaz ke waqt chahiye. Namaz off karne se Ramadan bhi chhup jayega. Data safe rahega.",
+      "ramadanOnNote": "Ramadan ko Namaz chahiye, isliye Namaz bhi on ho jayega."
+    },
+    "onboarding": {
+      "title": "Tarteeb kis kaam ke liye use karoge?",
+      "body": "Jo useful lage wahi chuno. Koi andaza nahi lagaya gaya, aur Settings mein kabhi bhi badal sakte ho.",
+      "minimalHint": "Minimal mein sirf core: Today, Later, Projects, Habits, Focus aur Hafta.",
+      "note": "Settings mein kabhi bhi badal sakte ho",
+      "skipHint": "Skip karne par Minimal rahega."
+    },
+    "tidy": {
+      "title": "App tidy karo: jo use karte ho wahi chuno",
+      "body": "Pehle se sab kuch on hai. Jo hisse use nahi karte unhe chhupa do; data safe rahega.",
+      "open": "Modules chuno",
+      "dismiss": "Abhi nahi"
+    },
+    "settings": {
+      "title": "Tum kya use karte ho",
+      "desc": "Optional hisse on ya off karo. Chhupe modules ka data bacha rehta hai aur wapas waisa hi aata hai.",
+      "open": "Modules",
+      "hint": "Badlav turant lagte hain. Kuch delete nahi hota.",
+      "countOne": "{{count}} entry is device par safe hai",
+      "countMany": "{{count}} entries is device par safe hain",
+      "on": "On",
+      "off": "Off",
+      "undo": "Badlav undo ho gaya",
+      "presetTitle": "{{preset}} lagayein?",
+      "presetHide": "Ye chhup jayenge: {{list}}",
+      "presetShow": "Ye dikhenge: {{list}}",
+      "presetApply": "Lagao",
+      "presetCancel": "Cancel",
+      "usageDismiss": "Chhupa do",
+      "usageKeep": "Rakho",
+      "confirmOff": "Off karo",
+      "undoAction": "Undo",
+      "applied": "Lag gaya."
+    },
+    "usage": "{{module}} kaafi waqt se use nahi hua. Chhupa dein? Data safe rahega.",
+    "labels": {
+      "on": "On",
+      "off": "Off"
+    },
+    "academics": {
+      "label": "Academics",
+      "description": "Timetable, attendance, marks, syllabus aur exams."
+    },
+    "namaz": {
+      "label": "Namaz",
+      "description": "Namaz ke waqt aur simple prayer tracker."
+    },
+    "ramadan": {
+      "label": "Ramadan",
+      "description": "Sehri aur iftar ke waqt, Ramadan tracker ke saath."
+    },
+    "money": {
+      "label": "Money",
+      "description": "Aane-jaane ka paisa, shanti se record karo."
+    },
+    "guitar": {
+      "label": "Guitar",
+      "description": "Courses, practice items aur guitar focus sessions."
+    },
+    "notes": {
+      "label": "Notes",
+      "description": "Projects, subjects aur tasks se judi notes."
+    },
+    "accounts": {
+      "label": "Accounts",
+      "description": "AI tool accounts aur unki status ki private list."
+    },
+    "insights": {
+      "label": "Insights",
+      "description": "Apne patterns ke liye Insights aur Consistency screens."
+    },
+    "reviews": {
+      "label": "Reviews",
+      "description": "Evening review aur weekly review, apne pace par."
+    },
+    "presets": {
+      "minimal": {
+        "label": "Minimal",
+        "description": "Sirf core"
+      },
+      "student": {
+        "label": "Student",
+        "description": "Core, academics, notes aur reviews"
+      },
+      "everything": {
+        "label": "Everything",
+        "description": "Saare optional modules"
+      }
+    }
   }
 }

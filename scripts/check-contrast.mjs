@@ -282,6 +282,8 @@ async function dismissOnboarding(page, report) {
   await scan(page, 'onboarding', report)
   const english = dialog.getByRole('button', { name: /^English/ })
   if (await english.isVisible().catch(() => false)) await english.click()
+  const everything = dialog.getByRole('button', { name: /^Everything/ })
+  if (await everything.isVisible().catch(() => false)) await everything.click()
   await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
   await dialog.waitFor({ state: 'hidden' })
   await dismissWeeklyPicker(page)

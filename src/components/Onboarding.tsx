@@ -7,6 +7,7 @@ import { useSettings } from '../hooks/useSettings'
 import { setLanguage } from '../i18n'
 import type { AppLanguage } from '../types'
 import { Button } from './ui/Button'
+import { MODULE_LIST, PRESET_IDS, PRESET_LABEL_KEYS, allModulesEnabled, enabledForPreset, isModuleOn, minimalModules, toggleModule, type OptionalModuleId } from '../modules/registry'
 
 const CARDS = [
   {
@@ -41,6 +42,8 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
   const { t } = useTranslation()
   const { settings, updateSettings, ready } = useSettings()
   const [step, setStep] = useState(0)
+  const [choice, setChoice] = useState<Record<OptionalModuleId, boolean>>(() => minimalModules())
+  const choiceSavedRef = useRef(false)
   // The first card paints before IndexedDB opens. If the user picks a language
   // in that window, settings becoming ready must not throw them back to step 0.
   const readyOnce = useRef(false)
@@ -71,17 +74,30 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
   if (ready && settings.onboardingDone) return null
   if (hintDone && !ready) return null
 
-  const total = CARDS.length + 1
+  const total = CARDS.length + 2
   const onLanguageStep = step === 0
-  const card = CARDS[step - 1]
-  const last = step === CARDS.length
+  const onModulesStep = step === 1
+  const card = CARDS[step - 2]
+  const last = step === CARDS.length + 1
   const finish = async () => {
     try {
       localStorage.setItem(storageKey('tarteeb.onboardingDone'), '1')
     } catch {
       // localStorage may be blocked; the settings flag still persists.
     }
-    await updateSettings({ onboardingDone: true })
+    if (!choiceSavedRef.current) {
+      choiceSavedRef.current = true
+      // Skipping from the language card (before the choice card is shown)
+      // hides nothing. Skipping on the choice card keeps its selection,
+      // which defaults to Minimal.
+      const enabled = step === 1 ? choice : allModulesEnabled()
+      await updateSettings({
+        onboardingDone: true,
+        modules: { ...settings.modules, enabled, onboardingChoiceDone: true, tidyCardSeen: true }
+      })
+    } else {
+      await updateSettings({ onboardingDone: true })
+    }
     onDone?.()
   }
 
@@ -142,6 +158,79 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
               })}
             </div>
           </>
+        ) : onModulesStep ? (
+          <>
+            <h2 className="mt-4 font-display text-[1.5rem] leading-tight">{t('modules.onboarding.title')}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{t('modules.onboarding.body')}</p>
+            <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label={t('modules.title')}>
+              {PRESET_IDS.map((preset) => {
+                const target = enabledForPreset(preset)
+                const active = MODULE_LIST.every((m) => choice[m.id] === target[m.id])
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setChoice(enabledForPreset(preset))}
+                    className={`focus-ring inline-flex min-h-[44px] items-center rounded-full border px-3 label-text font-medium transition-colors ${
+                      active
+                        ? 'border-accent bg-accent-soft text-accent-text'
+                        : 'border-line text-muted hover:text-ink'
+                    }`}
+                  >
+                    {t(PRESET_LABEL_KEYS[preset])}
+                  </button>
+                )
+              })}
+            </div>
+            <p className="mt-2 label-text leading-relaxed text-muted">{t('modules.onboarding.minimalHint')}</p>
+            <div className="mt-3 max-h-[36vh] overflow-y-auto">
+              <ul className="divide-y divide-line">
+                {MODULE_LIST.map((definition) => {
+                  const on = isModuleOn({ enabled: choice }, definition.id)
+                  const Icon = definition.icon
+                  return (
+                    <li key={definition.id}>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={on}
+                        aria-label={t(definition.labelKey)}
+                        onClick={() =>
+                          setChoice((current) => toggleModule(current, definition.id, !on).enabled)
+                        }
+                        className="focus-ring flex min-h-[44px] w-full items-center gap-3 py-2.5 text-left"
+                      >
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-muted">
+                          <Icon size={16} aria-hidden="true" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-medium text-ink">{t(definition.labelKey)}</span>
+                          <span className="mt-0.5 block label-text leading-relaxed text-muted">
+                            {t(definition.descriptionKey)}
+                          </span>
+                        </span>
+                        <span
+                          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                            on ? 'bg-accent' : 'bg-line'
+                          }`}
+                          aria-hidden="true"
+                        >
+                          <span
+                            className={`block h-4 w-4 rounded-full bg-on-accent shadow-sm transition-transform ${
+                              on ? 'translate-x-[24px]' : 'translate-x-0.5'
+                            }`}
+                          />
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+            <p className="mt-3 label-text leading-relaxed text-muted">{t('modules.onboarding.note')}</p>
+            <p className="mt-1 label-text leading-relaxed text-muted">{t('modules.onboarding.skipHint')}</p>
+          </>
         ) : (
           <>
             <p className="mt-3 grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-accent-text">
@@ -177,7 +266,16 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
           {!onLanguageStep && (
             <Button
               size="sm"
-              onClick={() => (last ? finish() : setStep((current) => current + 1))}
+              onClick={async () => {
+                if (last) return finish()
+                if (onModulesStep && !choiceSavedRef.current) {
+                  choiceSavedRef.current = true
+                  await updateSettings({
+                    modules: { ...settings.modules, enabled: choice, onboardingChoiceDone: true }
+                  })
+                }
+                setStep((current) => current + 1)
+              }}
               className="min-w-[120px]"
             >
               {last ? t('onboarding.finish') : t('onboarding.next')} <ArrowRight size={14} />

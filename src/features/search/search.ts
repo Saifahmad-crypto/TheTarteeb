@@ -1,5 +1,8 @@
 import { db } from '../../db/db'
+import { getMeta } from '../../db/actions'
 import { noteExcerpt, noteTitle } from '../../lib/notes'
+import { parseSettings } from '../../lib/settings'
+import { isModuleOn, moduleForPage } from '../../modules/registry'
 import type { Page } from '../../types'
 import { maskIdentifier } from '../accounts/accounts'
 
@@ -311,8 +314,15 @@ export async function runSearch(query: string): Promise<SearchGroupResult[]> {
     })
   }
 
+  const modules = parseSettings(await getMeta('settings')).modules
+
   return SEARCH_GROUP_ORDER.map((group) => ({
     group,
-    results: groups[group].slice(0, 50)
+    results: groups[group]
+      .filter((result) => {
+        const moduleId = moduleForPage(result.page)
+        return moduleId == null || isModuleOn(modules, moduleId)
+      })
+      .slice(0, 50)
   })).filter((entry) => entry.results.length > 0)
 }

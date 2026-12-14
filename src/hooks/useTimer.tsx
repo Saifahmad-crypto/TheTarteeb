@@ -13,6 +13,7 @@ import { addSession } from '../db/sessions'
 import { maybeAskNotificationPermission, notify, playChime, vibrate } from '../lib/feedback'
 import { useSettings } from './useSettings'
 import { useNamazDay } from '../features/namaz/useNamazDay'
+import { isModuleOn } from '../modules/registry'
 import { useRamadan } from '../features/ramadan/useRamadan'
 import { ramadanTimesForDay } from '../lib/ramadanTimes'
 import i18n from '../i18n'
@@ -292,6 +293,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     const nowMs = namazDay.now.getTime()
     const previous = lastPrayerCheckRef.current
     lastPrayerCheckRef.current = nowMs
+    if (!isModuleOn(settingsRef.current.modules, 'namaz')) return
     if (!settingsRef.current.namaz.autoPauseFocus) return
     const current = stateRef.current
     if (current.status !== 'running' || current.phase !== 'focus') return
@@ -320,6 +322,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
   // Phase 15: optionally pause at sehri end / iftar during Ramadan, reusing
   // the prayer-pause path (default on while Ramadan mode is active).
   useEffect(() => {
+    if (!isModuleOn(settingsRef.current.modules, 'ramadan')) return
     if (!settingsRef.current.ramadan.pauseAtSehriIftar || !ramadan.active) return
     const nowMs = namazDay.now.getTime()
     const previous = lastPrayerCheckRef.current

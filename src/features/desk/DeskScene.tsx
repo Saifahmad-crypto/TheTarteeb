@@ -7,6 +7,7 @@ import {
   type PointerEvent
 } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import {
   BookOpen,
@@ -37,6 +38,14 @@ import { MoonStars as RamadanMoonIcon } from '@phosphor-icons/react'
 import { useSyncExternalStore } from 'react'
 import { isPlaying, subscribePlaying } from '../refresh/audioStore'
 import { DESK_ICONS, deskDestination, deskRootClasses, type DeskIcon } from './desk'
+import {
+  MODULES,
+  OPTIONAL_MODULE_IDS,
+  isModuleOn,
+  moduleForPage,
+  type OptionalModuleId
+} from '../../modules/registry'
+import { useSettings } from '../../hooks/useSettings'
 import { completedSlotsToday } from '../../lib/celebrations'
 import type { Page } from '../../types'
 
@@ -58,6 +67,15 @@ const HOTSPOT_KEYS: Record<string, { ariaKey: string; labelKey: string }> = {
   '/projects': { ariaKey: 'desk.hotspots.projects', labelKey: 'desk.icons.projects' },
   '/namaz': { ariaKey: 'desk.hotspots.prayer', labelKey: 'desk.icons.namaz' },
   '/refresh': { ariaKey: 'desk.hotspots.refresh', labelKey: 'desk.icons.refresh' }
+}
+
+/** Desk route -> owning optional module (Phase 18a), from the registry. */
+function moduleForRoute(route: string): OptionalModuleId | null {
+  for (const id of OPTIONAL_MODULE_IDS) {
+    if (MODULES[id].desk.includes(route)) return id
+  }
+  const destination = deskDestination(route)
+  return destination ? moduleForPage(destination.page) : null
 }
 
 const ICONS: Record<string, typeof ListChecks> = {
@@ -83,7 +101,12 @@ const ICONS: Record<string, typeof ListChecks> = {
 
 function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) {
   const { t } = useTranslation()
+  const { settings } = useSettings()
   const [open, setOpen] = useState(true)
+  const entries = DESK_ICONS.filter((entry) => {
+    const moduleId = moduleForPage(entry.page)
+    return moduleId == null || isModuleOn(settings.modules, moduleId)
+  })
 
   function go(entry: DeskIcon) {
     onNavigate(entry.page, entry.category ? { category: entry.category } : undefined)
@@ -105,7 +128,7 @@ function IconGrid({ onNavigate }: { onNavigate: DeskSceneProps['onNavigate'] }) 
 
       {open && (
         <div className="mt-2 grid grid-cols-5 gap-1.5">
-          {DESK_ICONS.map((entry) => {
+          {entries.map((entry) => {
             const Icon = ICONS[entry.route] ?? ListChecks
             return (
               <button
@@ -184,6 +207,8 @@ function DeskArt({ playing }: { playing: boolean }) {
 
 export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSceneProps) {
   const { t } = useTranslation()
+  const { settings, updateSettings } = useSettings()
+  const [pendingModule, setPendingModule] = useState<OptionalModuleId | null>(null)
   const sceneRef = useRef<HTMLDivElement>(null)
   const pressRef = useRef<{ timer: number; route: string } | null>(null)
   const suppressClickRef = useRef(false)
@@ -213,6 +238,35 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
     for (const stale of ['today-1', 'today-2', 'today-3', 'ramadan']) svg.classList.remove(stale)
     for (const cls of deskRootClasses({ completedSlots, ramadanActive })) svg.classList.add(cls)
   }, [completedSlots, ramadanActive, i18n.language])
+
+  // Phase 18a: dim off-module hotspots and mark them in label text + aria.
+  useEffect(() => {
+    const root = sceneRef.current
+    if (!root) return
+    const apply = () => {
+      for (const hotspot of Array.from(root.querySelectorAll('.hs[data-route]'))) {
+        const route = hotspot.getAttribute('data-route') ?? ''
+        const moduleId = moduleForRoute(route)
+        const off = moduleId != null && !isModuleOn(settings.modules, moduleId)
+        hotspot.classList.toggle('module-off', off)
+        if (off && moduleId) {
+          const base = hotspot.getAttribute('aria-label') ?? t(MODULES[moduleId].labelKey)
+          if (!base.includes(`(${t('modules.offMarker')})`)) {
+            hotspot.setAttribute('aria-label', `${base} (${t('modules.offMarker')})`)
+          }
+          const tip = hotspot.querySelector('.tip text')
+          if (tip && !tip.textContent?.includes(`(${t('modules.offMarker')})`)) {
+            tip.textContent = `${tip.textContent ?? t(MODULES[moduleId].labelKey)} (${t('modules.offMarker')})`
+          }
+        }
+      }
+    }
+    apply()
+    const observer = new MutationObserver(apply)
+    const svg = root.querySelector('svg')
+    if (svg) observer.observe(svg, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [settings.modules, t])
 
   const todayThree = useLiveQuery(async () => {
     const rows = await db.items.where('scheduledFor').equals(today).toArray()
@@ -270,6 +324,11 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
     }
     const destination = deskDestination(route)
     if (!destination) return
+    const moduleId = moduleForRoute(route)
+    if (moduleId && !isModuleOn(settings.modules, moduleId)) {
+      setPendingModule(moduleId)
+      return
+    }
     setHeldRoute(null)
     onNavigate(destination.page, destination.category ? { category: destination.category } : undefined)
   }
@@ -380,6 +439,54 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
       </div>
 
       <IconGrid onNavigate={onNavigate} />
+
+      {pendingModule &&
+        createPortal(
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('modules.ask.title', { module: t(MODULES[pendingModule].labelKey) })}
+        >
+          <button
+            type="button"
+            aria-label={t('modules.notNow')}
+            className="absolute inset-0 bg-overlay"
+            onClick={() => setPendingModule(null)}
+          />
+          <div className="ui-chrome relative z-10 w-full max-w-md rounded-t-[8px] border border-line bg-surface px-5 py-5 pb-[calc(env(safe-area-inset-bottom)+20px)] shadow-paper sm:rounded-[4px]">
+            <h2 className="font-display text-xl leading-tight">
+              {t('modules.ask.title', { module: t(MODULES[pendingModule].labelKey) })}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{t('modules.ask.body')}</p>
+            <div className="mt-5 flex gap-2">
+              <button
+                type="button"
+                className="focus-ring inline-flex min-h-[44px] flex-1 items-center justify-center rounded-[2px] bg-accent px-4 text-sm font-medium text-on-accent transition-opacity hover:opacity-90"
+                onClick={() => {
+                  void updateSettings({
+                    modules: {
+                      ...settings.modules,
+                      enabled: { ...settings.modules.enabled, [pendingModule]: true }
+                    }
+                  })
+                  setPendingModule(null)
+                }}
+              >
+                {t('modules.ask.turnOn')}
+              </button>
+              <button
+                type="button"
+                className="focus-ring inline-flex min-h-[44px] flex-1 items-center justify-center rounded-[2px] border border-line px-4 text-sm font-medium text-ink transition-colors hover:bg-surface-2"
+                onClick={() => setPendingModule(null)}
+              >
+                {t('modules.notNow')}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   )
 }

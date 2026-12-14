@@ -210,6 +210,19 @@ export const WHATS_NEW: Array<{ version: string; en: string[]; hinglish: string[
       'Demo mode bilkul alag database use karta hai, isliye tumhara apna data kabhi khulta, padha ya badla nahi jata. Sample .ics download par "sample" label rehta hai.',
       'Welcome cards, About, ya command palette mein milega — ya app ko ?demo=1 ke saath kholo. Tab band karte hi demo khatam.'
     ]
+  },
+  {
+    version: '7.11.0',
+    en: [
+      'Optional modules: switch Academics, Namaz, Ramadan, Money, Guitar, Notes, Accounts, Insights or Reviews on or off in Settings. Switching off only hides a part — its data stays safe and comes back untouched.',
+      'New here? The welcome cards now ask what you will use Tarteeb for (Minimal by default). Already using the app? Everything stays on, with a one-time Tidy card on Home.',
+      'Ramadan needs Namaz, so switching Namaz off also hides Ramadan — the app always explains this before confirming. Deep links to a hidden module open a calm screen with a Turn on button.'
+    ],
+    hinglish: [
+      'Optional modules: Academics, Namaz, Ramadan, Money, Guitar, Notes, Accounts, Insights ya Reviews ko Settings mein on ya off karo. Off karne se sirf hissa chhupta hai — data safe rehta hai aur wapas waisa hi aata hai.',
+      'Naye ho? Welcome cards ab poochte hain ki Tarteeb kis kaam ke liye use karoge (default Minimal). Pehle se use kar rahe ho to sab kuch on rahega, Home par ek baar ka Tidy card milega.',
+      'Ramadan ko Namaz chahiye, isliye Namaz off karne se Ramadan bhi chhup jata hai — app confirm karne se pehle hamesha batata hai. Chhupe module ke purane links par shant screen khulti hai, Turn on button ke saath.'
+    ]
   }
 ]
 

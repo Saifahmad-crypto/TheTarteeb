@@ -48,6 +48,7 @@ import {
 } from '../lib/settings'
 import { cn } from '../lib/cn'
 import { Card, SectionLabel } from '../components/ui/Card'
+import { isModuleOn, type OptionalModuleId } from '../modules/registry'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { BackupPreviewDialog } from '../components/backup/BackupPreviewDialog'
@@ -64,6 +65,7 @@ import { WeeklyReviewSettingsCard } from '../components/settings/WeeklyReviewSet
 import { ShareCardSettingsCard } from '../components/settings/ShareCardSettingsCard'
 import { TimelineSettingsCard } from '../components/settings/TimelineSettingsCard'
 import { MoneySettingsCard } from '../components/settings/MoneySettingsCard'
+import { ModulesSettingsCard } from '../components/settings/ModulesSettingsCard'
 import { RamadanSettingsCard } from '../components/settings/RamadanSettingsCard'
 import { CelebrationsSettingsCard } from '../components/settings/CelebrationsSettingsCard'
 
@@ -81,6 +83,7 @@ const THEME_OPTIONS: Array<{ value: ThemePreference; labelKey: string }> = [
 ]
 
 export type SettingsSectionId =
+  | 'modules'
   | 'general'
   | 'home'
   | 'focus'
@@ -200,6 +203,7 @@ export function SettingsPage({
   const [undoResetPatch, setUndoResetPatch] = useState<Partial<Settings> | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const { settings, updateSettings } = useSettings()
+  const on = (id: OptionalModuleId) => isModuleOn(settings.modules, id)
 
   const itemCount = useLiveQuery(() => db.items.count(), []) ?? 0
   const tickCount = useLiveQuery(() => db.habitLogs.count(), []) ?? 0
@@ -407,7 +411,17 @@ export function SettingsPage({
           </label>
           {query.trim() !== '' &&
             !(
-              ['general', 'home', 'focus', 'prayer', 'academics', 'reminders', 'data', 'privacy', 'about'] as const
+              [
+                'general',
+                'home',
+                'focus',
+                ...(on('namaz') ? (['prayer'] as const) : []),
+                ...(on('academics') ? (['academics'] as const) : []),
+                'reminders',
+                'data',
+                'privacy',
+                'about'
+              ] as const
             ).some((id) => sectionMatches(id)) && (
               <p className="mt-2 label-text leading-relaxed text-muted" role="status">
                 {t('settings.search.noResults')}
@@ -438,6 +452,17 @@ export function SettingsPage({
           </Button>
         </div>
       )}
+
+      <SettingsSection
+        id="modules"
+        title={t('settings.sections.modules.title')}
+        desc={t('settings.sections.modules.desc')}
+        {...sectionProps('modules')}
+      >
+
+        <ModulesSettingsCard />
+
+      </SettingsSection>
 
       <SettingsSection
         id="general"
@@ -637,7 +662,7 @@ export function SettingsPage({
 
         <ShareCardSettingsCard />
 
-        <MoneySettingsCard />
+        {on('money') && <MoneySettingsCard />}
 
       </SettingsSection>
 
@@ -649,10 +674,11 @@ export function SettingsPage({
       >
 
         <FocusSettings />
-        <WeeklyReviewSettingsCard />
+        {on('reviews') && <WeeklyReviewSettingsCard />}
 
       </SettingsSection>
 
+      {on('namaz') && (
       <SettingsSection
         id="prayer"
         title={t('settings.sections.prayer.title')}
@@ -662,10 +688,12 @@ export function SettingsPage({
 
         <NamazSettingsCard />
 
-        <RamadanSettingsCard />
+        {on('ramadan') && <RamadanSettingsCard />}
 
       </SettingsSection>
+      )}
 
+      {on('academics') && (
       <SettingsSection
         id="academics"
         title={t('settings.sections.academics.title')}
@@ -680,6 +708,7 @@ export function SettingsPage({
         <TimelineSettingsCard />
 
       </SettingsSection>
+      )}
 
       <SettingsSection
         id="reminders"

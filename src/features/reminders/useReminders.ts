@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
 import { useSettings } from '../../hooks/useSettings'
 import { notify } from '../../lib/feedback'
+import { isModuleOn } from '../../modules/registry'
 import i18n from '../../i18n'
 import { dueReminders, formatReminderWhen } from './reminders'
 import { dueClassReminders } from './classReminders'
@@ -50,18 +51,20 @@ export function useReminders(): { toasts: ReminderToast[]; dismiss: (key: string
   const subjectsRef = useRef(subjects)
   const semestersRef = useRef(semesters)
   const classMinutesRef = useRef(settings.academics.reminders.classMinutes)
+  const academicsOnRef = useRef(isModuleOn(settings.modules, 'academics'))
   itemsRef.current = items
   slotsRef.current = slots
   subjectsRef.current = subjects
   semestersRef.current = semesters
   classMinutesRef.current = settings.academics.reminders.classMinutes
+  academicsOnRef.current = isModuleOn(settings.modules, 'academics')
 
   const check = useCallback(() => {
     const rows = itemsRef.current
     if (!rows) return
     const due = dueReminders(rows, firedRef.current)
     let classDue: ReturnType<typeof dueClassReminders> = []
-    if (slotsRef.current && subjectsRef.current) {
+    if (academicsOnRef.current && slotsRef.current && subjectsRef.current) {
       const current = semestersRef.current?.find((semester) => semester.isCurrent) ?? semestersRef.current?.[0]
       const activeSlots = current
         ? slotsRef.current.filter((slot) => slot.semesterId === current.id)

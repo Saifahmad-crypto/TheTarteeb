@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Books, CalendarCheck, CalendarDots, CalendarBlank, ChartBar, Clock, GearSix, GraduationCap, Info, MoonStars, Notebook, SpeakerHigh, SquaresFour, Timer, Wallet, X } from '@phosphor-icons/react'
 import type { Page } from '../../types'
 import { cn } from '../../lib/cn'
+import { isModuleOn, moduleForPage } from '../../modules/registry'
+import { useSettings } from '../../hooks/useSettings'
 
 const MORE_ITEMS: Array<{ page: Page; Icon: typeof Timer }> = [
   { page: 'focus', Icon: Timer },
@@ -33,6 +35,11 @@ interface MoreSheetProps {
 
 export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
   const { t } = useTranslation()
+  const { settings } = useSettings()
+  const items = MORE_ITEMS.filter(({ page: target }) => {
+    const moduleId = moduleForPage(target)
+    return moduleId == null || isModuleOn(settings.modules, moduleId)
+  })
   const startY = useRef<number | null>(null)
   const [closing, setClosing] = useState(false)
   const wasOpenRef = useRef(false)
@@ -103,7 +110,7 @@ export function MoreSheet({ open, page, onClose, onNavigate }: MoreSheetProps) {
         </div>
 
         <ul className="max-h-[60vh] divide-y divide-line overflow-y-auto">
-          {MORE_ITEMS.map(({ page: target, Icon }) => {
+          {items.map(({ page: target, Icon }) => {
             const active = page === target
             return (
               <li key={target}>

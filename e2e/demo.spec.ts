@@ -258,6 +258,7 @@ test('demo works offline after the first load', async ({ page }) => {
 })
 
 async function expectNoSeriousAxe(page: Page) {
+  await page.waitForTimeout(800)
   const results = await new AxeBuilder({ page }).analyze()
   const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
   expect(

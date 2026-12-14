@@ -12,6 +12,7 @@ import {
   unscheduleItemBlock
 } from '../db/actions'
 import { useSettings } from '../hooks/useSettings'
+import { isModuleOn, type OptionalModuleId } from '../modules/registry'
 import { computeDayPrayers } from '../features/namaz/prayer'
 import { ramadanTimesForDay } from '../lib/ramadanTimes'
 import { addDays, formatShort, todayKey } from '../lib/dates'
@@ -50,6 +51,7 @@ interface Placed extends TimelineBlock {
 export function TimelinePage({ onNavigate }: { onNavigate: (page: Page, options?: { category?: string; edit?: number }) => void }) {
   const { t } = useTranslation()
   const { settings } = useSettings()
+  const on = (id: OptionalModuleId) => isModuleOn(settings.modules, id)
   const [date, setDate] = useState(todayKey())
   const [drag, setDrag] = useState<null | {
     id: number
@@ -86,12 +88,13 @@ export function TimelinePage({ onNavigate }: { onNavigate: (page: Page, options?
   const ramadanSeasons = useLiveQuery(() => db.ramadanSeasons.toArray(), []) ?? EMPTY_SEASONS
 
   const prayerSlots = useMemo(() => {
+    if (!isModuleOn(settings.modules, 'namaz')) return []
     try {
       const day = computeDayPrayers(date, settings.namaz)
       const base = day.slots.map((slot) => ({ key: slot.key as string, time: slot.time }))
       // Phase 15: neutral Sehri-ends / Iftar markers during Ramadan (info only).
       const season = ramadanSeasons.find((entry) => date >= entry.start && date <= addDays(entry.start, (entry.monthLength ?? 30) - 1))
-      if (season && settings.ramadan.mode !== 'off') {
+      if (season && isModuleOn(settings.modules, 'ramadan') && settings.ramadan.mode !== 'off') {
         const times = ramadanTimesForDay(date, settings.namaz, settings.ramadan)
         base.push(
           { key: 'sehri', time: times.sehriEnd },
@@ -102,7 +105,7 @@ export function TimelinePage({ onNavigate }: { onNavigate: (page: Page, options?
     } catch {
       return []
     }
-  }, [settings.namaz, settings.ramadan, date, ramadanSeasons])
+  }, [settings.namaz, settings.ramadan, settings.modules, date, ramadanSeasons])
 
   useEffect(() => {
     if (!scrollRef.current) return
@@ -131,11 +134,13 @@ export function TimelinePage({ onNavigate }: { onNavigate: (page: Page, options?
     })
 
   // Classes
-  const classBlocks: Placed[] = timetableToDay(
-    slots.filter((slot) => slot.semesterId === semester?.id),
-    subjects,
-    weekday
-  ).map((block) => ({ ...block, id: 100000 + (block.id ?? 0) }))
+  const classBlocks: Placed[] = !on('academics')
+    ? []
+    : timetableToDay(
+        slots.filter((slot) => slot.semesterId === semester?.id),
+        subjects,
+        weekday
+      ).map((block) => ({ ...block, id: 100000 + (block.id ?? 0) }))
 
   // Past focus sessions (thin muted)
   const sessionBlocks: Placed[] = sessions
@@ -160,7 +165,11 @@ export function TimelinePage({ onNavigate }: { onNavigate: (page: Page, options?
   // All-day strip: deadlines, exams, reminders due that date
   const allDay = [
     ...items.filter((i) => i.dueDate === date && i.kind === 'deadline').map((i) => ({ key: `d-${i.id}`, label: i.title, icon: 'deadline' })),
-    ...exams.filter((e) => e.date === date).map((e) => ({ key: `e-${e.id}`, label: subjects.find((s) => s.id === e.subjectId)?.name ?? '', icon: 'exam' })),
+    ...(on('academics')
+      ? exams
+          .filter((e) => e.date === date)
+          .map((e) => ({ key: `e-${e.id}`, label: subjects.find((s) => s.id === e.subjectId)?.name ?? '', icon: 'exam' }))
+      : []),
     ...items.filter((i) => i.reminderAt?.slice(0, 10) === date).map((i) => ({ key: `r-${i.id}`, label: i.title, icon: 'reminder' }))
   ]
 

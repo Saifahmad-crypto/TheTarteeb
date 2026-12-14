@@ -11,6 +11,9 @@ async function dismissOnboarding(page: Page) {
     // assertions keep testing the original copy.
     const hinglish = dialog.getByRole('button', { name: 'Hinglish' })
     if (await hinglish.isVisible().catch(() => false)) await hinglish.click()
+
+    const everything = dialog.getByRole('button', { name: /^Everything/ })
+    if (await everything.isVisible().catch(() => false)) await everything.click()
     await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
     await expect(dialog).toBeHidden()
   }
@@ -134,6 +137,8 @@ test('first run starts in English and the chosen language survives reload', asyn
 
   await dialog.getByRole('button', { name: /^Hinglish/ }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi-Latn')
+  await dialog.getByRole('button', { name: /^Everything/ }).click()
+  await dialog.getByRole('button', { name: /^Aage|Next/ }).first().click()
   await expect(dialog.getByRole('heading', { name: 'Data sirf is device me' })).toBeVisible()
   await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
   await expect(dialog).toBeHidden()
@@ -152,6 +157,9 @@ test('export and import keeps the chosen language', async ({ page }, testInfo) =
   await page.goto('/')
   const dialog = page.getByRole('dialog', { name: 'Tarteeb tutorial' })
   await dialog.getByRole('button', { name: /^Hinglish/ }).click()
+
+  const everything = dialog.getByRole('button', { name: /^Everything/ })
+  if (await everything.isVisible().catch(() => false)) await everything.click()
   await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
   await page.getByLabel('Brain dump').fill('Language backup task')
   await page.getByLabel('Brain dump').press('Enter')
@@ -552,7 +560,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
       slots: unknown[]
     }
   }
-  expect(payload.schemaVersion).toBe(19)
+  expect(payload.schemaVersion).toBe(20)
   expect(payload.data.semesters.map((s) => s.label)).toContain('Semester 1')
   expect(payload.data.subjects.some((s) => s.name === 'Maths')).toBe(true)
   expect(payload.data.slots.length).toBeGreaterThan(0)
@@ -563,6 +571,7 @@ test('7b screens and dialogs fit a 360px phone in English', async ({ page }) => 
   await page.goto('/')
   const dialog = page.getByRole('dialog', { name: 'Tarteeb tutorial' })
   await dialog.getByRole('button', { name: /^English/ }).click()
+  await dialog.getByRole('button', { name: /^Everything/ }).click()
   await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
 
   async function noOverflow(label: string) {
@@ -734,6 +743,7 @@ test('settings downloads a daily attendance .ics with the expected rule and alar
   await page.goto('/')
   const dialog = page.getByRole('dialog', { name: 'Tarteeb tutorial' })
   await dialog.getByRole('button', { name: /^English/ }).click()
+  await dialog.getByRole('button', { name: /^Everything/ }).click()
   await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
   await openSettings(page)
 
