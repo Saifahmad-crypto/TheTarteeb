@@ -104,7 +104,7 @@ test('brain dump → project → Today’s 3 → done → backup → clear → r
   await expect(page.getByText('Sab data delete ho gaya.')).toBeVisible()
   await dismissOnboarding(page)
 
-  await page.locator('input[type="file"]').setInputFiles(backupPath)
+  await page.locator('input[type="file"][accept*="json"]').setInputFiles(backupPath)
   await expect(page.getByRole('dialog', { name: 'Import preview' })).toBeVisible()
   await page.getByRole('button', { name: 'Haan, import karo' }).click()
   await expect(page.getByText(/import ho gaye/)).toBeVisible()
@@ -183,7 +183,7 @@ test('export and import keeps the chosen language', async ({ page }, testInfo) =
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
 
-  await page.locator('input[type="file"]').setInputFiles(backupPath)
+  await page.locator('input[type="file"][accept*="json"]').setInputFiles(backupPath)
   const preview = page.getByRole('dialog', { name: 'Import preview' })
   await expect(preview).toBeVisible()
   await preview.getByRole('button', { name: /import/i }).click()
@@ -302,7 +302,7 @@ test('foreign or corrupt backup is rejected without changing data', async ({ pag
 
   const foreign = testInfo.outputPath('not-tarteeb.json')
   await import('node:fs').then((fs) => fs.writeFileSync(foreign, JSON.stringify({ app: 'other', items: [] })))
-  await page.locator('input[type="file"]').setInputFiles(foreign)
+  await page.locator('input[type="file"][accept*="json"]').setInputFiles(foreign)
   await expect(page.getByRole('alert')).toContainText('Tarteeb ka backup nahi lagta')
 
   await navigate(page, 'Later')
@@ -333,7 +333,7 @@ test('backup and move shares, previews both counts and fits 360px at 130%', asyn
   await download.saveAs(backupPath)
 
   // The confirmation compares this device with the file before replacing.
-  await page.locator('input[type="file"]').setInputFiles(backupPath)
+  await page.locator('input[type="file"][accept*="json"]').setInputFiles(backupPath)
   const preview = page.getByRole('dialog', { name: 'Import preview' })
   await expect(preview).toBeVisible()
   await expect(preview.getByText('Yeh device')).toBeVisible()
