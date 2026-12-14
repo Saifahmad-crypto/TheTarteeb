@@ -1,4 +1,5 @@
 import type { Item } from '../types'
+import { isDemoMode } from './demo'
 
 /**
  * Home-screen app-icon badge (Badging API). The count is overdue plus
@@ -34,6 +35,8 @@ export function badgeSupported(): boolean {
  * insecure context) — failures are swallowed by design.
  */
 export async function applyBadge(count: number, enabled: boolean): Promise<void> {
+  // The badge is never set or cleared in demo mode.
+  if (isDemoMode()) return
   if (!badgeSupported()) return
   const nav = navigator as BadgeNavigator
   try {

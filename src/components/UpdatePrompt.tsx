@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { ArrowsClockwise, X } from '@phosphor-icons/react'
 import { Button } from './ui/Button'
+import { isDemoMode } from '../lib/demo'
 
 /**
  * Prompt instead of autoUpdate: an open focus timer is never cut off.
@@ -14,7 +15,8 @@ export function UpdatePrompt() {
     updateServiceWorker
   } = useRegisterSW()
 
-  if (!needRefresh) return null
+  // Service-worker update prompts are suppressed while demo is running.
+  if (!needRefresh || isDemoMode()) return null
 
   return (
     <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+76px)] z-40 mx-auto max-w-md rounded-[4px] border border-line bg-surface px-4 py-3 shadow-paper">

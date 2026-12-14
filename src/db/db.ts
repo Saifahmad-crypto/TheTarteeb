@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie'
+import { databaseName } from '../lib/demo'
 import type { Account, Attendance, Assessment, DailyNote, EveningReview, Exam, GuitarCourse, GuitarGrade, GuitarItem, GuitarModule, HabitLog, Item, Meta, MoneyCategory, MoneyEntry, MoneyTemplate, NamazLog, Note, PracticeLog, RamadanDay, RamadanNight, RamadanSeason, Recurrence, Semester, SemesterResult, Session, Slot, Subject, Subtask, SyllabusChapter, SyllabusUnit, TomorrowPlan, WeeklyReview } from '../types'
 
 class TarteebDB extends Dexie {
@@ -36,8 +37,8 @@ class TarteebDB extends Dexie {
   guitarItems!: Table<GuitarItem, number>
   practiceLogs!: Table<PracticeLog, number>
 
-  constructor() {
-    super('tarteeb')
+  constructor(name: string) {
+    super(name)
     this.version(1).stores({
       items: '++id, kind, projectId, dueDate, scheduledFor, done, createdAt',
       habitLogs: '++id, habitId, date, [habitId+date]',
@@ -481,4 +482,9 @@ class TarteebDB extends Dexie {
   }
 }
 
-export const db = new TarteebDB()
+/**
+ * The single database instance for this page load. The name comes from
+ * lib/demo (real or demo), decided before any data access — demo mode can
+ * never open the real database and vice versa.
+ */
+export const db = new TarteebDB(databaseName())

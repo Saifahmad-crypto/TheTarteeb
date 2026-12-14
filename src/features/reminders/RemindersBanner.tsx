@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isDemoMode, storageKey } from '../../lib/demo'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { BellRinging, CaretRight, X } from '@phosphor-icons/react'
@@ -6,7 +7,7 @@ import { db } from '../../db/db'
 import { formatReminderWhen, reminderBuckets, type ReminderEntry } from './reminders'
 import { Card, SectionLabel } from '../../components/ui/Card'
 
-const DISMISS_KEY = 'tarteeb.remindersBannerDismissed'
+const DISMISS_KEY = storageKey('tarteeb.remindersBannerDismissed')
 
 function EntryRow({ entry, overdue }: { entry: ReminderEntry; overdue: boolean }) {
   const { t } = useTranslation()
@@ -50,6 +51,9 @@ export function RemindersBanner() {
       // session-only fallback
     }
   }
+
+  // Notifications/reminders are disabled in demo mode.
+  if (isDemoMode()) return null
 
   return (
     <Card className="border-accent/30">

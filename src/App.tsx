@@ -1,4 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { isDemoMode, storageKey } from './lib/demo'
+import { DemoBanner } from './features/demo/DemoBanner'
 import { useTranslation } from 'react-i18next'
 import { X } from '@phosphor-icons/react'
 import type { Page } from './types'
@@ -229,12 +231,30 @@ export default function App() {
   const gChordRef = useRef<number | null>(null)
   const [introDone, setIntroDone] = useState(() => {
     try {
-      return localStorage.getItem('tarteeb.onboardingDone') === '1'
+      return localStorage.getItem(storageKey('tarteeb.onboardingDone')) === '1'
     } catch {
       return false
     }
   })
   const page = route.page
+
+  // Demo mode: lazily seed the sample database once, before showing data.
+  const [demoReady, setDemoReady] = useState(() => !isDemoMode())
+  useEffect(() => {
+    if (!isDemoMode()) return
+    let cancelled = false
+    void import('./features/demo/seedDemo')
+      .then((m) => m.ensureDemoSeeded())
+      .then(() => {
+        if (!cancelled) setDemoReady(true)
+      })
+      .catch(() => {
+        if (!cancelled) setDemoReady(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const finishIntro = useCallback(() => setIntroDone(true), [])
 
@@ -393,8 +413,12 @@ export default function App() {
         <ThemeSync />
         <LanguageSync />
       <div className="min-h-dvh">
-        <ReminderToaster hidden={locked} />
-        {locked ? (
+        <ReminderToaster hidden={locked || isDemoMode()} />
+        {!demoReady ? (
+          <main className="mx-auto w-full max-w-2xl px-4 pt-6">
+            <RouteFallback />
+          </main>
+        ) : locked ? (
           <Suspense fallback={null}>
             <LockScreen onUnlock={unlock} />
           </Suspense>
@@ -406,7 +430,7 @@ export default function App() {
         <NamazPauseBanner />
         <main
           key={page}
-          className={`mx-auto w-full max-w-2xl animate-rise px-4 pb-28 pt-5 ${
+          className={`mx-auto w-full max-w-2xl animate-rise px-4 pt-5 ${isDemoMode() ? 'pb-48' : 'pb-28'} ${
             page === 'home' ? 'min-[900px]:max-w-[1060px]' : ''
           }`}
         >
@@ -469,6 +493,7 @@ export default function App() {
           </Suspense>
         )}
         <UpdatePrompt />
+        {isDemoMode() && demoReady && <DemoBanner />}
         <BottomNav page={page} onNavigate={navigate} />
         <MoreSheet open={moreOpen} page={page} onClose={() => setMoreOpen(false)} onNavigate={navigate} />
         {(!introDone || (settingsReady && !settings.onboardingDone)) && (

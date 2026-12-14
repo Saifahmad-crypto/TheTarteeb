@@ -8,6 +8,7 @@ import { parseWeeklyFocus } from '../lib/weeklyFocus'
 import { startOfWeek } from '../lib/stats'
 import { relativeBackupLabel, todayKey } from '../lib/dates'
 import { useSettings } from '../hooks/useSettings'
+import { isDemoMode } from '../lib/demo'
 import type { Page } from '../types'
 import { BrainDump } from '../components/home/BrainDump'
 import { TodaysThree } from '../components/home/TodaysThree'
@@ -43,7 +44,7 @@ function BackupBanner({ onNavigate }: { onNavigate: Navigate }) {
   const due = (itemCount ?? 0) > 0 && !!since && Date.now() - new Date(since).getTime() > TWO_WEEKS
   const dismissed =
     !!dismissedAt && Date.now() - new Date(dismissedAt).getTime() < DISMISS_FOR
-  if (!due || dismissed) return null
+  if (!due || dismissed || isDemoMode()) return null
 
   return (
     <div className="rounded-xs border border-accent/35 bg-accent/[0.06] px-3.5 py-3">

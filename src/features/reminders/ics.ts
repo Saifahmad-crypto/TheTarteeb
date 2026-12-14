@@ -1,3 +1,5 @@
+import { isDemoMode } from '../../lib/demo'
+
 export interface CalendarEvent {
   uid: string
   start: Date
@@ -140,6 +142,8 @@ export function buildIcs(events: CalendarEvent[], calendarName = 'Tarteeb', now:
 }
 
 export function downloadIcs(filename: string, content: string): void {
+  // In demo, .ics downloads are allowed but labelled as sample.
+  if (isDemoMode()) filename = filename.replace(/\.ics$/i, '-sample.ics')
   const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')

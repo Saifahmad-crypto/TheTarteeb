@@ -8,8 +8,23 @@
       (function () {
         var saved = null
         var dark = false
+        var demo = false
         try {
-          saved = localStorage.getItem('tarteeb.theme')
+          demo =
+            new URLSearchParams(window.location.search).get('demo') === '1' ||
+            window.sessionStorage.getItem('tarteeb.demo') === '1'
+          if (demo && new URLSearchParams(window.location.search).get('demo') === '1') {
+            window.sessionStorage.setItem('tarteeb.demo', '1')
+          }
+        } catch (error) {
+          demo = false
+        }
+        try {
+          saved = localStorage.getItem(demo ? 'demo:tarteeb.theme' : 'tarteeb.theme')
+          if (demo && !saved) {
+            // Cold deep link: read-only copy of the real theme mirror.
+            saved = localStorage.getItem('tarteeb.theme')
+          }
         } catch (error) {
           // Storage disabled — fall through to the device preference.
         }

@@ -1,3 +1,5 @@
+import { isDemoMode } from './demo'
+
 export type NotificationPermissionState = 'unsupported' | 'default' | 'granted' | 'denied'
 
 /**
@@ -17,6 +19,8 @@ export function notificationPermission(): NotificationPermissionState {
 
 /** Asks only when the browser still allows asking, and never throws. */
 export async function askNotificationPermission(): Promise<NotificationPermissionState> {
+  // No permission prompts in demo mode.
+  if (isDemoMode()) return 'unsupported'
   if (notificationPermission() !== 'default') return notificationPermission()
   try {
     await Notification.requestPermission()

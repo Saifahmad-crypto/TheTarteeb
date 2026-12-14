@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { startDemo, storageKey } from '../lib/demo'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, DeviceMobile, DownloadSimple, LockSimple, X } from '@phosphor-icons/react'
+import { ArrowRight, DeviceMobile, DownloadSimple, Flask, LockSimple, X } from '@phosphor-icons/react'
 import { useSettings } from '../hooks/useSettings'
 import { setLanguage } from '../i18n'
 import type { AppLanguage } from '../types'
@@ -22,6 +23,12 @@ const CARDS = [
     titleKey: 'onboarding.install.title',
     bodyKey: 'onboarding.install.body',
     Icon: DeviceMobile
+  },
+  {
+    titleKey: 'demo.onboardingTitle',
+    bodyKey: 'demo.onboardingBody',
+    Icon: Flask,
+    demo: true
   }
 ]
 
@@ -41,7 +48,7 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
   // Settings still owns the truth; the hint only avoids a blank delay/flash.
   const [hintDone] = useState(() => {
     try {
-      return localStorage.getItem('tarteeb.onboardingDone') === '1'
+      return localStorage.getItem(storageKey('tarteeb.onboardingDone')) === '1'
     } catch {
       return false
     }
@@ -70,7 +77,7 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
   const last = step === CARDS.length
   const finish = async () => {
     try {
-      localStorage.setItem('tarteeb.onboardingDone', '1')
+      localStorage.setItem(storageKey('tarteeb.onboardingDone'), '1')
     } catch {
       // localStorage may be blocked; the settings flag still persists.
     }
@@ -142,6 +149,15 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
             </p>
             <h2 className="mt-4 font-display text-[1.5rem] leading-tight">{t(card.titleKey)}</h2>
             <p className="mt-2 min-h-[72px] text-sm leading-relaxed text-muted">{t(card.bodyKey)}</p>
+            {'demo' in card && card.demo && (
+              <Button
+                variant="ghost"
+                className="mt-3 w-full"
+                onClick={() => startDemo({ language: settings.language, theme: settings.theme })}
+              >
+                <Flask size={15} /> {t('demo.onboardingButton')}
+              </Button>
+            )}
           </>
         )}
 

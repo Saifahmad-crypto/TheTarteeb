@@ -7,6 +7,7 @@ import { PALETTE_KEYWORDS } from './paletteKeywords'
 import { useSettings } from '../../hooks/useSettings'
 import { setLanguage } from '../../i18n'
 import { exportBackup } from '../../lib/backup'
+import { isDemoMode, startDemo } from '../../lib/demo'
 import type { Page } from '../../types'
 import { cn } from '../../lib/cn'
 
@@ -18,7 +19,7 @@ type ActionId =
   | 'start-focus' | 'evening-review' | 'share-backup' | 'switch-theme' | 'switch-language'
   | 'settings-general' | 'settings-home' | 'settings-focus' | 'settings-prayer'
   | 'settings-academics' | 'settings-reminders' | 'settings-data' | 'settings-privacy' | 'settings-about'
-  | 'go-notes' | 'go-weeklyReview' | 'new-note' | 'go-guitar'
+  | 'go-notes' | 'go-weeklyReview' | 'new-note' | 'go-guitar' | 'try-demo'
 
 interface PaletteAction {
   id: ActionId
@@ -177,15 +178,26 @@ export function CommandPalette({
       keywords: PALETTE_KEYWORDS['evening-review'],
       run: () => go('eveningReview')
     })
-    base.push({
-      id: 'share-backup',
-      labelKey: 'palette.shareBackup',
-      keywords: PALETTE_KEYWORDS['share-backup'],
-      run: () => {
-        close()
-        void exportBackup()
-      }
-    })
+    if (!isDemoMode()) {
+      base.push({
+        id: 'share-backup',
+        labelKey: 'palette.shareBackup',
+        keywords: PALETTE_KEYWORDS['share-backup'],
+        run: () => {
+          close()
+          void exportBackup()
+        }
+      })
+      base.push({
+        id: 'try-demo',
+        labelKey: 'demo.tryTitle',
+        keywords: 'demo sample try explore',
+        run: () => {
+          close()
+          startDemo({ language: settings.language, theme: settings.theme })
+        }
+      })
+    }
     base.push({
       id: 'switch-theme',
       labelKey: 'palette.switchTheme',

@@ -19,6 +19,7 @@ import {
 import { db } from '../db/db'
 import { versionLabel } from '../lib/version'
 import { badgeSupported } from '../lib/badge'
+import { isDemoMode } from '../lib/demo'
 import { deleteAllData, getMeta } from '../db/actions'
 import {
   exportBackup,
@@ -588,7 +589,7 @@ export function SettingsPage({
         </div>
       </Card>
 
-      {badgeSupported() && (
+      {badgeSupported() && !isDemoMode() && (
         <Card>
           <div className="px-4 py-4">
             <div className="flex min-h-[44px] items-center justify-between gap-3">
@@ -732,7 +733,11 @@ export function SettingsPage({
             {t('settings.backup.last', { label: relativeBackupLabel(lastBackup ?? null) })}
           </p>
           <p className="mt-2 label-text leading-relaxed text-muted">{t('settings.backup.note')}</p>
+          {isDemoMode() && (
+            <p className="mt-2 text-xs leading-relaxed text-muted">{t('demo.disabledBody')}</p>
+          )}
         </div>
+        {!isDemoMode() && (
         <div className="flex flex-col gap-2 px-4 py-4 sm:flex-row">
           <Button className="flex-1 sm:order-3" onClick={() => onNavigate('backup')} disabled={busy != null}>
             <ArrowRight size={16} /> {t('settings.backup.move')}
@@ -755,7 +760,8 @@ export function SettingsPage({
             }}
           />
         </div>
-        {undoAvailable && (
+        )}
+        {undoAvailable && !isDemoMode() && (
           <div className="flex flex-col gap-2 border-t border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-2">
               <ShieldCheck size={15} className="mt-0.5 shrink-0 text-success" />

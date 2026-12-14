@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { storageKey } from '../lib/demo'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import {
@@ -171,7 +172,7 @@ export function GuitarPage({
   function practiseNow(itemId: number | null) {
     if (itemId != null) {
       try {
-        window.localStorage.setItem('tarteeb.lastGuitarItem', String(itemId))
+        window.localStorage.setItem(storageKey('tarteeb.lastGuitarItem'), String(itemId))
       } catch {
         // remembering is best-effort
       }

@@ -16,10 +16,11 @@ import { useNamazDay } from '../features/namaz/useNamazDay'
 import { useRamadan } from '../features/ramadan/useRamadan'
 import { ramadanTimesForDay } from '../lib/ramadanTimes'
 import i18n from '../i18n'
+import { storageKey } from '../lib/demo'
 
 export const APP_TITLE = 'Tarteeb — Tarteeb-e-Sukoon'
 
-const STORAGE_KEY = 'tarteeb.timer.v2'
+const STORAGE_KEY = storageKey('tarteeb.timer.v2')
 
 export type TimerPhase = 'focus' | 'short' | 'long'
 export type TimerStatus = 'idle' | 'running' | 'paused'

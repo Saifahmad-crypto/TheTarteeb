@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { storageKey } from '../../lib/demo'
 import { useTranslation } from 'react-i18next'
 import { Guitar, LinkSimple, Play } from '@phosphor-icons/react'
 import { db } from '../../db/db'
@@ -37,7 +38,7 @@ export function GuitarCard({ onNavigate }: { onNavigate: (page: Page, options?: 
             size="sm"
             onClick={() => {
               try {
-                window.localStorage.setItem('tarteeb.lastGuitarItem', String(item.id))
+                window.localStorage.setItem(storageKey('tarteeb.lastGuitarItem'), String(item.id))
               } catch {
                 // best-effort
               }

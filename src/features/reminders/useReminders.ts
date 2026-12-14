@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { storageKey } from '../../lib/demo'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
 import { useSettings } from '../../hooks/useSettings'
@@ -7,7 +8,7 @@ import i18n from '../../i18n'
 import { dueReminders, formatReminderWhen } from './reminders'
 import { dueClassReminders } from './classReminders'
 
-const FIRED_KEY = 'tarteeb.remindersFired.v1'
+const FIRED_KEY = storageKey('tarteeb.remindersFired.v1')
 
 function loadFired(): Set<string> {
   try {

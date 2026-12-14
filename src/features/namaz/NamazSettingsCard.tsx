@@ -5,6 +5,7 @@ import type { CalculationMethodKey, NamazMadhab, NamazSettings, PrayerAdjustment
 import { useSettings } from '../../hooks/useSettings'
 import { CALCULATION_METHODS, browserTimezone } from '../../lib/settings'
 import { todayKey } from '../../lib/dates'
+import { isDemoMode } from '../../lib/demo'
 import { CITIES, TIMEZONES, findCity } from './cities'
 import { PRAYERS, PRAYER_LABELS } from './prayer'
 import { downloadPrayerIcs } from './prayerIcs'
@@ -88,6 +89,11 @@ export function NamazSettingsCard() {
   }
 
   function useGeolocation() {
+    // No location prompts in demo: prayer times use the sample city.
+    if (isDemoMode()) {
+      setGeoTarget(t('demo.geoSampleCity'))
+      return
+    }
     if (!('geolocation' in navigator)) {
       setGeoTarget(t('namaz.settings.noLocationSupport'))
       return

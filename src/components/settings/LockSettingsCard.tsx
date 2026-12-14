@@ -13,6 +13,7 @@ import {
   type LockConfig
 } from '../../lib/lock'
 import { useSettings } from '../../hooks/useSettings'
+import { isDemoMode } from '../../lib/demo'
 import { Card, SectionLabel } from '../ui/Card'
 import { Button } from '../ui/Button'
 import { PinPad } from '../lock/PinPad'
@@ -168,6 +169,18 @@ export function LockSettingsCard() {
   }
 
   const inFlow = mode !== 'idle'
+
+  // The app lock is not shown or asked in demo mode.
+  if (isDemoMode()) {
+    return (
+      <Card>
+        <div className="px-4 pb-4 pt-4">
+          <SectionLabel>{t('settings.lock.section')}</SectionLabel>
+          <p className="mt-1.5 text-xs leading-relaxed text-muted">{t('demo.disabledBody')}</p>
+        </div>
+      </Card>
+    )
+  }
 
   return (
     <Card>

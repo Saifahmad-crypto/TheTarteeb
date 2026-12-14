@@ -1,4 +1,5 @@
 import { db } from '../db/db'
+import { isDemoMode } from './demo'
 import type {
   Account,
   AccountStatus,
@@ -341,6 +342,7 @@ export async function exportBackup(): Promise<string> {
 export async function shareBackup(): Promise<{ outcome: 'shared' | 'downloaded'; filename: string }> {
   const { file } = await buildBackupFile(backupShareFilename())
   const canShareFiles =
+    !isDemoMode() &&
     typeof navigator !== 'undefined' &&
     typeof navigator.canShare === 'function' &&
     navigator.canShare({ files: [file] })
