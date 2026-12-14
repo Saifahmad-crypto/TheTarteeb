@@ -73,7 +73,7 @@ describe('navigation groups (18b)', () => {
 
   it('gates review segments by module', () => {
     const all = reviewSegments({ enabled: {} }).map((s) => s.id)
-    expect(all).toEqual(['week', 'done', 'insights', 'consistency', 'weeklyReview'])
+    expect(all).toEqual(['week', 'done', 'insights', 'consistency', 'weeklyReview', 'eveningReview'])
     const minimal = reviewSegments({ enabled: { insights: false, reviews: false } }).map((s) => s.id)
     expect(minimal).toEqual(['week', 'done'])
   })

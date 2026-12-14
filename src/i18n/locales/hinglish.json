@@ -255,7 +255,8 @@
       "sehriEnds": "Sehri khatam {{time}}",
       "iftar": "Iftar {{time}}",
       "goal": "Lakshya {{done}}/{{goal}} min",
-      "continue": "Aage badho: {{module}}"
+      "continue": "Aage badho: {{module}}",
+      "exam": "Exam {{name}} · {{days}} din"
     },
     "contextual": {
       "hideToday": "Aaj ke liye chhupao"
@@ -280,6 +281,12 @@
     },
     "banner": {
       "tipDismiss": "Tip band karo"
+    },
+    "guidance": {
+      "title": "Yahan se shuru karo",
+      "body": "Upar jo mann me aaye likh do, ya pehla project banao. Sab isi device par rehta hai.",
+      "task": "Upar likho",
+      "project": "Project banao"
     }
   },
   "weeklyFocus": {

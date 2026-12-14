@@ -12,6 +12,7 @@ import { cn } from '../lib/cn'
 import type { Page } from '../types'
 import { Button } from '../components/ui/Button'
 import { Modal } from '../components/ui/Modal'
+import { isModuleOn } from '../modules/registry'
 
 const METRICS: HeatmapMetric[] = ['focus', 'tasks', 'habits', 'namaz', 'goal', 'guitar']
 
@@ -30,10 +31,19 @@ export function ConsistencyPage({ onNavigate: _onNavigate }: { onNavigate: (page
   const { settings } = useSettings()
   const reviewsThisWeek = useLiveQuery(() => getEveningReviewsThisWeek(today), [today]) ?? 0
 
+  // Metric-level module gating (6–12 fix 10): namaz/guitar metrics follow
+  // their modules; the page itself stays available via the insights module.
+  const availableMetrics = METRICS.filter((m) => {
+    if (m === 'namaz') return isModuleOn(settings.modules, 'namaz')
+    if (m === 'guitar') return isModuleOn(settings.modules, 'guitar')
+    return true
+  })
+  const activeMetric = availableMetrics.includes(metric) ? metric : availableMetrics[0]
+
   const data = buildHeatmap(
     { items, habitLogs, namazLogs, sessions, focusGoalHistory: settings.focusGoalHistory, practiceLogs },
     {
-      metric,
+      metric: activeMetric,
       weekCount: 12,
       weekStartsOn: 1,
       today
@@ -54,7 +64,7 @@ export function ConsistencyPage({ onNavigate: _onNavigate }: { onNavigate: (page
           <button
             type="button"
             onClick={() => void setOpen(true)}
-            aria-label={t('heatmap.about', { metric: metricLabel(metric, t) })}
+            aria-label={t('heatmap.about', { metric: metricLabel(activeMetric, t) })}
             className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted transition-colors hover:text-ink focus-ring"
           >
             <X size={16} />
@@ -63,14 +73,14 @@ export function ConsistencyPage({ onNavigate: _onNavigate }: { onNavigate: (page
 
         <div className="px-4 pb-6">
           <div className="flex gap-1 overflow-x-auto pb-2">
-            {METRICS.map((m) => (
+            {availableMetrics.map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => setMetric(m)}
                 className={cn(
                   'min-h-[44px] shrink-0 px-3 py-1.5 rounded-full border label-text font-medium transition-colors focus-ring',
-                  metric === m
+                  activeMetric === m
                     ? 'border-accent bg-accent-soft text-accent-text'
                     : 'border-line text-muted hover:border-accent/50 hover:text-accent-text'
                 )}
@@ -109,7 +119,7 @@ export function ConsistencyPage({ onNavigate: _onNavigate }: { onNavigate: (page
                               ? t('heatmap.cellAria', {
                                   date: day.date,
                                   value: day.value,
-                                  unit: metricUnit(metric)
+                                  unit: metricUnit(activeMetric)
                                 })
                               : t('heatmap.cellNoData', { date: day.date })
                           }
@@ -147,7 +157,7 @@ export function ConsistencyPage({ onNavigate: _onNavigate }: { onNavigate: (page
                 <span className="tabular-nums">{selected.date}</span>
                 {' · '}
                 {selected.hasData
-                  ? t('heatmap.cellAria', { date: '', value: selected.value, unit: metricUnit(metric) }).replace(/^:\s*/, '')
+                  ? t('heatmap.cellAria', { date: '', value: selected.value, unit: metricUnit(activeMetric) }).replace(/^:\s*/, '')
                   : t('heatmap.noData')}
               </div>
             )}
@@ -167,21 +177,23 @@ export function ConsistencyPage({ onNavigate: _onNavigate }: { onNavigate: (page
           </div>
 
           <p className="mt-2 label-text leading-relaxed text-muted">
-            {streakHelpText(metric, t)}
+            {streakHelpText(activeMetric, t)}
           </p>
 
-          <div className="mt-4 rounded-xs border border-line bg-field/60 px-3 py-2.5">
-            <p className="label-text text-muted">
-              {t('heatmap.eveningReviewsThisWeek', { count: reviewsThisWeek })}
-            </p>
-          </div>
+          {isModuleOn(settings.modules, 'reviews') && (
+            <div className="mt-4 rounded-xs border border-line bg-field/60 px-3 py-2.5">
+              <p className="label-text text-muted">
+                {t('heatmap.eveningReviewsThisWeek', { count: reviewsThisWeek })}
+              </p>
+            </div>
+          )}
         </div>
       </div>
 
       <Modal open={open} onClose={() => setOpen(false)} title={t('heatmap.title')}>
         <div className="space-y-3">
           <p className="label-text leading-relaxed text-muted">
-            {t('heatmap.about', { metric: metricLabel(metric, t) })}
+            {t('heatmap.about', { metric: metricLabel(activeMetric, t) })}
           </p>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="ghost" onClick={() => setOpen(false)}>

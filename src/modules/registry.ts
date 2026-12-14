@@ -608,6 +608,7 @@ export function reviewSegments(modules: { enabled?: Record<string, boolean> } | 
   }
   if (isModuleOn(modules, 'reviews')) {
     segments.push({ id: 'weeklyReview', labelKey: 'more.weeklyReview', page: 'weeklyReview' })
+    segments.push({ id: 'eveningReview', labelKey: 'eveningReview.title', page: 'eveningReview' })
   }
   return segments
 }

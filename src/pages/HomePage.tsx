@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { GearSix, LockSimple } from '@phosphor-icons/react'
-import { getMeta } from '../db/actions'
+import { GearSix, LockSimple, X } from '@phosphor-icons/react'
+import { db } from '../db/db'
+import { getMeta, setMeta } from '../db/actions'
+import { isDemoMode } from '../lib/demo'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
 import { startOfWeek } from '../lib/stats'
 import { todayKey } from '../lib/dates'
@@ -38,6 +40,64 @@ export function LocalNote() {
 }
 
 type Navigate = (page: Page, options?: { category?: string; edit?: number; section?: string }) => void
+
+/**
+ * First-run guidance (6–12 fix 8): shown only while Home is still empty,
+ * so a brand-new (e.g. Minimal) user sees one clear first step instead of
+ * an empty screen. Dismissing stores the date in meta.
+ */
+function StartGuidanceCard({ onNavigate }: { onNavigate: Navigate }) {
+  const { t } = useTranslation()
+  const { settings } = useSettings()
+  const itemCount = useLiveQuery(() => db.items.count(), [])
+  const projectCount = useLiveQuery(async () => {
+    const rows = await db.items.where('kind').equals('project').toArray()
+    return rows.filter((item) => !item.done).length
+  }, [])
+  const dismissedAt = useLiveQuery(() => getMeta('homeGuidanceDismissedAt'), [])
+  if (!settings.onboardingDone || isDemoMode()) return null
+  if (dismissedAt) return null
+  if ((itemCount ?? 1) > 0 || (projectCount ?? 1) > 0) return null
+
+  return (
+    <div className="rounded-[4px] border border-line bg-surface px-4 py-4" role="status">
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <h2 className="font-display text-[1.125rem] leading-tight">{t('home.guidance.title')}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted">{t('home.guidance.body')}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                window.scrollTo({ top: 0 })
+                const input = document.querySelector('main form input')
+                if (input instanceof HTMLElement) input.focus()
+              }}
+              className="focus-ring inline-flex min-h-[44px] items-center rounded-full border border-accent/40 bg-accent/10 px-3.5 text-sm font-medium text-accent-text transition-colors hover:bg-accent/15"
+            >
+              {t('home.guidance.task')}
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('projects')}
+              className="focus-ring inline-flex min-h-[44px] items-center rounded-full border border-line px-3.5 text-sm font-medium text-ink transition-colors hover:border-accent/40"
+            >
+              {t('home.guidance.project')}
+            </button>
+          </div>
+        </div>
+        <button
+          type="button"
+          aria-label={t('modules.tidy.dismiss')}
+          onClick={() => void setMeta('homeGuidanceDismissedAt', new Date().toISOString())}
+          className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
+        >
+          <X size={16} />
+        </button>
+      </div>
+    </div>
+  )
+}
 
 /**
  * Home (Phase 18b order): one banner → brain dump → smaller desk →
@@ -108,6 +168,7 @@ export function HomePage({
       <div className="space-y-4">
         <HomeBannerSlot onNavigate={onNavigate} />
         <BrainDump highlight={shareHighlight} />
+        <StartGuidanceCard onNavigate={onNavigate} />
 
         {settings.deskView && (
           <DeskScene

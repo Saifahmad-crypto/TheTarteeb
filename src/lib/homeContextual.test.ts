@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { pickBanner, pickContextualCards, type ContextualInput } from './homeContextual'
-import { DEFAULT_HOME_LAYOUT, moveHomeCard, normalizeHomeLayout } from './homeLayout'
+import { DEFAULT_HOME_LAYOUT, moveHomeCard, normalizeHomeLayout, reorderHomeCard } from './homeLayout'
 import { normalizeSettings } from './settings'
 
 const base: ContextualInput = {
@@ -86,6 +86,13 @@ describe('home layout', () => {
     expect(moveHomeCard(order, 'deadlines', -1)).toEqual(['deadlines', 'todaysThree', 'habits', 'namaz'])
     expect(moveHomeCard(order, 'todaysThree', -1)).toEqual(order)
     expect(moveHomeCard(order, 'namaz', 1)).toEqual(order)
+  })
+
+  it('reorders by drag target without duplicating cards', () => {
+    const order = [...DEFAULT_HOME_LAYOUT.order]
+    expect(reorderHomeCard(order, 'namaz', 'todaysThree')).toEqual(['namaz', 'todaysThree', 'deadlines', 'habits'])
+    expect(reorderHomeCard(order, 'deadlines', 'habits')).toEqual(['todaysThree', 'habits', 'deadlines', 'namaz'])
+    expect(reorderHomeCard(order, 'habits', 'habits')).toEqual(order)
   })
 
   it('keeps only well-formed hide dates', () => {
