@@ -163,6 +163,105 @@
     accent-color: rgb(var(--accent));
   }
 
+  /* Accent presets (Phase 18b extras 3). Crimson is the default above. */
+  [data-accent='blue'] {
+    --accent: 29 78 216;
+    --accent-hover: 30 64 175;
+    --accent-pressed: 30 58 138;
+    --accent-soft: 219 234 254;
+    --accent-text: 29 78 216;
+    --ring: 29 78 216;
+    --chip-bg: 219 234 254;
+    --chip-line: 29 78 216;
+  }
+  [data-theme='dark'][data-accent='blue'] {
+    --accent: 96 165 250;
+    --accent-hover: 59 130 246;
+    --accent-pressed: 37 99 235;
+    --accent-soft: 23 41 84;
+    --accent-text: 147 197 253;
+    --on-accent: 23 41 84;
+    --ring: 96 165 250;
+    --chip-bg: 23 41 84;
+    --chip-line: 96 165 250;
+  }
+  [data-accent='green'] {
+    --accent: 21 128 61;
+    --accent-hover: 20 101 52;
+    --accent-pressed: 20 83 45;
+    --accent-soft: 220 252 231;
+    --accent-text: 21 128 61;
+    --ring: 21 128 61;
+    --chip-bg: 220 252 231;
+    --chip-line: 21 128 61;
+  }
+  [data-theme='dark'][data-accent='green'] {
+    --accent: 74 222 128;
+    --accent-hover: 34 197 94;
+    --accent-pressed: 22 163 74;
+    --accent-soft: 5 35 24;
+    --accent-text: 134 239 172;
+    --on-accent: 5 35 24;
+    --ring: 74 222 128;
+    --chip-bg: 5 35 24;
+    --chip-line: 74 222 128;
+  }
+  [data-accent='violet'] {
+    --accent: 124 58 237;
+    --accent-hover: 109 40 217;
+    --accent-pressed: 91 33 182;
+    --accent-soft: 237 233 254;
+    --accent-text: 109 40 217;
+    --ring: 124 58 237;
+    --chip-bg: 237 233 254;
+    --chip-line: 124 58 237;
+  }
+  [data-theme='dark'][data-accent='violet'] {
+    --accent: 167 139 250;
+    --accent-hover: 139 92 246;
+    --accent-pressed: 124 58 237;
+    --accent-soft: 33 15 58;
+    --accent-text: 196 181 253;
+    --on-accent: 33 15 58;
+    --ring: 167 139 250;
+    --chip-bg: 33 15 58;
+    --chip-line: 167 139 250;
+  }
+  [data-accent='amber'] {
+    --accent: 180 83 9;
+    --accent-hover: 146 64 14;
+    --accent-pressed: 120 53 15;
+    --accent-soft: 254 243 199;
+    --accent-text: 146 64 14;
+    --ring: 180 83 9;
+    --chip-bg: 254 243 199;
+    --chip-line: 180 83 9;
+  }
+  [data-theme='dark'][data-accent='amber'] {
+    --accent: 251 191 36;
+    --accent-hover: 245 158 11;
+    --accent-pressed: 217 119 6;
+    --accent-soft: 55 28 4;
+    --accent-text: 252 211 77;
+    --on-accent: 55 28 4;
+    --ring: 251 191 36;
+    --chip-bg: 55 28 4;
+    --chip-line: 251 191 36;
+  }
+
+  .accent-swatch-crimson { background: rgb(214 40 57); }
+  .accent-swatch-blue { background: rgb(37 99 235); }
+  .accent-swatch-green { background: rgb(22 163 74); }
+  .accent-swatch-violet { background: rgb(124 58 237); }
+  .accent-swatch-amber { background: rgb(217 119 6); }
+
+  html[data-fontsize='large'] {
+    font-size: 112.5%;
+  }
+  html[data-fontsize='xlarge'] {
+    font-size: 125%;
+  }
+
   html {
     -webkit-tap-highlight-color: transparent;
   }

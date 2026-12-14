@@ -11,7 +11,7 @@ import { requestPersistence } from './lib/storage'
 import { TimerProvider } from './hooks/useTimer'
 import { useSettings } from './hooks/useSettings'
 import { setLanguage } from './i18n'
-import { applyTheme, writeStoredTheme } from './lib/theme'
+import { applyAppearance, applyTheme, writeStoredTheme } from './lib/theme'
 import { Header } from './components/layout/Header'
 import { BottomNav } from './components/layout/BottomNav'
 import { DbWarning } from './components/DbWarning'
@@ -28,6 +28,7 @@ import { goShortcutPage, shouldHandleShortcut } from './lib/keyboard'
 import { shouldShowWhatsNew } from './lib/whatsNew'
 import { appVersion } from './lib/version'
 import { undoLast } from './lib/undoService'
+import { runAutoBackupIfDue } from './lib/autoBackup'
 import { useAppBadge } from './hooks/useAppBadge'
 import { useAppLock } from './hooks/useAppLock'
 import { rolloverToday, undoRollover } from './db/actions'
@@ -208,12 +209,13 @@ function ThemeSync() {
     const sync = () => {
       applyTheme(settings.theme, media.matches)
       writeStoredTheme(settings.theme)
+      applyAppearance(settings.accentColor, settings.fontSize)
     }
     sync()
     if (settings.theme !== 'system') return
     media.addEventListener('change', sync)
     return () => media.removeEventListener('change', sync)
-  }, [ready, settings.theme])
+  }, [ready, settings.theme, settings.accentColor, settings.fontSize])
   return null
 }
 
@@ -293,6 +295,12 @@ export default function App() {
   }, [])
 
   const finishIntro = useCallback(() => setIntroDone(true), [])
+
+  // Daily automatic backup to the chosen folder (extras 7); demo excluded.
+  useEffect(() => {
+    if (!settingsReady || !settings.autoBackupEnabled) return
+    void runAutoBackupIfDue(true)
+  }, [settingsReady, settings.autoBackupEnabled])
 
   const navigate = useCallback(
     (next: Page, options?: { category?: string; edit?: number; section?: string; replace?: boolean }) => {

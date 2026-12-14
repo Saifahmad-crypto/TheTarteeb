@@ -539,6 +539,80 @@ export function SettingsPage({
 
       <Card>
         <div className="px-4 pt-4">
+          <SectionLabel>{t('settings.accent.section')}</SectionLabel>
+          <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('settings.accent.heading')}</h2>
+          <p className="mt-2 text-xs leading-relaxed text-muted">{t('settings.accent.body')}</p>
+        </div>
+        <div className="px-4 pb-4 pt-4">
+          <div role="group" aria-label={t('settings.accent.label')} className="flex flex-wrap gap-1.5">
+            {(
+              [
+                ['crimson', 'accent-swatch-crimson'],
+                ['blue', 'accent-swatch-blue'],
+                ['green', 'accent-swatch-green'],
+                ['violet', 'accent-swatch-violet'],
+                ['amber', 'accent-swatch-amber']
+              ] as const
+            ).map(([value, swatchClass]) => {
+              const active = settings.accentColor === value
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => void updateSettings({ accentColor: value })}
+                  className={`focus-ring inline-flex min-h-[44px] items-center gap-2 rounded-full border px-3 label-text font-medium transition-colors ${
+                    active
+                      ? 'border-accent bg-accent-soft text-ink'
+                      : 'border-line text-muted hover:text-ink'
+                  }`}
+                >
+                  <span className={`h-4 w-4 shrink-0 rounded-full ${swatchClass}`} aria-hidden="true" />
+                  {t(`settings.accent.${value}`)}
+                </button>
+              )
+            })}
+          </div>
+
+          <h3 className="mt-5 label-text font-semibold uppercase tracking-label text-label">
+            {t('settings.fontSize.heading')}
+          </h3>
+          <div
+            role="group"
+            aria-label={t('settings.fontSize.label')}
+            className="mt-2 grid grid-cols-3 gap-1 rounded-sm border border-line bg-surface-2 p-1"
+          >
+            {(
+              [
+                ['normal', 'settings.fontSize.normal'],
+                ['large', 'settings.fontSize.large'],
+                ['xlarge', 'settings.fontSize.xlarge']
+              ] as const
+            ).map(([value, labelKey]) => {
+              const active = settings.fontSize === value
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => void updateSettings({ fontSize: value })}
+                  className={`focus-ring min-h-[44px] rounded-xs border label-text font-medium transition-colors ${
+                    active
+                      ? 'border-accent bg-accent-soft text-ink'
+                      : 'border-transparent text-muted hover:text-ink'
+                  }`}
+                >
+                  {t(labelKey)}
+                </button>
+              )
+            })}
+          </div>
+          <p className="mt-2 label-text leading-relaxed text-muted">{t('settings.fontSize.body')}</p>
+        </div>
+      </Card>
+
+      <Card>
+        <div className="px-4 pt-4">
           <SectionLabel>{t('settings.quickAdd.section')}</SectionLabel>
           <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('settings.quickAdd.heading')}</h2>
         </div>

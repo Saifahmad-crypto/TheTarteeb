@@ -766,6 +766,26 @@
       "idle5": "5 minute",
       "idle15": "15 minute",
       "backupNote": "App lock aur uska PIN isi device par rehta hai. Ye backups, exports ya imports mein shamil nahi hota."
+    },
+    "accent": {
+      "section": "Accent rang",
+      "heading": "Accent rang",
+      "body": "Buttons aur highlights ke liye main rang.",
+      "label": "Accent rang",
+      "crimson": "Crimson",
+      "blue": "Neela",
+      "green": "Hara",
+      "violet": "Baingani",
+      "amber": "Amber"
+    },
+    "fontSize": {
+      "section": "Text ka size",
+      "heading": "Text ka size",
+      "body": "Bada text sab padhna aasan karta hai. Layout apne aap adjust hota hai.",
+      "label": "Text ka size",
+      "normal": "Normal",
+      "large": "Bada",
+      "xlarge": "Bahut bada"
     }
   },
   "lock": {
@@ -1018,7 +1038,34 @@
     "step1": "Is device par Share backup dabao aur file apne aap ko bhejo.",
     "step2": "Doosre device par Tarteeb kholo aur wahi file import karo.",
     "step3": "Ek waqt me ek hi device par kaam karo. Switch karne se pehle jis device par kaam kiya usse export karo.",
-    "notSync": "Yeh automatic sync nahi hai. Agar dono devices par edit karoge, to jo last me import hoga wahi jeetega."
+    "notSync": "Yeh automatic sync nahi hai. Agar dono devices par edit karoge, to jo last me import hoga wahi jeetega.",
+    "auto": {
+      "title": "Roz auto backup",
+      "body": "Ek baar folder chuno. Phir Tarteeb roz ek backup file wahan save karega, sirf isi device par.",
+      "choose": "Folder chuno",
+      "turnOn": "Auto backup on karo",
+      "turnOff": "Auto backup band karo",
+      "folder": "Folder: {{name}}",
+      "last": "Aakhri auto backup {{label}}",
+      "unsupported": "Folder backup ke liye Android ya desktop par Chrome chahiye."
+    },
+    "encrypted": {
+      "exportButton": "Encrypted export karo",
+      "importTitle": "Encrypted backup",
+      "importBody": "Yeh backup password se band hai. Preview dekhne ke liye password daalo.",
+      "exportTitle": "Is backup ko encrypt karo",
+      "exportBody": "Is file aur password ke saath koi bhi isko restore kar sakta hai. Password ke bina koi nahi khol sakta — tum bhi nahi. Sambhal ke rakho.",
+      "password": "Password",
+      "tooShort": "Kam se kam 4 akshar rakho.",
+      "unlock": "Backup kholo",
+      "encrypt": "Encrypted download karo"
+    },
+    "csv": {
+      "button": "CSV tasks import karo",
+      "ok": "CSV se {{count}} tasks import hue.",
+      "empty": "Us CSV mein koi task nahi mila.",
+      "fail": "Woh CSV padh nahi paye."
+    }
   },
   "about": {
     "section": "About",
@@ -1348,7 +1395,9 @@
     "generic": "Yeh kaam poora nahi hua. Is device par tumhara data safe hai — phir se try karo.",
     "storageFull": "Device mein jagah kam hai. Thodi jagah khaali karke phir try karo. Purana data safe hai.",
     "dbBusy": "Database doosre Tarteeb tab mein busy hai. Doosre tabs band karke phir try karo.",
-    "dbVersion": "Tarteeb doosre tab mein update ho gaya. Save karte rehne ke liye yeh tab reload karo."
+    "dbVersion": "Tarteeb doosre tab mein update ho gaya. Save karte rehne ke liye yeh tab reload karo.",
+    "backupPasswordNeeded": "Yeh backup encrypted hai. Aage badhne ke liye password daalo.",
+    "backupPasswordWrong": "Galat password. Backup nahi khula."
   },
   "deskSettings": {
     "section": "Ghar",
@@ -2131,7 +2180,16 @@
     "weekdayWed": "Budhwar",
     "weekdayThu": "Guruvar",
     "weekdayFri": "Shukrawar",
-    "weekdaySat": "Shaniwar"
+    "weekdaySat": "Shaniwar",
+    "year": {
+      "title": "Is saal ab tak tum",
+      "focusHours": "{{hours}} ghante focus",
+      "tasksDone": "{{count}} tasks poore",
+      "habitTicks": "{{count}} aadat ticks",
+      "topCategory": "Sabse zyada: {{name}}",
+      "share": "Mera saal share karo",
+      "shareText": "Is saal Tarteeb mein mera safar: {{hours}} ghante focus, {{tasks}} tasks poore."
+    }
   },
   "money": {
     "section": "Paisaa",

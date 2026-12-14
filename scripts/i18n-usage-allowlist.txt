@@ -61,3 +61,6 @@ definition.descriptionKey(...)
 # (CARD_LABEL_KEYS / NAV_GROUP_LABEL_KEYS); every value exists in both locales.
 CARD_LABEL_KEYS[id](...)
 NAV_GROUP_LABEL_KEYS[group](...)
+# Settings accent swatches resolve settings.accent.<preset> from a literal
+# union list in SettingsPage; all five keys exist in both locales.
+settings.accent.${value}

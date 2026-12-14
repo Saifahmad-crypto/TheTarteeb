@@ -6,6 +6,7 @@ import { addItem, addRecurrence } from '../../db/actions'
 import { todayKey } from '../../lib/dates'
 import { parseQuickAdd } from '../../lib/quickAdd'
 import { QuickAddChip } from './QuickAddChip'
+import { VoiceInputButton } from './VoiceInputButton'
 import { Button } from '../ui/Button'
 import { Modal } from '../ui/Modal'
 import { inputClass } from '../ui/Input'
@@ -84,14 +85,19 @@ export function GlobalQuickAdd({
   return (
     <Modal open={open} onClose={onClose} title={t('quickAdd.title')}>
       <form onSubmit={submit} className="space-y-3">
-        <input
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          placeholder={t('home.brainDump.placeholder')}
-          aria-label={t('home.brainDump.aria')}
-          autoFocus
-          className={inputClass('h-12')}
-        />
+        <div className="flex items-center gap-2">
+          <input
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            placeholder={t('home.brainDump.placeholder')}
+            aria-label={t('home.brainDump.aria')}
+            autoFocus
+            className={inputClass('h-12 min-w-0 flex-1')}
+          />
+          <VoiceInputButton
+            onTranscript={(transcript) => setValue((prev) => (prev + ' ' + transcript).trim())}
+          />
+        </div>
         {!dismissed && <QuickAddChip text={value} enabled onDismiss={() => setDismissed(true)} />}
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={onClose}>

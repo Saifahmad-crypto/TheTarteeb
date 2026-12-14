@@ -23,6 +23,88 @@ const RANGES: Array<{ key: InsightsRange; labelKey: string }> = [
 
 const WEEKDAYS = ['weekdaySun', 'weekdayMon', 'weekdayTue', 'weekdayWed', 'weekdayThu', 'weekdayFri', 'weekdaySat'] as const
 
+/** Year-so-far recap (extras 6): this calendar year's focus, tasks and habits. */
+function YearInReviewCard() {
+  const { t } = useTranslation()
+  const year = new Date().getFullYear().toString()
+  const [copied, setCopied] = useState(false)
+  const stats = useLiveQuery(async () => {
+    const sessions = await db.sessions.toArray()
+    const yearSessions = sessions.filter((s) => s.startedAt.startsWith(year))
+    const focusMinutes = yearSessions
+      .filter((s) => s.type === 'focus' && s.completed)
+      .reduce((sum, s) => sum + s.durationMinutes, 0)
+    const byCategory = new Map<string, number>()
+    for (const s of yearSessions.filter((x) => x.type === 'focus' && x.completed)) {
+      byCategory.set(s.category, (byCategory.get(s.category) ?? 0) + s.durationMinutes)
+    }
+    const topCategory = [...byCategory.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null
+    const items = await db.items.toArray()
+    const tasksDone = items.filter(
+      (i) => i.done && i.completedAt?.startsWith(year) && i.kind === 'task'
+    ).length
+    const ticks = await db.habitLogs.where('date').startsWith(year).count()
+    return { hours: Math.round(focusMinutes / 60), tasksDone, ticks, topCategory }
+  }, [year])
+
+  if (!stats || (stats.hours === 0 && stats.tasksDone === 0 && stats.ticks === 0)) return null
+
+  async function shareYear() {
+    const text = t('insights.year.shareText', { hours: stats!.hours, tasks: stats!.tasksDone })
+    if (typeof navigator !== 'undefined' && 'share' in navigator) {
+      try {
+        await navigator.share({ title: 'Tarteeb', text })
+        return
+      } catch {
+        // fall through to copy
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2500)
+    } catch {
+      // clipboard unavailable
+    }
+  }
+
+  return (
+    <Card>
+      <div className="px-4 py-4">
+        <SectionLabel>{t('insights.year.title')}</SectionLabel>
+        <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+          <div>
+            <p className="font-display text-[1.375rem] leading-tight">{stats.hours}h</p>
+            <p className="label-text leading-relaxed text-muted">{t('insights.year.focusHours', { hours: stats.hours })}</p>
+          </div>
+          <div>
+            <p className="font-display text-[1.375rem] leading-tight">{stats.tasksDone}</p>
+            <p className="label-text leading-relaxed text-muted">{t('insights.year.tasksDone', { count: stats.tasksDone })}</p>
+          </div>
+          <div>
+            <p className="font-display text-[1.375rem] leading-tight">{stats.ticks}</p>
+            <p className="label-text leading-relaxed text-muted">{t('insights.year.habitTicks', { count: stats.ticks })}</p>
+          </div>
+        </div>
+        {stats.topCategory && (
+          <p className="mt-3 text-center label-text text-muted">
+            {t('insights.year.topCategory', { name: stats.topCategory })}
+          </p>
+        )}
+        <div className="mt-3 flex justify-center">
+          <button
+            type="button"
+            onClick={() => void shareYear()}
+            className="focus-ring inline-flex min-h-[44px] items-center rounded-full border border-line px-3.5 text-sm font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent-text"
+          >
+            {copied ? t('about.copied') : t('insights.year.share')}
+          </button>
+        </div>
+      </div>
+    </Card>
+  )
+}
+
 export function InsightsPage() {
   const { t } = useTranslation()
   const { settings, updateSettings } = useSettings()
@@ -163,6 +245,8 @@ export function InsightsPage() {
         <h1 className="mt-2 font-display text-[1.625rem] leading-tight">{t('insights.title')}</h1>
         <p className="mt-1 text-sm leading-relaxed text-muted">{t('insights.intro')}</p>
       </div>
+
+      <YearInReviewCard />
 
       <div className="flex gap-1 overflow-x-auto" role="group" aria-label={t('insights.range')}>
         {RANGES.map((entry) => (

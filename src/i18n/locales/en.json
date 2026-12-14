@@ -766,6 +766,26 @@
       "idle5": "5 minutes",
       "idle15": "15 minutes",
       "backupNote": "The app lock and its PIN stay on this device. They are not included in backups, exports or imports."
+    },
+    "accent": {
+      "section": "Accent colour",
+      "heading": "Accent colour",
+      "body": "The main colour used for buttons and highlights.",
+      "label": "Accent colour",
+      "crimson": "Crimson",
+      "blue": "Blue",
+      "green": "Green",
+      "violet": "Violet",
+      "amber": "Amber"
+    },
+    "fontSize": {
+      "section": "Text size",
+      "heading": "Text size",
+      "body": "Bigger text makes everything easier to read. The layout adjusts automatically.",
+      "label": "Text size",
+      "normal": "Normal",
+      "large": "Large",
+      "xlarge": "Extra large"
     }
   },
   "lock": {
@@ -1018,7 +1038,34 @@
     "step1": "On this device, use Share backup and send the file to yourself.",
     "step2": "Open Tarteeb on the other device and import that file.",
     "step3": "Work on one device at a time. Before switching, export from the device you used last.",
-    "notSync": "This is not automatic sync. If you edit on both devices, the one you import last wins."
+    "notSync": "This is not automatic sync. If you edit on both devices, the one you import last wins.",
+    "auto": {
+      "title": "Automatic daily backup",
+      "body": "Choose a folder once. Tarteeb then saves one backup file there every day, only on this device.",
+      "choose": "Choose folder",
+      "turnOn": "Turn on automatic backup",
+      "turnOff": "Turn off automatic backup",
+      "folder": "Folder: {{name}}",
+      "last": "Last auto backup {{label}}",
+      "unsupported": "Folder backup needs Chrome on Android or desktop."
+    },
+    "encrypted": {
+      "exportButton": "Export encrypted",
+      "importTitle": "Encrypted backup",
+      "importBody": "This backup is password-protected. Enter the password to preview it.",
+      "exportTitle": "Encrypt this backup",
+      "exportBody": "Anyone with this file and the password can restore it. Without the password, nobody can open it — not even you. Keep it safe.",
+      "password": "Password",
+      "tooShort": "Use at least 4 characters.",
+      "unlock": "Unlock backup",
+      "encrypt": "Download encrypted"
+    },
+    "csv": {
+      "button": "Import CSV tasks",
+      "ok": "Imported {{count}} tasks from CSV.",
+      "empty": "No tasks found in that CSV.",
+      "fail": "Could not read that CSV."
+    }
   },
   "about": {
     "section": "About",
@@ -1348,7 +1395,9 @@
     "generic": "That did not finish. Your data on this device is safe — try again.",
     "storageFull": "The device is low on space. Free some space, then try again. Your existing data is safe.",
     "dbBusy": "The database is busy in another Tarteeb tab. Close the other tabs, then try again.",
-    "dbVersion": "Tarteeb was updated in another tab. Reload this tab to keep saving."
+    "dbVersion": "Tarteeb was updated in another tab. Reload this tab to keep saving.",
+    "backupPasswordNeeded": "This backup is encrypted. Enter its password to continue.",
+    "backupPasswordWrong": "Wrong password. The backup was not opened."
   },
   "deskSettings": {
     "section": "Home",
@@ -2131,7 +2180,16 @@
     "weekdayWed": "Wednesdays",
     "weekdayThu": "Thursdays",
     "weekdayFri": "Fridays",
-    "weekdaySat": "Saturdays"
+    "weekdaySat": "Saturdays",
+    "year": {
+      "title": "Your year so far",
+      "focusHours": "{{hours}}h of focus",
+      "tasksDone": "{{count}} tasks done",
+      "habitTicks": "{{count}} habit ticks",
+      "topCategory": "Top category: {{name}}",
+      "share": "Share my year",
+      "shareText": "My year in Tarteeb so far: {{hours}}h focus, {{tasks}} tasks done."
+    }
   },
   "money": {
     "section": "Money",

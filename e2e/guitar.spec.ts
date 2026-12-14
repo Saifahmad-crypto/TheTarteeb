@@ -118,6 +118,36 @@ test('guitar pomodoro rolls minutes up; log BPM and metric; home card; lock hide
   await page.getByRole('button', { name: /PomodoroCourse/ }).click()
   await expect(page.getByText(/Minutes in total: [1-9]/)).toBeVisible({ timeout: 15_000 })
 
+  // Home card shows the current step. Hide higher-priority contextual
+  // cards for today so the guitar card gets one of the two slots (18b).
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('tarteeb')
+      request.onerror = () => reject(request.error)
+      request.onsuccess = () => resolve(request.result)
+    })
+    const tx = db.transaction('meta', 'readwrite')
+    const store = tx.objectStore('meta')
+    const row = await new Promise<{ key: string; value: string } | undefined>((resolve, reject) => {
+      const get = store.get('settings')
+      get.onerror = () => reject(get.error)
+      get.onsuccess = () => resolve(get.result as { key: string; value: string } | undefined)
+    })
+    const settings = JSON.parse(row?.value ?? '{}') as Record<string, unknown>
+    const today = new Date().toISOString().slice(0, 10)
+    const layout = (settings.homeLayout as Record<string, unknown>) ?? {}
+    settings.homeLayout = {
+      ...layout,
+      hideContextualUntil: { eveningReview: today, weeklyReview: today, exam: today, ramadan: today }
+    }
+    await new Promise<void>((resolve, reject) => {
+      const put = store.put({ key: 'settings', value: JSON.stringify(settings) })
+      put.onerror = () => reject(put.error)
+      put.onsuccess = () => resolve()
+    })
+    db.close()
+  })
+
   // Home card shows the current step.
   await page.goto('/#/home')
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
