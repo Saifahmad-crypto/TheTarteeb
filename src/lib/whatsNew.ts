@@ -197,6 +197,19 @@ export const WHATS_NEW: Array<{ version: string; en: string[]; hinglish: string[
       'Focus se Guitar Pomodoro shuru karo — minutes lesson, module aur course mein jud jayenge.',
       'Course ke titles aur links isi device par rehte hain aur backups mein shaamil hote hain — Backup screen par saaf likha hai.'
     ]
+  },
+  {
+    version: '7.10.0',
+    en: [
+      'Try the app with sample data first: a full demo with projects, tasks, habits, subjects, notes, money, guitar and prayer marks — generated fresh for today.',
+      'Demo mode uses a completely separate database, so your own data is never opened, read or changed. Downloading a sample .ics stays labelled as a sample.',
+      'Find it on the welcome cards, in About, or in the command palette — or open the app with ?demo=1. Closing the tab ends the demo.'
+    ],
+    hinglish: [
+      'Pehle sample data ke saath app try karo: projects, tasks, habits, subjects, notes, paisa, guitar aur namaz marks ke saath poora demo — aaj ke liye taaza banaya gaya.',
+      'Demo mode bilkul alag database use karta hai, isliye tumhara apna data kabhi khulta, padha ya badla nahi jata. Sample .ics download par "sample" label rehta hai.',
+      'Welcome cards, About, ya command palette mein milega — ya app ko ?demo=1 ke saath kholo. Tab band karte hi demo khatam.'
+    ]
   }
 ]
 
