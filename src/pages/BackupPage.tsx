@@ -4,11 +4,14 @@ import { useTranslation } from 'react-i18next'
 import {
   ArrowCounterClockwise,
   DownloadSimple,
+  FolderOpen,
   Info,
   ShieldCheck,
   UploadSimple,
   WarningCircle
 } from '@phosphor-icons/react'
+import { useSettings } from '../hooks/useSettings'
+import { autoBackupSupported, pickAutoBackupFolder } from '../lib/autoBackup'
 import { db } from '../db/db'
 import { getMeta } from '../db/actions'
 import {
@@ -37,6 +40,74 @@ const EMPTY_COUNTS: DeviceCounts = {
   namazLogs: 0,
   subjects: 0,
   accounts: 0
+}
+
+function AutoBackupCard() {
+  const { t } = useTranslation()
+  const { settings, updateSettings } = useSettings()
+  const [folderName, setFolderName] = useState<string | null>(null)
+  const lastAuto = useLiveQuery(() => getMeta('lastAutoBackupAt'), [])
+  const supported = autoBackupSupported()
+
+  async function choose() {
+    try {
+      const name = await pickAutoBackupFolder()
+      if (name) {
+        setFolderName(name)
+        await updateSettings({ autoBackupEnabled: true })
+      }
+    } catch {
+      // Picker cancelled or permission denied.
+    }
+  }
+
+  return (
+    <Card>
+      <div className="px-4 pb-4 pt-4">
+        <SectionLabel>{t('backup.auto.title')}</SectionLabel>
+        <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('backup.auto.title')}</h2>
+        {supported ? (
+          <>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{t('backup.auto.body')}</p>
+            {folderName && (
+              <p className="mt-2 label-text text-muted">{t('backup.auto.folder', { name: folderName })}</p>
+            )}
+            {lastAuto && (
+              <p className="mt-1 label-text text-muted">
+                {t('backup.auto.last', { label: relativeBackupLabel(lastAuto) })}
+              </p>
+            )}
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button variant="ghost" size="sm" onClick={() => void choose()}>
+                <FolderOpen size={14} /> {t('backup.auto.choose')}
+              </Button>
+              {settings.autoBackupEnabled ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => void updateSettings({ autoBackupEnabled: false })}
+                >
+                  {t('backup.auto.turnOff')}
+                </Button>
+              ) : (
+                folderName && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => void updateSettings({ autoBackupEnabled: true })}
+                  >
+                    {t('backup.auto.turnOn')}
+                  </Button>
+                )
+              )}
+            </div>
+          </>
+        ) : (
+          <p className="mt-2 text-sm leading-relaxed text-muted">{t('backup.auto.unsupported')}</p>
+        )}
+      </div>
+    </Card>
+  )
 }
 
 export function BackupPage() {
@@ -233,6 +304,8 @@ export function BackupPage() {
           </div>
         )}
       </Card>
+
+      <AutoBackupCard />
 
       <p className="flex gap-2 rounded-[2px] border border-line bg-surface-2/50 px-3.5 py-3 label-text leading-relaxed text-muted">
         <Info size={15} className="mt-0.5 shrink-0" />

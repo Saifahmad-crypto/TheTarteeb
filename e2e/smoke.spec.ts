@@ -553,7 +553,7 @@ test('academics: subject, bunk numbers, timetable slot and one-tap attendance', 
       slots: unknown[]
     }
   }
-  expect(payload.schemaVersion).toBe(21)
+  expect(payload.schemaVersion).toBe(22)
   expect(payload.data.semesters.map((s) => s.label)).toContain('Semester 1')
   expect(payload.data.subjects.some((s) => s.name === 'Maths')).toBe(true)
   expect(payload.data.slots.length).toBeGreaterThan(0)

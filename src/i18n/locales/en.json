@@ -1038,7 +1038,17 @@
     "step1": "On this device, use Share backup and send the file to yourself.",
     "step2": "Open Tarteeb on the other device and import that file.",
     "step3": "Work on one device at a time. Before switching, export from the device you used last.",
-    "notSync": "This is not automatic sync. If you edit on both devices, the one you import last wins."
+    "notSync": "This is not automatic sync. If you edit on both devices, the one you import last wins.",
+    "auto": {
+      "title": "Automatic daily backup",
+      "body": "Choose a folder once. Tarteeb then saves one backup file there every day, only on this device.",
+      "choose": "Choose folder",
+      "turnOn": "Turn on automatic backup",
+      "turnOff": "Turn off automatic backup",
+      "folder": "Folder: {{name}}",
+      "last": "Last auto backup {{label}}",
+      "unsupported": "Folder backup needs Chrome on Android or desktop."
+    }
   },
   "about": {
     "section": "About",

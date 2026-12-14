@@ -230,6 +230,7 @@ export const DEFAULT_SETTINGS: Settings = {
   homeLayout: DEFAULT_HOME_LAYOUT,
   accentColor: 'crimson',
   fontSize: 'normal',
+  autoBackupEnabled: false,
   modules: {
     enabled: allModulesEnabled(),
     onboardingChoiceDone: false,
@@ -437,7 +438,8 @@ export function normalizeSettings(raw: unknown): Settings {
         ? input.accentColor
         : 'crimson',
     fontSize:
-      input.fontSize === 'large' || input.fontSize === 'xlarge' ? input.fontSize : 'normal'
+      input.fontSize === 'large' || input.fontSize === 'xlarge' ? input.fontSize : 'normal',
+    autoBackupEnabled: asBoolean(input.autoBackupEnabled, false)
   }
 }
 

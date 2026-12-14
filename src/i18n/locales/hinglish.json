@@ -1038,7 +1038,17 @@
     "step1": "Is device par Share backup dabao aur file apne aap ko bhejo.",
     "step2": "Doosre device par Tarteeb kholo aur wahi file import karo.",
     "step3": "Ek waqt me ek hi device par kaam karo. Switch karne se pehle jis device par kaam kiya usse export karo.",
-    "notSync": "Yeh automatic sync nahi hai. Agar dono devices par edit karoge, to jo last me import hoga wahi jeetega."
+    "notSync": "Yeh automatic sync nahi hai. Agar dono devices par edit karoge, to jo last me import hoga wahi jeetega.",
+    "auto": {
+      "title": "Roz auto backup",
+      "body": "Ek baar folder chuno. Phir Tarteeb roz ek backup file wahan save karega, sirf isi device par.",
+      "choose": "Folder chuno",
+      "turnOn": "Auto backup on karo",
+      "turnOff": "Auto backup band karo",
+      "folder": "Folder: {{name}}",
+      "last": "Aakhri auto backup {{label}}",
+      "unsupported": "Folder backup ke liye Android ya desktop par Chrome chahiye."
+    }
   },
   "about": {
     "section": "About",

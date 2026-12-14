@@ -217,6 +217,8 @@ export interface Settings {
   accentColor: AccentColorId
   /** Base font-size preset id (extras 4). */
   fontSize: FontSizeId
+  /** Daily automatic backup to a chosen folder (extras 7). */
+  autoBackupEnabled: boolean
   /** Optional-module switches and local usage hints (Phase 18a). */
   modules: ModulesSettings
 }
