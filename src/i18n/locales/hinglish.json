@@ -1048,6 +1048,17 @@
       "folder": "Folder: {{name}}",
       "last": "Aakhri auto backup {{label}}",
       "unsupported": "Folder backup ke liye Android ya desktop par Chrome chahiye."
+    },
+    "encrypted": {
+      "exportButton": "Encrypted export karo",
+      "importTitle": "Encrypted backup",
+      "importBody": "Yeh backup password se band hai. Preview dekhne ke liye password daalo.",
+      "exportTitle": "Is backup ko encrypt karo",
+      "exportBody": "Is file aur password ke saath koi bhi isko restore kar sakta hai. Password ke bina koi nahi khol sakta — tum bhi nahi. Sambhal ke rakho.",
+      "password": "Password",
+      "tooShort": "Kam se kam 4 akshar rakho.",
+      "unlock": "Backup kholo",
+      "encrypt": "Encrypted download karo"
     }
   },
   "about": {
@@ -1378,7 +1389,9 @@
     "generic": "Yeh kaam poora nahi hua. Is device par tumhara data safe hai — phir se try karo.",
     "storageFull": "Device mein jagah kam hai. Thodi jagah khaali karke phir try karo. Purana data safe hai.",
     "dbBusy": "Database doosre Tarteeb tab mein busy hai. Doosre tabs band karke phir try karo.",
-    "dbVersion": "Tarteeb doosre tab mein update ho gaya. Save karte rehne ke liye yeh tab reload karo."
+    "dbVersion": "Tarteeb doosre tab mein update ho gaya. Save karte rehne ke liye yeh tab reload karo.",
+    "backupPasswordNeeded": "Yeh backup encrypted hai. Aage badhne ke liye password daalo.",
+    "backupPasswordWrong": "Galat password. Backup nahi khula."
   },
   "deskSettings": {
     "section": "Ghar",

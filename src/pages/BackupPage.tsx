@@ -6,6 +6,7 @@ import {
   DownloadSimple,
   FolderOpen,
   Info,
+  LockSimple,
   ShieldCheck,
   UploadSimple,
   WarningCircle
@@ -16,12 +17,16 @@ import { db } from '../db/db'
 import { getMeta } from '../db/actions'
 import {
   exportBackup,
+  exportEncryptedBackup,
   hasImportSnapshot,
   importBackup,
   previewBackup,
   undoImport,
   type BackupPreview
 } from '../lib/backup'
+import { isEncryptedBackupText } from '../lib/cryptoBackup'
+import { Modal } from '../components/ui/Modal'
+import { inputClass } from '../components/ui/Input'
 import { relativeBackupLabel } from '../lib/dates'
 import { userMessage } from '../lib/errors'
 import { Card, SectionLabel } from '../components/ui/Card'
@@ -152,11 +157,25 @@ export function BackupPage() {
     }
   }
 
+  const [encExportOpen, setEncExportOpen] = useState(false)
+  const [encPassword, setEncPassword] = useState('')
+  const [encImportFile, setEncImportFile] = useState<File | null>(null)
+  const [encError, setEncError] = useState('')
+  const encBusy = busy === 'export' || busy === 'preview'
+
   async function handlePickFile(file: File) {
     setBusy('preview')
     setError('')
     setPreview(null)
     try {
+      const text = await file.text().catch(() => '')
+      if (isEncryptedBackupText(text)) {
+        setEncImportFile(file)
+        setEncPassword('')
+        setEncError('')
+        setBusy(null)
+        return
+      }
       setPreview(await previewBackup(file))
     } catch (caught) {
       setError(userMessage(caught, 'errors.backupRead'))
@@ -165,11 +184,46 @@ export function BackupPage() {
     }
   }
 
+  async function handleEncryptedExport() {
+    if (encPassword.length < 4) {
+      setEncError(t('backup.encrypted.tooShort'))
+      return
+    }
+    setBusy('export')
+    setEncError('')
+    try {
+      const filename = await exportEncryptedBackup(encPassword)
+      setEncExportOpen(false)
+      flash(t('settings.messages.exportOk', { filename }))
+    } catch {
+      setEncError(t('settings.messages.exportFail'))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function handleEncryptedImport() {
+    if (!encImportFile) return
+    setBusy('preview')
+    setEncError('')
+    try {
+      setPreview(await previewBackup(encImportFile, encPassword))
+      setImportPassword(encPassword)
+      setEncImportFile(null)
+    } catch (caught) {
+      setEncError(userMessage(caught, 'errors.backupPasswordWrong'))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const [importPassword, setImportPassword] = useState('')
+
   async function handleImport() {
     if (!preview) return
     setBusy('import')
     try {
-      const result = await importBackup(preview.file)
+      const result = await importBackup(preview.file, importPassword || undefined)
       flash(
         t('settings.messages.importOk', {
           items: result.items,
@@ -243,6 +297,18 @@ export function BackupPage() {
           <Button variant="ghost" onClick={() => fileRef.current?.click()} disabled={busy != null}>
             <UploadSimple size={16} />
             {busy === 'preview' ? t('settings.backup.checking') : t('backup.import')}
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setEncPassword('')
+              setEncError('')
+              setEncExportOpen(true)
+            }}
+            disabled={busy != null}
+          >
+            <LockSimple size={16} />
+            {t('backup.encrypted.exportButton')}
           </Button>
           <input
             ref={fileRef}
@@ -370,6 +436,78 @@ export function BackupPage() {
         tone="danger"
         busy={busy === 'undo'}
       />
+
+      <Modal open={encExportOpen} onClose={() => setEncExportOpen(false)} title={t('backup.encrypted.exportTitle')}>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            void handleEncryptedExport()
+          }}
+          className="space-y-3"
+        >
+          <p className="text-sm leading-relaxed text-muted">{t('backup.encrypted.exportBody')}</p>
+          <label className="block">
+            <span className="label-text text-ink">{t('backup.encrypted.password')}</span>
+            <input
+              type="password"
+              autoComplete="new-password"
+              value={encPassword}
+              onChange={(event) => setEncPassword(event.target.value)}
+              className={inputClass('mt-1.5 h-12')}
+              aria-label={t('backup.encrypted.password')}
+            />
+          </label>
+          {encError && (
+            <p className="label-text leading-relaxed text-danger" role="alert">{encError}</p>
+          )}
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button variant="ghost" type="button" onClick={() => setEncExportOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="submit" disabled={encBusy}>
+              <LockSimple size={14} /> {t('backup.encrypted.encrypt')}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        open={encImportFile != null}
+        onClose={() => setEncImportFile(null)}
+        title={t('backup.encrypted.importTitle')}
+      >
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            void handleEncryptedImport()
+          }}
+          className="space-y-3"
+        >
+          <p className="text-sm leading-relaxed text-muted">{t('backup.encrypted.importBody')}</p>
+          <label className="block">
+            <span className="label-text text-ink">{t('backup.encrypted.password')}</span>
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={encPassword}
+              onChange={(event) => setEncPassword(event.target.value)}
+              className={inputClass('mt-1.5 h-12')}
+              aria-label={t('backup.encrypted.password')}
+            />
+          </label>
+          {encError && (
+            <p className="label-text leading-relaxed text-danger" role="alert">{encError}</p>
+          )}
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button variant="ghost" type="button" onClick={() => setEncImportFile(null)}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="submit" disabled={encBusy}>
+              <LockSimple size={14} /> {t('backup.encrypted.unlock')}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   )
 }

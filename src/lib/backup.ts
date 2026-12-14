@@ -51,6 +51,11 @@ import { emitFirstBackupCelebration } from '../lib/celebrations'
 import { DEFAULT_SUBJECT_COLOR } from '../lib/subjectColors'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
 import { MAX_SUBTASKS } from '../features/subtasks/subtasks'
+import {
+  decryptBackupText,
+  encryptBackupText,
+  isEncryptedBackup
+} from './cryptoBackup'
 
 const SCHEMA_VERSION = 22
 const KINDS: ItemKind[] = ['task', 'deadline', 'habit', 'lecture', 'project', 'learning']
@@ -330,6 +335,18 @@ async function markBackupDone(): Promise<void> {
 export async function exportBackup(): Promise<string> {
   const { file, filename } = await buildBackupFile()
   downloadFile(file)
+  await markBackupDone()
+  return filename
+}
+
+/** Password-encrypted backup download (extras 8). */
+export async function exportEncryptedBackup(password: string): Promise<string> {
+  const { file } = await buildBackupFile()
+  const plain = await file.text()
+  const encrypted = await encryptBackupText(plain, password)
+  const filename = `tarteeb-backup-${todayKey()}.enc.json`
+  const blob = new Blob([JSON.stringify(encrypted, null, 2)], { type: 'application/json' })
+  downloadFile(new File([blob], filename, { type: 'application/json' }))
   await markBackupDone()
   return filename
 }
@@ -832,22 +849,38 @@ function normalizePayload(raw: unknown, options?: { allowEmpty?: boolean }): Par
   }
 }
 
-async function readFileJson(file: File): Promise<unknown> {
+async function readFileJson(file: File, password?: string): Promise<unknown> {
   let text: string
   try {
     text = await file.text()
   } catch {
     throw new Error(i18n.t('errors.backupRead'))
   }
+  let parsed: unknown
   try {
-    return JSON.parse(text)
+    parsed = JSON.parse(text)
   } catch {
     throw new Error(i18n.t('errors.backupJson'))
   }
+  if (isEncryptedBackup(parsed)) {
+    if (!password) throw new Error(i18n.t('errors.backupPasswordNeeded'))
+    let plain: string
+    try {
+      plain = await decryptBackupText(parsed, password)
+    } catch {
+      throw new Error(i18n.t('errors.backupPasswordWrong'))
+    }
+    try {
+      return JSON.parse(plain)
+    } catch {
+      throw new Error(i18n.t('errors.backupJson'))
+    }
+  }
+  return parsed
 }
 
-export async function previewBackup(file: File): Promise<BackupPreview> {
-  const parsed = normalizePayload(await readFileJson(file))
+export async function previewBackup(file: File, password?: string): Promise<BackupPreview> {
+  const parsed = normalizePayload(await readFileJson(file, password))
   return {
     file,
     fileName: file.name,
@@ -913,8 +946,8 @@ const IMPORT_TABLES = [
   db.practiceLogs
 ]
 
-export async function importBackup(file: File): Promise<BackupCounts> {
-  const parsed = normalizePayload(await readFileJson(file))
+export async function importBackup(file: File, password?: string): Promise<BackupCounts> {
+  const parsed = normalizePayload(await readFileJson(file, password))
   pauseLastModifiedTracking()
   try {
     await db.transaction('rw', IMPORT_TABLES, async () => {

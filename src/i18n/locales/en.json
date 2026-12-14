@@ -1048,6 +1048,17 @@
       "folder": "Folder: {{name}}",
       "last": "Last auto backup {{label}}",
       "unsupported": "Folder backup needs Chrome on Android or desktop."
+    },
+    "encrypted": {
+      "exportButton": "Export encrypted",
+      "importTitle": "Encrypted backup",
+      "importBody": "This backup is password-protected. Enter the password to preview it.",
+      "exportTitle": "Encrypt this backup",
+      "exportBody": "Anyone with this file and the password can restore it. Without the password, nobody can open it — not even you. Keep it safe.",
+      "password": "Password",
+      "tooShort": "Use at least 4 characters.",
+      "unlock": "Unlock backup",
+      "encrypt": "Download encrypted"
     }
   },
   "about": {
@@ -1378,7 +1389,9 @@
     "generic": "That did not finish. Your data on this device is safe — try again.",
     "storageFull": "The device is low on space. Free some space, then try again. Your existing data is safe.",
     "dbBusy": "The database is busy in another Tarteeb tab. Close the other tabs, then try again.",
-    "dbVersion": "Tarteeb was updated in another tab. Reload this tab to keep saving."
+    "dbVersion": "Tarteeb was updated in another tab. Reload this tab to keep saving.",
+    "backupPasswordNeeded": "This backup is encrypted. Enter its password to continue.",
+    "backupPasswordWrong": "Wrong password. The backup was not opened."
   },
   "deskSettings": {
     "section": "Home",
