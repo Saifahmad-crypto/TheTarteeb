@@ -289,6 +289,12 @@
       "body": "Upar jo mann me aaye likh do, ya pehla project banao. Sab isi device par rehta hai.",
       "task": "Upar likho",
       "project": "Project banao"
+    },
+    "checklist": {
+      "title": "Pehla din",
+      "stepTask": "Upar apna pehla task likho",
+      "stepToday": "Aaj ke 3 mein ek cheez daalo",
+      "stepFocus": "Ek focus session poora karo"
     }
   },
   "weeklyFocus": {
@@ -2747,6 +2753,7 @@
       "photo": "Photo",
       "file": "File",
       "link": "Link"
-    }
+    },
+    "downloadAll": "Sab download karo"
   }
 }

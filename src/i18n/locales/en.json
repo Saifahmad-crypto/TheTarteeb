@@ -289,6 +289,12 @@
       "body": "Write anything on your mind above, or make your first project. Everything stays on this device.",
       "task": "Write above",
       "project": "Create a project"
+    },
+    "checklist": {
+      "title": "Your first day",
+      "stepTask": "Write your first task above",
+      "stepToday": "Put one thing in Today's 3",
+      "stepFocus": "Finish one focus session"
     }
   },
   "weeklyFocus": {
@@ -2747,6 +2753,7 @@
       "photo": "Photo",
       "file": "File",
       "link": "Link"
-    }
+    },
+    "downloadAll": "Download all"
   }
 }

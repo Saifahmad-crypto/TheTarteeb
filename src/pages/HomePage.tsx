@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { GearSix, LockSimple, X } from '@phosphor-icons/react'
+import { CheckCircle, GearSix, LockSimple, X } from '@phosphor-icons/react'
 import { db } from '../db/db'
 import { getMeta, setMeta } from '../db/actions'
 import { isDemoMode } from '../lib/demo'
@@ -54,10 +54,62 @@ function StartGuidanceCard({ onNavigate }: { onNavigate: Navigate }) {
     const rows = await db.items.where('kind').equals('project').toArray()
     return rows.filter((item) => !item.done).length
   }, [])
+  const todayCount = useLiveQuery(
+    async () =>
+      (await db.items.where('scheduledFor').equals(todayKey()).toArray()).filter((i) => !i.done).length,
+    []
+  )
+  const focusDoneCount = useLiveQuery(
+    async () =>
+      (await db.sessions.where('type').equals('focus').toArray()).filter((s) => s.completed).length,
+    []
+  )
   const dismissedAt = useLiveQuery(() => getMeta('homeGuidanceDismissedAt'), [])
   if (!settings.onboardingDone || isDemoMode()) return null
   if (dismissedAt) return null
-  if ((itemCount ?? 1) > 0 || (projectCount ?? 1) > 0) return null
+
+  const steps = [
+    { done: (itemCount ?? 0) > 0, label: t('home.checklist.stepTask') },
+    { done: (todayCount ?? 0) > 0, label: t('home.checklist.stepToday') },
+    { done: (focusDoneCount ?? 0) > 0, label: t('home.checklist.stepFocus') }
+  ]
+  if (steps.every((s) => s.done)) return null
+
+  if ((itemCount ?? 0) > 0) {
+    return (
+      <div className="rounded-[4px] border border-line bg-surface px-4 py-4" role="status">
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-[1.125rem] leading-tight">{t('home.checklist.title')}</h2>
+            <ul className="mt-2 space-y-1.5">
+              {steps.map((step) => (
+                <li key={step.label} className="flex min-h-[44px] items-center gap-2">
+                  {step.done ? (
+                    <CheckCircle size={17} weight="fill" className="shrink-0 text-success" aria-hidden="true" />
+                  ) : (
+                    <span className="grid h-[17px] w-[17px] shrink-0 place-items-center rounded-full border border-line" aria-hidden="true" />
+                  )}
+                  <span className={step.done ? 'text-sm text-muted line-through' : 'text-sm text-ink'}>
+                    {step.label}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <button
+            type="button"
+            aria-label={t('modules.tidy.dismiss')}
+            onClick={() => void setMeta('homeGuidanceDismissedAt', new Date().toISOString())}
+            className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if ((projectCount ?? 1) > 0) return null
 
   return (
     <div className="rounded-[4px] border border-line bg-surface px-4 py-4" role="status">

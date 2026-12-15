@@ -101,6 +101,20 @@ export function VaultPage() {
     }
   }
 
+  async function downloadAll() {
+    const withBlobs = items.filter((item) => item.blob)
+    for (const item of withBlobs) {
+      if (!item.blob) continue
+      const url = URL.createObjectURL(item.blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = item.name
+      a.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 4000)
+      await new Promise((resolve) => window.setTimeout(resolve, 350))
+    }
+  }
+
   async function saveLink() {
     const url = linkUrl.trim()
     if (!/^https?:\/\//i.test(url)) return
@@ -146,9 +160,16 @@ export function VaultPage() {
 
       <Card>
         <div className="space-y-3 px-4 py-4">
-          <Button type="button" variant="ghost" onClick={() => fileRef.current?.click()} disabled={busy}>
-            <Plus size={16} /> {t('vault.addPhotoFile')}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="ghost" onClick={() => fileRef.current?.click()} disabled={busy}>
+              <Plus size={16} /> {t('vault.addPhotoFile')}
+            </Button>
+            {items.some((item) => item.blob) && (
+              <Button type="button" variant="ghost" onClick={() => void downloadAll()} disabled={busy}>
+                <DownloadSimple size={16} /> {t('vault.downloadAll')}
+              </Button>
+            )}
+          </div>
           <input
             ref={fileRef}
             type="file"
