@@ -59,7 +59,8 @@
     "weeklyReview": "Weekly review",
     "guitar": "Guitar",
     "apps": "Apps",
-    "deadlines": "Deadlines"
+    "deadlines": "Deadlines",
+    "vault": "Vault"
   },
   "nav": {
     "home": "Home",
@@ -1331,7 +1332,8 @@
       "syllabus": "Syllabus",
       "notes": "Notes",
       "guitar": "Guitar",
-      "exams": "Exams"
+      "exams": "Exams",
+      "vault": "Vault"
     }
   },
   "share": {
@@ -1830,6 +1832,14 @@
       "tomorrow": "Tomorrow",
       "daysLeft": "{{count}} days left",
       "examShort": "Exam"
+    },
+    "ttImport": {
+      "button": "Import routine CSV",
+      "body": "CSV columns: day, subject, start, end, room. New subjects are created automatically.",
+      "confirm": "Add {{count}} classes",
+      "skipped": "{{count}} rows skipped (invalid day/time)",
+      "done": "Added {{count}} classes.",
+      "empty": "No valid classes found in that CSV."
     }
   },
   "nextExam": {
@@ -2706,6 +2716,29 @@
       "guitarIdle": "No current step",
       "notesCount": "{{count}} notes",
       "accountsCount": "{{count}} accounts"
+    },
+    "vaultHint": "Photos, files and links you saved"
+  },
+  "vault": {
+    "title": "Vault",
+    "intro": "Photos, PDFs, files and links you want to keep. Everything stays on this device.",
+    "addPhotoFile": "Add photo or file",
+    "addLink": "Save a link",
+    "linkUrl": "Link (https://...)",
+    "noteLabel": "Note (optional)",
+    "save": "Save to vault",
+    "empty": "Nothing saved yet. Add a photo, file or link above.",
+    "used": "{{size}} used on this device",
+    "backupNote": "Vault files are not included in backups. Download anything important before changing phones.",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this saved item?",
+    "open": "Open",
+    "download": "Download",
+    "note": "Note",
+    "kinds": {
+      "photo": "Photo",
+      "file": "File",
+      "link": "Link"
     }
   }
 }

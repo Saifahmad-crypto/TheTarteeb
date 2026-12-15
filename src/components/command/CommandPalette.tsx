@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { Books, CalendarBlank, CheckSquare, FolderSimple, Guitar, MagnifyingGlass, MoonStars, NotePencil, Robot, SquaresFour, X } from '@phosphor-icons/react'
+import { Books, CalendarBlank, CheckSquare, FolderSimple, Guitar, MagnifyingGlass, MoonStars, NotePencil, Robot, SquaresFour, X , LockSimple, } from '@phosphor-icons/react'
 import { runSearch, splitHighlight, type SearchGroup } from '../../features/search/search'
 import { PALETTE_KEYWORDS } from './paletteKeywords'
 import { useSettings } from '../../hooks/useSettings'
@@ -16,7 +16,7 @@ type ActionId =
   | 'add-note'
   | 'go-home' | 'go-later' | 'go-projects' | 'go-learning' | 'go-done'
   | 'go-focus' | 'go-namaz' | 'go-academics' | 'go-week' | 'go-consistency' | 'go-timeline' | 'go-insights' | 'go-money' | 'go-ramadan' | 'go-ramadanHistory'
-  | 'go-refresh' | 'go-accounts' | 'go-settings' | 'go-apps' | 'settings-modules'
+  | 'go-refresh' | 'go-accounts' | 'go-settings' | 'go-apps' | 'go-vault' | 'settings-modules'
   | 'start-focus' | 'evening-review' | 'share-backup' | 'switch-theme' | 'switch-language'
   | 'settings-general' | 'settings-home' | 'settings-focus' | 'settings-prayer'
   | 'settings-academics' | 'settings-reminders' | 'settings-data' | 'settings-privacy' | 'settings-about'
@@ -57,6 +57,7 @@ const NAV_ACTIONS: Array<{ id: ActionId; page: Page; labelKey: string }> = [
   { id: 'go-accounts', page: 'accounts', labelKey: 'nav.accounts' },
   { id: 'go-settings', page: 'settings', labelKey: 'nav.settings' },
   { id: 'go-apps', page: 'apps', labelKey: 'nav.apps' },
+  { id: 'go-vault', page: 'vault', labelKey: 'vault.title' },
   { id: 'go-notes', page: 'notes', labelKey: 'more.notes' },
   { id: 'go-guitar', page: 'guitar', labelKey: 'nav.guitar' },
   { id: 'go-weeklyReview', page: 'weeklyReview', labelKey: 'more.weeklyReview' }
@@ -316,7 +317,8 @@ export function CommandPalette({
     syllabus: Books,
     notes: NotePencil,
     guitar: Guitar,
-    exams: MoonStars
+    exams: MoonStars,
+    vault: LockSimple
   }
 
   return createPortal(

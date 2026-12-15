@@ -242,6 +242,22 @@ export type FontSizeId = 'normal' | 'large' | 'xlarge'
 
 export type HomeCardId = 'todaysThree' | 'deadlines' | 'habits' | 'namaz'
 
+/** A saved photo, file or link in the Vault (extras C). Videos are excluded by design. */
+export interface VaultItem {
+  id?: number
+  kind: 'photo' | 'file' | 'link'
+  /** Display name (file name, or link host/title). */
+  name: string
+  /** Attachment blob for photo/file; absent for links. Stored on-device only. */
+  blob?: Blob
+  mimeType: string
+  size: number
+  /** External URL for link items. */
+  url?: string
+  note: string
+  createdAt: string
+}
+
 export interface HomeLayoutSettings {
   /** Base cards in display order. */
   order: HomeCardId[]
@@ -567,6 +583,7 @@ export type Page =
   | 'guitar'
   | 'apps'
   | 'deadlines'
+  | 'vault'
 
 export type GuitarItemType = 'lesson' | 'practice' | 'song' | 'exercise' | 'other'
 export type GuitarItemStatus = 'notStarted' | 'watched' | 'practising' | 'comfortable'

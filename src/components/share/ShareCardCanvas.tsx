@@ -14,7 +14,9 @@ export function ShareCardCanvas({ options, onClose }: ShareCardCanvasProps) {
   const startedRef = useRef(false)
 
   const cardTheme = settings.shareCard.cardTheme
-  const language = settings.language
+  // The share card is an outward-facing artifact: it always uses the
+  // caller's language (English), never the app's UI language.
+  const language = options.language
 
   const downloadFile = useCallback((file: File) => {
     const url = URL.createObjectURL(file)

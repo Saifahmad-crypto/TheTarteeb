@@ -64,3 +64,7 @@ NAV_GROUP_LABEL_KEYS[group](...)
 # Settings accent swatches resolve settings.accent.<preset> from a literal
 # union list in SettingsPage; all five keys exist in both locales.
 settings.accent.${value}
+# Vault kind labels resolve vault.kinds.<kind> from the VaultItem kind union;
+# photo/file/link keys exist in both locales.
+vault.kinds.${item.kind}
+vault.kinds.${selected.kind}

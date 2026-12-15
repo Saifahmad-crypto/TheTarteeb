@@ -1,15 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { Clock, Plus, Trash, X } from '@phosphor-icons/react'
+import { Clock, Plus, Trash, UploadSimple, X } from '@phosphor-icons/react'
 import {
   addSlot,
+  addSubject,
   deleteSlot,
   getCurrentSemester,
   getSlotsForWeekday,
   getSubjects,
   updateSlot
 } from '../../db/actions'
+import { parseTimetableCsv, type TimetableCsvRow } from '../../lib/timetableCsv'
+import { DEFAULT_SUBJECT_COLOR } from '../../lib/subjectColors'
+import { Modal } from '../../components/ui/Modal'
 import { useSettings } from '../../hooks/useSettings'
 import type { Slot, Subject } from '../../types'
 import { SectionLabel } from '../../components/ui/Card'
@@ -42,6 +46,66 @@ export function TimetableTab() {
 
   const showSunday = settings.academics.showSunday
 
+  const csvRef = useRef<HTMLInputElement>(null)
+  const [pendingRows, setPendingRows] = useState<TimetableCsvRow[] | null>(null)
+  const [pendingSkipped, setPendingSkipped] = useState(0)
+  const [importMsg, setImportMsg] = useState('')
+
+  async function handleCsvFile(file: File) {
+    const parsed = parseTimetableCsv(await file.text())
+    setImportMsg('')
+    if (parsed.rows.length === 0) {
+      setImportMsg(t('academics.ttImport.empty'))
+      return
+    }
+    setPendingRows(parsed.rows)
+    setPendingSkipped(parsed.skipped)
+  }
+
+  async function confirmCsvImport() {
+    if (!pendingRows || !semester) return
+    const semesterId = semester.id ?? 0
+    const existing = await getSubjects(semesterId)
+    const byName = new Map(existing.map((s) => [s.name.trim().toLowerCase(), s.id ?? -1]))
+    const now = new Date().toISOString()
+    let added = 0
+    for (const row of pendingRows) {
+      const key = row.subjectName.trim().toLowerCase()
+      let subjectId = byName.get(key)
+      if (subjectId == null || subjectId < 0) {
+        subjectId = await addSubject({
+          semesterId,
+          name: row.subjectName,
+          code: row.code,
+          type: 'theory',
+          credits: 0,
+          teacher: null,
+          color: DEFAULT_SUBJECT_COLOR,
+          archived: false,
+          createdAt: now,
+          updatedAt: now,
+          attendanceTarget: null,
+          manualAttended: 0,
+          manualTotal: 0,
+          grade: null
+        })
+        byName.set(key, subjectId)
+      }
+      await addSlot({
+        semesterId,
+        subjectId,
+        weekday: row.weekday,
+        startTime: row.startTime,
+        endTime: row.endTime,
+        room: row.room
+      })
+      added++
+    }
+    setPendingRows(null)
+    setPendingSkipped(0)
+    setImportMsg(t('academics.ttImport.done', { count: added }))
+  }
+
   useEffect(() => {
     if (!showSunday && day === 0) setDay(1)
   }, [showSunday, day])
@@ -57,18 +121,70 @@ export function TimetableTab() {
           <SectionLabel>{t('academics.tabTimetable')}</SectionLabel>
           <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{dayLabel ? t(dayLabel) : ''}</h2>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setEditSlot(null)
-            setAddOpen(true)
-          }}
-          aria-label={t('academics.addSlotAria')}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-accent text-on-accent hover:bg-accent-hover focus-ring"
-        >
-          <Plus size={16} weight="bold" />
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => csvRef.current?.click()}
+            aria-label={t('academics.ttImport.button')}
+            className="grid h-11 w-11 place-items-center rounded-full border border-line text-muted hover:border-accent/40 hover:text-accent-text focus-ring"
+          >
+            <UploadSimple size={16} />
+          </button>
+          <input
+            ref={csvRef}
+            type="file"
+            accept=".csv,text/csv"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0] ?? null
+              if (file) void handleCsvFile(file)
+              event.target.value = ''
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => {
+              setEditSlot(null)
+              setAddOpen(true)
+            }}
+            aria-label={t('academics.addSlotAria')}
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-accent text-on-accent hover:bg-accent-hover focus-ring"
+          >
+            <Plus size={16} weight="bold" />
+          </button>
+        </div>
       </div>
+
+      {importMsg && (
+        <p className="px-4 label-text leading-relaxed text-success" role="status">{importMsg}</p>
+      )}
+
+      <Modal open={pendingRows != null} onClose={() => setPendingRows(null)} title={t('academics.ttImport.button')}>
+        <div className="space-y-3">
+          <p className="text-sm leading-relaxed text-muted">{t('academics.ttImport.body')}</p>
+          {pendingRows && (
+            <ul className="max-h-56 space-y-1 overflow-y-auto">
+              {pendingRows.slice(0, 12).map((row, index) => (
+                <li key={index} className="label-text text-ink">
+                  {t(DAYS.find((d) => d.key === row.weekday)?.labelKey ?? '')} · {row.subjectName} · {row.startTime}–{row.endTime}
+                  {row.room ? ` · ${row.room}` : ''}
+                </li>
+              ))}
+            </ul>
+          )}
+          {pendingSkipped > 0 && (
+            <p className="label-text text-muted">{t('academics.ttImport.skipped', { count: pendingSkipped })}</p>
+          )}
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button variant="ghost" type="button" onClick={() => setPendingRows(null)}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="button" onClick={() => void confirmCsvImport()}>
+              {t('academics.ttImport.confirm', { count: pendingRows?.length ?? 0 })}
+            </Button>
+          </div>
+        </div>
+      </Modal>
 
       <div className="flex gap-1 overflow-x-auto px-4 pb-1">
         {DAYS.filter((d) => showSunday || d.key !== 0).map((d) => {

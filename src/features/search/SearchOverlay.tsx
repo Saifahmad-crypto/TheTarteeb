@@ -13,7 +13,7 @@ import {
   Robot,
   SquaresFour,
   X
-} from '@phosphor-icons/react'
+, LockSimple, } from '@phosphor-icons/react'
 import type { Page } from '../../types'
 import { cn } from '../../lib/cn'
 import {
@@ -37,7 +37,8 @@ const GROUP_ICON: Record<SearchGroup, typeof CheckSquare> = {
   syllabus: Books,
   notes: NotePencil,
   guitar: Guitar,
-  exams: Exam
+  exams: Exam,
+  vault: LockSimple
 }
 
 interface SearchOverlayProps {

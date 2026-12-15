@@ -1,0 +1,300 @@
+import { useEffect, useRef, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useTranslation } from 'react-i18next'
+import { ArrowSquareOut, DownloadSimple, File, ImageSquare, LinkSimple, Plus, Trash } from '@phosphor-icons/react'
+import { db } from '../db/db'
+import { formatShort } from '../lib/dates'
+import { Card, SectionLabel } from '../components/ui/Card'
+import { Button } from '../components/ui/Button'
+import { Modal } from '../components/ui/Modal'
+import { inputClass } from '../components/ui/Input'
+import { ConfirmDialog } from '../components/ui/ConfirmDialog'
+import type { VaultItem } from '../types'
+
+function formatSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+/** Downscale photos before storing so the vault stays small. */
+async function compressPhoto(file: File): Promise<Blob> {
+  try {
+    const bitmap = await createImageBitmap(file)
+    const maxEdge = 1280
+    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height))
+    if (scale >= 1 && file.size < 300_000) return file
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bitmap.width * scale)
+    canvas.height = Math.round(bitmap.height * scale)
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return file
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82))
+    bitmap.close()
+    return blob ?? file
+  } catch {
+    return file
+  }
+}
+
+function PhotoThumb({ item }: { item: VaultItem }) {
+  const [src, setSrc] = useState<string | null>(null)
+  useEffect(() => {
+    if (!item.blob) return
+    const url = URL.createObjectURL(item.blob)
+    setSrc(url)
+    return () => URL.revokeObjectURL(url)
+  }, [item.blob])
+  if (!src) return <ImageSquare size={20} className="text-muted" aria-hidden="true" />
+  return <img src={src} alt="" className="h-12 w-12 shrink-0 rounded-[4px] object-cover" />
+}
+
+/**
+ * Vault (extras C): photos, PDFs/files and links saved on this device only.
+ * Videos are excluded by design. Vault blobs are intentionally NOT part of
+ * JSON backups (they would make every backup huge); the UI says so plainly.
+ */
+export function VaultPage() {
+  const { t } = useTranslation()
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [linkUrl, setLinkUrl] = useState('')
+  const [linkNote, setLinkNote] = useState('')
+  const [selected, setSelected] = useState<VaultItem | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+
+  const items = useLiveQuery(() => db.vaultItems.orderBy('createdAt').reverse().toArray(), []) ?? []
+  const totalSize = items.reduce((sum, item) => sum + item.size, 0)
+
+  useEffect(() => {
+    if (!selected?.blob) {
+      setPreviewUrl(null)
+      return
+    }
+    const url = URL.createObjectURL(selected.blob)
+    setPreviewUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [selected])
+
+  async function handleFiles(files: FileList | null) {
+    if (!files || files.length === 0) return
+    setBusy(true)
+    try {
+      for (const file of Array.from(files)) {
+        const isPhoto = file.type.startsWith('image/')
+        if (file.type.startsWith('video/')) continue
+        const blob = isPhoto ? await compressPhoto(file) : file
+        await db.vaultItems.add({
+          kind: isPhoto ? 'photo' : 'file',
+          name: file.name,
+          blob,
+          mimeType: blob.type || file.type,
+          size: blob.size,
+          note: '',
+          createdAt: new Date().toISOString()
+        })
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function saveLink() {
+    const url = linkUrl.trim()
+    if (!/^https?:\/\//i.test(url)) return
+    let name: string
+    try {
+      name = new URL(url).hostname
+    } catch {
+      return
+    }
+    await db.vaultItems.add({
+      kind: 'link',
+      name,
+      mimeType: '',
+      size: 0,
+      url,
+      note: linkNote.trim(),
+      createdAt: new Date().toISOString()
+    })
+    setLinkUrl('')
+    setLinkNote('')
+  }
+
+  async function deleteSelected() {
+    if (!selected?.id) return
+    await db.vaultItems.delete(selected.id)
+    setConfirmDelete(false)
+    setSelected(null)
+  }
+
+  async function saveNote(value: string) {
+    if (!selected?.id) return
+    await db.vaultItems.update(selected.id, { note: value })
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="px-1">
+        <SectionLabel>{t('vault.title')}</SectionLabel>
+        <h1 className="mt-2 font-display text-[1.625rem] leading-tight">{t('vault.title')}</h1>
+        <p className="mt-1 text-sm leading-relaxed text-muted">{t('vault.intro')}</p>
+        <p className="mt-1 label-text text-muted">{t('vault.used', { size: formatSize(totalSize) })}</p>
+      </div>
+
+      <Card>
+        <div className="space-y-3 px-4 py-4">
+          <Button type="button" variant="ghost" onClick={() => fileRef.current?.click()} disabled={busy}>
+            <Plus size={16} /> {t('vault.addPhotoFile')}
+          </Button>
+          <input
+            ref={fileRef}
+            type="file"
+            multiple
+            accept="image/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.zip"
+            className="hidden"
+            onChange={(event) => {
+              void handleFiles(event.target.files)
+              event.target.value = ''
+            }}
+          />
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              void saveLink()
+            }}
+            className="space-y-2 border-t border-line pt-3"
+          >
+            <label className="block">
+              <span className="label-text text-ink">{t('vault.addLink')}</span>
+              <input
+                value={linkUrl}
+                onChange={(event) => setLinkUrl(event.target.value)}
+                placeholder={t('vault.linkUrl')}
+                inputMode="url"
+                className={inputClass('mt-1.5 h-12')}
+                aria-label={t('vault.addLink')}
+              />
+            </label>
+            <label className="block">
+              <span className="label-text text-ink">{t('vault.noteLabel')}</span>
+              <input
+                value={linkNote}
+                onChange={(event) => setLinkNote(event.target.value)}
+                className={inputClass('mt-1.5 h-12')}
+                aria-label={t('vault.noteLabel')}
+              />
+            </label>
+            <Button type="submit" disabled={!linkUrl.trim()} size="sm">
+              <Plus size={14} /> {t('vault.save')}
+            </Button>
+          </form>
+          <p className="label-text leading-relaxed text-muted">{t('vault.backupNote')}</p>
+        </div>
+      </Card>
+
+      {items.length === 0 ? (
+        <Card>
+          <p className="px-4 py-8 text-center text-sm text-muted">{t('vault.empty')}</p>
+        </Card>
+      ) : (
+        <ul className="space-y-2">
+          {items.map((item) => (
+            <li key={item.id}>
+              <button
+                type="button"
+                onClick={() => setSelected(item)}
+                className="focus-ring flex min-h-[44px] w-full items-center gap-3 rounded-[4px] border border-line bg-surface px-3 py-2.5 text-left transition-colors hover:border-accent/40"
+              >
+                {item.kind === 'photo' ? (
+                  <PhotoThumb item={item} />
+                ) : item.kind === 'link' ? (
+                  <LinkSimple size={20} className="shrink-0 text-muted" aria-hidden="true" />
+                ) : (
+                  <File size={20} className="shrink-0 text-muted" aria-hidden="true" />
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm text-ink">{item.note || item.name}</span>
+                  <span className="mt-0.5 block label-text text-muted">
+                    {t(`vault.kinds.${item.kind}`)} · {formatShort(item.createdAt.slice(0, 10))}
+                    {item.size > 0 ? ` · ${formatSize(item.size)}` : ''}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <Modal open={selected != null} onClose={() => setSelected(null)} title={selected?.name ?? ''}>
+        {selected && (
+          <div className="space-y-3">
+            {selected.kind === 'photo' && previewUrl && (
+              <img src={previewUrl} alt={selected.name} className="max-h-[50vh] w-full rounded-[4px] object-contain" />
+            )}
+            <p className="label-text text-muted">
+              {t(`vault.kinds.${selected.kind}`)} · {formatShort(selected.createdAt.slice(0, 10))}
+              {selected.size > 0 ? ` · ${formatSize(selected.size)}` : ''}
+            </p>
+            {selected.kind === 'link' && selected.url && (
+              <p className="truncate text-sm text-accent-text">{selected.url}</p>
+            )}
+            <label className="block">
+              <span className="label-text text-ink">{t('vault.note')}</span>
+              <input
+                defaultValue={selected.note}
+                onBlur={(event) => void saveNote(event.target.value)}
+                className={inputClass('mt-1.5 h-12')}
+                aria-label={t('vault.note')}
+              />
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {selected.kind === 'link' && selected.url ? (
+                <Button
+                  type="button"
+                  onClick={() => window.open(selected.url, '_blank', 'noopener')}
+                >
+                  <ArrowSquareOut size={15} /> {t('vault.open')}
+                </Button>
+              ) : previewUrl ? (
+                <Button type="button" onClick={() => window.open(previewUrl, '_blank', 'noopener')}>
+                  <ArrowSquareOut size={15} /> {t('vault.open')}
+                </Button>
+              ) : null}
+              {selected.blob && (
+                <Button
+                  variant="ghost"
+                  type="button"
+                  onClick={() => {
+                    if (!previewUrl) return
+                    const a = document.createElement('a')
+                    a.href = previewUrl
+                    a.download = selected.name
+                    a.click()
+                  }}
+                >
+                  <DownloadSimple size={15} /> {t('vault.download')}
+                </Button>
+              )}
+              <Button variant="ghost" type="button" onClick={() => setConfirmDelete(true)} className="text-danger">
+                <Trash size={15} /> {t('vault.delete')}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={confirmDelete}
+        onClose={() => setConfirmDelete(false)}
+        onConfirm={() => void deleteSelected()}
+        title={t('vault.delete')}
+        body={t('vault.deleteConfirm')}
+        confirmLabel={t('vault.delete')}
+        tone="danger"
+      />
+    </div>
+  )
+}

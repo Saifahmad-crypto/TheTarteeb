@@ -19,6 +19,7 @@ export type SearchGroup =
   | 'exams'
   | 'notes'
   | 'guitar'
+  | 'vault'
 
 export const SEARCH_GROUP_ORDER: SearchGroup[] = [
   'tasks',
@@ -32,7 +33,8 @@ export const SEARCH_GROUP_ORDER: SearchGroup[] = [
   'syllabus',
   'notes',
   'guitar',
-  'exams'
+  'exams',
+  'vault'
 ]
 
 export interface SearchResult {
@@ -81,7 +83,7 @@ export async function runSearch(query: string): Promise<SearchGroupResult[]> {
   const needle = query.trim()
   if (!needle) return []
 
-  const [items, subjects, assessments, accounts, notes, guitarCourses, guitarModules, guitarItems, practiceLogs] =
+  const [items, subjects, assessments, accounts, notes, guitarCourses, guitarModules, guitarItems, practiceLogs, vaultItems] =
     await Promise.all([
       db.items.toArray(),
       db.subjects.toArray(),
@@ -91,7 +93,8 @@ export async function runSearch(query: string): Promise<SearchGroupResult[]> {
       db.guitarCourses.toArray(),
       db.guitarModules.toArray(),
       db.guitarItems.toArray(),
-      db.practiceLogs.toArray()
+      db.practiceLogs.toArray(),
+      db.vaultItems.toArray().catch(() => [])
     ])
 
   const [units, chapters, exams] = await Promise.all([
@@ -113,7 +116,8 @@ export async function runSearch(query: string): Promise<SearchGroupResult[]> {
     syllabus: [],
     notes: [],
     guitar: [],
-    exams: []
+    exams: [],
+    vault: []
   }
 
   for (const item of items) {
@@ -315,6 +319,17 @@ export async function runSearch(query: string): Promise<SearchGroupResult[]> {
   }
 
   const modules = parseSettings(await getMeta('settings')).modules
+
+  for (const item of vaultItems) {
+    if (!matchesQuery(item.name, needle) && !matchesQuery(item.note, needle)) continue
+    groups.vault.push({
+      key: `vault-${item.id}`,
+      group: 'vault',
+      title: item.note || item.name,
+      secondary: item.url ?? item.name,
+      page: 'vault'
+    })
+  }
 
   return SEARCH_GROUP_ORDER.map((group) => ({
     group,

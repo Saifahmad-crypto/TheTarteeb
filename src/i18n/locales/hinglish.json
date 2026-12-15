@@ -59,7 +59,8 @@
     "weeklyReview": "Weekly review",
     "guitar": "Guitar",
     "apps": "Apps",
-    "deadlines": "Deadlines"
+    "deadlines": "Deadlines",
+    "vault": "Vault"
   },
   "nav": {
     "home": "Ghar",
@@ -1331,7 +1332,8 @@
       "syllabus": "Syllabus",
       "notes": "Notes",
       "guitar": "Guitar",
-      "exams": "Exams"
+      "exams": "Exams",
+      "vault": "Vault"
     }
   },
   "share": {
@@ -1830,6 +1832,14 @@
       "tomorrow": "Kal",
       "daysLeft": "{{count}} din baaki",
       "examShort": "Exam"
+    },
+    "ttImport": {
+      "button": "Routine CSV import karo",
+      "body": "CSV columns: din, subject, shuru, khatam, room. Naye subjects apne aap ban jayenge.",
+      "confirm": "{{count}} classes add karo",
+      "skipped": "{{count}} rows chhod di gayin (galat din/time)",
+      "done": "{{count}} classes add ho gayin.",
+      "empty": "Us CSV mein koi sahi class nahi mili."
     }
   },
   "nextExam": {
@@ -2706,6 +2716,29 @@
       "guitarIdle": "Koi current step nahi",
       "notesCount": "{{count}} notes",
       "accountsCount": "{{count}} accounts"
+    },
+    "vaultHint": "Tumhari saved photos, files aur links"
+  },
+  "vault": {
+    "title": "Vault",
+    "intro": "Photos, PDF, files aur links jo tum rakhna chahte ho. Sab isi device par rehta hai.",
+    "addPhotoFile": "Photo ya file add karo",
+    "addLink": "Link save karo",
+    "linkUrl": "Link (https://...)",
+    "noteLabel": "Note (optional)",
+    "save": "Vault mein save karo",
+    "empty": "Abhi kuch save nahi hai. Upar se photo, file ya link add karo.",
+    "used": "{{size}} is device par use hota hai",
+    "backupNote": "Vault files backup mein shamil nahi hote. Phone badalne se pehle zaroori cheezein download kar lo.",
+    "delete": "Delete karo",
+    "deleteConfirm": "Yeh saved cheez delete karein?",
+    "open": "Kholo",
+    "download": "Download karo",
+    "note": "Note",
+    "kinds": {
+      "photo": "Photo",
+      "file": "File",
+      "link": "Link"
     }
   }
 }
