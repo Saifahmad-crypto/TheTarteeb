@@ -742,8 +742,10 @@ test('share target adds exactly one brain dump item and stays deduplicated', asy
     })
 
   await page.goto('/')
+  await dismissOnboarding(page)
   // The POST handler lives in the service worker; wait until it controls
   // this page (reload once if needed), like the offline demo test.
+  // Onboarding is dismissed first so its dialog cannot eat the toast window.
   await expect
     .poll(
       async () => {
@@ -760,7 +762,6 @@ test('share target adds exactly one brain dump item and stays deduplicated', asy
     )
     .toBe(true)
   await postShare()
-  await dismissOnboarding(page)
 
   await expect(page.getByText('Brain dump me add ho gaya')).toBeVisible()
   await expect(page).toHaveURL(/#\/$/)
