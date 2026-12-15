@@ -70,7 +70,7 @@ test('vault saves a link and a photo, and deletes', async ({ page }) => {
   await expect(page.getByText('Exam notes reference')).toBeVisible()
 
   // Save a photo file.
-  await page.locator('input[type="file"]').setInputFiles({
+  await page.locator('input[type="file"][multiple]').setInputFiles({
     name: 'receipt.png',
     mimeType: 'image/png',
     buffer: PNG_1PX
