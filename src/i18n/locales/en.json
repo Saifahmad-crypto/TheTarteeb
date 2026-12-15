@@ -281,7 +281,8 @@
       "namaz": "Namaz today"
     },
     "banner": {
-      "tipDismiss": "Dismiss tip"
+      "tipDismiss": "Dismiss tip",
+      "install": "Install app"
     },
     "guidance": {
       "title": "Start here",
@@ -1048,7 +1049,8 @@
       "turnOff": "Turn off automatic backup",
       "folder": "Folder: {{name}}",
       "last": "Last auto backup {{label}}",
-      "unsupported": "Folder backup needs Chrome on Android or desktop."
+      "unsupported": "Folder backup needs Chrome on Android or desktop.",
+      "needsPermission": "Folder permission expired. Choose the folder again to resume automatic backup."
     },
     "encrypted": {
       "exportButton": "Export encrypted",
@@ -1065,7 +1067,9 @@
       "button": "Import CSV tasks",
       "ok": "Imported {{count}} tasks from CSV.",
       "empty": "No tasks found in that CSV.",
-      "fail": "Could not read that CSV."
+      "fail": "Could not read that CSV.",
+      "previewBody": "These tasks will be added. Check them, then confirm.",
+      "confirm": "Import {{count}} tasks"
     }
   },
   "about": {

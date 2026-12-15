@@ -60,6 +60,19 @@ export function HomeBannerSlot({ onNavigate }: { onNavigate: Navigate }) {
       (window.matchMedia?.('(display-mode: standalone)').matches ||
         (window.navigator as unknown as { standalone?: boolean }).standalone === true)
   )
+
+  // Capture the browser's install prompt so the tip can offer a real button.
+  const [installPrompt, setInstallPrompt] = useState<{
+    prompt: () => Promise<void>
+  } | null>(null)
+  useEffect(() => {
+    const onBeforeInstall = (event: Event) => {
+      event.preventDefault()
+      setInstallPrompt(event as unknown as { prompt: () => Promise<void> })
+    }
+    window.addEventListener('beforeinstallprompt', onBeforeInstall)
+    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall)
+  }, [])
   // The install tip waits until the user has done something here (at least
   // one item) — a first visit should start with the brain dump, not a tip.
   const tipVisible = !standalone && !tipDismissedAt && !isDemoMode() && (itemCount ?? 0) > 0
@@ -145,6 +158,18 @@ export function HomeBannerSlot({ onNavigate }: { onNavigate: Navigate }) {
         <div className="min-w-0 flex-1">
           <p className="text-sm text-ink">{t('onboarding.install.title')}</p>
           <p className="mt-0.5 label-text leading-relaxed text-muted">{t('onboarding.install.body')}</p>
+          {installPrompt && (
+            <Button
+              size="sm"
+              className="mt-2"
+              onClick={() => {
+                void installPrompt.prompt()
+                setInstallPrompt(null)
+              }}
+            >
+              <DownloadSimple size={14} /> {t('home.banner.install')}
+            </Button>
+          )}
         </div>
         <button
           type="button"

@@ -281,7 +281,8 @@
       "namaz": "Aaj ki namaz"
     },
     "banner": {
-      "tipDismiss": "Tip band karo"
+      "tipDismiss": "Tip band karo",
+      "install": "App install karo"
     },
     "guidance": {
       "title": "Yahan se shuru karo",
@@ -1048,7 +1049,8 @@
       "turnOff": "Auto backup band karo",
       "folder": "Folder: {{name}}",
       "last": "Aakhri auto backup {{label}}",
-      "unsupported": "Folder backup ke liye Android ya desktop par Chrome chahiye."
+      "unsupported": "Folder backup ke liye Android ya desktop par Chrome chahiye.",
+      "needsPermission": "Folder ki ijazat khatam ho gayi. Auto backup dobara shuru karne ke liye folder phir se chuno."
     },
     "encrypted": {
       "exportButton": "Encrypted export karo",
@@ -1065,7 +1067,9 @@
       "button": "CSV tasks import karo",
       "ok": "CSV se {{count}} tasks import hue.",
       "empty": "Us CSV mein koi task nahi mila.",
-      "fail": "Woh CSV padh nahi paye."
+      "fail": "Woh CSV padh nahi paye.",
+      "previewBody": "Yeh tasks add honge. Ek baar dekh lo, phir confirm karo.",
+      "confirm": "{{count}} tasks import karo"
     }
   },
   "about": {
