@@ -16,7 +16,29 @@ interface AmbientVoice {
 
 const voices = new Map<AmbientId, AmbientVoice>()
 const soundVolumes = new Map<AmbientId, number>()
+const driftTimers = new Map<AmbientId, number>()
+const driftFactors = new Map<AmbientId, number>()
 let masterVolume = 0.8
+
+function startDrift(kind: AmbientId, voice: AmbientVoice): void {
+  stopDrift(kind)
+  driftFactors.set(kind, 0.94 + Math.random() * 0.12)
+  const timer = window.setInterval(() => {
+    const target = effectiveVolume(soundVolumes.get(kind) ?? 100)
+    const current = driftFactors.get(kind) ?? 1
+    const walked = Math.max(0.85, Math.min(1.15, current + (Math.random() - 0.5) * 0.06))
+    driftFactors.set(kind, walked)
+    voice.el.volume = Math.max(0, Math.min(1, target * walked))
+  }, 2500)
+  driftTimers.set(kind, timer)
+}
+
+function stopDrift(kind: AmbientId): void {
+  const timer = driftTimers.get(kind)
+  if (timer != null) window.clearInterval(timer)
+  driftTimers.delete(kind)
+  driftFactors.delete(kind)
+}
 
 function effectiveVolume(volume: number): number {
   return Math.max(0, Math.min(1, (volume / 100) * masterVolume))
@@ -59,12 +81,16 @@ function fillNoise(data: Float32Array, color: AmbientId): void {
   }
 }
 
-/** Renders a loopable filtered-noise buffer for a sound. */
+/**
+ * Renders a long filtered-noise buffer for a sound.
+ * 90 seconds at 22.05 kHz: long enough that the loop point is hard to
+ * notice, and the tail is crossfaded into the head so wrapping is seamless.
+ */
 async function renderAmbient(kind: AmbientId): Promise<{ samples: Float32Array; sampleRate: number } | null> {
   const Ctor = getAudioContextCtor()
   if (!Ctor) return null
   const sampleRate = 22050
-  const seconds = 4
+  const seconds = 90
   const length = sampleRate * seconds
   try {
     const offline = new OfflineAudioContext(1, length, sampleRate)
@@ -101,7 +127,15 @@ async function renderAmbient(kind: AmbientId): Promise<{ samples: Float32Array; 
     source.connect(filter).connect(gain).connect(offline.destination)
     source.start()
     const rendered = await offline.startRendering()
-    return { samples: rendered.getChannelData(0), sampleRate }
+    const samples = rendered.getChannelData(0)
+    // Circular crossfade over the first 2 seconds: blend the tail into the
+    // head so the loop point has no click or sudden silence.
+    const fadeLen = Math.min(sampleRate * 2, Math.floor(samples.length / 4))
+    for (let i = 0; i < fadeLen; i++) {
+      const t = i / fadeLen
+      samples[i] = samples[i] * t + samples[samples.length - fadeLen + i] * (1 - t)
+    }
+    return { samples, sampleRate }
   } catch {
     return null
   }
@@ -123,11 +157,20 @@ export async function startSound(kind: AmbientId, volume: number): Promise<boole
   }
   voice.el.volume = effectiveVolume(volume)
   soundVolumes.set(kind, volume)
+  // Random start position every time, so the long loop never feels cyclic.
+  try {
+    if (Number.isFinite(voice.el.duration) && voice.el.duration > 2) {
+      voice.el.currentTime = Math.random() * Math.max(1, voice.el.duration - 1)
+    }
+  } catch {
+    // Seeking is best-effort.
+  }
   try {
     await voice.el.play()
   } catch {
     return false
   }
+  startDrift(kind, voice)
   updateMediaSession()
   return true
 }
@@ -148,6 +191,7 @@ export function setMasterVolume(volume: number): void {
 export function stopSound(kind: AmbientId): void {
   const voice = voices.get(kind)
   if (!voice) return
+  stopDrift(kind)
   voice.el.pause()
   URL.revokeObjectURL(voice.url)
   voices.delete(kind)
