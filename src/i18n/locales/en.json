@@ -2055,7 +2055,10 @@
         "title": "Breathe slowly",
         "body": "A slow circle: in for 4, out for 6."
       }
-    }
+    },
+    "play": "Play",
+    "pause": "Pause",
+    "soundFailed": "Sound could not start on this device."
   },
   "quickAdd": {
     "title": "Quick add",

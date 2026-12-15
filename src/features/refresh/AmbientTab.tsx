@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { CloudRain, Fan, Waves, Wind } from '@phosphor-icons/react'
+import { CloudRain, Fan, Pause, Play, Waves, Wind } from '@phosphor-icons/react'
 import type { AmbientId } from '../../types'
 import { useSettings } from '../../hooks/useSettings'
 import { useAmbientPlayer } from './useAmbientPlayer'
@@ -43,7 +43,8 @@ export function AmbientTab() {
   const { t } = useTranslation()
   const { settings, updateSettings } = useSettings()
   const ambient = settings.refresh.ambient
-  const { supported, active, remaining, toggle, stopAll, changeVolume, changeMaster } = useAmbientPlayer()
+  const { supported, active, remaining, soundError, toggle, stopAll, changeVolume, changeMaster } =
+    useAmbientPlayer()
 
   const patchAmbient = (next: Partial<typeof ambient>) =>
     void updateSettings({ refresh: { ...settings.refresh, ambient: { ...ambient, ...next } } })
@@ -102,6 +103,11 @@ export function AmbientTab() {
         </div>
       </Card>
 
+      {soundError && (
+        <p className="label-text leading-relaxed text-danger" role="alert">
+          {t('refresh.soundFailed')}
+        </p>
+      )}
       <div className="space-y-2">
         {SOUNDS.map(({ id, labelKey, Icon }) => {
           const on = active.includes(id)
@@ -109,6 +115,21 @@ export function AmbientTab() {
           return (
             <div key={id} className={cn('rounded-[2px] border px-3 py-2.5', on ? 'border-accent/50 bg-accent-soft/40' : 'border-line')}>
               <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void toggle(id)}
+                  disabled={full || !supported}
+                  aria-pressed={on}
+                  aria-label={on ? t('refresh.pause') : t('refresh.play')}
+                  className={cn(
+                    'grid h-11 w-11 shrink-0 place-items-center rounded-full border transition-colors focus-ring disabled:opacity-40',
+                    on
+                      ? 'border-accent bg-accent text-on-accent'
+                      : 'border-line text-muted hover:border-accent/40 hover:text-accent-text'
+                  )}
+                >
+                  {on ? <Pause size={16} weight="fill" /> : <Play size={16} weight="fill" />}
+                </button>
                 <button
                   type="button"
                   onClick={() => void toggle(id)}

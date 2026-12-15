@@ -2055,7 +2055,10 @@
         "title": "Dheere saans lo",
         "body": "Dheema ghera: 4 par andar, 6 par bahar."
       }
-    }
+    },
+    "play": "Chalao",
+    "pause": "Roko",
+    "soundFailed": "Is device par sound shuru nahi ho paya."
   },
   "quickAdd": {
     "title": "Quick add",
