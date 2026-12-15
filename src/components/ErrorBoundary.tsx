@@ -1,6 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { DownloadSimple, WarningCircle } from '@phosphor-icons/react'
-import { exportBackup } from '../lib/backup'
 import i18n from '../i18n'
 
 interface ErrorBoundaryState {
@@ -27,6 +26,8 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
   private handleExport = async () => {
     this.setState({ exporting: true, exportMessage: '' })
     try {
+      // Lazy: the backup module is large and only needed on crash export.
+      const { exportBackup } = await import('../lib/backup')
       const filename = await exportBackup()
       this.setState({ exporting: false, exportMessage: i18n.t('errors.backupCreated', { filename }) })
     } catch {
