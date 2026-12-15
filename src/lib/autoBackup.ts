@@ -35,6 +35,19 @@ export function autoBackupSupported(): boolean {
   return typeof window !== 'undefined' && 'showDirectoryPicker' in window
 }
 
+export type AutoBackupPermission = PermissionState | 'none'
+
+/** Current folder permission for the UI status line (never prompts). */
+export async function getAutoBackupPermission(): Promise<AutoBackupPermission> {
+  const handle = await storedHandle()
+  if (!handle) return 'none'
+  try {
+    return await handle.queryPermission({ mode: 'readwrite' })
+  } catch {
+    return 'none'
+  }
+}
+
 async function storedHandle(): Promise<DirHandleLike | null> {
   const row = await db.meta.get(DIR_KEY)
   return (row?.value as unknown as DirHandleLike | undefined) ?? null

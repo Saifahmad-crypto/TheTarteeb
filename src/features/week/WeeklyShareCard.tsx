@@ -3,7 +3,9 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { Share } from '@phosphor-icons/react'
 import { db } from '../../db/db'
-import { todayKey, addDays, dayDiff } from '../../lib/dates'
+import { todayKey, addDays } from '../../lib/dates'
+import { startOfWeek } from '../../lib/stats'
+import { computeDayPrayers } from '../namaz/prayer'
 import { Card } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
@@ -28,15 +30,67 @@ export function WeeklyShareCard({ onNavigate: _onNavigate }: { onNavigate: (page
   const ramadanDays = useLiveQuery(() => db.ramadanDays.toArray(), []) ?? []
   const [showRamadan, setShowRamadan] = useState(settings.ramadan.shareIncludeRamadan)
 
-  const weekStart = addDays(today, -dayDiff(today, today) % 7 || 0)
+  const weekStart = startOfWeek(today, settings.weekStartsOn)
   const weekEnd = addDays(weekStart, 6)
+  const prevStart = addDays(weekStart, -7)
+  const prevEnd = addDays(weekStart, -1)
 
-  // Calculate week stats
+  // Calculate week stats from real sessions and items.
   const weekItems = items.filter(
     (item) => item.completedAt && item.completedAt.slice(0, 10) >= weekStart && item.completedAt.slice(0, 10) <= weekEnd
   )
 
-  const totalFocusMinutes = weekItems.reduce((sum) => sum + 30, 0) // placeholder: 30min per completed task
+  const weekSessions = guitarSessions.filter(
+    (s) =>
+      s.type === 'focus' &&
+      s.completed &&
+      s.startedAt.slice(0, 10) >= weekStart &&
+      s.startedAt.slice(0, 10) <= weekEnd
+  )
+  const totalFocusMinutes = weekSessions.reduce((sum, s) => sum + s.durationMinutes, 0)
+  const prevMinutes = guitarSessions
+    .filter(
+      (s) =>
+        s.type === 'focus' &&
+        s.completed &&
+        s.startedAt.slice(0, 10) >= prevStart &&
+        s.startedAt.slice(0, 10) <= prevEnd
+    )
+    .reduce((sum, s) => sum + s.durationMinutes, 0)
+  const focusChangePercent =
+    prevMinutes > 0
+      ? Math.round(((totalFocusMinutes - prevMinutes) / prevMinutes) * 100)
+      : totalFocusMinutes > 0
+        ? 100
+        : 0
+
+  const byCategory = new Map<string, number>()
+  const byDay = new Map<string, number>()
+  for (const s of weekSessions) {
+    byCategory.set(s.category, (byCategory.get(s.category) ?? 0) + s.durationMinutes)
+    const day = s.startedAt.slice(0, 10)
+    byDay.set(day, (byDay.get(day) ?? 0) + s.durationMinutes)
+  }
+  const topCategories = [...byCategory.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([name, minutes]) => ({ name, minutes }))
+  const bestEntry = [...byDay.entries()].sort((a, b) => b[1] - a[1])[0]
+  const bestDay = bestEntry?.[0] ?? null
+  const bestDayValue = bestEntry?.[1] ?? 0
+
+  const focusDays = new Set(
+    guitarSessions
+      .filter((s) => s.type === 'focus' && s.completed)
+      .map((s) => s.startedAt.slice(0, 10))
+  )
+  let currentStreak = 0
+  const cursor = new Date(`${today}T00:00:00`)
+  if (!focusDays.has(today)) cursor.setDate(cursor.getDate() - 1)
+  while (focusDays.has(cursor.toISOString().slice(0, 10))) {
+    currentStreak++
+    cursor.setDate(cursor.getDate() - 1)
+  }
   const guitarMinutesThisWeek =
     guitarSessions
       .filter(
@@ -52,27 +106,43 @@ export function WeeklyShareCard({ onNavigate: _onNavigate }: { onNavigate: (page
       .filter((l) => l.date >= weekStart && l.date <= weekEnd)
       .reduce((sum, l) => sum + l.minutes, 0)
   const tasksDone = weekItems.filter((i) => i.done).length
-  const bestDay = weekStart
-  const bestDayValue = weekItems.filter((i) => i.completedAt?.startsWith(weekStart)).length * 30
+  const namazLogs = useLiveQuery(() => db.namazLogs.toArray(), []) ?? []
+  const namazInWeek = namazLogs.filter((l) => l.date >= weekStart && l.date <= weekEnd).length
+  const namazElapsedDays =
+    Math.max(
+      1,
+      Math.round(
+        (new Date(`${today}T00:00:00`).getTime() - new Date(`${weekStart}T00:00:00`).getTime()) / 86_400_000
+      ) + 1
+    )
+  const namazPerDay = ((): number => {
+    try {
+      return computeDayPrayers(today, settings.namaz).slots.length || 5
+    } catch {
+      return 5
+    }
+  })()
 
   const shareOptions = {
     weekStart,
     weekEnd,
     totalFocusMinutes,
-    focusChangePercent: 0,
+    focusChangePercent,
     bestDay,
     bestDayValue,
-    topCategories: [
-      { name: 'Study', minutes: 120 },
-      { name: 'Work', minutes: 80 }
-    ],
+    topCategories,
     tasksDone,
-    currentStreak: 0,
-    showNamaz: false,
-    namazMarked: 0,
-    namazTotal: 35,
-    showTaskTitles: false,
-    taskTitles: [],
+    currentStreak,
+    showNamaz: isModuleOn(settings.modules, 'namaz') && settings.shareCard.showNamaz,
+    namazMarked: namazInWeek,
+    namazTotal: namazElapsedDays * namazPerDay,
+    showTaskTitles: settings.shareCard.showTaskTitles,
+    taskTitles: settings.shareCard.showTaskTitles
+      ? weekItems
+          .filter((i) => i.done)
+          .slice(0, 3)
+          .map((i) => i.title)
+      : [],
     cardTheme: 'light' as const,
     language: 'en' as const,
     showRamadan: ramadanActive && showRamadan,
@@ -114,6 +184,11 @@ export function WeeklyShareCard({ onNavigate: _onNavigate }: { onNavigate: (page
               role="switch"
               aria-checked={shareOptions.showNamaz}
               aria-label={t('week.shareNamaz')}
+              onClick={() =>
+                void updateSettings({
+                  shareCard: { ...settings.shareCard, showNamaz: !settings.shareCard.showNamaz }
+                })
+              }
               className={cn(
                 'relative inline-flex shrink-0 h-6 w-11 rounded-full cursor-pointer transition-colors focus-ring',
                 shareOptions.showNamaz ? 'bg-accent' : 'bg-line'
@@ -133,6 +208,14 @@ export function WeeklyShareCard({ onNavigate: _onNavigate }: { onNavigate: (page
               role="switch"
               aria-checked={shareOptions.showTaskTitles}
               aria-label={t('week.shareTaskTitles')}
+              onClick={() =>
+                void updateSettings({
+                  shareCard: {
+                    ...settings.shareCard,
+                    showTaskTitles: !settings.shareCard.showTaskTitles
+                  }
+                })
+              }
               className={cn(
                 'relative inline-flex shrink-0 h-6 w-11 rounded-full cursor-pointer transition-colors focus-ring',
                 shareOptions.showTaskTitles ? 'bg-accent' : 'bg-line'

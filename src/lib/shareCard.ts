@@ -43,7 +43,6 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
     showTaskTitles,
     taskTitles,
     cardTheme,
-    language,
     showRamadan,
     ramadanFasts,
     ramadanPages,
@@ -66,7 +65,7 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
   })
 
   // Brand line
-  const brandText = language === 'hinglish' ? 'Tarteeb-e-Sukoon' : 'Tarteeb-e-Sukoon'
+  const brandText = 'Tarteeb-e-Sukoon'
   draw.push({
     type: 'text',
     x: 80,
@@ -77,7 +76,7 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
   })
 
   // Week range
-  const weekText = language === 'hinglish' ? `हफ्ता: ${weekStart} से ${weekEnd}` : `Week: ${weekStart} to ${weekEnd}`
+  const weekText = `Week: ${weekStart} to ${weekEnd}`
   draw.push({
     type: 'text',
     x: 80,
@@ -88,8 +87,7 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
   })
 
   // Total focus time
-  const focusLabel =
-    language === 'hinglish' ? 'कुल फोकस समय' : 'Total Focus Time'
+  const focusLabel = 'Total Focus Time'
   draw.push({
     type: 'text',
     x: 80,
@@ -110,8 +108,7 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
   })
 
   // Best day
-  const bestDayLabel =
-    language === 'hinglish' ? 'सर्वश्रेष्ठ दिन' : 'Best Day'
+  const bestDayLabel = 'Best Day'
   draw.push({
     type: 'text',
     x: 80,
@@ -120,7 +117,7 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
     font: 'bold 20px DM Sans',
     fill: palette.body
   })
-  const bestDayText = bestDay ? `${bestDay} (${bestDayValue}m)` : language === 'hinglish' ? 'कोई डेटा नहीं' : 'No data'
+  const bestDayText = bestDay ? `${bestDay} (${bestDayValue}m)` : 'No data'
   draw.push({
     type: 'text',
     x: 80,
@@ -131,8 +128,7 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
   })
 
   // Top categories as simple bars
-  const catLabel =
-    language === 'hinglish' ? 'शीर्ष श्रेणियां' : 'Top Categories'
+  const catLabel = 'Top Categories'
   draw.push({
     type: 'text',
     x: 80,
@@ -173,8 +169,7 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
   }
 
   // Tasks done
-  const tasksLabel =
-    language === 'hinglish' ? 'पूरे हुए कार्य' : 'Tasks Done'
+  const tasksLabel = 'Tasks Done'
   draw.push({
     type: 'text',
     x: 80,
@@ -193,8 +188,7 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
   })
 
   // Current streak
-  const streakLabel =
-    language === 'hinglish' ? 'वर्तमान स्ट्रीक' : 'Current Streak'
+  const streakLabel = 'Current Streak'
   draw.push({
     type: 'text',
     x: 80,
@@ -214,8 +208,7 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
 
   // Optional: Namaz total
   if (showNamaz) {
-    const namazLabel =
-      language === 'hinglish' ? 'नमाज कुल' : 'Namaz Total'
+    const namazLabel = 'Namaz Total'
     draw.push({
       type: 'text',
       x: 80,
@@ -237,7 +230,7 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
   // Optional: Guitar minutes (minutes only — never titles or links)
   let guitarOffset = 0
   if (showGuitar) {
-    const guitarLabel = language === 'hinglish' ? 'गिटार मिनट' : 'Guitar Minutes'
+    const guitarLabel = 'Guitar Minutes'
     const baseY = catY + (showNamaz ? 275 : 190)
     draw.push({
       type: 'text',
@@ -261,7 +254,7 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
   // Optional: Ramadan (never unless explicitly toggled on)
   let ramadanOffset = 0
   if (showRamadan) {
-    const ramadanLabel = language === 'hinglish' ? 'रमज़ान' : 'Ramadan'
+    const ramadanLabel = 'Ramadan'
     const baseY = catY + (showNamaz ? 275 : 190) + guitarOffset
     draw.push({
       type: 'text',
@@ -284,8 +277,7 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
 
   // Optional: Top task titles
   if (showTaskTitles && taskTitles.length > 0) {
-    const tasksLabel2 =
-      language === 'hinglish' ? 'शीर्ष कार्य' : 'Top Tasks'
+    const tasksLabel2 = 'Top Tasks'
     draw.push({
       type: 'text',
       x: 80,
@@ -309,10 +301,7 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
   }
 
   // Footer
-  const footerText =
-    language === 'hinglish'
-      ? 'Tarteeb-e-Sukoon से बनाया गया - पूरी तरह ऑफलाइन'
-      : 'Made with Tarteeb-e-Sukoon — fully offline'
+  const footerText = 'Made with Tarteeb-e-Sukoon — fully offline'
   draw.push({
     type: 'text',
     x: 80,

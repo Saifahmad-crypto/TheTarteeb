@@ -94,7 +94,9 @@ export async function runSearch(query: string): Promise<SearchGroupResult[]> {
       db.guitarModules.toArray(),
       db.guitarItems.toArray(),
       db.practiceLogs.toArray(),
-      db.vaultItems.toArray().catch(() => [])
+      // Metadata is on the row, but blobs ride along — cap the scan to the
+      // 100 most recent items so search stays light with big files inside.
+      db.vaultItems.orderBy('createdAt').reverse().limit(100).toArray().catch(() => [])
     ])
 
   const [units, chapters, exams] = await Promise.all([

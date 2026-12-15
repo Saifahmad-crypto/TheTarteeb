@@ -11,7 +11,7 @@ import { requestPersistence } from './lib/storage'
 import { TimerProvider } from './hooks/useTimer'
 import { useSettings } from './hooks/useSettings'
 import { setLanguage } from './i18n'
-import { applyAppearance, applyTheme, writeStoredTheme } from './lib/theme'
+import { applyAppearance, applyTheme, writeStoredAppearance, writeStoredTheme } from './lib/theme'
 import { Header } from './components/layout/Header'
 import { BottomNav } from './components/layout/BottomNav'
 import { DbWarning } from './components/DbWarning'
@@ -211,6 +211,7 @@ function ThemeSync() {
       applyTheme(settings.theme, media.matches)
       writeStoredTheme(settings.theme)
       applyAppearance(settings.accentColor, settings.fontSize)
+      writeStoredAppearance(settings.accentColor, settings.fontSize)
     }
     sync()
     if (settings.theme !== 'system') return

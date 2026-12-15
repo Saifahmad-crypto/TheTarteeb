@@ -1,4 +1,4 @@
-import { useRef, useState, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import {
@@ -12,7 +12,7 @@ import {
   WarningCircle
 } from '@phosphor-icons/react'
 import { useSettings } from '../hooks/useSettings'
-import { autoBackupSupported, pickAutoBackupFolder } from '../lib/autoBackup'
+import { autoBackupSupported, getAutoBackupPermission, pickAutoBackupFolder } from '../lib/autoBackup'
 import { db } from '../db/db'
 import { getMeta } from '../db/actions'
 import {
@@ -53,8 +53,20 @@ function AutoBackupCard() {
   const { t } = useTranslation()
   const { settings, updateSettings } = useSettings()
   const [folderName, setFolderName] = useState<string | null>(null)
+  const [permState, setPermState] = useState<string>('granted')
   const lastAuto = useLiveQuery(() => getMeta('lastAutoBackupAt'), [])
   const supported = autoBackupSupported()
+
+  useEffect(() => {
+    if (!settings.autoBackupEnabled) return
+    let cancelled = false
+    void getAutoBackupPermission().then((state) => {
+      if (!cancelled) setPermState(state)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [settings.autoBackupEnabled])
 
   async function choose() {
     try {
@@ -76,6 +88,11 @@ function AutoBackupCard() {
         {supported ? (
           <>
             <p className="mt-2 text-sm leading-relaxed text-muted">{t('backup.auto.body')}</p>
+            {settings.autoBackupEnabled && permState === 'prompt' && (
+              <p className="mt-2 label-text leading-relaxed text-warning" role="status">
+                {t('backup.auto.needsPermission')}
+              </p>
+            )}
             {folderName && (
               <p className="mt-2 label-text text-muted">{t('backup.auto.folder', { name: folderName })}</p>
             )}
@@ -257,8 +274,9 @@ export function BackupPage() {
     }
   }
 
+  const [pendingCsv, setPendingCsv] = useState<ReturnType<typeof parseTasksCsv> | null>(null)
+
   async function handleCsvFile(file: File) {
-    setBusy('import')
     setError('')
     try {
       const rows = parseTasksCsv(await file.text())
@@ -266,6 +284,18 @@ export function BackupPage() {
         setError(t('backup.csv.empty'))
         return
       }
+      setPendingCsv(rows)
+    } catch {
+      setError(t('backup.csv.fail'))
+    }
+  }
+
+  async function confirmCsvImport() {
+    if (!pendingCsv) return
+    const rows = pendingCsv
+    setBusy('import')
+    setError('')
+    try {
       const projects = await db.items.where('kind').equals('project').toArray()
       const projectIdByTitle = new Map(
         projects.map((p) => [p.title.trim().toLowerCase(), p.id ?? -1])
@@ -295,6 +325,7 @@ export function BackupPage() {
         }
         imported++
       }
+      setPendingCsv(null)
       flash(t('backup.csv.ok', { count: imported }))
     } catch {
       setError(t('backup.csv.fail'))
@@ -500,6 +531,31 @@ export function BackupPage() {
         tone="danger"
         busy={busy === 'undo'}
       />
+
+      <Modal open={pendingCsv != null} onClose={() => setPendingCsv(null)} title={t('backup.csv.button')}>
+        <div className="space-y-3">
+          <p className="text-sm leading-relaxed text-muted">{t('backup.csv.previewBody')}</p>
+          {pendingCsv && (
+            <ul className="max-h-56 space-y-1 overflow-y-auto">
+              {pendingCsv.slice(0, 12).map((row, index) => (
+                <li key={index} className="label-text text-ink">
+                  {row.title}
+                  {row.dueDate ? ` · ${row.dueDate}` : ''}
+                  {row.projectTitle ? ` · ${row.projectTitle}` : ''}
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button variant="ghost" type="button" onClick={() => setPendingCsv(null)}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="button" disabled={busy != null} onClick={() => void confirmCsvImport()}>
+              {t('backup.csv.confirm', { count: pendingCsv?.length ?? 0 })}
+            </Button>
+          </div>
+        </div>
+      </Modal>
 
       <Modal open={encExportOpen} onClose={() => setEncExportOpen(false)} title={t('backup.encrypted.exportTitle')}>
         <form

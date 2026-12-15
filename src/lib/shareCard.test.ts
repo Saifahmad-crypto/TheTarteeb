@@ -126,13 +126,14 @@ describe('buildShareCardLayout', () => {
     expect(allText).not.toContain('Secret task title')
   })
 
-  it('supports hinglish language', () => {
+  it('always renders English even when hinglish is passed', () => {
     const draw = buildShareCardLayout({ ...baseOptions, language: 'hinglish' })
     const allText = draw
       .filter((d) => d.type === 'text')
       .map((d) => d.text)
       .join(' ')
-    expect(allText).toContain('हफ्ता')
+    expect(allText).toContain('Week:')
+    expect(allText).toContain('Total Focus Time')
   })
 })
 

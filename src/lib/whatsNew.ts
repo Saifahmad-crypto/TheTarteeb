@@ -236,6 +236,19 @@ export const WHATS_NEW: Array<{ version: string; en: string[]; hinglish: string[
       'Naya bottom bar: Home, Plan (Later, Projects, Learn, Deadlines, Timeline), Focus (Timer, Sounds, Breaks, Metronome), Review (Week, Done, Insights, Consistency, Weekly review) aur Apps — har module ke liye tile.',
       'Home ko Settings (Home and desk) ya Home button se customize karo: base cards ka order badlo ya chhupao, kabhi bhi reset karo. Purane links aur shortcuts ab bhi kaam karte hain.'
     ]
+  },
+  {
+    version: '7.13.0',
+    en: [
+      'Make it yours: five accent colours and a bigger-text setting in Settings, applied instantly without a flash.',
+      'Vault: keep photos, PDFs, files and links safely on this device (in Apps), searchable and organised — no account, no uploads.',
+      'More ways in: voice input in Quick Add, a Quick add app shortcut, timetable CSV import, password-encrypted backups, a daily auto-backup folder, and a Year-in-review card on Insights.'
+    ],
+    hinglish: [
+      'Apna rang chuno: Settings mein paanch accent rang aur bada text — turant lagta hai, flash ke bina.',
+      'Vault: photos, PDF, files aur links isi device par safe rakho (Apps mein) — search karo, account nahi, upload nahi.',
+      'Aur raaste ander: Quick Add mein bol kar likhna, app shortcut, timetable CSV import, password wala encrypted backup, roz auto-backup folder, aur Insights mein saal ka review card.'
+    ]
   }
 ]
 
