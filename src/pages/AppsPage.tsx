@@ -180,7 +180,9 @@ function TileStatus({ moduleId }: { moduleId: OptionalModuleId }) {
 }
 
 function TileStatusLine({ text }: { text: string }) {
-  return <span className="mt-0.5 block truncate label-text leading-relaxed text-muted">{text}</span>
+  return (
+    <span className="mt-0.5 block max-w-full truncate label-text leading-relaxed text-muted">{text}</span>
+  )
 }
 
 /** Apps screen (Phase 18b): enabled module tiles + quiet always-here links. */
@@ -237,7 +239,7 @@ export function AppsPage({ onNavigate }: { onNavigate: Navigate }) {
                 key={id}
                 type="button"
                 onClick={() => onNavigate(TILE_PAGES[id] ?? 'apps')}
-                className={`focus-ring flex min-h-[96px] flex-col items-start rounded-[6px] border border-line bg-surface px-4 py-3.5 text-left transition-colors hover:border-accent/40 ${spansRow ? 'col-span-2' : ''}`}
+                className={`focus-ring flex min-h-[96px] min-w-0 flex-col items-start rounded-[6px] border border-line bg-surface px-4 py-3.5 text-left transition-colors hover:border-accent/40 ${spansRow ? 'col-span-2' : ''}`}
               >
                 <span className="grid h-10 w-10 place-items-center rounded-full border border-line text-accent-text">
                   <Icon size={19} aria-hidden="true" />
