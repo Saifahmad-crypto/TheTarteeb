@@ -57,8 +57,8 @@ export async function playChime(): Promise<void> {
     if (context.state === 'suspended') await context.resume().catch(() => undefined)
     if (context.state !== 'running') return
     const start = context.currentTime
-    scheduleTone(context, 660, start, 0.35, 0.12)
-    scheduleTone(context, 880, start + 0.18, 0.35, 0.12)
+    scheduleTone(context, 660, start, 0.35, 0.18)
+    scheduleTone(context, 880, start + 0.18, 0.35, 0.18)
   } catch {
     // Sound is a bonus, never a blocker.
   }
@@ -71,7 +71,7 @@ export async function playTick(): Promise<void> {
   try {
     if (context.state === 'suspended') await context.resume().catch(() => undefined)
     if (context.state !== 'running') return
-    scheduleTone(context, 880, context.currentTime, 0.09, 0.07)
+    scheduleTone(context, 880, context.currentTime, 0.14, 0.12)
   } catch {
     // Sound is a bonus, never a blocker.
   }

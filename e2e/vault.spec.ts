@@ -16,6 +16,45 @@ const PNG_1PX = Buffer.from(
   'base64'
 )
 
+test('shared file lands in the vault via the share target', async ({ page }) => {
+  await page.goto('/')
+  await dismissOnboarding(page)
+  // Wait until the service worker controls the page (it handles POST /share).
+  await expect
+    .poll(
+      async () => {
+        const controlled = await page
+          .evaluate(async () => {
+            const reg = await navigator.serviceWorker.ready
+            return !!reg.active && !!navigator.serviceWorker.controller
+          })
+          .catch(() => false)
+        if (!controlled) await page.reload().catch(() => {})
+        return controlled
+      },
+      { timeout: 60_000, intervals: [2_000] }
+    )
+    .toBe(true)
+  await page.goto('/#/vault')
+  await page.evaluate(() => {
+    const form = document.createElement('form')
+    form.method = 'POST'
+    form.action = '/share'
+    form.enctype = 'multipart/form-data'
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.name = 'files'
+    const transfer = new DataTransfer()
+    transfer.items.add(new File(['shared hello'], 'shared-note.txt', { type: 'text/plain' }))
+    input.files = transfer.files
+    form.appendChild(input)
+    document.body.appendChild(form)
+    form.submit()
+  })
+  await expect(page.getByText('shared-note.txt')).toBeVisible({ timeout: 15_000 })
+  await expect(page).toHaveURL(/#\/vault/)
+})
+
 test('vault saves a link and a photo, and deletes', async ({ page }) => {
   await page.goto('/')
   await dismissOnboarding(page)

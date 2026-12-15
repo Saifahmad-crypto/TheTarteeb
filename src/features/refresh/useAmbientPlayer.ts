@@ -30,6 +30,8 @@ export function useAmbientPlayer() {
     [settings, ambient, updateSettings]
   )
 
+  const [soundError, setSoundError] = useState(false)
+
   const toggle = useCallback(
     async (id: AmbientId) => {
       if (active.includes(id)) {
@@ -42,7 +44,13 @@ export function useAmbientPlayer() {
       }
       if (active.length >= 3) return
       const ok = await startSound(id, ambient.mix[id])
-      if (!ok) return
+      if (!ok) {
+        // Never fail silently: the row must tell the user nothing started.
+        setSoundError(true)
+        window.setTimeout(() => setSoundError(false), 4000)
+        return
+      }
+      setSoundError(false)
       const next = [...active, id]
       setActive(next)
       setPlaying(true)
@@ -114,6 +122,7 @@ export function useAmbientPlayer() {
     supported,
     active,
     remaining,
+    soundError,
     toggle,
     stopAll,
     changeVolume,

@@ -806,6 +806,11 @@
     "motion": {
       "label": "Motion kam karo",
       "hint": "App ki animations band karta hai, desk scene samet."
+    },
+    "displayName": {
+      "label": "Tumhara naam (optional)",
+      "placeholder": "jaise Saif",
+      "hint": "Sirf Home ki salaam mein istemal hota hai, isi device par. Kahin nahi jata."
     }
   },
   "lock": {
@@ -2055,7 +2060,10 @@
         "title": "Dheere saans lo",
         "body": "Dheema ghera: 4 par andar, 6 par bahar."
       }
-    }
+    },
+    "play": "Chalao",
+    "pause": "Roko",
+    "soundFailed": "Is device par sound shuru nahi ho paya."
   },
   "quickAdd": {
     "title": "Quick add",
@@ -2767,6 +2775,8 @@
       "file": "File",
       "link": "Link"
     },
-    "downloadAll": "Sab download karo"
+    "downloadAll": "Sab download karo",
+    "gridView": "Grid view",
+    "listView": "List view"
   }
 }

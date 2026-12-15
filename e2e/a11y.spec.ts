@@ -119,12 +119,12 @@ test('every screen is free of serious axe violations', async ({ page }) => {
   expect(problems.join('\n')).toBe('')
 })
 
-test('blue and amber accents keep home axe-clean', async ({ page }) => {
+test('all accents keep home axe-clean', async ({ page }) => {
   test.setTimeout(180_000)
   await page.goto('/')
   await dismissOnboarding(page)
   await dismissWhatsNew(page)
-  for (const color of ['Blue', 'Amber']) {
+  for (const color of ['Blue', 'Amber', 'Green', 'Violet']) {
     await page.goto('/#/settings')
     await page.getByRole('button', { name: color, exact: true }).waitFor({ timeout: 15_000 })
     await page.getByRole('button', { name: color, exact: true }).click()

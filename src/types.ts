@@ -221,6 +221,8 @@ export interface Settings {
   autoBackupEnabled: boolean
   /** Manual reduce-motion override (extras 11). */
   reduceMotion: boolean
+  /** Optional display name used in the Home greeting (extras 6). */
+  displayName: string
   /** Optional-module switches and local usage hints (Phase 18a). */
   modules: ModulesSettings
 }

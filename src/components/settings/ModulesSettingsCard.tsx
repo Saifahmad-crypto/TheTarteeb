@@ -97,18 +97,21 @@ export function ModulesSettingsCard() {
   }
 
   const [undoHomeLayout, setUndoHomeLayout] = useState<HomeLayoutSettings | null>(null)
+  const [undoDeskView, setUndoDeskView] = useState<boolean | null>(null)
 
   async function applyPreset(preset: PresetId) {
     setPendingPreset(null)
     if (preset === 'paper') {
       setUndoHomeLayout(settings.homeLayout)
+      setUndoDeskView(settings.deskView)
       setUndoModules(modules)
       await updateSettings({
         modules: { ...modules, enabled: enabledForPreset(preset) },
         homeLayout: {
           ...settings.homeLayout,
           hidden: ['deadlines', 'habits', 'namaz']
-        }
+        },
+        deskView: false
       })
       return
     }
@@ -238,11 +241,14 @@ export function ModulesSettingsCard() {
             onClick={() => {
               const previous = undoModules
               const previousLayout = undoHomeLayout
+              const previousDeskView = undoDeskView
               setUndoModules(null)
               setUndoHomeLayout(null)
+              setUndoDeskView(null)
               void updateSettings({
                 modules: previous,
-                ...(previousLayout ? { homeLayout: previousLayout } : {})
+                ...(previousLayout ? { homeLayout: previousLayout } : {}),
+                ...(previousDeskView != null ? { deskView: previousDeskView } : {})
               })
             }}
           >

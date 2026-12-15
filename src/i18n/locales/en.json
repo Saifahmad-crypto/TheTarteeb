@@ -806,6 +806,11 @@
     "motion": {
       "label": "Reduce motion",
       "hint": "Turns off animations and transitions in the app, including the desk scene."
+    },
+    "displayName": {
+      "label": "Your name (optional)",
+      "placeholder": "e.g. Saif",
+      "hint": "Used only in the Home greeting on this device. Never sent anywhere."
     }
   },
   "lock": {
@@ -2055,7 +2060,10 @@
         "title": "Breathe slowly",
         "body": "A slow circle: in for 4, out for 6."
       }
-    }
+    },
+    "play": "Play",
+    "pause": "Pause",
+    "soundFailed": "Sound could not start on this device."
   },
   "quickAdd": {
     "title": "Quick add",
@@ -2767,6 +2775,8 @@
       "file": "File",
       "link": "Link"
     },
-    "downloadAll": "Download all"
+    "downloadAll": "Download all",
+    "gridView": "Grid view",
+    "listView": "List view"
   }
 }

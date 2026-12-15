@@ -608,6 +608,30 @@ export function SettingsPage({
             })}
           </div>
           <p className="mt-2 label-text leading-relaxed text-muted">{t('settings.fontSize.body')}</p>
+
+          <label className="mt-4 block">
+            <span className="label-text font-semibold uppercase tracking-label text-label">
+              {t('settings.displayName.label')}
+            </span>
+            <input
+              key={settings.displayName}
+              defaultValue={settings.displayName}
+              maxLength={40}
+              placeholder={t('settings.displayName.placeholder')}
+              aria-label={t('settings.displayName.label')}
+              className="focus-ring mt-2 h-12 w-full rounded-[2px] border border-field-line bg-field px-3 text-sm text-ink"
+              onBlur={(event) => {
+                const value = event.target.value.trim()
+                if (value !== settings.displayName) void updateSettings({ displayName: value })
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') event.currentTarget.blur()
+              }}
+            />
+            <span className="mt-1.5 block label-text leading-relaxed text-muted">
+              {t('settings.displayName.hint')}
+            </span>
+          </label>
         </div>
       </Card>
 
