@@ -1830,6 +1830,14 @@
       "tomorrow": "Tomorrow",
       "daysLeft": "{{count}} days left",
       "examShort": "Exam"
+    },
+    "ttImport": {
+      "button": "Import routine CSV",
+      "body": "CSV columns: day, subject, start, end, room. New subjects are created automatically.",
+      "confirm": "Add {{count}} classes",
+      "skipped": "{{count}} rows skipped (invalid day/time)",
+      "done": "Added {{count}} classes.",
+      "empty": "No valid classes found in that CSV."
     }
   },
   "nextExam": {

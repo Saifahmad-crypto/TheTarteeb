@@ -1830,6 +1830,14 @@
       "tomorrow": "Kal",
       "daysLeft": "{{count}} din baaki",
       "examShort": "Exam"
+    },
+    "ttImport": {
+      "button": "Routine CSV import karo",
+      "body": "CSV columns: din, subject, shuru, khatam, room. Naye subjects apne aap ban jayenge.",
+      "confirm": "{{count}} classes add karo",
+      "skipped": "{{count}} rows chhod di gayin (galat din/time)",
+      "done": "{{count}} classes add ho gayin.",
+      "empty": "Us CSV mein koi sahi class nahi mili."
     }
   },
   "nextExam": {
