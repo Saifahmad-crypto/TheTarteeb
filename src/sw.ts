@@ -76,12 +76,7 @@ async function compressImage(file: File): Promise<Blob> {
 
 async function handleShare(request: Request): Promise<Response> {
   const origin = new URL(request.url).origin
-  let form: FormData | null = null
-  try {
-    form = await request.formData()
-  } catch {
-    form = null
-  }
+  const form: FormData | null = await request.formData().catch(() => null)
   const files = form
     ? form
         .getAll('files')
