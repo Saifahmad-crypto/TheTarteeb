@@ -45,7 +45,7 @@ type Navigate = (page: Page, options?: { category?: string; edit?: number; secti
 function GreetingLine() {
   const { t } = useTranslation()
   const hour = new Date().getHours()
-  const key =
+  const greetingKey =
     hour < 5
       ? 'home.greeting.night'
       : hour < 12
@@ -55,7 +55,7 @@ function GreetingLine() {
           : hour < 21
             ? 'home.greeting.evening'
             : 'home.greeting.night'
-  return <p className="px-1 font-display text-[1.125rem] leading-tight">{t(key)}</p>
+  return <p className="px-1 font-display text-[1.125rem] leading-tight">{t(greetingKey)}</p>
 }
 
 /**
