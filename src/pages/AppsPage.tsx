@@ -7,7 +7,8 @@ import {
   SquaresFour,
   Sparkle,
   Flask,
-  ClockCounterClockwise
+  ClockCounterClockwise,
+  LockSimple
 } from '@phosphor-icons/react'
 import { db } from '../db/db'
 import { useSettings } from '../hooks/useSettings'
@@ -197,7 +198,8 @@ export function AppsPage({ onNavigate }: { onNavigate: Navigate }) {
     { page: 'settings', labelKey: 'nav.settings', hintKey: 'apps.settingsHint', Icon: GearSix },
     { page: 'backup', labelKey: 'pages.backup', hintKey: 'apps.backupHint', Icon: ClockCounterClockwise },
     { page: 'about', labelKey: 'pages.about', hintKey: 'apps.aboutHint', Icon: Info },
-    { page: 'whatsnew', labelKey: 'pages.whatsnew', hintKey: 'apps.whatsNewHint', Icon: Sparkle }
+    { page: 'whatsnew', labelKey: 'pages.whatsnew', hintKey: 'apps.whatsNewHint', Icon: Sparkle },
+    { page: 'vault', labelKey: 'vault.title', hintKey: 'apps.vaultHint', Icon: LockSimple }
   ]
 
   return (

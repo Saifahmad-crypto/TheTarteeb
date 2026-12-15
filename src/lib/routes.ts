@@ -29,7 +29,8 @@ export const PAGES: Page[] = [
   'weeklyReview',
   'guitar',
   'apps',
-  'deadlines'
+  'deadlines',
+  'vault'
 ]
 
 /** Friendly aliases that resolve to a real page (desk routes use these). */

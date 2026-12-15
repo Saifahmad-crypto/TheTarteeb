@@ -111,6 +111,7 @@ const WeeklyReviewPage = lazy(() =>
 )
 const GuitarPage = lazy(() => import('./pages/GuitarPage').then((module) => ({ default: module.GuitarPage })))
 const AppsPage = lazy(() => import('./pages/AppsPage').then((module) => ({ default: module.AppsPage })))
+const VaultPage = lazy(() => import('./pages/VaultPage').then((module) => ({ default: module.VaultPage })))
 
 interface AppRoute {
   page: Page
@@ -532,6 +533,7 @@ export default function App() {
                   <HabitDetailPage habitId={route.edit} onBack={() => navigate('home')} />
                 )}
                 {page === 'apps' && <AppsPage onNavigate={navigate} />}
+                {page === 'vault' && <VaultPage />}
                 {page === 'accounts' && <AccountsPage />}
                 {page === 'ramadan' && <RamadanPage onNavigate={navigate} />}
                 {page === 'ramadanHistory' && <RamadanHistoryPage onNavigate={navigate} />}
