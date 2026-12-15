@@ -718,15 +718,55 @@ test('search opens from the header and opens the existing task editor', async ({
 })
 
 test('share target adds exactly one brain dump item and stays deduplicated', async ({ page }) => {
-  const shareUrl = '/share?title=Shared%20title&text=Shared%20smoke%20task&url=https%3A%2F%2Fexample.com%2Fsmoke'
-  await page.goto(shareUrl)
+  // The share target is POST now; the service worker redirects text shares
+  // into the same in-page capture flow as the old GET version.
+  const postShare = async () =>
+    page.evaluate(() => {
+      const form = document.createElement('form')
+      form.method = 'POST'
+      form.action = '/share'
+      form.enctype = 'multipart/form-data'
+      const fields: Record<string, string> = {
+        title: 'Shared title',
+        text: 'Shared smoke task',
+        url: 'https://example.com/smoke'
+      }
+      for (const [name, value] of Object.entries(fields)) {
+        const input = document.createElement('input')
+        input.name = name
+        input.value = value
+        form.appendChild(input)
+      }
+      document.body.appendChild(form)
+      form.submit()
+    })
+
+  await page.goto('/')
+  // The POST handler lives in the service worker; wait until it controls
+  // this page (reload once if needed), like the offline demo test.
+  await expect
+    .poll(
+      async () => {
+        const controlled = await page
+          .evaluate(async () => {
+            const reg = await navigator.serviceWorker.ready
+            return !!reg.active && !!navigator.serviceWorker.controller
+          })
+          .catch(() => false)
+        if (!controlled) await page.reload().catch(() => {})
+        return controlled
+      },
+      { timeout: 60_000, intervals: [2_000] }
+    )
+    .toBe(true)
+  await postShare()
   await dismissOnboarding(page)
 
   await expect(page.getByText('Brain dump me add ho gaya')).toBeVisible()
   await expect(page).toHaveURL(/#\/$/)
 
   // Same share again inside ten seconds: ignored.
-  await page.goto(shareUrl)
+  await postShare()
 
   await navigate(page, 'Later')
   await expect(page.getByRole('listitem').filter({ hasText: 'Shared smoke task' })).toHaveCount(1)

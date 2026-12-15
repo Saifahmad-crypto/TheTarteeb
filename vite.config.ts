@@ -26,6 +26,9 @@ export default defineConfig({
       // Never reload silently — the in-app UpdatePrompt asks first so a
       // running focus session is not interrupted.
       registerType: 'prompt',
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       injectRegister: false,
       includeAssets: [
         'favicon.svg',
@@ -52,8 +55,14 @@ export default defineConfig({
         categories: ['productivity', 'lifestyle'],
         share_target: {
           action: '/share',
-          method: 'GET',
-          params: { title: 'title', text: 'text', url: 'url' }
+          method: 'POST',
+          params: { title: 'title', text: 'text', url: 'url' },
+          files: [
+            {
+              name: 'files',
+              accept: ['image/*', 'application/pdf', 'text/plain']
+            }
+          ]
         },
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -67,12 +76,8 @@ export default defineConfig({
           { name: 'Namaz', short_name: 'Namaz', url: '/#/namaz', description: 'Aaj ki namaz dekho' }
         ]
       },
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,woff2,svg,png,webmanifest}'],
-        navigateFallback: '/index.html',
-        cleanupOutdatedCaches: true,
-        clientsClaim: false,
-        skipWaiting: false
+      injectManifest: {
+        globPatterns: ['**/*.{js,css,html,woff2,svg,png,webmanifest}']
       }
     })
   ],
