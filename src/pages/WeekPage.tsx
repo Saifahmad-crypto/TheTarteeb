@@ -7,6 +7,7 @@ import {
   Check,
   CheckCircle,
   Flame,
+  Printer,
   PushPin,
   WarningCircle
 } from '@phosphor-icons/react'
@@ -123,6 +124,11 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
   const base = startOfWeek(todayKey(), settings.weekStartsOn)
   const weekStart = addDays(base, offset * 7)
   const stats = useWeeklyStats(weekStart, settings)
+  const printReview = useLiveQuery(() => db.weeklyReviews.get(weekStart), [weekStart])
+  const printTasksDone = useLiveQuery(async () => {
+    const rows = await db.items.where('completedAt').between(`${weekStart}T00:00:00`, `${addDays(weekStart, 7)}T00:00:00`, true, false).toArray()
+    return rows.filter((i) => i.done).length
+  }, [weekStart])
 
   if (!stats) {
     return (
@@ -171,6 +177,14 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
             className="grid h-9 w-9 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent-text focus-ring disabled:opacity-30"
           >
             <CaretRight size={16} />
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            aria-label={t('home.todayThree.print')}
+            className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/40 hover:text-accent-text"
+          >
+            <Printer size={16} />
           </button>
         </div>
         {offset !== 0 && (
@@ -465,6 +479,34 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
       </Card>
 
       {isModuleOn(settings.modules, 'reviews') && <WeeklyGoalsSection weekStart={stats.range.start} onNavigate={onNavigate} />}
+
+      {/* Print-only weekly summary (extras 9-adjacent): clean page for paper. */}
+      <div id="week-print" className="hidden print:block">
+        <h1>{t('week.thisWeek')} · {formatRange(stats.range.start, stats.range.end)}</h1>
+        <p>{t('week.focusSection')}: {formatMinutes(stats.currentMinutes)}</p>
+        <p>{t('week.printTasks')}: {printTasksDone ?? 0}</p>
+        <h2>{t('week.dailySection')}</h2>
+        <ul>
+          {stats.daily.map((day) => (
+            <li key={day.key}>
+              {day.label}: {formatMinutes(day.minutes)}
+            </li>
+          ))}
+        </ul>
+        {printReview?.goals?.length ? (
+          <>
+            <h2>{t('weeklyReview.weekGoalsTitle')}</h2>
+            <ul>
+              {printReview.goals.map((goal) => (
+                <li key={goal.id}>
+                  {goal.done ? '☑' : '☐'} {goal.text}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        <p>{stats.summary}</p>
+      </div>
     </div>
   )
 }

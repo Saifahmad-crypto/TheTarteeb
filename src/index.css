@@ -836,6 +836,10 @@
   #todays-three-card, #todays-three-card * { visibility: visible; }
   #todays-three-card { position: absolute; inset: 0 auto auto 0; width: 100%; }
   #todays-three-card button { display: none; }
+  /* Weekly print page shares the same clean print treatment. */
+  body:has(#week-print) #week-print,
+  body:has(#week-print) #week-print * { visibility: visible; }
+  #week-print { position: absolute; inset: 0 auto auto 0; width: 100%; }
 }
 
 
