@@ -42,6 +42,14 @@ export function ensureLanguageResources(language: AppLanguage): Promise<void> {
   return hinglishLoading
 }
 
+// Any direct changeLanguage('hinglish') call (tests, future code) also
+// loads the lazy bundle first, so callers never see silent English fallback.
+const originalChangeLanguage = i18n.changeLanguage.bind(i18n)
+i18n.changeLanguage = (async (lng?: string | string[]) => {
+  if (lng === 'hinglish') await ensureLanguageResources('hinglish')
+  return originalChangeLanguage(lng as AppLanguage)
+}) as typeof i18n.changeLanguage
+
 export function setLanguage(language: AppLanguage): void {
   const apply = () => {
     if (i18n.language !== language) void i18n.changeLanguage(language)
