@@ -258,7 +258,8 @@
       "iftar": "Iftar {{time}}",
       "goal": "Lakshya {{done}}/{{goal}} min",
       "continue": "Aage badho: {{module}}",
-      "exam": "Exam {{name}} · {{days}} din"
+      "exam": "Exam {{name}} · {{days}} din",
+      "tomorrowClass": "Kal {{time}} · {{subject}}"
     },
     "contextual": {
       "hideToday": "Aaj ke liye chhupao"
@@ -1906,7 +1907,9 @@
     "reminderTitle": "Reminder",
     "reminderBody": "{{title}} · {{when}}",
     "classReminderTitle": "Class shuru hone wali hai",
-    "classReminderBody": "{{subject}} · {{when}}"
+    "classReminderBody": "{{subject}} · {{when}}",
+    "examTitle": "Kal exam hai",
+    "examBody": "{{subject}} · {{when}}"
   },
   "dates": {
     "today": "Aaj",
@@ -2788,6 +2791,9 @@
     "filterAll": "Sab",
     "selectBtn": "Chuno",
     "selectedCount": "{{count}} chune gaye",
-    "deleteSelectedConfirm": "{{count}} saved cheezein delete karein? Wapas nahi aayengi."
+    "deleteSelectedConfirm": "{{count}} saved cheezein delete karein? Wapas nahi aayengi.",
+    "takePhoto": "Photo lo",
+    "recordStart": "Awaaz note karo",
+    "recordStop": "Recording roko"
   }
 }
