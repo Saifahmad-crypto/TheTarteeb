@@ -119,6 +119,21 @@ test('keyboard go-chords still work', async ({ page }) => {
   await expect(page).toHaveURL(/#\/$/)
 })
 
+test('apps tiles do not overflow at extra-large text on 360px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await openApp(page)
+  await page.goto('/#/settings')
+  await page.getByRole('button', { name: 'Extra large' }).waitFor({ timeout: 15_000 })
+  await page.getByRole('button', { name: 'Extra large' }).click()
+  await page.goto('/#/apps')
+  await page.getByRole('button', { name: /Academics/ }).waitFor({ timeout: 15_000 })
+  await page.waitForTimeout(1200)
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+  )
+  expect(overflow).toBeLessThanOrEqual(1)
+})
+
 test('wide screen shows the left rail', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 800 })
   await openApp(page)
