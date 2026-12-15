@@ -25,17 +25,6 @@ import type {
 import { dayDiff, todayKey } from '../lib/dates'
 import { nextOccurrence } from '../lib/recurrence'
 import { MAX_SUBTASKS, copySubtasksForNextOccurrence } from '../features/subtasks/subtasks'
-import { completionFeedback } from '../lib/feedback'
-import { parseSettings } from '../lib/settings'
-
-async function completionFeedbackFromSettings(): Promise<void> {
-  try {
-    const settings = parseSettings(await getMeta('settings'))
-    completionFeedback({ sound: settings.sound, vibration: settings.vibration })
-  } catch {
-    // Feedback is a bonus, never a blocker.
-  }
-}
 
 const nowISO = () => new Date().toISOString()
 
@@ -120,7 +109,6 @@ export async function completeItem(item: Item): Promise<void> {
     ...(item.kind === 'lecture' ? { watched: true } : {}),
     ...(item.kind === 'learning' ? { learningStatus: 'done' as LearningStatus } : {})
   })
-  void completionFeedbackFromSettings()
   // Recurring task? Schedule the next occurrence from the due date, not today.
   if (item.repeatId != null && item.dueDate) {
     const recurrence = await db.recurrences.get(item.repeatId)
@@ -213,17 +201,14 @@ export async function unscheduleToday(id: number): Promise<void> {
 }
 
 export async function toggleHabit(habitId: number, date: string): Promise<void> {
-  let tickedOn = false
   await db.transaction('rw', db.habitLogs, async () => {
     const existing = await db.habitLogs.where('[habitId+date]').equals([habitId, date]).first()
     if (existing?.id != null) {
       await db.habitLogs.delete(existing.id)
     } else {
       await db.habitLogs.add({ habitId, date, note: '', status: 'done' })
-      tickedOn = true
     }
   })
-  if (tickedOn) void completionFeedbackFromSettings()
   const { pushUndo, snapshotItem } = await import('../lib/undoService')
   const snapshot = await snapshotItem(habitId)
   if (snapshot) {

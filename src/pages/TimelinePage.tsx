@@ -12,6 +12,7 @@ import {
   unscheduleItemBlock
 } from '../db/actions'
 import { useSettings } from '../hooks/useSettings'
+import { useCompletionFeedback } from '../hooks/useCompletionFeedback'
 import { isModuleOn, type OptionalModuleId } from '../modules/registry'
 import { computeDayPrayers } from '../features/namaz/prayer'
 import { ramadanTimesForDay } from '../lib/ramadanTimes'
@@ -51,6 +52,7 @@ interface Placed extends TimelineBlock {
 export function TimelinePage({ onNavigate }: { onNavigate: (page: Page, options?: { category?: string; edit?: number }) => void }) {
   const { t } = useTranslation()
   const { settings } = useSettings()
+  const feedback = useCompletionFeedback()
   const on = (id: OptionalModuleId) => isModuleOn(settings.modules, id)
   const [date, setDate] = useState(todayKey())
   const [drag, setDrag] = useState<null | {
@@ -566,7 +568,7 @@ export function TimelinePage({ onNavigate }: { onNavigate: (page: Page, options?
             <Button onClick={() => { if (detail) { onNavigate('focus', { category: detail.projectId ? undefined : stateCategory(detail) }); setDetail(null) } }}>
               {t('timeline.startFocus')}
             </Button>
-            <Button variant="ghost" onClick={() => { if (detail) { void completeItem(detail); setDetail(null) } }}>
+            <Button variant="ghost" onClick={() => { if (detail) { void completeItem(detail).then(() => feedback()); setDetail(null) } }}>
               <Check size={14} /> {t('timeline.markDone')}
             </Button>
             <Button variant="ghost" onClick={() => { if (detail) { void commitUnschedule(detail.id); setDetail(null) } }}>

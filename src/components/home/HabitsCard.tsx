@@ -8,6 +8,7 @@ import type { Item } from '../../types'
 import { formatShort, lastNDays, todayKey } from '../../lib/dates'
 import { habitStreaks, habitSchedule } from '../../lib/habits'
 import { useSettings } from '../../hooks/useSettings'
+import { useCompletionFeedback } from '../../hooks/useCompletionFeedback'
 import { cn } from '../../lib/cn'
 import { Card, SectionLabel } from '../ui/Card'
 import { Input } from '../ui/Input'
@@ -22,6 +23,7 @@ export function HabitsCard({ onOpenHabit }: { onOpenHabit?: (habitId: number) =>
   const [title, setTitle] = useState('')
   const [menuHabit, setMenuHabit] = useState<Item | null>(null)
   const { settings } = useSettings()
+  const feedback = useCompletionFeedback()
 
   const data = useLiveQuery(async () => {
     const rows = await db.items.where('kind').equals('habit').toArray()
@@ -96,7 +98,11 @@ export function HabitsCard({ onOpenHabit }: { onOpenHabit?: (habitId: number) =>
                     done={tickedToday}
                     label={t('home.habits.tickAria')}
                     tone="success"
-                    onToggle={() => void toggleHabit(habit.id, today)}
+                    onToggle={async () => {
+              const wasTicked = tickedToday
+              await toggleHabit(habit.id, today)
+              if (!wasTicked) feedback()
+            }}
                   />
                   <div className="min-w-0 flex-1">
                     <button

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useCompletionFeedback } from '../hooks/useCompletionFeedback'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { BookOpen, Check, Play, Plus, Trash } from '@phosphor-icons/react'
@@ -12,6 +13,7 @@ import { Input } from '../components/ui/Input'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 
 export function LearningPage() {
+  const feedback = useCompletionFeedback()
   const { t } = useTranslation()
   const [title, setTitle] = useState('')
   const [adding, setAdding] = useState(false)
@@ -56,7 +58,7 @@ export function LearningPage() {
             <p className="mt-1.5 label-text text-muted">{t('learning.activeHint')}</p>
           </div>
           <div className="mt-4 flex items-center gap-2 border-t border-line px-4 py-3">
-            <Button className="flex-1" onClick={() => void completeItem(active)}>
+            <Button className="flex-1" onClick={async () => { await completeItem(active); feedback() }}>
               <Check size={16} weight="bold" /> {t('learning.done')}
             </Button>
             <Button variant="ghost" onClick={() => void setLearningActive(null)}>
