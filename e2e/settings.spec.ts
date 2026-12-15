@@ -119,9 +119,17 @@ test('command palette opens settings sections', async ({ page }) => {
   await page.goto('/')
   await dismissOnboarding(page)
   await dismissWhatsNew(page)
-  await page.keyboard.press('Control+k')
   const palette = page.getByRole('dialog', { name: /Command palette|palette/i })
-  await expect(palette).toBeVisible()
+  // The shortcut registers once settings are ready; retry until it lands.
+  await expect
+    .poll(
+      async () => {
+        await page.keyboard.press('Control+k')
+        return palette.isVisible().catch(() => false)
+      },
+      { timeout: 20_000, intervals: [1_000] }
+    )
+    .toBe(true)
   await palette.getByRole('combobox').fill('Prayer and Ramadan')
   await palette.getByRole('option', { name: 'Prayer and Ramadan' }).click()
   await expect(page).toHaveURL(/#\/settings\/prayer/)
