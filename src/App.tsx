@@ -11,7 +11,14 @@ import { requestPersistence } from './lib/storage'
 import { TimerProvider } from './hooks/useTimer'
 import { useSettings } from './hooks/useSettings'
 import { setLanguage } from './i18n'
-import { applyAppearance, applyTheme, writeStoredAppearance, writeStoredTheme } from './lib/theme'
+import {
+  applyAppearance,
+  applyMotion,
+  applyTheme,
+  writeStoredAppearance,
+  writeStoredMotion,
+  writeStoredTheme
+} from './lib/theme'
 import { Header } from './components/layout/Header'
 import { BottomNav } from './components/layout/BottomNav'
 import { DbWarning } from './components/DbWarning'
@@ -212,12 +219,14 @@ function ThemeSync() {
       writeStoredTheme(settings.theme)
       applyAppearance(settings.accentColor, settings.fontSize)
       writeStoredAppearance(settings.accentColor, settings.fontSize)
+      applyMotion(settings.reduceMotion)
+      writeStoredMotion(settings.reduceMotion)
     }
     sync()
     if (settings.theme !== 'system') return
     media.addEventListener('change', sync)
     return () => media.removeEventListener('change', sync)
-  }, [ready, settings.theme, settings.accentColor, settings.fontSize])
+  }, [ready, settings.theme, settings.accentColor, settings.fontSize, settings.reduceMotion])
   return null
 }
 

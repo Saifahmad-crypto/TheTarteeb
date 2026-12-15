@@ -788,6 +788,10 @@
       "normal": "Normal",
       "large": "Large",
       "xlarge": "Extra large"
+    },
+    "motion": {
+      "label": "Reduce motion",
+      "hint": "Turns off animations and transitions in the app, including the desk scene."
     }
   },
   "lock": {

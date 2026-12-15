@@ -788,6 +788,10 @@
       "normal": "Normal",
       "large": "Bada",
       "xlarge": "Bahut bada"
+    },
+    "motion": {
+      "label": "Motion kam karo",
+      "hint": "App ki animations band karta hai, desk scene samet."
     }
   },
   "lock": {

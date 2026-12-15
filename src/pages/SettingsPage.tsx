@@ -665,6 +665,25 @@ export function SettingsPage({
               <span className={cn('block h-4 w-4 rounded-full bg-on-accent shadow-sm transition-transform', settings.swipe.haptics ? 'translate-x-[24px]' : 'translate-x-0.5')} />
             </button>
           </div>
+          <div className="flex min-h-[44px] items-center justify-between gap-3">
+            <span className="min-w-0">
+              <span className="block label-text text-ink">{t('settings.motion.label')}</span>
+              <span className="mt-0.5 block label-text leading-relaxed text-muted">{t('settings.motion.hint')}</span>
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.reduceMotion}
+              aria-label={t('settings.motion.label')}
+              onClick={() => void updateSettings({ reduceMotion: !settings.reduceMotion })}
+              className={cn(
+                'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-ring',
+                settings.reduceMotion ? 'bg-accent' : 'bg-line'
+              )}
+            >
+              <span className={cn('block h-4 w-4 rounded-full bg-on-accent shadow-sm transition-transform', settings.reduceMotion ? 'translate-x-[24px]' : 'translate-x-0.5')} />
+            </button>
+          </div>
           <p className="label-text leading-relaxed text-muted">{t('settings.quickAdd.body')}</p>
         </div>
       </Card>

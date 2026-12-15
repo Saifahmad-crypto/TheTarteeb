@@ -219,6 +219,8 @@ export interface Settings {
   fontSize: FontSizeId
   /** Daily automatic backup to a chosen folder (extras 7). */
   autoBackupEnabled: boolean
+  /** Manual reduce-motion override (extras 11). */
+  reduceMotion: boolean
   /** Optional-module switches and local usage hints (Phase 18a). */
   modules: ModulesSettings
 }
