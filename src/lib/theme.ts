@@ -73,3 +73,20 @@ export function applyAppearance(
   root.setAttribute('data-accent', accent)
   root.setAttribute('data-fontsize', fontSize)
 }
+
+/** Mirrors so the pre-paint boot script can apply accent/font size instantly. */
+export const ACCENT_STORAGE_KEY = 'tarteeb.accent'
+export const FONTSIZE_STORAGE_KEY = 'tarteeb.fontsize'
+
+export function writeStoredAppearance(
+  accent: AccentColorId,
+  fontSize: FontSizeId,
+  storage: Pick<Storage, 'setItem'> = localStorage
+): void {
+  try {
+    storage.setItem(storageKey(ACCENT_STORAGE_KEY), accent)
+    storage.setItem(storageKey(FONTSIZE_STORAGE_KEY), fontSize)
+  } catch {
+    // Private mode / quota — boot falls back to defaults.
+  }
+}

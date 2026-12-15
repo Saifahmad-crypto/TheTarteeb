@@ -49,6 +49,16 @@
           root.style.colorScheme = theme
           var meta = document.querySelector('meta[name="theme-color"]')
           if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#FFFFFF')
+          var accent = localStorage.getItem(demo ? 'demo:tarteeb.accent' : 'tarteeb.accent')
+          if (demo && !accent) accent = localStorage.getItem('tarteeb.accent')
+          if (accent === 'blue' || accent === 'green' || accent === 'violet' || accent === 'amber') {
+            root.setAttribute('data-accent', accent)
+          }
+          var fontsize = localStorage.getItem(demo ? 'demo:tarteeb.fontsize' : 'tarteeb.fontsize')
+          if (demo && !fontsize) fontsize = localStorage.getItem('tarteeb.fontsize')
+          if (fontsize === 'large' || fontsize === 'xlarge') {
+            root.setAttribute('data-fontsize', fontsize)
+          }
         } catch (error) {
           // Leave the CSS light default in place.
         }
