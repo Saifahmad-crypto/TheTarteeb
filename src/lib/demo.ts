@@ -87,6 +87,8 @@ export function databaseName(): string {
 export interface DemoSettingsCopy {
   language?: 'en' | 'hinglish'
   theme?: 'light' | 'dark' | 'system'
+  accentColor?: 'crimson' | 'blue' | 'green' | 'violet' | 'amber'
+  fontSize?: 'normal' | 'large' | 'xlarge'
 }
 
 /**
@@ -114,7 +116,16 @@ export function readDemoSettingsCopy(): DemoSettingsCopy | null {
       theme:
         parsed.theme === 'light' || parsed.theme === 'dark' || parsed.theme === 'system'
           ? parsed.theme
-          : undefined
+          : undefined,
+      accentColor:
+        parsed.accentColor === 'blue' ||
+        parsed.accentColor === 'green' ||
+        parsed.accentColor === 'violet' ||
+        parsed.accentColor === 'amber'
+          ? parsed.accentColor
+          : undefined,
+      fontSize:
+        parsed.fontSize === 'large' || parsed.fontSize === 'xlarge' ? parsed.fontSize : undefined
     }
   } catch {
     return null

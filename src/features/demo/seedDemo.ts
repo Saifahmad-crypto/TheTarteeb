@@ -43,6 +43,8 @@ export async function ensureDemoSeeded(now: Date = new Date()): Promise<void> {
     ...DEFAULT_SETTINGS,
     language: copy?.language ?? locale,
     theme: copy?.theme ?? 'system',
+    accentColor: copy?.accentColor ?? 'crimson',
+    fontSize: copy?.fontSize ?? 'normal',
     onboardingDone: true,
     lastSeenVersion: appVersion(),
     appBadge: false,
