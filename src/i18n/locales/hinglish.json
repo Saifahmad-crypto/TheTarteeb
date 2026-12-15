@@ -289,6 +289,12 @@
       "body": "Upar jo mann me aaye likh do, ya pehla project banao. Sab isi device par rehta hai.",
       "task": "Upar likho",
       "project": "Project banao"
+    },
+    "checklist": {
+      "title": "Pehla din",
+      "stepTask": "Upar apna pehla task likho",
+      "stepToday": "Aaj ke 3 mein ek cheez daalo",
+      "stepFocus": "Ek focus session poora karo"
     }
   },
   "weeklyFocus": {
@@ -566,7 +572,8 @@
       "import": "Import backup",
       "checking": "Check ho raha…",
       "undoAvailable": "Import se pehle ka snapshot safe hai. Ek baar undo kar sakte ho.",
-      "undo": "Undo import"
+      "undo": "Undo import",
+      "extrasHint": "Encrypted export, roz auto backup folder aur CSV import Backup page par hain."
     },
     "storage": {
       "section": "Device storage",
@@ -788,6 +795,10 @@
       "normal": "Normal",
       "large": "Bada",
       "xlarge": "Bahut bada"
+    },
+    "motion": {
+      "label": "Motion kam karo",
+      "hint": "App ki animations band karta hai, desk scene samet."
     }
   },
   "lock": {
@@ -2202,7 +2213,8 @@
       "habitTicks": "{{count}} aadat ticks",
       "topCategory": "Sabse zyada: {{name}}",
       "share": "Mera saal share karo",
-      "shareText": "Is saal Tarteeb mein mera safar: {{hours}} ghante focus, {{tasks}} tasks poore."
+      "shareText": "Is saal Tarteeb mein mera safar: {{hours}} ghante focus, {{tasks}} tasks poore.",
+      "shareImage": "Tasveer share karo"
     }
   },
   "money": {
@@ -2695,6 +2707,10 @@
       "everything": {
         "label": "Everything",
         "description": "Saare optional modules"
+      },
+      "paper": {
+        "label": "Paper jaisa saaf",
+        "description": "Sirf core, Home mein sirf Aaj ke 3"
       }
     }
   },
@@ -2743,6 +2759,7 @@
       "photo": "Photo",
       "file": "File",
       "link": "Link"
-    }
+    },
+    "downloadAll": "Sab download karo"
   }
 }

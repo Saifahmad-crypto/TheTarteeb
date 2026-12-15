@@ -90,3 +90,20 @@ export function writeStoredAppearance(
     // Private mode / quota — boot falls back to defaults.
   }
 }
+
+export const MOTION_STORAGE_KEY = 'tarteeb.motion'
+
+export function applyMotion(reduced: boolean, root: HTMLElement = document.documentElement): void {
+  root.setAttribute('data-motion', reduced ? 'reduced' : 'auto')
+}
+
+export function writeStoredMotion(
+  reduced: boolean,
+  storage: Pick<Storage, 'setItem'> = localStorage
+): void {
+  try {
+    storage.setItem(storageKey(MOTION_STORAGE_KEY), reduced ? 'reduced' : 'auto')
+  } catch {
+    // Private mode / quota — boot falls back to system preference.
+  }
+}

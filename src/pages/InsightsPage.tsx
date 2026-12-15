@@ -49,6 +49,78 @@ function YearInReviewCard() {
 
   if (!stats || (stats.hours === 0 && stats.tasksDone === 0 && stats.ticks === 0)) return null
 
+  async function shareYearImage() {
+    if (!stats) return
+    const canvas = document.createElement('canvas')
+    canvas.width = 1080
+    canvas.height = 1080
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const rootStyle = getComputedStyle(document.documentElement)
+    const triplet = (name: string, fallback: string) =>
+      rootStyle.getPropertyValue(name).trim() || fallback
+    const bg = `rgb(${triplet('--surface', '255 255 255')})`
+    const ink = `rgb(${triplet('--text', '17 17 17')})`
+    const accent = `rgb(${triplet('--accent-text', '196 30 47')})`
+    const muted = `rgb(${triplet('--muted', '107 107 107')})`
+    ctx.fillStyle = bg
+    ctx.fillRect(0, 0, 1080, 1080)
+    ctx.fillStyle = accent
+    ctx.font = '600 34px Fraunces, serif'
+    ctx.fillText('Tarteeb-e-Sukoon', 90, 130)
+    ctx.fillStyle = ink
+    ctx.font = '700 84px Fraunces, serif'
+    ctx.fillText(t('insights.year.title'), 90, 260)
+    ctx.font = '500 40px "DM Sans", sans-serif'
+    ctx.fillStyle = muted
+    ctx.fillText(`${year}`, 90, 325)
+    const lines: Array<[string, string]> = [
+      [t('insights.year.focusHours', { hours: stats.hours }), `${stats.hours}h`],
+      [t('insights.year.tasksDone', { count: stats.tasksDone }), String(stats.tasksDone)],
+      [t('insights.year.habitTicks', { count: stats.ticks }), String(stats.ticks)]
+    ]
+    let y = 470
+    for (const [label, value] of lines) {
+      ctx.fillStyle = ink
+      ctx.font = '700 92px "DM Sans", sans-serif'
+      ctx.fillText(value, 90, y)
+      ctx.fillStyle = muted
+      ctx.font = '400 38px "DM Sans", sans-serif'
+      ctx.fillText(label, 90, y + 58)
+      y += 190
+    }
+    if (stats.topCategory) {
+      ctx.fillStyle = muted
+      ctx.font = '400 36px "DM Sans", sans-serif'
+      ctx.fillText(t('insights.year.topCategory', { name: stats.topCategory }), 90, y + 20)
+    }
+    ctx.fillStyle = muted
+    ctx.font = '400 30px "DM Sans", sans-serif'
+    ctx.fillText('Made with Tarteeb-e-Sukoon — fully offline', 90, 1010)
+
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+    if (!blob) return
+    const file = new File([blob], `tarteeb-year-${year}.png`, { type: 'image/png' })
+    const canShare =
+      typeof navigator !== 'undefined' &&
+      typeof navigator.canShare === 'function' &&
+      navigator.canShare({ files: [file] })
+    if (canShare) {
+      try {
+        await navigator.share({ files: [file], title: file.name })
+        return
+      } catch {
+        // fall through to download
+      }
+    }
+    const url = URL.createObjectURL(file)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = file.name
+    a.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
   async function shareYear() {
     const text = t('insights.year.shareText', { hours: stats!.hours, tasks: stats!.tasksDone })
     if (typeof navigator !== 'undefined' && 'share' in navigator) {
@@ -91,13 +163,20 @@ function YearInReviewCard() {
             {t('insights.year.topCategory', { name: stats.topCategory })}
           </p>
         )}
-        <div className="mt-3 flex justify-center">
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
           <button
             type="button"
             onClick={() => void shareYear()}
             className="focus-ring inline-flex min-h-[44px] items-center rounded-full border border-line px-3.5 text-sm font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent-text"
           >
             {copied ? t('about.copied') : t('insights.year.share')}
+          </button>
+          <button
+            type="button"
+            onClick={() => void shareYearImage()}
+            className="focus-ring inline-flex min-h-[44px] items-center rounded-full border border-accent bg-accent px-3.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover"
+          >
+            {t('insights.year.shareImage')}
           </button>
         </div>
       </div>

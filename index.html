@@ -59,6 +59,11 @@
           if (fontsize === 'large' || fontsize === 'xlarge') {
             root.setAttribute('data-fontsize', fontsize)
           }
+          var motion = localStorage.getItem(demo ? 'demo:tarteeb.motion' : 'tarteeb.motion')
+          if (demo && !motion) motion = localStorage.getItem('tarteeb.motion')
+          if (motion === 'reduced') {
+            root.setAttribute('data-motion', 'reduced')
+          }
         } catch (error) {
           // Leave the CSS light default in place.
         }

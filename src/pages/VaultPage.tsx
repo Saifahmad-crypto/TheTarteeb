@@ -11,6 +11,20 @@ import { inputClass } from '../components/ui/Input'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import type { VaultItem } from '../types'
 
+async function syncVaultMeta(item: VaultItem): Promise<void> {
+  if (item.id == null) return
+  await db.vaultMeta.put({
+    id: item.id,
+    kind: item.kind,
+    name: item.name,
+    note: item.note,
+    url: item.url,
+    size: item.size,
+    mimeType: item.mimeType,
+    createdAt: item.createdAt
+  })
+}
+
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
@@ -86,18 +100,42 @@ export function VaultPage() {
         const isPhoto = file.type.startsWith('image/')
         if (file.type.startsWith('video/')) continue
         const blob = isPhoto ? await compressPhoto(file) : file
-        await db.vaultItems.add({
+        const createdAt = new Date().toISOString()
+        const id = await db.vaultItems.add({
           kind: isPhoto ? 'photo' : 'file',
           name: file.name,
           blob,
           mimeType: blob.type || file.type,
           size: blob.size,
           note: '',
-          createdAt: new Date().toISOString()
+          createdAt
+        })
+        await syncVaultMeta({
+          id,
+          kind: isPhoto ? 'photo' : 'file',
+          name: file.name,
+          mimeType: blob.type || file.type,
+          size: blob.size,
+          note: '',
+          createdAt
         })
       }
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function downloadAll() {
+    const withBlobs = items.filter((item) => item.blob)
+    for (const item of withBlobs) {
+      if (!item.blob) continue
+      const url = URL.createObjectURL(item.blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = item.name
+      a.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 4000)
+      await new Promise((resolve) => window.setTimeout(resolve, 350))
     }
   }
 
@@ -110,22 +148,62 @@ export function VaultPage() {
     } catch {
       return
     }
-    await db.vaultItems.add({
+    const createdAt = new Date().toISOString()
+    const id = await db.vaultItems.add({
       kind: 'link',
       name,
       mimeType: '',
       size: 0,
       url,
       note: linkNote.trim(),
-      createdAt: new Date().toISOString()
+      createdAt
+    })
+    await syncVaultMeta({
+      id,
+      kind: 'link',
+      name,
+      mimeType: '',
+      size: 0,
+      url,
+      note: linkNote.trim(),
+      createdAt
     })
     setLinkUrl('')
     setLinkNote('')
   }
 
+  // One-time backfill of search metadata for items saved before v18.
+  useEffect(() => {
+    let cancelled = false
+    void (async () => {
+      const metaCount = await db.vaultMeta.count()
+      if (metaCount > 0 || cancelled) return
+      const all = await db.vaultItems.toArray()
+      if (cancelled || all.length === 0) return
+      await db.vaultMeta.bulkPut(
+        all
+          .filter((item) => item.id != null)
+          .map((item) => ({
+            id: item.id as number,
+            kind: item.kind,
+            name: item.name,
+            note: item.note,
+            url: item.url,
+            size: item.size,
+            mimeType: item.mimeType,
+            createdAt: item.createdAt
+          }))
+      )
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   async function deleteSelected() {
     if (!selected?.id) return
     await db.vaultItems.delete(selected.id)
+    await db.vaultMeta.delete(selected.id)
     setConfirmDelete(false)
     setSelected(null)
   }
@@ -133,6 +211,7 @@ export function VaultPage() {
   async function saveNote(value: string) {
     if (!selected?.id) return
     await db.vaultItems.update(selected.id, { note: value })
+    await syncVaultMeta({ ...selected, note: value })
   }
 
   return (
@@ -146,9 +225,16 @@ export function VaultPage() {
 
       <Card>
         <div className="space-y-3 px-4 py-4">
-          <Button type="button" variant="ghost" onClick={() => fileRef.current?.click()} disabled={busy}>
-            <Plus size={16} /> {t('vault.addPhotoFile')}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="ghost" onClick={() => fileRef.current?.click()} disabled={busy}>
+              <Plus size={16} /> {t('vault.addPhotoFile')}
+            </Button>
+            {items.some((item) => item.blob) && (
+              <Button type="button" variant="ghost" onClick={() => void downloadAll()} disabled={busy}>
+                <DownloadSimple size={16} /> {t('vault.downloadAll')}
+              </Button>
+            )}
+          </div>
           <input
             ref={fileRef}
             type="file"

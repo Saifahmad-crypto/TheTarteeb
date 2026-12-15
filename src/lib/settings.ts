@@ -231,6 +231,7 @@ export const DEFAULT_SETTINGS: Settings = {
   accentColor: 'crimson',
   fontSize: 'normal',
   autoBackupEnabled: false,
+  reduceMotion: false,
   modules: {
     enabled: allModulesEnabled(),
     onboardingChoiceDone: false,
@@ -439,7 +440,8 @@ export function normalizeSettings(raw: unknown): Settings {
         : 'crimson',
     fontSize:
       input.fontSize === 'large' || input.fontSize === 'xlarge' ? input.fontSize : 'normal',
-    autoBackupEnabled: asBoolean(input.autoBackupEnabled, false)
+    autoBackupEnabled: asBoolean(input.autoBackupEnabled, false),
+    reduceMotion: asBoolean(input.reduceMotion, false)
   }
 }
 

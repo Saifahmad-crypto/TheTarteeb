@@ -44,6 +44,7 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
   const [step, setStep] = useState(0)
   const [choice, setChoice] = useState<Record<OptionalModuleId, boolean>>(() => minimalModules())
   const choiceSavedRef = useRef(false)
+  const paperChosenRef = useRef(false)
   // The first card paints before IndexedDB opens. If the user picks a language
   // in that window, settings becoming ready must not throw them back to step 0.
   const readyOnce = useRef(false)
@@ -93,7 +94,10 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
       const enabled = step === 1 ? choice : allModulesEnabled()
       await updateSettings({
         onboardingDone: true,
-        modules: { ...settings.modules, enabled, onboardingChoiceDone: true, tidyCardSeen: true }
+        modules: { ...settings.modules, enabled, onboardingChoiceDone: true, tidyCardSeen: true },
+        ...(paperChosenRef.current && step === 1
+          ? { homeLayout: { ...settings.homeLayout, hidden: ['deadlines', 'habits', 'namaz'] as const } }
+          : {})
       })
     } else {
       await updateSettings({ onboardingDone: true })
@@ -171,7 +175,10 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
                     key={preset}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => setChoice(enabledForPreset(preset))}
+                    onClick={() => {
+                      paperChosenRef.current = preset === 'paper'
+                      setChoice(enabledForPreset(preset))
+                    }}
                     className={`focus-ring inline-flex min-h-[44px] items-center rounded-full border px-3 label-text font-medium transition-colors ${
                       active
                         ? 'border-accent bg-accent-soft text-accent-text'
@@ -196,9 +203,10 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
                         role="switch"
                         aria-checked={on}
                         aria-label={t(definition.labelKey)}
-                        onClick={() =>
+                        onClick={() => {
+                          paperChosenRef.current = false
                           setChoice((current) => toggleModule(current, definition.id, !on).enabled)
-                        }
+                        }}
                         className="focus-ring flex min-h-[44px] w-full items-center gap-3 py-2.5 text-left"
                       >
                         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-muted">
@@ -271,7 +279,10 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
                 if (onModulesStep && !choiceSavedRef.current) {
                   choiceSavedRef.current = true
                   await updateSettings({
-                    modules: { ...settings.modules, enabled: choice, onboardingChoiceDone: true }
+                    modules: { ...settings.modules, enabled: choice, onboardingChoiceDone: true },
+                    ...(paperChosenRef.current
+                      ? { homeLayout: { ...settings.homeLayout, hidden: ['deadlines', 'habits', 'namaz'] as const } }
+                      : {})
                   })
                 }
                 setStep((current) => current + 1)

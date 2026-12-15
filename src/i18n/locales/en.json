@@ -289,6 +289,12 @@
       "body": "Write anything on your mind above, or make your first project. Everything stays on this device.",
       "task": "Write above",
       "project": "Create a project"
+    },
+    "checklist": {
+      "title": "Your first day",
+      "stepTask": "Write your first task above",
+      "stepToday": "Put one thing in Today's 3",
+      "stepFocus": "Finish one focus session"
     }
   },
   "weeklyFocus": {
@@ -566,7 +572,8 @@
       "import": "Import backup",
       "checking": "Checking…",
       "undoAvailable": "The snapshot from before the import is safe. You can undo once.",
-      "undo": "Undo import"
+      "undo": "Undo import",
+      "extrasHint": "Encrypted export, automatic folder backup and CSV import are on the Backup page."
     },
     "storage": {
       "section": "Device storage",
@@ -788,6 +795,10 @@
       "normal": "Normal",
       "large": "Large",
       "xlarge": "Extra large"
+    },
+    "motion": {
+      "label": "Reduce motion",
+      "hint": "Turns off animations and transitions in the app, including the desk scene."
     }
   },
   "lock": {
@@ -2202,7 +2213,8 @@
       "habitTicks": "{{count}} habit ticks",
       "topCategory": "Top category: {{name}}",
       "share": "Share my year",
-      "shareText": "My year in Tarteeb so far: {{hours}}h focus, {{tasks}} tasks done."
+      "shareText": "My year in Tarteeb so far: {{hours}}h focus, {{tasks}} tasks done.",
+      "shareImage": "Share image"
     }
   },
   "money": {
@@ -2695,6 +2707,10 @@
       "everything": {
         "label": "Everything",
         "description": "All optional modules"
+      },
+      "paper": {
+        "label": "Paper-clean",
+        "description": "Core only, Home trimmed to Today's 3"
       }
     }
   },
@@ -2743,6 +2759,7 @@
       "photo": "Photo",
       "file": "File",
       "link": "Link"
-    }
+    },
+    "downloadAll": "Download all"
   }
 }

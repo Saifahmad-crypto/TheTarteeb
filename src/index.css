@@ -833,3 +833,15 @@
   #todays-three-card button { display: none; }
 }
 
+
+/* Manual reduce-motion override (extras 11) */
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion='reduced'] .desk-scene svg * { animation: none !important; }
+
