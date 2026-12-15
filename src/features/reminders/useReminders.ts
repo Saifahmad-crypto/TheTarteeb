@@ -7,6 +7,7 @@ import { notify } from '../../lib/feedback'
 import { isModuleOn } from '../../modules/registry'
 import i18n from '../../i18n'
 import { dueReminders, formatReminderWhen } from './reminders'
+import { addDays, todayKey } from '../../lib/dates'
 import { dueClassReminders } from './classReminders'
 
 const FIRED_KEY = storageKey('tarteeb.remindersFired.v1')
@@ -43,6 +44,7 @@ export function useReminders(): { toasts: ReminderToast[]; dismiss: (key: string
   const slots = useLiveQuery(() => db.slots.toArray(), [])
   const subjects = useLiveQuery(() => db.subjects.toArray(), [])
   const semesters = useLiveQuery(() => db.semesters.toArray(), [])
+  const exams = useLiveQuery(() => db.exams.toArray(), [])
   const { settings } = useSettings()
   const [toasts, setToasts] = useState<ReminderToast[]>([])
   const firedRef = useRef<Set<string>>(loadFired())
@@ -50,12 +52,14 @@ export function useReminders(): { toasts: ReminderToast[]; dismiss: (key: string
   const slotsRef = useRef(slots)
   const subjectsRef = useRef(subjects)
   const semestersRef = useRef(semesters)
+  const examsRef = useRef(exams)
   const classMinutesRef = useRef(settings.academics.reminders.classMinutes)
   const academicsOnRef = useRef(isModuleOn(settings.modules, 'academics'))
   itemsRef.current = items
   slotsRef.current = slots
   subjectsRef.current = subjects
   semestersRef.current = semesters
+  examsRef.current = exams
   classMinutesRef.current = settings.academics.reminders.classMinutes
   academicsOnRef.current = isModuleOn(settings.modules, 'academics')
 
@@ -74,9 +78,33 @@ export function useReminders(): { toasts: ReminderToast[]; dismiss: (key: string
         : subjectsRef.current.filter((subject) => !subject.archived)
       classDue = dueClassReminders(activeSlots, activeSubjects, classMinutesRef.current, firedRef.current)
     }
-    if (due.length === 0 && classDue.length === 0) return
+    // Exam tomorrow -> one reminder from 9am today (extras 5).
+    const examDue: Array<{ key: string; subject: string; when: Date }> = []
+    if (academicsOnRef.current && examsRef.current) {
+      const now = new Date()
+      const nineAm = new Date(`${todayKey()}T09:00:00`)
+      if (now >= nineAm) {
+        const tomorrow = addDays(todayKey(), 1)
+        for (const exam of examsRef.current) {
+          if (exam.date !== tomorrow) continue
+          const key = `exam-${exam.id}`
+          if (firedRef.current.has(key)) continue
+          const subject =
+            subjectsRef.current?.find((s) => s.id === exam.subjectId)?.name ??
+            exam.customName ??
+            ''
+          examDue.push({
+            key,
+            subject,
+            when: new Date(`${exam.date}T${exam.startTime ?? '09:00'}:00`)
+          })
+        }
+      }
+    }
+    if (due.length === 0 && classDue.length === 0 && examDue.length === 0) return
     for (const entry of due) firedRef.current.add(entry.key)
     for (const entry of classDue) firedRef.current.add(entry.key)
+    for (const entry of examDue) firedRef.current.add(entry.key)
     saveFired(firedRef.current)
 
     setToasts((current) => {
@@ -95,6 +123,14 @@ export function useReminders(): { toasts: ReminderToast[]; dismiss: (key: string
           key: entry.key,
           title: entry.room ? `${entry.subject} · ${entry.room}` : entry.subject,
           when: formatReminderWhen(entry.start)
+        })
+      }
+      for (const entry of examDue) {
+        if (next.some((toast) => toast.key === entry.key)) continue
+        next.push({
+          key: entry.key,
+          title: entry.subject,
+          when: formatReminderWhen(entry.when)
         })
       }
       return next.slice(-4)
@@ -119,7 +155,17 @@ export function useReminders(): { toasts: ReminderToast[]; dismiss: (key: string
       )
     }
 
-    for (const entry of [...due, ...classDue]) {
+    for (const entry of examDue) {
+      notify(
+        i18n.t('notifications.examTitle'),
+        i18n.t('notifications.examBody', {
+          subject: entry.subject,
+          when: formatReminderWhen(entry.when)
+        })
+      )
+    }
+
+    for (const entry of [...due, ...classDue, ...examDue]) {
       window.setTimeout(() => {
         setToasts((current) => current.filter((toast) => toast.key !== entry.key))
       }, 12_000)
@@ -127,9 +173,9 @@ export function useReminders(): { toasts: ReminderToast[]; dismiss: (key: string
   }, [])
 
   useEffect(() => {
-    if (items === undefined || slots === undefined || subjects === undefined || semesters === undefined) return
+    if (items === undefined || slots === undefined || subjects === undefined || semesters === undefined || exams === undefined) return
     check()
-  }, [items, slots, subjects, semesters, settings.academics.reminders.classMinutes, check])
+  }, [items, slots, subjects, semesters, exams, settings.academics.reminders.classMinutes, check])
 
   useEffect(() => {
     check()

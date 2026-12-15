@@ -258,7 +258,8 @@
       "iftar": "Iftar {{time}}",
       "goal": "Goal {{done}}/{{goal}} min",
       "continue": "Continue: {{module}}",
-      "exam": "Exam {{name}} · {{days}}d"
+      "exam": "Exam {{name}} · {{days}}d",
+      "tomorrowClass": "Tomorrow {{time}} · {{subject}}"
     },
     "contextual": {
       "hideToday": "Hide for today"
@@ -1906,7 +1907,9 @@
     "reminderTitle": "Reminder",
     "reminderBody": "{{title}} · {{when}}",
     "classReminderTitle": "Class starting soon",
-    "classReminderBody": "{{subject}} · {{when}}"
+    "classReminderBody": "{{subject}} · {{when}}",
+    "examTitle": "Exam tomorrow",
+    "examBody": "{{subject}} · {{when}}"
   },
   "dates": {
     "today": "Today",
@@ -2788,6 +2791,9 @@
     "filterAll": "All",
     "selectBtn": "Select",
     "selectedCount": "{{count}} selected",
-    "deleteSelectedConfirm": "Delete {{count}} saved items? This cannot be undone."
+    "deleteSelectedConfirm": "Delete {{count}} saved items? This cannot be undone.",
+    "takePhoto": "Take photo",
+    "recordStart": "Record voice note",
+    "recordStop": "Stop recording"
   }
 }

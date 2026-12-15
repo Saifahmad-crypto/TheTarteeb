@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRight, Exam, GraduationCap, MoonStars, Target } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { useSettings } from '../../hooks/useSettings'
-import { todayKey } from '../../lib/dates'
+import { addDays, todayKey } from '../../lib/dates'
 import { goalMinutesForDate } from '../../lib/focusGoal'
 import { ramadanTimesForDay } from '../../lib/ramadanTimes'
 import { useNamazDay } from '../../features/namaz/useNamazDay'
@@ -91,6 +91,27 @@ export function NowStrip({ onNavigate }: { onNavigate: Navigate }) {
     [today, academicsOn]
   )
 
+  // After 21:00, surface tomorrow's first class ("kal ki jhalak", extras 6).
+  const tomorrowClass = useLiveQuery(
+    async () => {
+      if (!academicsOn || new Date().getHours() < 21) return null
+      const tomorrow = addDays(today, 1)
+      const weekday = new Date(`${tomorrow}T00:00:00`).getDay()
+      const semester = (await db.semesters.toArray()).find((s) => s.isCurrent)
+      const slots = semester?.id != null
+        ? await db.slots.where('semesterId').equals(semester.id).toArray()
+        : await db.slots.toArray()
+      const tomorrowSlots = slots
+        .filter((slot) => slot.weekday === weekday)
+        .sort((a, b) => a.startTime.localeCompare(b.startTime))
+      const first = tomorrowSlots[0]
+      if (!first) return null
+      const subject = await db.subjects.get(first.subjectId)
+      return { time: first.startTime, subject: subject?.name ?? '' }
+    },
+    [today, academicsOn]
+  )
+
   const namazDay = useNamazDay()
   const ramadan = useRamadan()
   const goal = settings.focusGoal.enabled ? goalMinutesForDate(settings.focusGoalHistory, today) : null
@@ -167,6 +188,22 @@ export function NowStrip({ onNavigate }: { onNavigate: Navigate }) {
           icon={<Exam size={14} className="shrink-0 text-accent-text" aria-hidden="true" />}
           label={t('home.now.exam', { name: nextExam.name, days: nextExam.days })}
           onClick={() => onNavigate('academics', { category: 'exams' })}
+        />
+      )
+    })
+  }
+
+  if (tomorrowClass) {
+    chips.push({
+      id: 'tomorrow',
+      node: (
+        <Chip
+          icon={<GraduationCap size={14} className="shrink-0 text-accent-text" aria-hidden="true" />}
+          label={t('home.now.tomorrowClass', {
+            time: tomorrowClass.time,
+            subject: tomorrowClass.subject
+          })}
+          onClick={() => onNavigate('academics')}
         />
       )
     })

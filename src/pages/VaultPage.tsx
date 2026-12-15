@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { ArrowSquareOut, Check, DownloadSimple, File, ImageSquare, LinkSimple, List, Plus, SquaresFour, Trash } from '@phosphor-icons/react'
+import { ArrowSquareOut, Camera, Check, DownloadSimple, File, ImageSquare, LinkSimple, List, Microphone, Plus, SquaresFour, Stop, Trash } from '@phosphor-icons/react'
 import { db } from '../db/db'
 import { formatShort, todayKey } from '../lib/dates'
 import { buildZipBlob, type ZipEntry } from '../lib/zip'
@@ -67,6 +67,10 @@ function PhotoThumb({ item, fill = false }: { item: VaultItem; fill?: boolean })
 export function VaultPage() {
   const { t } = useTranslation()
   const fileRef = useRef<HTMLInputElement>(null)
+  const cameraRef = useRef<HTMLInputElement>(null)
+  const recorderRef = useRef<MediaRecorder | null>(null)
+  const streamRef = useRef<MediaStream | null>(null)
+  const [recording, setRecording] = useState(false)
   const [linkUrl, setLinkUrl] = useState('')
   const [linkNote, setLinkNote] = useState('')
   const [selected, setSelected] = useState<VaultItem | null>(null)
@@ -208,6 +212,48 @@ export function VaultPage() {
     window.setTimeout(() => URL.revokeObjectURL(url), 4000)
   }
 
+  async function toggleRecording() {
+    if (recording) {
+      recorderRef.current?.stop()
+      return
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      streamRef.current = stream
+      const recorder = new MediaRecorder(stream)
+      recorderRef.current = recorder
+      const chunks: Blob[] = []
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) chunks.push(event.data)
+      }
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((track) => track.stop())
+        streamRef.current = null
+        recorderRef.current = null
+        setRecording(false)
+        const mimeType = recorder.mimeType || 'audio/webm'
+        const blob = new Blob(chunks, { type: mimeType })
+        const ext = mimeType.includes('mp4') ? 'm4a' : mimeType.includes('ogg') ? 'ogg' : 'webm'
+        const createdAt = new Date().toISOString()
+        const name = `voice-${createdAt.slice(0, 19).replace(/[:T]/g, '-')}.${ext}`
+        const id = await db.vaultItems.add({
+          kind: 'file',
+          name,
+          blob,
+          mimeType,
+          size: blob.size,
+          note: '',
+          createdAt
+        })
+        await syncVaultMeta({ id, kind: 'file', name, mimeType, size: blob.size, note: '', createdAt })
+      }
+      recorder.start()
+      setRecording(true)
+    } catch {
+      setRecording(false)
+    }
+  }
+
   async function saveLink() {
     const url = linkUrl.trim()
     if (!/^https?:\/\//i.test(url)) return
@@ -274,6 +320,29 @@ export function VaultPage() {
             <Button type="button" variant="ghost" onClick={() => fileRef.current?.click()} disabled={busy}>
               <Plus size={16} /> {t('vault.addPhotoFile')}
             </Button>
+            <Button type="button" variant="ghost" onClick={() => cameraRef.current?.click()} disabled={busy}>
+              <Camera size={16} /> {t('vault.takePhoto')}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => void toggleRecording()}
+              aria-pressed={recording}
+            >
+              {recording ? <Stop size={16} /> : <Microphone size={16} />}
+              {recording ? t('vault.recordStop') : t('vault.recordStart')}
+            </Button>
+            <input
+              ref={cameraRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(event) => {
+                void handleFiles(event.target.files)
+                event.target.value = ''
+              }}
+            />
             {items.length > 0 && (
               <Button type="button" variant="ghost" onClick={() => void downloadAll()} disabled={busy}>
                 <DownloadSimple size={16} /> {t('vault.downloadAll')}
@@ -485,6 +554,9 @@ export function VaultPage() {
           <div className="space-y-3">
             {selected.kind === 'photo' && previewUrl && (
               <img src={previewUrl} alt={selected.name} className="max-h-[50vh] w-full rounded-[4px] object-contain" />
+            )}
+            {selected.mimeType.startsWith('audio/') && previewUrl && (
+              <audio controls src={previewUrl} className="w-full" aria-label={selected.name} />
             )}
             <p className="label-text text-muted">
               {t(`vault.kinds.${selected.kind}`)} · {formatShort(selected.createdAt.slice(0, 10))}
