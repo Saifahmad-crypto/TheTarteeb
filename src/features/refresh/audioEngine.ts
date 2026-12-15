@@ -1,4 +1,5 @@
 import type { AmbientId } from '../../types'
+import { encodeWav } from './wav'
 
 /**
  * All audio is generated in the browser. Ambient sounds are rendered offline
@@ -9,8 +10,8 @@ import type { AmbientId } from '../../types'
  */
 
 interface AmbientVoice {
-  source: AudioBufferSourceNode
-  gain: GainNode
+  el: HTMLAudioElement
+  url: string
 }
 
 const voices = new Map<AmbientId, AmbientVoice>()
@@ -19,27 +20,15 @@ const driftTimers = new Map<AmbientId, number>()
 const driftFactors = new Map<AmbientId, number>()
 let masterVolume = 0.8
 
-let ambientContext: AudioContext | null = null
-const renderedBuffers = new Map<AmbientId, AudioBuffer>()
-
-function ensureAmbientContext(): AudioContext | null {
-  const Ctor = getAudioContextCtor()
-  if (!Ctor) return null
-  if (!ambientContext) ambientContext = new Ctor()
-  return ambientContext
-}
-
 function startDrift(kind: AmbientId, voice: AmbientVoice): void {
   stopDrift(kind)
   driftFactors.set(kind, 0.94 + Math.random() * 0.12)
-  const context = ensureAmbientContext()
-  if (!context) return
   const timer = window.setInterval(() => {
     const target = effectiveVolume(soundVolumes.get(kind) ?? 100)
     const current = driftFactors.get(kind) ?? 1
     const walked = Math.max(0.85, Math.min(1.15, current + (Math.random() - 0.5) * 0.06))
     driftFactors.set(kind, walked)
-    voice.gain.gain.setTargetAtTime(Math.max(0, Math.min(1, target * walked)), context.currentTime, 1.2)
+    voice.el.volume = Math.max(0, Math.min(1, target * walked))
   }, 2500)
   driftTimers.set(kind, timer)
 }
@@ -97,7 +86,7 @@ function fillNoise(data: Float32Array, color: AmbientId): void {
  * 90 seconds at 22.05 kHz: long enough that the loop point is hard to
  * notice, and the tail is crossfaded into the head so wrapping is seamless.
  */
-async function renderAmbientBuffer(kind: AmbientId): Promise<AudioBuffer | null> {
+async function renderAmbient(kind: AmbientId): Promise<{ samples: Float32Array; sampleRate: number } | null> {
   const Ctor = getAudioContextCtor()
   if (!Ctor) return null
   const sampleRate = 22050
@@ -184,7 +173,7 @@ async function renderAmbientBuffer(kind: AmbientId): Promise<AudioBuffer | null>
       const t = i / fadeLen
       samples[i] = samples[i] * t + samples[samples.length - fadeLen + i] * (1 - t)
     }
-    return rendered
+    return { samples, sampleRate }
   } catch {
     return null
   }
@@ -192,45 +181,38 @@ async function renderAmbientBuffer(kind: AmbientId): Promise<AudioBuffer | null>
 
 /**
  * Starts (or resumes) one ambient sound at the given volume (0-100).
- * Playback uses an AudioBufferSourceNode with loop=true, which wraps
- * sample-accurately: no restart gap at the loop point.
+ * Playback stays on HTMLAudioElement: on Android it keeps playing with the
+ * screen locked (WebAudio contexts suspend there), and the 90-second
+ * crossfaded buffer makes the element's loop restart inaudible.
  */
 export async function startSound(kind: AmbientId, volume: number): Promise<boolean> {
-  if (typeof window === 'undefined') return false
-  const context = ensureAmbientContext()
-  if (!context) return false
-  if (voices.has(kind)) {
-    soundVolumes.set(kind, volume)
-    return true
+  if (typeof window === 'undefined' || typeof window.Audio === 'undefined') return false
+  let voice = voices.get(kind)
+  if (!voice) {
+    const rendered = await renderAmbient(kind)
+    if (!rendered) return false
+    const blob = encodeWav([rendered.samples], rendered.sampleRate)
+    const url = URL.createObjectURL(blob)
+    const el = new Audio(url)
+    el.loop = true
+    voice = { el, url }
+    voices.set(kind, voice)
   }
-  // Resume while the click's transient activation is still fresh; the
-  // 90-second offline render below can take longer than that window.
-  if (context.state === 'suspended') {
-    await context.resume().catch(() => undefined)
-  }
-  let buffer = renderedBuffers.get(kind)
-  if (!buffer) {
-    buffer = (await renderAmbientBuffer(kind)) ?? undefined
-    if (!buffer) return false
-    renderedBuffers.set(kind, buffer)
-  }
-  if (context.state === 'suspended') {
-    await context.resume().catch(() => undefined)
-  }
-  if (context.state !== 'running') return false
+  voice.el.volume = effectiveVolume(volume)
   soundVolumes.set(kind, volume)
-  const source = context.createBufferSource()
-  source.buffer = buffer
-  source.loop = true
-  const gain = context.createGain()
-  gain.gain.value = effectiveVolume(volume)
-  source.connect(gain)
-  gain.connect(context.destination)
-  const voice: AmbientVoice = { source, gain }
-  voices.set(kind, voice)
-  // Random start offset every time, so the long loop never feels cyclic.
-  const offset = Math.random() * Math.max(1, buffer.duration - 1)
-  source.start(0, offset)
+  // Random start position every time, so the long loop never feels cyclic.
+  try {
+    if (Number.isFinite(voice.el.duration) && voice.el.duration > 2) {
+      voice.el.currentTime = Math.random() * Math.max(1, voice.el.duration - 1)
+    }
+  } catch {
+    // Seeking is best-effort.
+  }
+  try {
+    await voice.el.play()
+  } catch {
+    return false
+  }
   startDrift(kind, voice)
   updateMediaSession()
   return true
@@ -239,22 +221,13 @@ export async function startSound(kind: AmbientId, volume: number): Promise<boole
 export function setSoundVolume(kind: AmbientId, volume: number): void {
   soundVolumes.set(kind, volume)
   const voice = voices.get(kind)
-  const context = ensureAmbientContext()
-  if (voice && context) {
-    voice.gain.gain.setTargetAtTime(effectiveVolume(volume), context.currentTime, 0.1)
-  }
+  if (voice) voice.el.volume = effectiveVolume(volume)
 }
 
 export function setMasterVolume(volume: number): void {
   masterVolume = Math.max(0, Math.min(1, volume / 100))
-  const context = ensureAmbientContext()
-  if (!context) return
   for (const [kind, voice] of voices) {
-    voice.gain.gain.setTargetAtTime(
-      effectiveVolume(soundVolumes.get(kind) ?? 100),
-      context.currentTime,
-      0.1
-    )
+    voice.el.volume = effectiveVolume(soundVolumes.get(kind) ?? 100)
   }
 }
 
@@ -262,17 +235,9 @@ export function stopSound(kind: AmbientId): void {
   const voice = voices.get(kind)
   if (!voice) return
   stopDrift(kind)
-  try {
-    voice.source.stop()
-  } catch {
-    // already stopped
-  }
-  voice.source.disconnect()
-  voice.gain.disconnect()
+  voice.el.pause()
+  URL.revokeObjectURL(voice.url)
   voices.delete(kind)
-  if (voices.size === 0 && ambientContext) {
-    void ambientContext.suspend().catch(() => undefined)
-  }
   updateMediaSession()
 }
 
@@ -301,11 +266,11 @@ function updateMediaSession(): void {
   session.metadata = new MediaMetadata({ title: `Tarteeb · ${kind}` })
   session.playbackState = 'playing'
   session.setActionHandler('pause', () => {
-    if (ambientContext) void ambientContext.suspend().catch(() => undefined)
+    for (const voice of voices.values()) voice.el.pause()
     session.playbackState = 'paused'
   })
   session.setActionHandler('play', () => {
-    if (ambientContext) void ambientContext.resume().catch(() => undefined)
+    for (const voice of voices.values()) void voice.el.play().catch(() => undefined)
     session.playbackState = 'playing'
   })
 }
