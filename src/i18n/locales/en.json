@@ -572,7 +572,8 @@
       "import": "Import backup",
       "checking": "Checking…",
       "undoAvailable": "The snapshot from before the import is safe. You can undo once.",
-      "undo": "Undo import"
+      "undo": "Undo import",
+      "extrasHint": "Encrypted export, automatic folder backup and CSV import are on the Backup page."
     },
     "storage": {
       "section": "Device storage",
@@ -2212,7 +2213,8 @@
       "habitTicks": "{{count}} habit ticks",
       "topCategory": "Top category: {{name}}",
       "share": "Share my year",
-      "shareText": "My year in Tarteeb so far: {{hours}}h focus, {{tasks}} tasks done."
+      "shareText": "My year in Tarteeb so far: {{hours}}h focus, {{tasks}} tasks done.",
+      "shareImage": "Share image"
     }
   },
   "money": {

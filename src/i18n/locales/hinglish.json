@@ -572,7 +572,8 @@
       "import": "Import backup",
       "checking": "Check ho raha…",
       "undoAvailable": "Import se pehle ka snapshot safe hai. Ek baar undo kar sakte ho.",
-      "undo": "Undo import"
+      "undo": "Undo import",
+      "extrasHint": "Encrypted export, roz auto backup folder aur CSV import Backup page par hain."
     },
     "storage": {
       "section": "Device storage",
@@ -2212,7 +2213,8 @@
       "habitTicks": "{{count}} aadat ticks",
       "topCategory": "Sabse zyada: {{name}}",
       "share": "Mera saal share karo",
-      "shareText": "Is saal Tarteeb mein mera safar: {{hours}} ghante focus, {{tasks}} tasks poore."
+      "shareText": "Is saal Tarteeb mein mera safar: {{hours}} ghante focus, {{tasks}} tasks poore.",
+      "shareImage": "Tasveer share karo"
     }
   },
   "money": {

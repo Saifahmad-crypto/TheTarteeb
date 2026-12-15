@@ -160,7 +160,7 @@ describe('Dexie migration chain', () => {
       const { db } = await import('./db')
       await db.open()
 
-      expect(db.verno, `upgraded from v${version}`).toBe(17)
+      expect(db.verno, `upgraded from v${version}`).toBe(18)
       expect(await db.notes.count()).toBe(0)
       expect(await db.weeklyReviews.count()).toBe(0)
       expect(await db.guitarCourses.count()).toBe(0)

@@ -458,3 +458,11 @@ gzip initial JS across 4 files).
 - **Onboarding note:** skipping the tutorial from the language card (before
   the choice card is shown) hides nothing; skipping on the choice card keeps
   its selection, which defaults to Minimal.
+
+## Extras 3-17 and polish 2-10 (7.13.0, measured)
+
+- Lazy Hinglish bundle + lazy backup module in ErrorBoundary: initial JS 294.0 -> 264.5 KB gzip, then 264.9 KB after the extras (budget 282.7 KB baseline, +5% limit 296.8 KB) — comfortable headroom restored.
+- Accent presets axe-checked (blue/amber, light+dark) with zero serious/critical; dark presets use dark on-accent text for filled buttons.
+- Vault search reads a blob-free metadata mirror (Dexie v18), capped scans removed; migration chain + migration tests updated to v18.
+- Known limits: share-target file receipt (files shared into the app) still needs a custom service-worker strategy + Android device testing — text/link sharing unchanged; auto-backup folder picker is Chromium-only by platform design.
+

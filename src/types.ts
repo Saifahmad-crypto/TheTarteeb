@@ -245,6 +245,18 @@ export type FontSizeId = 'normal' | 'large' | 'xlarge'
 export type HomeCardId = 'todaysThree' | 'deadlines' | 'habits' | 'namaz'
 
 /** A saved photo, file or link in the Vault (extras C). Videos are excluded by design. */
+/** Blob-free mirror of a VaultItem for fast search (extras 7). */
+export interface VaultMeta {
+  id: number
+  kind: VaultItem['kind']
+  name: string
+  note: string
+  url?: string
+  size: number
+  mimeType: string
+  createdAt: string
+}
+
 export interface VaultItem {
   id?: number
   kind: 'photo' | 'file' | 'link'

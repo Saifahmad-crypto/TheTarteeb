@@ -866,6 +866,7 @@ export function SettingsPage({
             {t('settings.backup.last', { label: relativeBackupLabel(lastBackup ?? null) })}
           </p>
           <p className="mt-2 label-text leading-relaxed text-muted">{t('settings.backup.note')}</p>
+          <p className="mt-1 label-text leading-relaxed text-muted">{t('settings.backup.extrasHint')}</p>
           {isDemoMode() && (
             <p className="mt-2 text-xs leading-relaxed text-muted">{t('demo.disabledBody')}</p>
           )}
