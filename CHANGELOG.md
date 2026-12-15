@@ -2,6 +2,19 @@
 
 All notable changes to Tarteeb. The app is local-first; no backend or account is involved.
 
+## 7.13.0 — extras and polish (3–17)
+
+- **Appearance (3–4):** five accent colour presets and a text-size setting (normal/large/extra-large), applied via html attributes with pre-paint boot mirrors so there is no colour/size flash on load.
+- **Capture speed (5, 13):** voice input inside Quick Add, plus a Quick add Android app shortcut (`?quick=1` opens quick add once and strips the query).
+- **Year in review (6):** Insights gains a year-so-far card (focus hours, tasks done, habit ticks, top category) with a share action.
+- **Auto backup (7):** choose a folder once (File System Access API, Chromium); the app then writes one backup file there daily, handle stored only on-device. Backup schemaVersion 22. If the folder permission expires, the Backup page says so instead of failing silently.
+- **Encrypted backups (8):** password-protected export/import (PBKDF2-SHA256 + AES-GCM); password dialogs on both sides, wrong-password errors are calm and specific.
+- **CSV imports (9):** tasks CSV (generic + Todoist) with a preview-before-import step, and timetable CSV import in Academics (day/subject/start/end/room, auto-creates subjects, invalid rows counted).
+- **Share card, honestly (2–3, 8):** the weekly share card now uses real session data (focus minutes, change vs last week, best day, top categories, streak, namaz marked/total), its namaz and task-title toggles actually work, and card strings are English-only (the card is an outward-facing artifact; the legacy Hinglish branches were removed).
+- **Vault (C):** a new on-device vault (Dexie v17, stores-only) for photos (downscaled on-device), PDFs/files and links with notes — searchable, in Apps and the palette. Videos are excluded by design; vault blobs are deliberately not part of JSON backups (the UI says so).
+- **Review fixes (1–5, 6–12 follow-ups):** visible-only Now-strip chips, persisted evening-review snooze honoured by the contextual selector, single Focus tab layer (shell drives Refresh tabs), localized Ramadan tile date, install tip only after first activity and with a real Install button when the browser offers it, Evening Review segment in the Review shell, exam chip in the Now strip, first-run Home guidance card, balanced last Apps tile, per-module heatmap metric gating, drag reorder in Customize Home, and lazy contextual cards (initial JS 290.2 KB gzip).
+- App version 7.13.0.
+
 ## Phase 18b — calmer Home and regrouped navigation
 
 - **Navigation** — the bottom bar now has exactly five items: Home, Plan, Focus, Review and Apps (on screens ≥900px it becomes a left rail with the same items plus the Settings gear, which also lives in the header next to search). A single route-to-group map in the module registry decides the active item for every route (a note editor belongs to Apps, a project to Plan); a test asserts every router route is mapped. Plan is a shell with a horizontally scrollable segmented control (Later, Projects, Learn, Deadlines, Timeline); Focus groups Timer with the Refresh tabs (Sounds, Breaks, Metronome); Review groups Week and Done plus module-gated Insights, Consistency and Weekly review segments. Segment switches use history replace and keep per-segment scroll. Existing routes keep working, including `/learn` (alias) and a new `/deadlines` route that opens Later focused on its Deadlines section. The old More sheet is gone — everything in it lives in Apps or the shells. Apps shows tiles with a live status line for every enabled module (next class, next prayer, balance, current guitar step…), a Recently used row from `lastUsed`, and a quiet section (Settings, Backup, About, What's new, Try with sample data). Keyboard go-chords (g then h/f/n/p/l/a), the palette, share target, notifications, .ics links and desk hotspots are unchanged.
