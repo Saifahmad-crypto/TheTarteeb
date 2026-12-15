@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { ArrowSquareOut, DownloadSimple, File, ImageSquare, LinkSimple, Plus, Trash } from '@phosphor-icons/react'
+import { ArrowSquareOut, DownloadSimple, File, ImageSquare, LinkSimple, List, Plus, SquaresFour, Trash } from '@phosphor-icons/react'
 import { db } from '../db/db'
-import { formatShort } from '../lib/dates'
+import { formatShort, todayKey } from '../lib/dates'
+import { buildZipBlob, type ZipEntry } from '../lib/zip'
+import { storageKey } from '../lib/demo'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Modal } from '../components/ui/Modal'
@@ -52,7 +54,7 @@ async function compressPhoto(file: File): Promise<Blob> {
   }
 }
 
-function PhotoThumb({ item }: { item: VaultItem }) {
+function PhotoThumb({ item, fill = false }: { item: VaultItem; fill?: boolean }) {
   const [src, setSrc] = useState<string | null>(null)
   useEffect(() => {
     if (!item.blob) return
@@ -61,7 +63,13 @@ function PhotoThumb({ item }: { item: VaultItem }) {
     return () => URL.revokeObjectURL(url)
   }, [item.blob])
   if (!src) return <ImageSquare size={20} className="text-muted" aria-hidden="true" />
-  return <img src={src} alt="" className="h-12 w-12 shrink-0 rounded-[4px] object-cover" />
+  return (
+    <img
+      src={src}
+      alt=""
+      className={fill ? 'h-full w-full object-cover' : 'h-12 w-12 shrink-0 rounded-[4px] object-cover'}
+    />
+  )
 }
 
 /**
@@ -77,6 +85,22 @@ export function VaultPage() {
   const [selected, setSelected] = useState<VaultItem | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>(() => {
+    try {
+      return localStorage.getItem(storageKey('tarteeb.vaultView')) === 'grid' ? 'grid' : 'list'
+    } catch {
+      return 'list'
+    }
+  })
+
+  function switchView(mode: 'list' | 'grid') {
+    setViewMode(mode)
+    try {
+      localStorage.setItem(storageKey('tarteeb.vaultView'), mode)
+    } catch {
+      // storage unavailable; view still switches for this session
+    }
+  }
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
 
   const items = useLiveQuery(() => db.vaultItems.orderBy('createdAt').reverse().toArray(), []) ?? []
@@ -126,17 +150,46 @@ export function VaultPage() {
   }
 
   async function downloadAll() {
-    const withBlobs = items.filter((item) => item.blob)
-    for (const item of withBlobs) {
-      if (!item.blob) continue
-      const url = URL.createObjectURL(item.blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = item.name
-      a.click()
-      window.setTimeout(() => URL.revokeObjectURL(url), 4000)
-      await new Promise((resolve) => window.setTimeout(resolve, 350))
+    const entries: ZipEntry[] = []
+    const usedNames = new Set<string>()
+    const uniqueName = (name: string) => {
+      if (!usedNames.has(name)) {
+        usedNames.add(name)
+        return name
+      }
+      const dot = name.lastIndexOf('.')
+      const stem = dot > 0 ? name.slice(0, dot) : name
+      const ext = dot > 0 ? name.slice(dot) : ''
+      let n = 2
+      let candidate = `${stem} (${n})${ext}`
+      while (usedNames.has(candidate)) {
+        n++
+        candidate = `${stem} (${n})${ext}`
+      }
+      usedNames.add(candidate)
+      return candidate
     }
+    for (const item of items) {
+      if (item.blob) {
+        entries.push({
+          name: uniqueName(item.name),
+          data: new Uint8Array(await item.blob.arrayBuffer())
+        })
+      }
+    }
+    const links = items.filter((item) => item.kind === 'link' && item.url)
+    if (links.length > 0) {
+      const text = links.map((item) => `${item.note || item.name}\n${item.url}`).join('\n\n')
+      entries.push({ name: uniqueName('links.txt'), data: new TextEncoder().encode(text) })
+    }
+    if (entries.length === 0) return
+    const zipBlob = buildZipBlob(entries)
+    const url = URL.createObjectURL(zipBlob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `tarteeb-vault-${todayKey()}.zip`
+    a.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000)
   }
 
   async function saveLink() {
@@ -229,7 +282,7 @@ export function VaultPage() {
             <Button type="button" variant="ghost" onClick={() => fileRef.current?.click()} disabled={busy}>
               <Plus size={16} /> {t('vault.addPhotoFile')}
             </Button>
-            {items.some((item) => item.blob) && (
+            {items.length > 0 && (
               <Button type="button" variant="ghost" onClick={() => void downloadAll()} disabled={busy}>
                 <DownloadSimple size={16} /> {t('vault.downloadAll')}
               </Button>
@@ -281,10 +334,59 @@ export function VaultPage() {
         </div>
       </Card>
 
+      {items.length > 0 && (
+        <div className="flex items-center gap-1.5" role="group" aria-label={t('vault.title')}>
+          <button
+            type="button"
+            aria-pressed={viewMode === 'list'}
+            aria-label={t('vault.listView')}
+            onClick={() => switchView('list')}
+            className={`focus-ring grid h-11 w-11 place-items-center rounded-full border transition-colors ${viewMode === 'list' ? 'border-accent bg-accent-soft text-accent-text' : 'border-line text-muted hover:text-ink'}`}
+          >
+            <List size={17} />
+          </button>
+          <button
+            type="button"
+            aria-pressed={viewMode === 'grid'}
+            aria-label={t('vault.gridView')}
+            onClick={() => switchView('grid')}
+            className={`focus-ring grid h-11 w-11 place-items-center rounded-full border transition-colors ${viewMode === 'grid' ? 'border-accent bg-accent-soft text-accent-text' : 'border-line text-muted hover:text-ink'}`}
+          >
+            <SquaresFour size={17} />
+          </button>
+        </div>
+      )}
+
       {items.length === 0 ? (
         <Card>
           <p className="px-4 py-8 text-center text-sm text-muted">{t('vault.empty')}</p>
         </Card>
+      ) : viewMode === 'grid' ? (
+        <ul className="grid grid-cols-3 gap-2">
+          {items.map((item) => (
+            <li key={item.id}>
+              <button
+                type="button"
+                onClick={() => setSelected(item)}
+                aria-label={item.note || item.name}
+                className="focus-ring block w-full overflow-hidden rounded-[6px] border border-line bg-surface text-left transition-colors hover:border-accent/40"
+              >
+                <span className="block aspect-square w-full">
+                  {item.kind === 'photo' ? (
+                    <PhotoThumb item={item} fill />
+                  ) : (
+                    <span className="grid h-full w-full place-items-center bg-surface-2 text-muted">
+                      {item.kind === 'link' ? <LinkSimple size={22} /> : <File size={22} />}
+                    </span>
+                  )}
+                </span>
+                <span className="block truncate px-2 py-1.5 label-text text-ink">
+                  {item.note || item.name}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
       ) : (
         <ul className="space-y-2">
           {items.map((item) => (

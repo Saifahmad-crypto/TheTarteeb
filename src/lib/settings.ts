@@ -232,6 +232,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fontSize: 'normal',
   autoBackupEnabled: false,
   reduceMotion: false,
+  displayName: '',
   modules: {
     enabled: allModulesEnabled(),
     onboardingChoiceDone: false,
@@ -441,7 +442,8 @@ export function normalizeSettings(raw: unknown): Settings {
     fontSize:
       input.fontSize === 'large' || input.fontSize === 'xlarge' ? input.fontSize : 'normal',
     autoBackupEnabled: asBoolean(input.autoBackupEnabled, false),
-    reduceMotion: asBoolean(input.reduceMotion, false)
+    reduceMotion: asBoolean(input.reduceMotion, false),
+    displayName: typeof input.displayName === 'string' ? input.displayName.trim().slice(0, 40) : ''
   }
 }
 

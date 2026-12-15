@@ -96,7 +96,10 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
         onboardingDone: true,
         modules: { ...settings.modules, enabled, onboardingChoiceDone: true, tidyCardSeen: true },
         ...(paperChosenRef.current && step === 1
-          ? { homeLayout: { ...settings.homeLayout, hidden: ['deadlines', 'habits', 'namaz'] as const } }
+          ? {
+              homeLayout: { ...settings.homeLayout, hidden: ['deadlines', 'habits', 'namaz'] as const },
+              deskView: false
+            }
           : {})
       })
     } else {
@@ -281,7 +284,10 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
                   await updateSettings({
                     modules: { ...settings.modules, enabled: choice, onboardingChoiceDone: true },
                     ...(paperChosenRef.current
-                      ? { homeLayout: { ...settings.homeLayout, hidden: ['deadlines', 'habits', 'namaz'] as const } }
+                      ? {
+                          homeLayout: { ...settings.homeLayout, hidden: ['deadlines', 'habits', 'namaz'] as const },
+                          deskView: false
+                        }
                       : {})
                   })
                 }

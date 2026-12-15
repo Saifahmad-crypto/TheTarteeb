@@ -806,6 +806,11 @@
     "motion": {
       "label": "Motion kam karo",
       "hint": "App ki animations band karta hai, desk scene samet."
+    },
+    "displayName": {
+      "label": "Tumhara naam (optional)",
+      "placeholder": "jaise Saif",
+      "hint": "Sirf Home ki salaam mein istemal hota hai, isi device par. Kahin nahi jata."
     }
   },
   "lock": {
@@ -2770,6 +2775,8 @@
       "file": "File",
       "link": "Link"
     },
-    "downloadAll": "Sab download karo"
+    "downloadAll": "Sab download karo",
+    "gridView": "Grid view",
+    "listView": "List view"
   }
 }
