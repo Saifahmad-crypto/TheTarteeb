@@ -60,7 +60,7 @@ test('weekly review end to end on a mocked Sunday evening', async ({ page }) => 
 
   // Hafta shows this week's goals with ticks.
   await page.goto('/#/week')
-  await expect(page.getByText('Ship the notes editor')).toBeVisible()
+  await expect(page.getByLabel('Ship the notes editor')).toBeVisible()
   await page.getByLabel('Ship the notes editor').click()
   await expect(page.getByLabel('Ship the notes editor')).toBeChecked()
 

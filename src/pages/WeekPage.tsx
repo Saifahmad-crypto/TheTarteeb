@@ -481,7 +481,7 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
       {isModuleOn(settings.modules, 'reviews') && <WeeklyGoalsSection weekStart={stats.range.start} onNavigate={onNavigate} />}
 
       {/* Print-only weekly summary (extras 9-adjacent): clean page for paper. */}
-      <div id="week-print" className="hidden print:block">
+      <div id="week-print" className="hidden print:block" aria-hidden="true">
         <h1>{t('week.thisWeek')} · {formatRange(stats.range.start, stats.range.end)}</h1>
         <p>{t('week.focusSection')}: {formatMinutes(stats.currentMinutes)}</p>
         <p>{t('week.printTasks')}: {printTasksDone ?? 0}</p>
