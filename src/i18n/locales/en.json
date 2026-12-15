@@ -1528,7 +1528,8 @@
     "scheduledLine": "Scheduled: {{done}}/{{total}} blocks completed this week.",
     "shareRamadan": "Ramadan on the share card",
     "shareRamadanHint": "Include fasts and pages read. Off by default.",
-    "reviewDone": "Weekly review complete. Nice work."
+    "reviewDone": "Weekly review complete. Nice work.",
+    "printTasks": "Tasks done"
   },
   "summary": {
     "empty": "No focus or finished work this week yet. Start one small session.",
@@ -2777,6 +2778,7 @@
     },
     "downloadAll": "Download all",
     "gridView": "Grid view",
-    "listView": "List view"
+    "listView": "List view",
+    "filterAll": "All"
   }
 }

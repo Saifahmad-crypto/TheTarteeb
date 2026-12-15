@@ -93,6 +93,8 @@ export function VaultPage() {
     }
   })
 
+  const [kindFilter, setKindFilter] = useState<'all' | VaultItem['kind']>('all')
+
   function switchView(mode: 'list' | 'grid') {
     setViewMode(mode)
     try {
@@ -104,6 +106,8 @@ export function VaultPage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
 
   const items = useLiveQuery(() => db.vaultItems.orderBy('createdAt').reverse().toArray(), []) ?? []
+  const filteredItems =
+    kindFilter === 'all' ? items : items.filter((item) => item.kind === kindFilter)
   const totalSize = items.reduce((sum, item) => sum + item.size, 0)
 
   useEffect(() => {
@@ -335,6 +339,34 @@ export function VaultPage() {
       </Card>
 
       {items.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('vault.title')}>
+          {(
+            [
+              ['all', t('vault.filterAll')],
+              ['photo', t('vault.kinds.photo')],
+              ['file', t('vault.kinds.file')],
+              ['link', t('vault.kinds.link')]
+            ] as const
+          ).map(([value, label]) => {
+            const count =
+              value === 'all' ? items.length : items.filter((item) => item.kind === value).length
+            const active = kindFilter === value
+            return (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setKindFilter(value)}
+                className={`focus-ring inline-flex min-h-[44px] items-center rounded-full border px-3 label-text font-medium transition-colors ${active ? 'border-accent bg-accent-soft text-accent-text' : 'border-line text-muted hover:text-ink'}`}
+              >
+                {label} · {count}
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      {items.length > 0 && (
         <div className="flex items-center gap-1.5" role="group" aria-label={t('vault.title')}>
           <button
             type="button"
@@ -363,7 +395,7 @@ export function VaultPage() {
         </Card>
       ) : viewMode === 'grid' ? (
         <ul className="grid grid-cols-3 gap-2">
-          {items.map((item) => (
+          {filteredItems.map((item) => (
             <li key={item.id}>
               <button
                 type="button"
@@ -389,7 +421,7 @@ export function VaultPage() {
         </ul>
       ) : (
         <ul className="space-y-2">
-          {items.map((item) => (
+          {filteredItems.map((item) => (
             <li key={item.id}>
               <button
                 type="button"
