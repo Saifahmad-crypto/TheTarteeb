@@ -195,6 +195,8 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
   const focusRunning = state.status === 'running' && state.phase === 'focus'
   const namazDay = useNamazDay()
   const prayerSoon = namazDay.next != null && namazDay.next.inMs > 0 && namazDay.next.inMs <= 15 * 60_000
+  const hourNow = new Date().getHours()
+  const isEvening = hourNow >= 18 || hourNow < 5
 
   // Keep the long-press label on exactly one hotspot without touching the SVG source.
   useEffect(() => {
@@ -294,7 +296,7 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
         ref={sceneRef}
         role="group"
         aria-label={t('desk.sceneAria')}
-        className={cn('desk-scene ui-chrome relative mx-auto w-full overflow-hidden rounded-lg border border-scene-line bg-surface', labelsVisible && 'desk-labels-on')}
+        className={cn('desk-scene ui-chrome relative mx-auto w-full overflow-hidden rounded-lg border border-scene-line bg-surface', labelsVisible && 'desk-labels-on', isEvening && 'desk-evening')}
         style={{
           maxWidth: 'min(var(--scene-max-width), calc(40dvh * 0.75))',
           maxHeight: '40dvh',

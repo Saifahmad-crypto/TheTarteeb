@@ -16,6 +16,7 @@ import { parseTimeToMin } from '../lib/timeline'
 import { suggestTop3 } from '../lib/suggestions'
 import { cn } from '../lib/cn'
 import { useSettings } from '../hooks/useSettings'
+import { useCompletionFeedback } from '../hooks/useCompletionFeedback'
 import { useRamadan } from '../features/ramadan/useRamadan'
 import type { Item, Page } from '../types'
 import { SectionLabel } from '../components/ui/Card'
@@ -25,6 +26,7 @@ import { inputClass } from '../components/ui/Input'
 export function EveningReviewPage({ onNavigate }: { onNavigate: (page: Page) => void }) {
   const { t } = useTranslation()
   const { settings } = useSettings()
+  const feedback = useCompletionFeedback()
   const today = todayKey()
   const [step, setStep] = useState<'recap' | 'dump' | 'tomorrow' | 'note'>('recap')
   const [note, setNote] = useState('')
@@ -104,7 +106,10 @@ export function EveningReviewPage({ onNavigate }: { onNavigate: (page: Page) => 
 
   async function markDoneNow(itemId: number) {
     const item = await db.items.get(itemId)
-    if (item) await completeItem(item)
+    if (item) {
+        await completeItem(item)
+        feedback()
+      }
   }
 
   async function deleteToday(itemId: number) {

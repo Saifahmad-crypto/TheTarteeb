@@ -498,6 +498,11 @@
     transform: none;
   }
 
+  /* Evening desk tint (review fix 2): warm dim after 18:00, pure CSS. */
+  .desk-scene.desk-evening svg {
+    filter: brightness(0.92) sepia(0.18);
+  }
+
   /* Phase 18a: a hotspot whose module is off is dimmed, without hover glow. */
   .desk-scene .hs.module-off {
     opacity: 0.35;

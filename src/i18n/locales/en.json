@@ -177,7 +177,8 @@
         "classToday": "Class today",
         "learningQueue": "In learning queue"
       },
-      "print": "Print"
+      "print": "Print",
+      "allDone": "Today's 3 done. Calm now."
     },
     "deadlines": {
       "section": "Deadlines",
@@ -295,6 +296,12 @@
       "stepTask": "Write your first task above",
       "stepToday": "Put one thing in Today's 3",
       "stepFocus": "Finish one focus session"
+    },
+    "greeting": {
+      "morning": "Good morning.",
+      "afternoon": "Good afternoon.",
+      "evening": "Good evening.",
+      "night": "Good night."
     }
   },
   "weeklyFocus": {

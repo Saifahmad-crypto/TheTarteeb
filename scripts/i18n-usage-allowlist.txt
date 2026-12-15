@@ -68,3 +68,6 @@ settings.accent.${value}
 # photo/file/link keys exist in both locales.
 vault.kinds.${item.kind}
 vault.kinds.${selected.kind}
+# HomePage greeting resolves home.greeting.<slot> from a literal hour table;
+# morning/afternoon/evening/night keys exist in both locales.
+greetingKey(...)
