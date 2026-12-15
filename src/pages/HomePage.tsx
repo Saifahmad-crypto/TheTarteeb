@@ -41,6 +41,23 @@ export function LocalNote() {
 
 type Navigate = (page: Page, options?: { category?: string; edit?: number; section?: string }) => void
 
+/** Time-of-day greeting (review fix 3). Calm, one line, no noise. */
+function GreetingLine() {
+  const { t } = useTranslation()
+  const hour = new Date().getHours()
+  const key =
+    hour < 5
+      ? 'home.greeting.night'
+      : hour < 12
+        ? 'home.greeting.morning'
+        : hour < 17
+          ? 'home.greeting.afternoon'
+          : hour < 21
+            ? 'home.greeting.evening'
+            : 'home.greeting.night'
+  return <p className="px-1 font-display text-[1.125rem] leading-tight">{t(key)}</p>
+}
+
 /**
  * First-run guidance (6–12 fix 8): shown only while Home is still empty,
  * so a brand-new (e.g. Minimal) user sees one clear first step instead of
@@ -219,6 +236,7 @@ export function HomePage({
     <>
       <div className="space-y-4">
         <HomeBannerSlot onNavigate={onNavigate} />
+        <GreetingLine />
         <BrainDump highlight={shareHighlight} />
         <StartGuidanceCard onNavigate={onNavigate} />
 

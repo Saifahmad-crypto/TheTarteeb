@@ -36,6 +36,7 @@ import { shouldShowWhatsNew } from './lib/whatsNew'
 import { appVersion } from './lib/version'
 import { undoLast } from './lib/undoService'
 import { runAutoBackupIfDue } from './lib/autoBackup'
+import { warmUpAudio } from './lib/feedback'
 import { useAppBadge } from './hooks/useAppBadge'
 import { useAppLock } from './hooks/useAppLock'
 import { rolloverToday, undoRollover } from './db/actions'
@@ -306,6 +307,18 @@ export default function App() {
   }, [])
 
   const finishIntro = useCallback(() => setIntroDone(true), [])
+
+  // Unlock audio on the first real gesture so later completion sounds
+  // (which happen long after any tap) are not stuck suspended (review fix).
+  useEffect(() => {
+    const warm = () => warmUpAudio()
+    window.addEventListener('pointerdown', warm, { once: true })
+    window.addEventListener('keydown', warm, { once: true })
+    return () => {
+      window.removeEventListener('pointerdown', warm)
+      window.removeEventListener('keydown', warm)
+    }
+  }, [])
 
   // Daily automatic backup to the chosen folder (extras 7); demo excluded.
   useEffect(() => {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Check, Plus, Printer, Sparkle } from '@phosphor-icons/react'
+import { ArrowRight, Check, CheckCircle, Plus, Printer, Sparkle } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { isActionable, scheduleToday } from '../../db/actions'
 import { deadlineLabel, deadlineUrgency, todayKey } from '../../lib/dates'
@@ -49,6 +49,12 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
   }, [pickerOpen, today]) ?? []
 
   const openSlots = Math.max(0, 3 - items.length)
+
+  const doneToday = useLiveQuery(async () => {
+    const rows = await db.items.where('scheduledFor').equals(today).toArray()
+    return rows.filter((i) => i.done && i.kind !== 'habit' && i.kind !== 'project').length
+  }, [today]) ?? 0
+  const allDone = items.length === 0 && doneToday >= 3
 
   async function pick(item: Item) {
     const ok = await scheduleToday(item.id)
@@ -101,7 +107,14 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
         </ul>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
-          <p className="label-text text-muted">{t('home.todayThree.footer')}</p>
+          {allDone ? (
+            <p className="flex items-center gap-1.5 text-sm font-medium text-success" role="status">
+              <CheckCircle size={16} weight="fill" className="shrink-0" aria-hidden="true" />
+              {t('home.todayThree.allDone')}
+            </p>
+          ) : (
+            <p className="label-text text-muted">{t('home.todayThree.footer')}</p>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"

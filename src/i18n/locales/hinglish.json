@@ -177,7 +177,8 @@
         "classToday": "Aaj class hai",
         "learningQueue": "Learning queue mein hai"
       },
-      "print": "Print karo"
+      "print": "Print karo",
+      "allDone": "Aaj ke 3 poore. Ab shanti se."
     },
     "deadlines": {
       "section": "Deadlines",
@@ -295,6 +296,12 @@
       "stepTask": "Upar apna pehla task likho",
       "stepToday": "Aaj ke 3 mein ek cheez daalo",
       "stepFocus": "Ek focus session poora karo"
+    },
+    "greeting": {
+      "morning": "Subah bakhair.",
+      "afternoon": "Good afternoon.",
+      "evening": "Shaam bakhair.",
+      "night": "Shab bakhair."
     }
   },
   "weeklyFocus": {
