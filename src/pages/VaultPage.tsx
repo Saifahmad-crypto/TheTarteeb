@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { ArrowSquareOut, DownloadSimple, File, ImageSquare, LinkSimple, List, Plus, SquaresFour, Trash } from '@phosphor-icons/react'
+import { ArrowSquareOut, Check, DownloadSimple, File, ImageSquare, LinkSimple, List, Plus, SquaresFour, Trash } from '@phosphor-icons/react'
 import { db } from '../db/db'
 import { formatShort, todayKey } from '../lib/dates'
 import { buildZipBlob, type ZipEntry } from '../lib/zip'
+import { backfillVaultMetaIfNeeded, syncVaultMeta } from '../lib/vaultMeta'
 import { storageKey } from '../lib/demo'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
@@ -12,20 +13,6 @@ import { Modal } from '../components/ui/Modal'
 import { inputClass } from '../components/ui/Input'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import type { VaultItem } from '../types'
-
-async function syncVaultMeta(item: VaultItem): Promise<void> {
-  if (item.id == null) return
-  await db.vaultMeta.put({
-    id: item.id,
-    kind: item.kind,
-    name: item.name,
-    note: item.note,
-    url: item.url,
-    size: item.size,
-    mimeType: item.mimeType,
-    createdAt: item.createdAt
-  })
-}
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
@@ -153,7 +140,32 @@ export function VaultPage() {
     }
   }
 
-  async function downloadAll() {
+  const [selecting, setSelecting] = useState(false)
+  const [selectedIds, setSelectedIds] = useState<number[]>([])
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false)
+
+  function toggleSelected(id: number) {
+    setSelectedIds((current) =>
+      current.includes(id) ? current.filter((s) => s !== id) : [...current, id]
+    )
+  }
+
+  function handleItemClick(item: VaultItem) {
+    if (selecting && item.id != null) toggleSelected(item.id)
+    else setSelected(item)
+  }
+
+  async function deleteSelectedItems() {
+    for (const id of selectedIds) {
+      await db.vaultItems.delete(id)
+      await db.vaultMeta.delete(id)
+    }
+    setSelectedIds([])
+    setSelecting(false)
+    setConfirmBulkDelete(false)
+  }
+
+  async function downloadAll(sourceItems: VaultItem[] = items) {
     const entries: ZipEntry[] = []
     const usedNames = new Set<string>()
     const uniqueName = (name: string) => {
@@ -173,7 +185,7 @@ export function VaultPage() {
       usedNames.add(candidate)
       return candidate
     }
-    for (const item of items) {
+    for (const item of sourceItems) {
       if (item.blob) {
         entries.push({
           name: uniqueName(item.name),
@@ -181,7 +193,7 @@ export function VaultPage() {
         })
       }
     }
-    const links = items.filter((item) => item.kind === 'link' && item.url)
+    const links = sourceItems.filter((item) => item.kind === 'link' && item.url)
     if (links.length > 0) {
       const text = links.map((item) => `${item.note || item.name}\n${item.url}`).join('\n\n')
       entries.push({ name: uniqueName('links.txt'), data: new TextEncoder().encode(text) })
@@ -229,32 +241,8 @@ export function VaultPage() {
     setLinkNote('')
   }
 
-  // One-time backfill of search metadata for items saved before v18.
   useEffect(() => {
-    let cancelled = false
-    void (async () => {
-      const metaCount = await db.vaultMeta.count()
-      if (metaCount > 0 || cancelled) return
-      const all = await db.vaultItems.toArray()
-      if (cancelled || all.length === 0) return
-      await db.vaultMeta.bulkPut(
-        all
-          .filter((item) => item.id != null)
-          .map((item) => ({
-            id: item.id as number,
-            kind: item.kind,
-            name: item.name,
-            note: item.note,
-            url: item.url,
-            size: item.size,
-            mimeType: item.mimeType,
-            createdAt: item.createdAt
-          }))
-      )
-    })()
-    return () => {
-      cancelled = true
-    }
+    void backfillVaultMetaIfNeeded()
   }, [])
 
   async function deleteSelected() {
@@ -386,6 +374,35 @@ export function VaultPage() {
           >
             <SquaresFour size={17} />
           </button>
+          <button
+            type="button"
+            aria-pressed={selecting}
+            onClick={() => {
+              setSelecting((value) => !value)
+              setSelectedIds([])
+            }}
+            className={`focus-ring inline-flex min-h-[44px] items-center rounded-full border px-3 label-text font-medium transition-colors ${selecting ? 'border-accent bg-accent-soft text-accent-text' : 'border-line text-muted hover:text-ink'}`}
+          >
+            {selecting ? t('common.cancel') : t('vault.selectBtn')}
+          </button>
+        </div>
+      )}
+
+      {selecting && selectedIds.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2" role="status">
+          <span className="label-text text-muted">{t('vault.selectedCount', { count: selectedIds.length })}</span>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() =>
+              void downloadAll(items.filter((item) => item.id != null && selectedIds.includes(item.id)))
+            }
+          >
+            <DownloadSimple size={14} /> {t('vault.downloadAll')}
+          </Button>
+          <Button variant="ghost" size="sm" className="text-danger" onClick={() => setConfirmBulkDelete(true)}>
+            <Trash size={14} /> {t('vault.delete')}
+          </Button>
         </div>
       )}
 
@@ -399,10 +416,16 @@ export function VaultPage() {
             <li key={item.id}>
               <button
                 type="button"
-                onClick={() => setSelected(item)}
+                onClick={() => handleItemClick(item)}
+                aria-pressed={selecting ? selectedIds.includes(item.id ?? -1) : undefined}
                 aria-label={item.note || item.name}
-                className="focus-ring block w-full overflow-hidden rounded-[6px] border border-line bg-surface text-left transition-colors hover:border-accent/40"
+                className={`focus-ring relative block w-full overflow-hidden rounded-[6px] border bg-surface text-left transition-colors hover:border-accent/40 ${selecting && selectedIds.includes(item.id ?? -1) ? 'border-accent ring-2 ring-accent' : 'border-line'}`}
               >
+                {selecting && selectedIds.includes(item.id ?? -1) && (
+                  <span className="absolute right-1.5 top-1.5 z-10 grid h-6 w-6 place-items-center rounded-full bg-accent text-on-accent">
+                    <Check size={13} weight="bold" />
+                  </span>
+                )}
                 <span className="block aspect-square w-full">
                   {item.kind === 'photo' ? (
                     <PhotoThumb item={item} fill />
@@ -425,7 +448,8 @@ export function VaultPage() {
             <li key={item.id}>
               <button
                 type="button"
-                onClick={() => setSelected(item)}
+                onClick={() => handleItemClick(item)}
+                aria-pressed={selecting ? selectedIds.includes(item.id ?? -1) : undefined}
                 className="focus-ring flex min-h-[44px] w-full items-center gap-3 rounded-[4px] border border-line bg-surface px-3 py-2.5 text-left transition-colors hover:border-accent/40"
               >
                 {item.kind === 'photo' ? (
@@ -434,6 +458,14 @@ export function VaultPage() {
                   <LinkSimple size={20} className="shrink-0 text-muted" aria-hidden="true" />
                 ) : (
                   <File size={20} className="shrink-0 text-muted" aria-hidden="true" />
+                )}
+                {selecting && (
+                  <span
+                    className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border ${selectedIds.includes(item.id ?? -1) ? 'border-accent bg-accent text-on-accent' : 'border-line text-transparent'}`}
+                    aria-hidden="true"
+                  >
+                    <Check size={14} weight="bold" />
+                  </span>
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-ink">{item.note || item.name}</span>
@@ -512,6 +544,16 @@ export function VaultPage() {
         onConfirm={() => void deleteSelected()}
         title={t('vault.delete')}
         body={t('vault.deleteConfirm')}
+        confirmLabel={t('vault.delete')}
+        tone="danger"
+      />
+
+      <ConfirmDialog
+        open={confirmBulkDelete}
+        onClose={() => setConfirmBulkDelete(false)}
+        onConfirm={() => void deleteSelectedItems()}
+        title={t('vault.delete')}
+        body={t('vault.deleteSelectedConfirm', { count: selectedIds.length })}
         confirmLabel={t('vault.delete')}
         tone="danger"
       />

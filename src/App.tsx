@@ -37,6 +37,7 @@ import { appVersion } from './lib/version'
 import { undoLast } from './lib/undoService'
 import { runAutoBackupIfDue } from './lib/autoBackup'
 import { warmUpAudio } from './lib/feedback'
+import { backfillVaultMetaIfNeeded } from './lib/vaultMeta'
 import { useAppBadge } from './hooks/useAppBadge'
 import { useAppLock } from './hooks/useAppLock'
 import { rolloverToday, undoRollover } from './db/actions'
@@ -318,6 +319,11 @@ export default function App() {
       window.removeEventListener('pointerdown', warm)
       window.removeEventListener('keydown', warm)
     }
+  }, [])
+
+  // Backfill vault search metadata once at boot (older saved items).
+  useEffect(() => {
+    void backfillVaultMetaIfNeeded()
   }, [])
 
   // Daily automatic backup to the chosen folder (extras 7); demo excluded.

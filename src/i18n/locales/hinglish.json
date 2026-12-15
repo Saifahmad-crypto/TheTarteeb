@@ -1073,7 +1073,10 @@
       "folder": "Folder: {{name}}",
       "last": "Aakhri auto backup {{label}}",
       "unsupported": "Folder backup ke liye Android ya desktop par Chrome chahiye.",
-      "needsPermission": "Folder ki ijazat khatam ho gayi. Auto backup dobara shuru karne ke liye folder phir se chuno."
+      "needsPermission": "Folder ki ijazat khatam ho gayi. Auto backup dobara shuru karne ke liye folder phir se chuno.",
+      "backupNow": "Abhi backup karo",
+      "backupNowDone": "Backup folder mein save ho gaya.",
+      "backupNowFail": "Abhi save nahi ho paya. Folder ki ijazat dekh lo."
     },
     "encrypted": {
       "exportButton": "Encrypted export karo",
@@ -1084,7 +1087,8 @@
       "password": "Password",
       "tooShort": "Kam se kam 4 akshar rakho.",
       "unlock": "Backup kholo",
-      "encrypt": "Encrypted download karo"
+      "encrypt": "Encrypted download karo",
+      "strengthHint": "Kamzor password: lamba aksharon-numbers mila hua zyada safe hai. 6-digit PIN chalega, lekin andaza lagana aasan hai."
     },
     "csv": {
       "button": "CSV tasks import karo",
@@ -1092,7 +1096,8 @@
       "empty": "Us CSV mein koi task nahi mila.",
       "fail": "Woh CSV padh nahi paye.",
       "previewBody": "Yeh tasks add honge. Ek baar dekh lo, phir confirm karo.",
-      "confirm": "{{count}} tasks import karo"
+      "confirm": "{{count}} tasks import karo",
+      "skippedPart": " ({{count}} duplicates chhod diye)"
     }
   },
   "about": {
@@ -1867,7 +1872,8 @@
       "confirm": "{{count}} classes add karo",
       "skipped": "{{count}} rows chhod di gayin (galat din/time)",
       "done": "{{count}} classes add ho gayin.",
-      "empty": "Us CSV mein koi sahi class nahi mili."
+      "empty": "Us CSV mein koi sahi class nahi mili.",
+      "skippedPart": " ({{count}} duplicates chhod diye)"
     }
   },
   "nextExam": {
@@ -2779,6 +2785,9 @@
     "downloadAll": "Sab download karo",
     "gridView": "Grid view",
     "listView": "List view",
-    "filterAll": "Sab"
+    "filterAll": "Sab",
+    "selectBtn": "Chuno",
+    "selectedCount": "{{count}} chune gaye",
+    "deleteSelectedConfirm": "{{count}} saved cheezein delete karein? Wapas nahi aayengi."
   }
 }
