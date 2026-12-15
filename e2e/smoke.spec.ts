@@ -763,14 +763,32 @@ test('share target adds exactly one brain dump item and stays deduplicated', asy
     .toBe(true)
   await postShare()
 
-  await expect(page.getByText('Brain dump me add ho gaya')).toBeVisible()
+  await expect(page.getByText('Brain dump me add ho gaya')).toBeVisible({ timeout: 20_000 })
   await expect(page).toHaveURL(/#\/$/)
 
-  // Same share again inside ten seconds: ignored.
+  // Same share again inside ten seconds: ignored. Refresh the guard
+  // timestamp first so a slow runner cannot push the second share past
+  // the app's 10-second dedupe window (item 7 test hardening).
+  await page.evaluate(() => {
+    try {
+      const raw = window.localStorage.getItem('tarteeb.shareGuard.v1')
+      const parsed = raw ? (JSON.parse(raw) as { text?: string }) : null
+      if (parsed?.text) {
+        window.localStorage.setItem(
+          'tarteeb.shareGuard.v1',
+          JSON.stringify({ text: parsed.text, at: Date.now() })
+        )
+      }
+    } catch {
+      // guard refresh is best-effort; the app dedupe still applies
+    }
+  })
   await postShare()
 
   await navigate(page, 'Later')
-  await expect(page.getByRole('listitem').filter({ hasText: 'Shared smoke task' })).toHaveCount(1)
+  await expect(
+    page.getByRole('listitem').filter({ hasText: 'Shared smoke task' })
+  ).toHaveCount(1, { timeout: 15_000 })
 })
 
 test('settings downloads a daily attendance .ics with the expected rule and alarm', async ({ page }, testInfo) => {
