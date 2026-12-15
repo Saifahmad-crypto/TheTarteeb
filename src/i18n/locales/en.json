@@ -2705,6 +2705,10 @@
       "everything": {
         "label": "Everything",
         "description": "All optional modules"
+      },
+      "paper": {
+        "label": "Paper-clean",
+        "description": "Core only, Home trimmed to Today's 3"
       }
     }
   },

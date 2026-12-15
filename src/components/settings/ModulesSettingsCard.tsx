@@ -8,7 +8,7 @@ import { isDemoMode } from '../../lib/demo'
 import { cn } from '../../lib/cn'
 import { Card, SectionLabel } from '../ui/Card'
 import { Button } from '../ui/Button'
-import type { ModulesSettings } from '../../types'
+import type { HomeLayoutSettings, ModulesSettings } from '../../types'
 import {
   MODULE_LIST,
   PRESET_DESCRIPTION_KEYS,
@@ -96,8 +96,22 @@ export function ModulesSettingsCard() {
     return { hidden, shown }
   }
 
+  const [undoHomeLayout, setUndoHomeLayout] = useState<HomeLayoutSettings | null>(null)
+
   async function applyPreset(preset: PresetId) {
     setPendingPreset(null)
+    if (preset === 'paper') {
+      setUndoHomeLayout(settings.homeLayout)
+      setUndoModules(modules)
+      await updateSettings({
+        modules: { ...modules, enabled: enabledForPreset(preset) },
+        homeLayout: {
+          ...settings.homeLayout,
+          hidden: ['deadlines', 'habits', 'namaz']
+        }
+      })
+      return
+    }
     await apply({ ...modules, enabled: enabledForPreset(preset) })
   }
 
@@ -223,8 +237,13 @@ export function ModulesSettingsCard() {
             className="shrink-0"
             onClick={() => {
               const previous = undoModules
+              const previousLayout = undoHomeLayout
               setUndoModules(null)
-              void updateSettings({ modules: previous })
+              setUndoHomeLayout(null)
+              void updateSettings({
+                modules: previous,
+                ...(previousLayout ? { homeLayout: previousLayout } : {})
+              })
             }}
           >
             {t('modules.settings.undoAction')}

@@ -2705,6 +2705,10 @@
       "everything": {
         "label": "Everything",
         "description": "Saare optional modules"
+      },
+      "paper": {
+        "label": "Paper jaisa saaf",
+        "description": "Sirf core, Home mein sirf Aaj ke 3"
       }
     }
   },

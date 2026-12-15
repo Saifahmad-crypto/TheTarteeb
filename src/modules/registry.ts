@@ -34,7 +34,7 @@ export const OPTIONAL_MODULE_IDS = [
 
 export type OptionalModuleId = (typeof OPTIONAL_MODULE_IDS)[number]
 
-export type PresetId = 'minimal' | 'student' | 'everything'
+export type PresetId = 'minimal' | 'student' | 'everything' | 'paper'
 
 /** Pages that always exist, regardless of the module settings. */
 export const CORE_PAGES = [
@@ -437,7 +437,7 @@ export function isModuleOn(
 
 export function enabledForPreset(preset: PresetId): Record<OptionalModuleId, boolean> {
   if (preset === 'everything') return allModulesEnabled()
-  if (preset === 'minimal') return minimalModules()
+  if (preset === 'minimal' || preset === 'paper') return minimalModules()
   return {
     ...minimalModules(),
     academics: true,
@@ -446,18 +446,20 @@ export function enabledForPreset(preset: PresetId): Record<OptionalModuleId, boo
   }
 }
 
-export const PRESET_IDS: PresetId[] = ['minimal', 'student', 'everything']
+export const PRESET_IDS: PresetId[] = ['minimal', 'student', 'everything', 'paper']
 
 export const PRESET_LABEL_KEYS: Record<PresetId, string> = {
   minimal: 'modules.presets.minimal.label',
   student: 'modules.presets.student.label',
-  everything: 'modules.presets.everything.label'
+  everything: 'modules.presets.everything.label',
+  paper: 'modules.presets.paper.label'
 }
 
 export const PRESET_DESCRIPTION_KEYS: Record<PresetId, string> = {
   minimal: 'modules.presets.minimal.description',
   student: 'modules.presets.student.description',
-  everything: 'modules.presets.everything.description'
+  everything: 'modules.presets.everything.description',
+  paper: 'modules.presets.paper.description'
 }
 
 /** Optional routes that are currently reachable. */
