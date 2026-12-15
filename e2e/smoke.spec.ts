@@ -854,9 +854,10 @@ test('refresh: sounds, metronome and parked thought', async ({ page }) => {
   // Metronome tab starts and stops.
   await page.locator('g.spk').click()
   await page.getByRole('tablist', { name: 'Main navigation' }).getByRole('tab', { name: 'Metronome' }).click()
-  await page.getByRole('button', { name: 'Chalao', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Roko', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Roko', exact: true }).click()
+  // Metronome start/stop carry visible text; ambient play buttons are icon-only.
+  await page.locator('button', { hasText: 'Chalao' }).click()
+  await expect(page.locator('button', { hasText: 'Roko' })).toBeVisible()
+  await page.locator('button', { hasText: 'Roko' }).click()
 
   // Park a thought during a running focus session.
   await page.goto('/#/focus')
