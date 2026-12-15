@@ -205,7 +205,7 @@ export function CommandPalette({
         keywords: 'demo sample try explore',
         run: () => {
           close()
-          startDemo({ language: settings.language, theme: settings.theme })
+          startDemo({ language: settings.language, theme: settings.theme, accentColor: settings.accentColor, fontSize: settings.fontSize })
         }
       })
     }

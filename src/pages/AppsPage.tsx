@@ -280,7 +280,7 @@ export function AppsPage({ onNavigate }: { onNavigate: Navigate }) {
               <li>
                 <button
                   type="button"
-                  onClick={() => startDemo({ language: settings.language, theme: settings.theme })}
+                  onClick={() => startDemo({ language: settings.language, theme: settings.theme, accentColor: settings.accentColor, fontSize: settings.fontSize })}
                   className="focus-ring flex min-h-[44px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-2"
                 >
                   <Flask size={17} className="shrink-0 text-muted" aria-hidden="true" />

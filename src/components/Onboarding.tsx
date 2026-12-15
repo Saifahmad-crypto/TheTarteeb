@@ -253,7 +253,7 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
               <Button
                 variant="ghost"
                 className="mt-3 w-full"
-                onClick={() => startDemo({ language: settings.language, theme: settings.theme })}
+                onClick={() => startDemo({ language: settings.language, theme: settings.theme, accentColor: settings.accentColor, fontSize: settings.fontSize })}
               >
                 <Flask size={15} /> {t('demo.onboardingButton')}
               </Button>

@@ -24,7 +24,7 @@ export function DemoStartButton({ className }: { className?: string }) {
       <ConfirmDialog
         open={open}
         onClose={() => setOpen(false)}
-        onConfirm={() => startDemo({ language: settings.language, theme: settings.theme })}
+        onConfirm={() => startDemo({ language: settings.language, theme: settings.theme, accentColor: settings.accentColor, fontSize: settings.fontSize })}
         title={t('demo.tryConfirmTitle')}
         body={t('demo.tryConfirmBody')}
         confirmLabel={t('demo.tryConfirm')}
