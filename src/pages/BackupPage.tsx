@@ -12,7 +12,12 @@ import {
   WarningCircle
 } from '@phosphor-icons/react'
 import { useSettings } from '../hooks/useSettings'
-import { autoBackupSupported, getAutoBackupPermission, pickAutoBackupFolder } from '../lib/autoBackup'
+import {
+  autoBackupSupported,
+  getAutoBackupPermission,
+  pickAutoBackupFolder,
+  runAutoBackupNow
+} from '../lib/autoBackup'
 import { db } from '../db/db'
 import { getMeta } from '../db/actions'
 import {
@@ -68,6 +73,8 @@ function AutoBackupCard() {
     }
   }, [settings.autoBackupEnabled])
 
+  const [backupMsg, setBackupMsg] = useState('')
+
   async function choose() {
     try {
       const name = await pickAutoBackupFolder()
@@ -78,6 +85,11 @@ function AutoBackupCard() {
     } catch {
       // Picker cancelled or permission denied.
     }
+  }
+
+  async function backupNow() {
+    const ok = await runAutoBackupNow(true)
+    setBackupMsg(ok ? t('backup.auto.backupNowDone') : t('backup.auto.backupNowFail'))
   }
 
   return (
@@ -124,7 +136,15 @@ function AutoBackupCard() {
                   </Button>
                 )
               )}
+              {settings.autoBackupEnabled && (
+                <Button variant="ghost" size="sm" onClick={() => void backupNow()}>
+                  <DownloadSimple size={14} /> {t('backup.auto.backupNow')}
+                </Button>
+              )}
             </div>
+            {backupMsg && (
+              <p className="mt-2 label-text text-muted" role="status">{backupMsg}</p>
+            )}
           </>
         ) : (
           <p className="mt-2 text-sm leading-relaxed text-muted">{t('backup.auto.unsupported')}</p>
@@ -301,6 +321,13 @@ export function BackupPage() {
         projects.map((p) => [p.title.trim().toLowerCase(), p.id ?? -1])
       )
       let imported = 0
+      let duplicates = 0
+      const allItems = await db.items.toArray()
+      const seen = new Set(
+        allItems.map(
+          (i) => `${i.title.trim().toLowerCase()}|${i.dueDate ?? ''}|${i.projectId ?? ''}`
+        )
+      )
       for (const row of rows) {
         let projectId: number | null = null
         if (row.projectTitle) {
@@ -311,6 +338,12 @@ export function BackupPage() {
             projectIdByTitle.set(key, projectId)
           }
         }
+        const dupKey = `${row.title.trim().toLowerCase()}|${row.dueDate ?? ''}|${projectId ?? ''}`
+        if (seen.has(dupKey)) {
+          duplicates++
+          continue
+        }
+        seen.add(dupKey)
         if (row.dueDate) {
           await addItem('deadline', row.title, {
             projectId,
@@ -326,7 +359,10 @@ export function BackupPage() {
         imported++
       }
       setPendingCsv(null)
-      flash(t('backup.csv.ok', { count: imported }))
+      flash(
+        t('backup.csv.ok', { count: imported }) +
+          (duplicates > 0 ? t('backup.csv.skippedPart', { count: duplicates }) : '')
+      )
     } catch {
       setError(t('backup.csv.fail'))
     } finally {
@@ -577,6 +613,14 @@ export function BackupPage() {
               aria-label={t('backup.encrypted.password')}
             />
           </label>
+          {encPassword.length > 0 &&
+            (encPassword.length < 8 ||
+              /^\d+$/.test(encPassword) ||
+              /^(\d)\1+$/.test(encPassword)) && (
+              <p className="label-text leading-relaxed text-warning" role="status">
+                {t('backup.encrypted.strengthHint')}
+              </p>
+            )}
           {encError && (
             <p className="label-text leading-relaxed text-danger" role="alert">{encError}</p>
           )}

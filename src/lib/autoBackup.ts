@@ -70,6 +70,15 @@ export async function pickAutoBackupFolder(): Promise<string | null> {
 
 /** Write today's backup into the chosen folder when one is due. Returns true if written. */
 export async function runAutoBackupIfDue(enabled: boolean): Promise<boolean> {
+  return runAutoBackup(enabled, false)
+}
+
+/** Write a backup into the chosen folder right now, ignoring the due check. */
+export async function runAutoBackupNow(enabled: boolean): Promise<boolean> {
+  return runAutoBackup(enabled, true)
+}
+
+async function runAutoBackup(enabled: boolean, force: boolean): Promise<boolean> {
   if (!enabled || isDemoMode() || !autoBackupSupported()) return false
   const handle = await storedHandle()
   if (!handle) return false
@@ -80,8 +89,10 @@ export async function runAutoBackupIfDue(enabled: boolean): Promise<boolean> {
     return false
   }
   if (permission !== 'granted') return false
-  const last = await getMeta(LAST_KEY)
-  if (last && Date.now() - new Date(last).getTime() < DUE_MS) return false
+  if (!force) {
+    const last = await getMeta(LAST_KEY)
+    if (last && Date.now() - new Date(last).getTime() < DUE_MS) return false
+  }
   try {
     const { file } = await buildBackupFile(`tarteeb-backup-${todayKey()}.json`)
     const fileHandle = await handle.getFileHandle(file.name, { create: true })

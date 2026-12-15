@@ -1073,7 +1073,10 @@
       "folder": "Folder: {{name}}",
       "last": "Last auto backup {{label}}",
       "unsupported": "Folder backup needs Chrome on Android or desktop.",
-      "needsPermission": "Folder permission expired. Choose the folder again to resume automatic backup."
+      "needsPermission": "Folder permission expired. Choose the folder again to resume automatic backup.",
+      "backupNow": "Back up now",
+      "backupNowDone": "Backup saved to the folder.",
+      "backupNowFail": "Could not save right now. Check the folder permission."
     },
     "encrypted": {
       "exportButton": "Export encrypted",
@@ -1084,7 +1087,8 @@
       "password": "Password",
       "tooShort": "Use at least 4 characters.",
       "unlock": "Unlock backup",
-      "encrypt": "Download encrypted"
+      "encrypt": "Download encrypted",
+      "strengthHint": "Weak password: a longer mix of letters and numbers is much safer. A 6-digit PIN works, but is easier to guess."
     },
     "csv": {
       "button": "Import CSV tasks",
@@ -1092,7 +1096,8 @@
       "empty": "No tasks found in that CSV.",
       "fail": "Could not read that CSV.",
       "previewBody": "These tasks will be added. Check them, then confirm.",
-      "confirm": "Import {{count}} tasks"
+      "confirm": "Import {{count}} tasks",
+      "skippedPart": " ({{count}} duplicates skipped)"
     }
   },
   "about": {
@@ -1867,7 +1872,8 @@
       "confirm": "Add {{count}} classes",
       "skipped": "{{count}} rows skipped (invalid day/time)",
       "done": "Added {{count}} classes.",
-      "empty": "No valid classes found in that CSV."
+      "empty": "No valid classes found in that CSV.",
+      "skippedPart": " ({{count}} duplicates skipped)"
     }
   },
   "nextExam": {
@@ -2779,6 +2785,9 @@
     "downloadAll": "Download all",
     "gridView": "Grid view",
     "listView": "List view",
-    "filterAll": "All"
+    "filterAll": "All",
+    "selectBtn": "Select",
+    "selectedCount": "{{count}} selected",
+    "deleteSelectedConfirm": "Delete {{count}} saved items? This cannot be undone."
   }
 }

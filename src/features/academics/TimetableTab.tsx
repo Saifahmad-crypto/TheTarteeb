@@ -15,6 +15,7 @@ import { parseTimetableCsv, type TimetableCsvRow } from '../../lib/timetableCsv'
 import { DEFAULT_SUBJECT_COLOR } from '../../lib/subjectColors'
 import { Modal } from '../../components/ui/Modal'
 import { useSettings } from '../../hooks/useSettings'
+import { db } from '../../db/db'
 import type { Slot, Subject } from '../../types'
 import { SectionLabel } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
@@ -67,9 +68,24 @@ export function TimetableTab() {
     const semesterId = semester.id ?? 0
     const existing = await getSubjects(semesterId)
     const byName = new Map(existing.map((s) => [s.name.trim().toLowerCase(), s.id ?? -1]))
+    const subjectNameById = new Map(existing.map((s) => [s.id ?? -1, s.name.trim().toLowerCase()]))
+    const existingSlots = await db.slots.where('semesterId').equals(semesterId).toArray()
+    const seenSlots = new Set(
+      existingSlots.map(
+        (slot) =>
+          `${slot.weekday}|${subjectNameById.get(slot.subjectId) ?? ''}|${slot.startTime}|${slot.endTime}`
+      )
+    )
     const now = new Date().toISOString()
     let added = 0
+    let duplicates = 0
     for (const row of pendingRows) {
+      const slotKey = `${row.weekday}|${row.subjectName.trim().toLowerCase()}|${row.startTime}|${row.endTime}`
+      if (seenSlots.has(slotKey)) {
+        duplicates++
+        continue
+      }
+      seenSlots.add(slotKey)
       const key = row.subjectName.trim().toLowerCase()
       let subjectId = byName.get(key)
       if (subjectId == null || subjectId < 0) {
@@ -103,7 +119,10 @@ export function TimetableTab() {
     }
     setPendingRows(null)
     setPendingSkipped(0)
-    setImportMsg(t('academics.ttImport.done', { count: added }))
+    setImportMsg(
+      t('academics.ttImport.done', { count: added }) +
+        (duplicates > 0 ? t('academics.ttImport.skippedPart', { count: duplicates }) : '')
+    )
   }
 
   useEffect(() => {
