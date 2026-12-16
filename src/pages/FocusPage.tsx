@@ -500,6 +500,9 @@ export function FocusPage({
         </Card>
       )}
 
+      {/* One job while the timer runs (batch 2): the sessions list steps
+          aside until the timer stops; it returns on completion. */}
+      {state.status !== 'running' && (
       <Card>
         <div className="flex items-center justify-between gap-3 px-4 pt-4">
           <SectionLabel>{t('focus.todaySessions')}</SectionLabel>
@@ -541,6 +544,7 @@ export function FocusPage({
           </ul>
         )}
       </Card>
+      )}
 
       <ConfirmDialog
         open={savePrompt != null}

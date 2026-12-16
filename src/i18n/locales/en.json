@@ -2763,7 +2763,11 @@
       "notesCount": "{{count}} notes",
       "accountsCount": "{{count}} accounts"
     },
-    "vaultHint": "Photos, files and links you saved"
+    "vaultHint": "Photos, files and links you saved",
+    "modeTitle": "Simple or everything?",
+    "modeSimple": "Simple — core only",
+    "modeFull": "Full — every feature",
+    "modeHint": "Simple hides optional modules until you need them. Your saved data is never deleted — switch back any time."
   },
   "vault": {
     "title": "Vault",

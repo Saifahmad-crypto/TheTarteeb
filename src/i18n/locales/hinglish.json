@@ -2763,7 +2763,11 @@
       "notesCount": "{{count}} notes",
       "accountsCount": "{{count}} accounts"
     },
-    "vaultHint": "Tumhari saved photos, files aur links"
+    "vaultHint": "Tumhari saved photos, files aur links",
+    "modeTitle": "Simple rakho ya sab kholo?",
+    "modeSimple": "Simple — sirf core",
+    "modeFull": "Full — saare features",
+    "modeHint": "Simple optional modules chhupa deta hai jab tak zaroorat na ho. Tumhara save kiya data kabhi delete nahi hota — jab chaahe wapas lao."
   },
   "vault": {
     "title": "Vault",
