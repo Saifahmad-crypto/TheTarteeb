@@ -198,6 +198,9 @@ test('export and import keeps the chosen language', async ({ page }, testInfo) =
 })
 
 test('theme defaults to system, follows the device and persists', async ({ page }) => {
+  // Noon, so the evening auto-dark rule (from 18:00) never flips these
+  // expectations depending on when CI happens to run.
+  await page.clock.setFixedTime(new Date('2026-12-11T12:00:00'))
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/')
   const dialog = page.getByRole('dialog', { name: 'Tarteeb tutorial' })

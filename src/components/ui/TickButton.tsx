@@ -54,7 +54,8 @@ export function TickButton({ done = false, onToggle, label, className, disabled,
     >
       <span
         className={cn(
-          'grid h-[22px] w-[22px] place-items-center rounded-full border-2 transition-colors',
+          'relative grid h-[22px] w-[22px] place-items-center rounded-full border-2 transition-colors',
+          checked && (tone === 'success' ? 'tick-fill tick-fill-success' : 'tick-fill'),
           checked
             ? tone === 'success'
               ? 'border-success bg-success text-on-accent'

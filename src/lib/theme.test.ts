@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import html from '../../index.html?raw'
-import { parseStoredTheme, resolveTheme, themeColor } from './theme'
+import { parseStoredTheme, resolveTheme, resolveThemeAt, themeColor } from './theme'
 
 const bootScript = html.match(/<script>\s*([\s\S]*?)<\/script>/)?.[1] ?? ''
 
@@ -8,9 +8,10 @@ interface BootOptions {
   saved?: string | null
   prefersDark?: boolean
   storageThrows?: boolean
+  hour?: number
 }
 
-function runBoot({ saved = null, prefersDark = false, storageThrows = false }: BootOptions) {
+function runBoot({ saved = null, prefersDark = false, storageThrows = false, hour = 12 }: BootOptions) {
   const attributes: Record<string, string> = {}
   const style: Record<string, string> = {}
   const meta = {
@@ -41,10 +42,15 @@ function runBoot({ saved = null, prefersDark = false, storageThrows = false }: B
       return { matches: prefersDark }
     }
   }
-  new Function('window', 'document', 'localStorage', bootScript)(
+  // Fixed hour so the boot script's evening rule is deterministic.
+  const dateStub = function () {
+    return { getHours: () => hour }
+  }
+  new Function('window', 'document', 'localStorage', 'Date', bootScript)(
     windowStub,
     documentStub,
-    storageStub
+    storageStub,
+    dateStub
   )
   return { attributes, style, meta }
 }
@@ -58,6 +64,14 @@ describe('theme resolution', () => {
   it('follows the device for system', () => {
     expect(resolveTheme('system', true)).toBe('dark')
     expect(resolveTheme('system', false)).toBe('light')
+  })
+
+  it('goes dark in the evening only for system', () => {
+    expect(resolveThemeAt('system', false, 19)).toBe('dark')
+    expect(resolveThemeAt('system', false, 12)).toBe('light')
+    expect(resolveThemeAt('system', true, 12)).toBe('dark')
+    expect(resolveThemeAt('light', false, 22)).toBe('light')
+    expect(resolveThemeAt('dark', false, 9)).toBe('dark')
   })
 
   it('maps resolved themes to browser chrome colours', () => {
@@ -97,6 +111,13 @@ describe('pre-paint boot script', () => {
   it('uses prefers-color-scheme when nothing is saved', () => {
     expect(runBoot({ prefersDark: true }).attributes['data-theme']).toBe('dark')
     expect(runBoot({ prefersDark: false }).attributes['data-theme']).toBe('light')
+  })
+
+  it('turns system dark in the evening but never overrides an explicit light', () => {
+    expect(runBoot({ saved: 'system', prefersDark: false, hour: 19 }).attributes['data-theme']).toBe('dark')
+    expect(runBoot({ saved: 'system', prefersDark: false, hour: 12 }).attributes['data-theme']).toBe('light')
+    expect(runBoot({ saved: 'light', prefersDark: false, hour: 22 }).attributes['data-theme']).toBe('light')
+    expect(runBoot({ saved: 'dark', prefersDark: false, hour: 9 }).attributes['data-theme']).toBe('dark')
   })
 
   it('resolves a saved system preference against the device', () => {

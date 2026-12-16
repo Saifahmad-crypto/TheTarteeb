@@ -843,6 +843,25 @@
 }
 
 
+/* Completion tick (idea 10): a soft ring breathes out once when ticked. */
+.tick-fill::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 9999px;
+  border: 2px solid rgb(var(--accent) / 0.5);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tick-fill::after { animation: tick-ring 420ms ease-out; }
+}
+.tick-fill-success::after { border-color: rgb(var(--success) / 0.5); }
+@keyframes tick-ring {
+  0% { transform: scale(0.55); opacity: 0.55; }
+  100% { transform: scale(1.2); opacity: 0; }
+}
+
 /* Edges softer app-wide (UI calm): same line tokens at lower opacity so
    cards read as quiet surfaces, not boxes. Home keeps its own class for
    documentation; the rule now applies wherever border-line is used. */

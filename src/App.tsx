@@ -227,7 +227,13 @@ function ThemeSync() {
     sync()
     if (settings.theme !== 'system') return
     media.addEventListener('change', sync)
-    return () => media.removeEventListener('change', sync)
+    // Evening auto-dark: re-apply at the hour boundary while the app stays
+    // open, so the switch at 18:00 happens without a reload.
+    const timer = window.setInterval(sync, 60_000)
+    return () => {
+      media.removeEventListener('change', sync)
+      window.clearInterval(timer)
+    }
   }, [ready, settings.theme, settings.accentColor, settings.fontSize, settings.reduceMotion])
   return null
 }
