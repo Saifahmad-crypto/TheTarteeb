@@ -1368,7 +1368,8 @@
       "guitar": "Guitar",
       "exams": "Exams",
       "vault": "Vault"
-    }
+    },
+    "hint": "Search everything: tasks, notes, classes, saved files, settings."
   },
   "share": {
     "added": "Added to brain dump",
