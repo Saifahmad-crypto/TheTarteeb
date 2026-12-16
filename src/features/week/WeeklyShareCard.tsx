@@ -176,7 +176,7 @@ export function WeeklyShareCard({ onNavigate: _onNavigate }: { onNavigate: (page
       </Modal>
 
       <Modal open={optionsOpen} onClose={() => setOptionsOpen(false)} title={t('week.shareOptions')}>
-        <div className="space-y-4">
+        <div className="space-y-5">
           <div className="flex items-center justify-between">
             <span className="label-text text-ink">{t('week.shareNamaz')}</span>
             <button

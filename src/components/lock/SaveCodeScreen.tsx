@@ -23,7 +23,7 @@ export function SaveCodeScreen({ code, onDone }: { code: string; onDone: () => v
         <h2 className="font-display text-[1.375rem] leading-tight text-ink">{t('lock.saveCodeTitle')}</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted">{t('lock.saveCodeBody')}</p>
       </div>
-      <p className="selectable rounded-[3px] border border-line bg-surface-2 px-4 py-4 text-center text-lg font-semibold tracking-[0.12em] text-ink">
+      <p className="selectable rounded-[6px] border border-line bg-surface-2 px-4 py-4 text-center text-lg font-semibold tracking-[0.12em] text-ink">
         {code}
       </p>
       <Button variant="ghost" className="w-full" onClick={() => void copy()}>

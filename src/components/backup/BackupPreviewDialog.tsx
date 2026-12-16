@@ -55,7 +55,7 @@ export function BackupPreviewDialog({
       title={t('settings.preview.title')}
       subtitle={preview.fileName}
     >
-      <div className="space-y-4">
+      <div className="space-y-5">
         <div className="grid grid-cols-[1fr_auto_auto] gap-x-3 gap-y-2 rounded-[2px] border border-line px-3 py-2.5 label-text">
           <span className="text-label">{t('settings.preview.compare')}</span>
           <span className="text-right text-label">{t('settings.preview.backupFile')}</span>

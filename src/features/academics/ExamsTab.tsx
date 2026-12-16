@@ -188,7 +188,7 @@ export function ExamsTab() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex items-start justify-between gap-3 px-4 pt-4">
         <div>
           <SectionLabel>{t('academics.tabExams')}</SectionLabel>

@@ -66,7 +66,7 @@ export function HomeLayoutEditor() {
                 setDraggedId(null)
               }}
               className={cn(
-                'flex min-h-[44px] flex-wrap items-center gap-2 rounded-[3px] border border-line bg-surface px-3 py-1.5',
+                'flex min-h-[44px] flex-wrap items-center gap-2 rounded-[6px] border border-line bg-surface px-3 py-1.5',
                 draggedId === id && 'opacity-50'
               )}
             >

@@ -92,7 +92,7 @@ export function NamazPage({ onNavigate }: { onNavigate: (page: Page, options?: {
   const chooserCurrent = chooser ? statusByKey.get(`${chooser.date}:${chooser.key}`) ?? null : null
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Card className="rounded-[6px]">
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div className="min-w-0">

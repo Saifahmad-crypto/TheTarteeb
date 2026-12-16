@@ -150,7 +150,7 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
         : plural('week.weeksAgo', Math.abs(offset))
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Card>
         <div className="flex items-center justify-between gap-3 px-3 py-3">
           <button

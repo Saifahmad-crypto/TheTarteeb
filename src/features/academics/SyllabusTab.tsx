@@ -289,7 +289,7 @@ export function SyllabusTab() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="px-4 pt-4">
         <SectionLabel>{t('academics.tabSyllabus')}</SectionLabel>
         <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('academics.syllabus.heading')}</h2>

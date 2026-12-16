@@ -206,7 +206,7 @@ export function MoneyPage() {
   const budgetAmber = budgetPct != null && budgetPct >= 80 && budgetPct < 100
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex items-start justify-between gap-2">
         <div>
           <SectionLabel>{t('money.section')}</SectionLabel>

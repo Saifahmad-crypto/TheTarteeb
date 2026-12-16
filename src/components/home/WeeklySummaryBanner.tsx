@@ -12,7 +12,7 @@ export function WeeklySummaryBanner({ onNavigate }: { onNavigate: (page: Page) =
   if (!isSunday) return null
 
   return (
-    <Card className="border-accent/35 rounded-[3px]">
+    <Card className="border-accent/35 rounded-[6px]">
       <div className="flex items-center gap-3 px-4 py-3">
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-text">
           <CalendarDots size={18} />

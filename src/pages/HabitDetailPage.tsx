@@ -46,7 +46,7 @@ export function HabitDetailPage({
 
   if (!habit) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-5">
         <p className="label-text text-muted">{t('habits.notFound')}</p>
         <Button variant="ghost" onClick={onBack}>{t('common.back')}</Button>
       </div>
@@ -63,7 +63,7 @@ export function HabitDetailPage({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <SectionLabel>{t('habits.detail')}</SectionLabel>

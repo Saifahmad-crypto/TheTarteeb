@@ -65,7 +65,7 @@ export function PinPad({
             type="button"
             disabled={disabled}
             onClick={() => press(key)}
-            className="focus-ring min-h-[56px] min-w-[44px] rounded-[3px] border border-line bg-surface-2 text-xl font-medium tabular-nums text-ink transition-colors hover:border-accent/50 active:bg-accent-soft disabled:opacity-50"
+            className="focus-ring min-h-[56px] min-w-[44px] rounded-[6px] border border-line bg-surface-2 text-xl font-medium tabular-nums text-ink transition-colors hover:border-accent/50 active:bg-accent-soft disabled:opacity-50"
           >
             {key}
           </button>
@@ -75,7 +75,7 @@ export function PinPad({
           type="button"
           disabled={disabled}
           onClick={() => press('0')}
-          className="focus-ring min-h-[56px] min-w-[44px] rounded-[3px] border border-line bg-surface-2 text-xl font-medium tabular-nums text-ink transition-colors hover:border-accent/50 active:bg-accent-soft disabled:opacity-50"
+          className="focus-ring min-h-[56px] min-w-[44px] rounded-[6px] border border-line bg-surface-2 text-xl font-medium tabular-nums text-ink transition-colors hover:border-accent/50 active:bg-accent-soft disabled:opacity-50"
         >
           0
         </button>
@@ -84,7 +84,7 @@ export function PinPad({
           disabled={disabled || entry.length === 0}
           onClick={() => press('back')}
           aria-label={t('lock.deleteKey')}
-          className="focus-ring grid min-h-[56px] min-w-[44px] place-items-center rounded-[3px] border border-line bg-surface-2 text-muted transition-colors hover:border-accent/50 hover:text-ink disabled:opacity-50"
+          className="focus-ring grid min-h-[56px] min-w-[44px] place-items-center rounded-[6px] border border-line bg-surface-2 text-muted transition-colors hover:border-accent/50 hover:text-ink disabled:opacity-50"
         >
           <Backspace size={22} />
         </button>
@@ -94,7 +94,7 @@ export function PinPad({
           type="button"
           disabled={disabled || entry.length < 4}
           onClick={() => onSubmit(entry)}
-          className="focus-ring mt-3 min-h-[44px] w-full rounded-[3px] border border-accent bg-accent px-4 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-50"
+          className="focus-ring mt-3 min-h-[44px] w-full rounded-[6px] border border-accent bg-accent px-4 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-50"
         >
           {t('lock.continue')}
         </button>

@@ -62,7 +62,7 @@ export function AcademicsPage({ initialTab = null }: { initialTab?: string | nul
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Card className="flex h-full flex-col rounded-[2px]">
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div>
@@ -153,7 +153,7 @@ export function AcademicsPage({ initialTab = null }: { initialTab?: string | nul
             <div className="px-5 py-4 border-b border-line">
               <h3 className="font-display text-lg leading-tight">{t('academics.semesterDialogTitle')}</h3>
             </div>
-            <div className="px-5 py-4 space-y-4">
+            <div className="px-5 py-4 space-y-5">
               <p className="text-xs text-muted">{t('academics.semesterDialogBody')}</p>
               <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <Button variant="ghost" onClick={() => setSemesterMenuOpen(false)}>

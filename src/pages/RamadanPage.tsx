@@ -121,7 +121,7 @@ export function RamadanPage({ onNavigate }: { onNavigate: (page: Page, options?:
 
   if (!season) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-5">
         <SectionLabel>{t('ramadan.section')}</SectionLabel>
         <Card className="px-4 py-4">
           <h1 className="font-display text-xl leading-tight text-ink">{t('ramadan.notActiveTitle')}</h1>
@@ -212,7 +212,7 @@ export function RamadanPage({ onNavigate }: { onNavigate: (page: Page, options?:
   ]
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <SectionLabel>{t('ramadan.section')}</SectionLabel>

@@ -19,7 +19,7 @@ export function NamazAajCard({ onNavigate }: { onNavigate: (page: Page) => void 
   const marked = day.today.slots.filter((slot) => marks.has(slot.key)).length
 
   return (
-    <Card className="rounded-[3px]">
+    <Card className="rounded-[6px]">
       <button
         type="button"
         onClick={() => onNavigate('namaz')}

@@ -18,7 +18,7 @@ export function ReminderToaster({ hidden = false }: { hidden?: boolean }) {
       {toasts.map((toast) => (
         <div
           key={toast.key}
-          className="flex items-start gap-3 rounded-[3px] border border-accent/35 bg-surface px-4 py-3 shadow-paper"
+          className="flex items-start gap-3 rounded-[6px] border border-accent/35 bg-surface px-4 py-3 shadow-paper"
         >
           <BellRinging size={17} className="mt-0.5 shrink-0 text-accent-text" />
           <div className="min-w-0 flex-1">

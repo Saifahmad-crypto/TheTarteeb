@@ -101,7 +101,7 @@ function StartGuidanceCard({ onNavigate }: { onNavigate: Navigate }) {
 
   if ((itemCount ?? 0) > 0) {
     return (
-      <div className="rounded-[4px] border border-line bg-surface px-4 py-4" role="status">
+      <div className="rounded-[6px] border border-line bg-surface px-4 py-4" role="status">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-[1.125rem] leading-tight">{t('home.checklist.title')}</h2>
@@ -136,7 +136,7 @@ function StartGuidanceCard({ onNavigate }: { onNavigate: Navigate }) {
   if ((projectCount ?? 1) > 0) return null
 
   return (
-    <div className="rounded-[4px] border border-line bg-surface px-4 py-4" role="status">
+    <div className="rounded-[6px] border border-line bg-surface px-4 py-4" role="status">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-[1.125rem] leading-tight">{t('home.guidance.title')}</h2>
@@ -248,7 +248,7 @@ export function HomePage({
   return (
     <>
       {/* home-calm softens card edges on Home only (extras 5). */}
-      <div className="home-calm space-y-4">
+      <div className="home-calm space-y-5">
         <HomeBannerSlot onNavigate={onNavigate} />
         <GreetingLine />
         <BrainDump highlight={shareHighlight} />
@@ -300,7 +300,7 @@ export function HomePage({
             {t('home.customize.open')}
           </button>
           {customizing && (
-            <div className="mt-3 rounded-[4px] border border-line bg-surface px-4 py-4">
+            <div className="mt-3 rounded-[6px] border border-line bg-surface px-4 py-4">
               <h2 className="font-display text-[1.125rem] leading-tight">{t('home.customize.title')}</h2>
               <div className="mt-3">
                 <HomeLayoutEditor />

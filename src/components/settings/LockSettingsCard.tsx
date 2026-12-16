@@ -209,7 +209,7 @@ export function LockSettingsCard() {
       )}
 
       {config && !inFlow && (
-        <div className="space-y-4 px-4 py-4">
+        <div className="space-y-5 px-4 py-4">
           <p className="label-text leading-relaxed text-success">{t('settings.lock.active')}</p>
           <div>
             <p className="mb-1.5 label-text uppercase tracking-label text-label">{t('settings.lock.idleLabel')}</p>

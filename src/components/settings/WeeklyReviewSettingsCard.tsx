@@ -48,7 +48,7 @@ export function WeeklyReviewSettingsCard() {
         <SectionLabel>{t('weeklyReview.settingsTitle')}</SectionLabel>
         <p className="mt-1.5 text-xs leading-relaxed text-muted">{t('weeklyReview.settingsDesc')}</p>
       </div>
-      <div className="space-y-4 px-4 py-4">
+      <div className="space-y-5 px-4 py-4">
         <div className="flex min-h-[44px] items-center justify-between gap-3">
           <span className="label-text text-ink">{t('weeklyReview.settingsEnabled')}</span>
           <button

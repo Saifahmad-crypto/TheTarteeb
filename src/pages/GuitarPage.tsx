@@ -184,7 +184,7 @@ export function GuitarPage({
     const active = courses.filter((c) => !c.archived)
     const archived = courses.filter((c) => c.archived)
     return (
-      <div className="space-y-4">
+      <div className="space-y-5">
         <Card>
           <div className="flex items-start justify-between gap-3 px-4 pb-4 pt-4">
             <div className="min-w-0">
@@ -287,7 +287,7 @@ export function GuitarPage({
   const ungroupedModules = courseModules.filter((m) => m.gradeId == null)
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Card>
         <div className="px-4 pb-4 pt-4">
           <SectionLabel>{t('guitar.title')}</SectionLabel>
@@ -548,7 +548,7 @@ export function GuitarPage({
         onClose={() => setCatchUpPrompt(null)}
         title={t('guitar.catchUpTitle')}
       >
-        <div className="space-y-4">
+        <div className="space-y-5">
           <p className="text-sm leading-relaxed text-muted">
             {t('guitar.catchUpBody', { count: catchUpPrompt?.ids.length ?? 0 })}
           </p>
@@ -759,7 +759,7 @@ function ModuleBlock(
   const [newItemType, setNewItemType] = useState<GuitarItemType>('lesson')
 
   return (
-    <div className="rounded-[3px] border border-line">
+    <div className="rounded-[6px] border border-line">
       <div className="flex items-center gap-1 px-3 py-2">
         <button
           type="button"
@@ -935,7 +935,7 @@ function ModuleBlock(
               defaultValue={mod.note}
               onBlur={(e) => void setModuleNote(mod.id!, e.target.value)}
               rows={2}
-              className="mt-1 w-full rounded-[3px] border border-field-line bg-field px-3 py-2 text-sm leading-relaxed text-ink focus-ring"
+              className="mt-1 w-full rounded-[6px] border border-field-line bg-field px-3 py-2 text-sm leading-relaxed text-ink focus-ring"
             />
           </label>
 
@@ -1174,7 +1174,7 @@ function ItemSheet({
 
   return (
     <Modal open onClose={onClose} title={item.title} subtitle={moduleTitle}>
-      <div className="space-y-4">
+      <div className="space-y-5">
         <label className="block">
           <span className="label-text uppercase tracking-label text-label">{t('guitar.titleLabel')}</span>
           <Input
@@ -1298,7 +1298,7 @@ function ItemSheet({
         </div>
 
         {logOpen && (
-          <div className="space-y-3 rounded-[3px] border border-line px-3 py-3">
+          <div className="space-y-3 rounded-[6px] border border-line px-3 py-3">
             <label className="block">
               <span className="label-text uppercase tracking-label text-label">{t('guitar.logMinutes')}</span>
               <Input type="number" inputMode="numeric" value={logMinutes} onChange={(e) => setLogMinutes(e.target.value)} className="mt-1 min-h-[44px]" />
@@ -1417,7 +1417,7 @@ function CreateCourseDialog({
 
   return (
     <Modal open={open} onClose={onClose} title={t('guitar.newCourse')}>
-      <div className="space-y-4">
+      <div className="space-y-5">
         <label className="block">
           <span className="label-text uppercase tracking-label text-label">{t('guitar.courseName')}</span>
           <Input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 min-h-[44px]" />
@@ -1467,7 +1467,7 @@ function CreateCourseDialog({
               onChange={(e) => setBulkText(e.target.value)}
               rows={8}
               aria-label={t('guitar.modeBulk')}
-              className="mt-2 w-full rounded-[3px] border border-field-line bg-field px-3 py-2 text-sm leading-relaxed text-ink focus-ring"
+              className="mt-2 w-full rounded-[6px] border border-field-line bg-field px-3 py-2 text-sm leading-relaxed text-ink focus-ring"
             />
             <p className="mt-1.5 label-text text-muted" role="status">
               {t('guitar.bulkPreview', {

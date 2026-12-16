@@ -153,7 +153,7 @@ export function ContextualZone({ onNavigate }: { onNavigate: Navigate }) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {picked.map((id) => (
         <ContextualWrapper key={id} id={id} onHide={hideForToday}>
           <Suspense fallback={null}>{renderers[id]()}</Suspense>

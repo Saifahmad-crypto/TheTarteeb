@@ -280,7 +280,7 @@ export function NoteEditor({
     draft.parentType && draft.parentId != null ? `${draft.parentType}:${draft.parentId}` : ''
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
         <Button variant="ghost" size="sm" onClick={onBack} onBlur={() => saverRef.current.flush()}>
           <ArrowLeft size={16} /> {t('common.back')}
@@ -291,7 +291,7 @@ export function NoteEditor({
       </div>
 
       {conflict && (
-        <div className="rounded-[3px] border border-accent/40 bg-accent-soft px-4 py-3" role="alert">
+        <div className="rounded-[6px] border border-accent/40 bg-accent-soft px-4 py-3" role="alert">
           <p className="label-text font-medium text-ink">{t('notes.conflictTitle')}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <Button variant="ghost" size="sm" onClick={showTheirs}>
@@ -323,7 +323,7 @@ export function NoteEditor({
             placeholder={t('notes.bodyPlaceholder')}
             aria-label={t('notes.bodyPlaceholder')}
             rows={10}
-            className="min-h-[240px] w-full resize-none overflow-hidden rounded-[3px] border border-field-line bg-field px-3 py-2.5 text-base leading-relaxed text-ink focus-ring"
+            className="min-h-[240px] w-full resize-none overflow-hidden rounded-[6px] border border-field-line bg-field px-3 py-2.5 text-base leading-relaxed text-ink focus-ring"
           />
           <div className="flex items-center justify-between gap-3">
             <p className="label-text tabular-nums text-muted">

@@ -151,7 +151,7 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
                     key={option.value}
                     type="button"
                     onClick={() => pickLanguage(option.value)}
-                    className={`focus-ring flex items-center justify-between gap-3 rounded-[3px] border px-4 py-3 text-left transition-colors ${
+                    className={`focus-ring flex items-center justify-between gap-3 rounded-[6px] border px-4 py-3 text-left transition-colors ${
                       active ? 'border-accent bg-accent-soft/60 text-ink' : 'border-line text-ink hover:border-accent/40'
                     }`}
                   >

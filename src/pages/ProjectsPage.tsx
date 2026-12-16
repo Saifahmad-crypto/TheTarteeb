@@ -228,7 +228,7 @@ function ProjectCard({
       />
 
       <Modal open={notesChoice} onClose={() => setNotesChoice(false)} title={t('notes.cascadeTitle')}>
-        <div className="space-y-4">
+        <div className="space-y-5">
           <p className="text-sm leading-relaxed text-muted">
             {t('notes.cascadeBody', { count: attachedNotes })}
           </p>
@@ -358,7 +358,7 @@ export function ProjectsPage() {
         title={t('projects.addTitle')}
         subtitle={t('projects.addSubtitle')}
       >
-        <form onSubmit={submit} className="space-y-4">
+        <form onSubmit={submit} className="space-y-5">
           <label className="block">
             <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('projects.name')}</span>
             <Input

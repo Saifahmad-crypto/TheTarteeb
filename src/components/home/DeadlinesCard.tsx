@@ -139,7 +139,7 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
         title={t('home.deadlines.modalTitle')}
         subtitle={t('home.deadlines.modalSubtitle')}
       >
-        <form onSubmit={submit} className="space-y-4">
+        <form onSubmit={submit} className="space-y-5">
           <label className="block">
             <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('home.deadlines.what')}</span>
             <Input

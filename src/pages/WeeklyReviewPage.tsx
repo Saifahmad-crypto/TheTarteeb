@@ -165,7 +165,7 @@ export function WeeklyReviewPage({ onNavigate }: { onNavigate: (page: Page) => v
   const pastReview = viewingPast ? history.find((r) => r.weekStart === viewingPast) ?? null : null
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Card>
         <div className="px-4 pb-4 pt-4">
           <SectionLabel>{t('weeklyReview.cardTitle')}</SectionLabel>
@@ -240,7 +240,7 @@ export function WeeklyReviewPage({ onNavigate }: { onNavigate: (page: Page) => v
 
       <section id="review-step-reflect" aria-label={t('weeklyReview.stepReflect')} className="scroll-mt-4">
         <Card>
-          <div className="space-y-4 px-4 py-4">
+          <div className="space-y-5 px-4 py-4">
             <SectionLabel>{t('weeklyReview.stepReflect')}</SectionLabel>
             {(
               [
@@ -257,7 +257,7 @@ export function WeeklyReviewPage({ onNavigate }: { onNavigate: (page: Page) => v
                     onChange={(event) => setAnswers((a) => ({ ...a, [field]: event.target.value }))}
                     onBlur={() => void persistDraft()}
                     rows={2}
-                    className="mt-1.5 w-full rounded-[3px] border border-field-line bg-field px-3 py-2 text-sm leading-relaxed text-ink focus-ring"
+                    className="mt-1.5 w-full rounded-[6px] border border-field-line bg-field px-3 py-2 text-sm leading-relaxed text-ink focus-ring"
                   />
                 </label>
                 <div className="mt-1.5 flex items-center gap-2">
@@ -329,7 +329,7 @@ export function WeeklyReviewPage({ onNavigate }: { onNavigate: (page: Page) => v
             {stale.length > 0 && (
               <div>
                 <p className="label-text font-medium text-ink">{t('weeklyReview.cleanupStale')}</p>
-                <div className="mt-2 rounded-[3px] border border-line px-3 py-2.5">
+                <div className="mt-2 rounded-[6px] border border-line px-3 py-2.5">
                   <p className="text-sm text-ink">{stale[0].title}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     <Button
@@ -614,7 +614,7 @@ function PastReview({
             onChange={(event) => setAnswers((a) => ({ ...a, [field]: event.target.value }))}
             onBlur={() => onSaveAnswers(answers)}
             rows={2}
-            className="mt-1 w-full rounded-[3px] border border-field-line bg-field px-3 py-2 text-sm leading-relaxed text-ink focus-ring"
+            className="mt-1 w-full rounded-[6px] border border-field-line bg-field px-3 py-2 text-sm leading-relaxed text-ink focus-ring"
           />
         </label>
       ))}

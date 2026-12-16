@@ -380,7 +380,7 @@ export function BackupPage() {
   // Backup actions are disabled in demo: they only ever touch real data.
   if (isDemoMode()) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-5">
         <Card>
           <div className="px-4 pb-4 pt-4">
             <SectionLabel>{t('backup.section')}</SectionLabel>
@@ -393,7 +393,7 @@ export function BackupPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('backup.section')}</SectionLabel>
