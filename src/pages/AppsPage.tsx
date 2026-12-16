@@ -20,7 +20,13 @@ import { countdownLabel } from '../features/namaz/prayer'
 import { useRamadan } from '../features/ramadan/useRamadan'
 import { ramadanTimesForDay } from '../lib/ramadanTimes'
 import { Card, SectionLabel } from '../components/ui/Card'
-import { MODULES, isModuleOn, type OptionalModuleId } from '../modules/registry'
+import {
+  MODULES,
+  OPTIONAL_MODULE_IDS,
+  enabledForPreset,
+  isModuleOn,
+  type OptionalModuleId
+} from '../modules/registry'
 import type { Page } from '../types'
 
 type Navigate = (page: Page, options?: { category?: string }) => void
@@ -188,7 +194,17 @@ function TileStatusLine({ text }: { text: string }) {
 /** Apps screen (Phase 18b): enabled module tiles + quiet always-here links. */
 export function AppsPage({ onNavigate }: { onNavigate: Navigate }) {
   const { t } = useTranslation()
-  const { settings } = useSettings()
+  const { settings, updateSettings } = useSettings()
+
+  // Simple/Full one-tap mode (batch 2): the existing presets, brought to
+  // the front door. Data is never deleted, only modules hide/show.
+  const allOff = OPTIONAL_MODULE_IDS.every((id) => !isModuleOn(settings.modules, id))
+  const allOn = OPTIONAL_MODULE_IDS.every((id) => isModuleOn(settings.modules, id))
+  async function applyMode(preset: 'minimal' | 'everything') {
+    await updateSettings({
+      modules: { ...settings.modules, enabled: enabledForPreset(preset) }
+    })
+  }
   const enabledTiles = TILE_MODULES.filter((id) => isModuleOn(settings.modules, id))
   const recent = [...Object.entries(settings.modules.lastUsed)]
     .filter(([id]) => (TILE_MODULES as string[]).includes(id) && isModuleOn(settings.modules, id as OptionalModuleId))
@@ -206,6 +222,35 @@ export function AppsPage({ onNavigate }: { onNavigate: Navigate }) {
 
   return (
     <div className="space-y-4">
+      {!isDemoMode() && (
+        <section aria-label={t('apps.modeTitle')}>
+          <SectionLabel>{t('apps.modeTitle')}</SectionLabel>
+          <Card className="mt-2">
+            <div className="px-4 pb-4 pt-4">
+              <div className="flex flex-wrap gap-2" role="group" aria-label={t('apps.modeTitle')}>
+                <button
+                  type="button"
+                  aria-pressed={allOff}
+                  onClick={() => void applyMode('minimal')}
+                  className={`focus-ring inline-flex min-h-[44px] items-center rounded-full border px-3.5 text-sm font-medium transition-colors ${allOff ? 'border-accent bg-accent-soft text-accent-text' : 'border-line text-muted hover:text-ink'}`}
+                >
+                  {t('apps.modeSimple')}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={allOn}
+                  onClick={() => void applyMode('everything')}
+                  className={`focus-ring inline-flex min-h-[44px] items-center rounded-full border px-3.5 text-sm font-medium transition-colors ${allOn ? 'border-accent bg-accent-soft text-accent-text' : 'border-line text-muted hover:text-ink'}`}
+                >
+                  {t('apps.modeFull')}
+                </button>
+              </div>
+              <p className="mt-2.5 text-sm leading-relaxed text-muted">{t('apps.modeHint')}</p>
+            </div>
+          </Card>
+        </section>
+      )}
+
       {recent.length > 0 && (
         <section aria-label={t('apps.recentlyUsed')}>
           <SectionLabel>{t('apps.recentlyUsed')}</SectionLabel>
