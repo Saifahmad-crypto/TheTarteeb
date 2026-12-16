@@ -16,6 +16,7 @@ export type EmptyStateKind =
   | 'timeline'
   | 'ramadanHistory'
   | 'notes'
+  | 'vault'
 
 const ART: Record<EmptyStateKind, string> = {
   later: 'M6 14h36M10 22h28M14 30h20',
@@ -31,7 +32,8 @@ const ART: Record<EmptyStateKind, string> = {
   accounts: 'M9 15h30v20H9zM15 21h8M15 27h14M32 27h.01',
   timeline: 'M8 36h32M14 36v-12M24 36V16M34 36v-18M12 12h24',
   ramadanHistory: 'M30 10a13 13 0 106 24A16 16 0 0130 10zM35 12l.8 2.2L38 15l-2.2.8L35 18l-.8-2.2L32 15l2.2-.8z',
-  notes: 'M12 8h24v32H12zM17 16h14M17 23h14M17 30h9'
+  notes: 'M12 8h24v32H12zM17 16h14M17 23h14M17 30h9',
+  vault: 'M10 14h28v22H10zM10 20h28M17 27h6M33 27h.01'
 }
 
 interface EmptyStateProps {
@@ -50,7 +52,7 @@ export function EmptyState({ kind, onAction }: EmptyStateProps) {
       <p className="mt-3 text-sm font-medium text-ink">{t(`emptyStates.${kind}.title`)}</p>
       <p className="mt-1 max-w-[280px] label-text leading-relaxed text-muted">{t(`emptyStates.${kind}.body`)}</p>
       {onAction && (
-        <Button variant="ghost" className="mt-3 min-h-[44px]" onClick={onAction}>
+        <Button className="mt-3 min-h-[44px]" onClick={onAction}>
           {t(`emptyStates.${kind}.action`)}
         </Button>
       )}
