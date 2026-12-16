@@ -29,7 +29,8 @@
     "on": "On",
     "off": "Off",
     "showMore": "{{count}} aur dikhao",
-    "done": "Ho gaya"
+    "done": "Ho gaya",
+    "minutesZero": "0 min"
   },
   "pages": {
     "home": "Tarteeb",

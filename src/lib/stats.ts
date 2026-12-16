@@ -179,13 +179,15 @@ export function formatMinutes(total: number): string {
   const minutes = Math.max(0, Math.round(total))
   const hours = Math.floor(minutes / 60)
   const rest = minutes % 60
+  // "0m" reads as the word "Om" in the display font; spell zero out.
+  if (minutes === 0) return i18n.t('common.minutesZero')
   if (hours === 0) return i18n.t('common.minutesShort', { count: rest })
   if (rest === 0) return i18n.t('common.hoursShort', { count: hours })
   return i18n.t('common.hoursMinutesShort', { hours, minutes: rest })
 }
 
 export function formatDelta(delta: number): string {
-  if (delta === 0) return '0m'
+  if (delta === 0) return formatMinutes(0)
   return `${delta > 0 ? '+' : '-'}${formatMinutes(Math.abs(delta))}`
 }
 

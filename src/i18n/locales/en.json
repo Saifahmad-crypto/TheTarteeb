@@ -29,7 +29,8 @@
     "on": "On",
     "off": "Off",
     "showMore": "Show {{count}} more",
-    "done": "Done"
+    "done": "Done",
+    "minutesZero": "0 min"
   },
   "pages": {
     "home": "Tarteeb",
