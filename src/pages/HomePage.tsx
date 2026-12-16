@@ -254,7 +254,7 @@ export function HomePage({
         <BrainDump highlight={shareHighlight} />
         <StartGuidanceCard onNavigate={onNavigate} />
 
-        {/* "Abhi kya hai" first: Now strip above the desk (extras 1). */}
+        {/* What's-now first: Now strip above the desk (extras 1). */}
         <NowStrip onNavigate={onNavigate} />
         <RemindersBanner />
 
