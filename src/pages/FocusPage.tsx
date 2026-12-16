@@ -248,7 +248,7 @@ export function FocusPage({
               {isBreak ? t('focus.breakHeading') : t('focus.focusHeading')}
             </h2>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[2px] border border-line px-2 py-1 label-text uppercase tracking-label text-label">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[2px] border border-line px-2 py-1 label-text text-label">
             <Timer size={12} /> {t('focus.todayMinutes', { time: formatMinutes(todayMinutes) })}
           </span>
           {guitarOn && isGuitar && (
