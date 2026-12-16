@@ -37,6 +37,9 @@ for (const file of walk(join(root, 'src'))) {
   if (/\.test\.(ts|tsx|js|jsx)$/.test(name)) continue
   const lines = readFileSync(file, 'utf8').split(/\r?\n/)
   lines.forEach((line, index) => {
+    // Canvas colours built from CSS token triplets (read via getComputedStyle)
+    // are token-derived, not hard-coded: `rgb(${triplet('--surface', ...)} )`.
+    if (line.includes('triplet(')) return
     for (const { label, regex } of patterns) {
       regex.lastIndex = 0
       if (regex.test(line)) {

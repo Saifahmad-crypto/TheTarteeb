@@ -764,7 +764,10 @@ test('share target adds exactly one brain dump item and stays deduplicated', asy
   await postShare()
 
   await expect(page.getByText('Brain dump me add ho gaya')).toBeVisible({ timeout: 20_000 })
-  await expect(page).toHaveURL(/#\/$/)
+  // The SW redirect back home can be slow on a loaded runner (item 7):
+  // give the URL assertion the same generous window as the toast.
+  await expect(page).toHaveURL(/#\/$/, { timeout: 20_000 })
+  await page.waitForLoadState('load')
 
   // Same share again inside ten seconds: ignored. Refresh the guard
   // timestamp first so a slow runner cannot push the second share past
@@ -784,6 +787,13 @@ test('share target adds exactly one brain dump item and stays deduplicated', asy
     }
   })
   await postShare()
+
+  // Let the second POST's SW redirect fully settle before navigating, so
+  // a slow runner cannot submit the Later click mid-navigation (item 7).
+  // 'load' waits for the POST/redirect round-trip document; the URL check
+  // alone could pass instantly on the pre-submit home URL.
+  await page.waitForLoadState('load', { timeout: 20_000 }).catch(() => undefined)
+  await expect(page).toHaveURL(/#\/(later)?$/, { timeout: 20_000 })
 
   await navigate(page, 'Later')
   await expect(
