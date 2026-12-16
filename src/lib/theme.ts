@@ -17,6 +17,23 @@ export function resolveTheme(preference: ThemePreference, prefersDark: boolean):
   return prefersDark ? 'dark' : 'light'
 }
 
+/** Evening auto-dark (idea 8): from 18:00, system-theme users get dark. */
+export const EVENING_DARK_FROM_HOUR = 18
+
+/**
+ * Like resolveTheme, but `system` turns dark in the evening so the app
+ * settles with the day. Explicit light/dark choices are always respected.
+ * The hour is a parameter (never read from the clock here) so it stays pure.
+ */
+export function resolveThemeAt(
+  preference: ThemePreference,
+  prefersDark: boolean,
+  hour: number
+): ResolvedTheme {
+  if (preference === 'system' && hour >= EVENING_DARK_FROM_HOUR) return 'dark'
+  return resolveTheme(preference, prefersDark)
+}
+
 export function themeColor(resolved: ResolvedTheme): '#FFFFFF' | '#000000' {
   return resolved === 'dark' ? '#000000' : '#FFFFFF'
 }
@@ -54,9 +71,10 @@ export function systemPrefersDark(): boolean {
 export function applyTheme(
   preference: ThemePreference,
   prefersDark: boolean,
-  root: HTMLElement = document.documentElement
+  root: HTMLElement = document.documentElement,
+  hour: number = new Date().getHours()
 ): ResolvedTheme {
-  const resolved = resolveTheme(preference, prefersDark)
+  const resolved = resolveThemeAt(preference, prefersDark, hour)
   root.setAttribute('data-theme', resolved)
   root.style.colorScheme = resolved
   const meta = document.querySelector('meta[name="theme-color"]')

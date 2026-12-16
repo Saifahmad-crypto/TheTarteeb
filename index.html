@@ -33,16 +33,18 @@
         } catch (error) {
           // No matchMedia — stay light.
         }
+        var evening = false
+        try {
+          evening = new Date().getHours() >= 18
+        } catch (error) {
+          // No Date — stay with the device preference.
+        }
         var theme =
           saved === 'light' || saved === 'dark'
             ? saved
-            : saved === 'system'
-              ? dark
-                ? 'dark'
-                : 'light'
-              : dark
-                ? 'dark'
-                : 'light'
+            : dark || evening
+              ? 'dark'
+              : 'light'
         try {
           var root = document.documentElement
           root.setAttribute('data-theme', theme)
