@@ -12,7 +12,7 @@ export function RamadanHistoryPage({ onNavigate }: { onNavigate: (page: Page) =>
   const past = [...seasons].sort((a, b) => (a.start < b.start ? 1 : -1))
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <SectionLabel>{t('ramadan.history')}</SectionLabel>
       <h1 className="font-display text-[1.625rem] leading-tight text-ink">{t('ramadan.historyTitle')}</h1>
       {past.length === 0 ? (

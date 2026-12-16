@@ -196,7 +196,7 @@ export function EveningReviewPage({ onNavigate }: { onNavigate: (page: Page) => 
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex items-start justify-between gap-4 px-4 pt-4">
         <div>
           <SectionLabel>{t('eveningReview.title')}</SectionLabel>

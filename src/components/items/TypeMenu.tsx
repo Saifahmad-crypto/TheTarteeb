@@ -570,7 +570,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
       )}
 
       {step === 'deadline' && (
-        <div className="space-y-4">
+        <div className="space-y-5">
           <p className="text-sm text-muted">{t('items.deadlineQuestion')}</p>
           <Input type="date" value={due} onChange={(event) => setDue(event.target.value)} />
           <div className="flex gap-2">
@@ -585,7 +585,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
       )}
 
       {step === 'reminder' && !showNotifHelp && (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {item.kind === 'habit' ? (
             <label className="block">
               <span className="mb-1.5 block label-text uppercase tracking-label text-label">
@@ -658,7 +658,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
       )}
 
       {step === 'reminder' && showNotifHelp && (
-        <div className="space-y-4">
+        <div className="space-y-5">
           <p className="text-sm leading-relaxed text-ink">{t('items.reminderSaved')}</p>
           <p className="text-xs leading-relaxed text-muted">{t('items.reminderSavedBody')}</p>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -671,7 +671,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
       )}
 
       {step === 'repeat' && (
-        <div className="space-y-4">
+        <div className="space-y-5">
           <p className="text-sm text-muted">{t('items.repeatQuestion')}</p>
           <RepeatField
             value={repeatValue ?? null}
@@ -690,7 +690,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
       )}
 
       {step === 'repeat-scope' && (
-        <div className="space-y-4">
+        <div className="space-y-5">
           <p className="text-sm text-muted">{t('recurrence.editScope')}</p>
           <div className="space-y-2">
             <Button
@@ -723,7 +723,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
       )}
 
       {step === 'delete' && (
-        <div className="space-y-4">
+        <div className="space-y-5">
           <p className="text-sm leading-relaxed text-muted">
             {item.repeatId != null
               ? t('items.repeatingDeleteTitle')
@@ -755,7 +755,7 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
       )}
 
       {step === 'notes-choice' && (
-        <div className="space-y-4">
+        <div className="space-y-5">
           <p className="text-sm leading-relaxed text-muted">
             {t('notes.cascadeBody', { count: notesCount })}
           </p>

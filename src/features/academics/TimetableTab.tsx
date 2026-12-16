@@ -134,7 +134,7 @@ export function TimetableTab() {
   const dayLabel = DAYS.find((d) => d.key === day)?.labelKey ?? ''
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex items-start justify-between gap-3 px-4 pt-4">
         <div>
           <SectionLabel>{t('academics.tabTimetable')}</SectionLabel>
@@ -336,11 +336,11 @@ export function SlotForm({ open, onClose, semesterId, subjectId, startTime, endT
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label={t('academics.slotAria')}>
       <button type="button" aria-label={t('academics.closeAria')} className="absolute inset-0 bg-overlay" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-md animate-rise rounded-[3px] border border-line bg-surface shadow-paper mx-4 sm:mx-0">
+      <div className="relative z-10 w-full max-w-md animate-rise rounded-[6px] border border-line bg-surface shadow-paper mx-4 sm:mx-0">
         <div className="px-4 pt-4">
           <SectionLabel>{slotId != null ? t('academics.editSlot') : t('academics.addSlot')}</SectionLabel>
         </div>
-        <div className="px-4 pb-4 space-y-4">
+        <div className="px-4 pb-4 space-y-5">
           <label className="block">
             <span className="mb-1.5 block label-text uppercase tracking-label text-label">{t('academics.subjectLabel')}</span>
             <select

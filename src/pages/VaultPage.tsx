@@ -54,7 +54,7 @@ function PhotoThumb({ item, fill = false }: { item: VaultItem; fill?: boolean })
     <img
       src={src}
       alt=""
-      className={fill ? 'h-full w-full object-cover' : 'h-12 w-12 shrink-0 rounded-[4px] object-cover'}
+      className={fill ? 'h-full w-full object-cover' : 'h-12 w-12 shrink-0 rounded-[6px] object-cover'}
     />
   )
 }
@@ -306,7 +306,7 @@ export function VaultPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="px-1">
         <SectionLabel>{t('vault.title')}</SectionLabel>
         <h1 className="mt-2 font-display text-[1.625rem] leading-tight">{t('vault.title')}</h1>
@@ -519,7 +519,7 @@ export function VaultPage() {
                 type="button"
                 onClick={() => handleItemClick(item)}
                 aria-pressed={selecting ? selectedIds.includes(item.id ?? -1) : undefined}
-                className="focus-ring flex min-h-[44px] w-full items-center gap-3 rounded-[4px] border border-line bg-surface px-3 py-2.5 text-left transition-colors hover:border-accent/40"
+                className="focus-ring flex min-h-[44px] w-full items-center gap-3 rounded-[6px] border border-line bg-surface px-3 py-2.5 text-left transition-colors hover:border-accent/40"
               >
                 {item.kind === 'photo' ? (
                   <PhotoThumb item={item} />
@@ -553,7 +553,7 @@ export function VaultPage() {
         {selected && (
           <div className="space-y-3">
             {selected.kind === 'photo' && previewUrl && (
-              <img src={previewUrl} alt={selected.name} className="max-h-[50vh] w-full rounded-[4px] object-contain" />
+              <img src={previewUrl} alt={selected.name} className="max-h-[50vh] w-full rounded-[6px] object-contain" />
             )}
             {selected.mimeType.startsWith('audio/') && previewUrl && (
               <audio controls src={previewUrl} className="w-full" aria-label={selected.name} />

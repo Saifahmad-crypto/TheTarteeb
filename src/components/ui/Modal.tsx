@@ -59,7 +59,7 @@ export function Modal({ open, onClose, title, subtitle, children, className }: M
       <button type="button" aria-label={t('common.close')} className="absolute inset-0 bg-overlay" onClick={onClose} />
       <div
         className={cn(
-          'relative z-10 max-h-[88dvh] w-full overflow-y-auto rounded-t-[8px] border border-line bg-surface shadow-paper sm:max-w-md sm:rounded-[4px]',
+          'relative z-10 max-h-[88dvh] w-full overflow-y-auto rounded-t-[8px] border border-line bg-surface shadow-paper sm:max-w-md sm:rounded-[6px]',
           closing && 'modal-closing',
           className
         )}

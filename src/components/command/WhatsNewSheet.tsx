@@ -33,7 +33,7 @@ export function WhatsNewSheet({
   const { t } = useTranslation()
   return (
     <Modal open={open && version != null} onClose={onClose} title={t('whatsNew.title')}>
-      <div className="space-y-4">
+      <div className="space-y-5">
         {version && <Bullets version={version} />}
         <div className="flex justify-end pt-2">
           <Button onClick={onClose}>{t('whatsNew.gotIt')}</Button>
@@ -47,7 +47,7 @@ export function WhatsNewHistory() {
   const { t, i18n } = useTranslation()
   const language = i18n.language?.startsWith('hi') ? 'hinglish' : 'en'
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {[...WHATS_NEW].reverse().map((entry) => (
         <div key={entry.version} className={cn('border-b border-line pb-4 last:border-b-0 last:pb-0')}>
           <p className="label-text font-semibold uppercase tracking-label text-accent-text">v{entry.version}</p>

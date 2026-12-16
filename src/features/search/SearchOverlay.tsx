@@ -173,7 +173,7 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
       aria-label={t('search.title')}
       onKeyDown={onKeyDown}
     >
-      <div className="flex h-full flex-col sm:mx-auto sm:mt-[8vh] sm:h-auto sm:max-h-[78vh] sm:w-full sm:max-w-xl sm:overflow-hidden sm:rounded-[4px] sm:border sm:border-line sm:bg-surface sm:shadow-paper">
+      <div className="flex h-full flex-col sm:mx-auto sm:mt-[8vh] sm:h-auto sm:max-h-[78vh] sm:w-full sm:max-w-xl sm:overflow-hidden sm:rounded-[6px] sm:border sm:border-line sm:bg-surface sm:shadow-paper">
         <div className="flex items-center gap-2 border-b border-line bg-surface px-4 pb-3 pt-[calc(env(safe-area-inset-top)+16px)] sm:pt-4">
           <MagnifyingGlass size={18} className="shrink-0 text-muted" aria-hidden="true" />
           <input

@@ -5,7 +5,7 @@ import { SectionLabel } from '../components/ui/Card'
 export function WhatsNewPage() {
   const { t } = useTranslation()
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="px-1">
         <SectionLabel>{t('whatsNew.title')}</SectionLabel>
         <h1 className="mt-2 font-display text-[1.625rem] leading-tight">{t('whatsNew.title')}</h1>

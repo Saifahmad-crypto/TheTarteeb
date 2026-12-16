@@ -168,7 +168,7 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
           />
         </div>
       ) : screen === 'erase' ? (
-        <div className="mt-8 w-full max-w-sm space-y-4">
+        <div className="mt-8 w-full max-w-sm space-y-5">
           <div>
             <h2 className="font-display text-[1.375rem] leading-tight text-ink">{t('lock.eraseTitle')}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">{t('lock.eraseBody')}</p>
@@ -197,7 +197,7 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
           </Button>
         </div>
       ) : screen === 'recovery' ? (
-        <div className="mt-8 w-full max-w-sm space-y-4">
+        <div className="mt-8 w-full max-w-sm space-y-5">
           <div>
             <h2 className="font-display text-[1.375rem] leading-tight text-ink">{t('lock.recoveryTitle')}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">{t('lock.recoveryHint')}</p>

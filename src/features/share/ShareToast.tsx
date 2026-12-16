@@ -24,7 +24,7 @@ export function ShareToast({ toast, onDismiss, onUndo }: ShareToastProps) {
       role="status"
       aria-live="polite"
     >
-      <div className="flex items-start gap-3 rounded-[3px] border border-accent/35 bg-surface px-4 py-3 shadow-paper">
+      <div className="flex items-start gap-3 rounded-[6px] border border-accent/35 bg-surface px-4 py-3 shadow-paper">
         <Icon size={17} className={added ? 'mt-0.5 shrink-0 text-success' : 'mt-0.5 shrink-0 text-accent-text'} />
         <div className="min-w-0 flex-1">
           <p className="label-text text-ink">{message}</p>

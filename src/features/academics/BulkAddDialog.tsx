@@ -84,7 +84,7 @@ export function BulkAddDialog({ open, subject, units, onClose }: BulkAddDialogPr
       title={t('academics.syllabus.bulkTitle')}
       subtitle={subject?.name}
     >
-      <form onSubmit={submit} className="space-y-4">
+      <form onSubmit={submit} className="space-y-5">
         <p className="label-text leading-relaxed text-muted">{t('academics.syllabus.bulkHint')}</p>
 
         {units.length > 0 && (

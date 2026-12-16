@@ -101,7 +101,7 @@ export function AccountForm({ open, account, onClose }: AccountFormProps) {
       title={account ? t('accounts.form.editTitle') : t('accounts.form.newTitle')}
       subtitle={account?.tool}
     >
-      <form onSubmit={submit} className="space-y-4">
+      <form onSubmit={submit} className="space-y-5">
         <div className="flex items-start gap-2 rounded-[2px] border border-accent/30 bg-accent/[0.06] px-3 py-2.5">
           <ShieldWarning size={15} className="mt-0.5 shrink-0 text-accent-text" />
           <p className="label-text leading-relaxed text-ink">{t('accounts.form.warning')}</p>

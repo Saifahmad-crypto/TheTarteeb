@@ -120,7 +120,7 @@ export function AcademicsRemindersCard() {
         <p className="mt-1.5 text-xs leading-relaxed text-muted">{t('academics.reminders.body')}</p>
       </div>
 
-      <div className="space-y-4 px-4 py-4">
+      <div className="space-y-5 px-4 py-4">
         <div className="space-y-2">
           <p className="label-text font-medium uppercase tracking-label text-muted">
             {t('academics.reminders.daily')}

@@ -119,7 +119,7 @@ export function NotesPage({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Card>
         <div className="flex items-start justify-between gap-3 px-4 pb-4 pt-4">
           <div className="min-w-0">

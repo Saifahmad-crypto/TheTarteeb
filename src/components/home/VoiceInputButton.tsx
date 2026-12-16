@@ -170,7 +170,7 @@ export function VoiceInputButton({ onTranscript, disabled = false }: VoiceInputB
         onClose={() => setNoticeOpen(false)}
         title={t('home.brainDump.voiceNoticeTitle')}
       >
-        <div className="space-y-4">
+        <div className="space-y-5">
           <p className="text-sm leading-relaxed text-muted">{t('about.voicePrivacy')}</p>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="ghost" onClick={() => setNoticeOpen(false)}>

@@ -35,7 +35,7 @@ export function AboutPage() {
     }
   }
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('about.section')}</SectionLabel>

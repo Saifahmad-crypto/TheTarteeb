@@ -152,12 +152,12 @@ export function FocusPage({
   }, [isGuitar, idle])
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {completion && (
         <div
           role="status"
           aria-live="polite"
-          className="flex items-center gap-3 rounded-[3px] border border-accent/35 bg-accent-soft px-4 py-3"
+          className="flex items-center gap-3 rounded-[6px] border border-accent/35 bg-accent-soft px-4 py-3"
         >
           <CheckCircle size={20} weight="fill" className="shrink-0 text-accent-text" />
           <div className="min-w-0 flex-1">

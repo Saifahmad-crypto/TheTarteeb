@@ -186,7 +186,7 @@ export function AccountsPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('accounts.section')}</SectionLabel>

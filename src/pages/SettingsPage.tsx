@@ -163,7 +163,7 @@ function SettingsSection({
       data-highlighted={highlighted || undefined}
       aria-label={title}
       className={cn(
-        'space-y-4 rounded-[3px] transition-shadow duration-500',
+        'space-y-5 rounded-[6px] transition-shadow duration-500',
         highlighted && 'ring-2 ring-accent ring-offset-2 ring-offset-page'
       )}
     >
@@ -393,7 +393,7 @@ export function SettingsPage({
       : null
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
 
       <Card>
         <div className="px-4 py-4">
@@ -487,7 +487,7 @@ export function SettingsPage({
                 type="button"
                 onClick={() => chooseLanguage(option.value)}
                 aria-pressed={active}
-                className={`focus-ring flex items-center justify-between gap-3 rounded-[3px] border px-4 py-3 text-left transition-colors ${
+                className={`focus-ring flex items-center justify-between gap-3 rounded-[6px] border px-4 py-3 text-left transition-colors ${
                   active ? 'border-accent bg-accent-soft/60 text-ink' : 'border-line text-ink hover:border-accent/40'
                 }`}
               >

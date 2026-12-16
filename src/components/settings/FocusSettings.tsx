@@ -279,7 +279,7 @@ export function FocusSettings() {
           />
         </div>
         {goal.enabled && (
-          <div className="space-y-4 border-t border-line px-4 py-4">
+          <div className="space-y-5 border-t border-line px-4 py-4">
             <div className="flex flex-wrap gap-2" role="group" aria-label={t('focus.settings.goalSection')}>
               {[30, 60, 90, 120].map((preset) => (
                 <button

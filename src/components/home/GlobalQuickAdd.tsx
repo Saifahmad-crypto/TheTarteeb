@@ -113,7 +113,7 @@ export function GlobalQuickAdd({
             onClose()
             window.location.hash = '/notes?c=new'
           }}
-          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[3px] border border-line px-4 text-sm text-ink/90 transition-colors hover:border-accent/40 hover:bg-surface-2 focus-ring"
+          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[6px] border border-line px-4 text-sm text-ink/90 transition-colors hover:border-accent/40 hover:bg-surface-2 focus-ring"
         >
           <NotePencil size={16} className="text-muted" /> {t('notes.new')}
         </button>

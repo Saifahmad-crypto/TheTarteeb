@@ -192,8 +192,8 @@ function RouteFallback() {
   if (!show) return <div className="min-h-[45vh]" aria-busy="true" aria-label={t('common.loading')} />
   return (
     <div className="min-h-[45vh] space-y-3" aria-busy="true" aria-label={t('common.loading')}>
-      <div className="skeleton-pulse h-24 rounded-[3px] border border-line bg-surface-2/60" />
-      <div className="skeleton-pulse h-16 rounded-[3px] border border-line bg-surface-2/60" />
+      <div className="skeleton-pulse h-24 rounded-[6px] border border-line bg-surface-2/60" />
+      <div className="skeleton-pulse h-16 rounded-[6px] border border-line bg-surface-2/60" />
     </div>
   )
 }

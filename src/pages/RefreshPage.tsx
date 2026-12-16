@@ -36,7 +36,7 @@ export function RefreshPage({
   ]
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="px-1">
         <SectionLabel>{t('refresh.section')}</SectionLabel>
         <h1 className="mt-2 font-display text-[1.625rem] leading-tight">{t('refresh.heading')}</h1>

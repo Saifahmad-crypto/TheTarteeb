@@ -275,7 +275,7 @@ export function ModulesSettingsCard() {
             className="absolute inset-0 bg-overlay"
             onClick={() => setPendingToggle(null)}
           />
-          <div className="ui-chrome relative z-10 w-full max-w-md rounded-t-[8px] border border-line bg-surface px-5 py-5 pb-[calc(env(safe-area-inset-bottom)+20px)] shadow-paper sm:rounded-[4px]">
+          <div className="ui-chrome relative z-10 w-full max-w-md rounded-t-[8px] border border-line bg-surface px-5 py-5 pb-[calc(env(safe-area-inset-bottom)+20px)] shadow-paper sm:rounded-[6px]">
             <h2 className="font-display text-xl leading-tight">
               {pendingToggle.id === 'namaz'
                 ? t('modules.dependency.namazOffTitle')
@@ -322,7 +322,7 @@ export function ModulesSettingsCard() {
             className="absolute inset-0 bg-overlay"
             onClick={() => setPendingPreset(null)}
           />
-          <div className="ui-chrome relative z-10 w-full max-w-md rounded-t-[8px] border border-line bg-surface px-5 py-5 pb-[calc(env(safe-area-inset-bottom)+20px)] shadow-paper sm:rounded-[4px]">
+          <div className="ui-chrome relative z-10 w-full max-w-md rounded-t-[8px] border border-line bg-surface px-5 py-5 pb-[calc(env(safe-area-inset-bottom)+20px)] shadow-paper sm:rounded-[6px]">
             <h2 className="font-display text-xl leading-tight">
               {t('modules.settings.presetTitle', { preset: t(PRESET_LABEL_KEYS[pendingPreset]) })}
             </h2>

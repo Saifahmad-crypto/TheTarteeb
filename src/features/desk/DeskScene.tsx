@@ -366,7 +366,7 @@ export function DeskScene({ onNavigate, labelsVisible, onToggleLabels }: DeskSce
             className="absolute inset-0 bg-overlay"
             onClick={() => setPendingModule(null)}
           />
-          <div className="ui-chrome relative z-10 w-full max-w-md rounded-t-[8px] border border-line bg-surface px-5 py-5 pb-[calc(env(safe-area-inset-bottom)+20px)] shadow-paper sm:rounded-[4px]">
+          <div className="ui-chrome relative z-10 w-full max-w-md rounded-t-[8px] border border-line bg-surface px-5 py-5 pb-[calc(env(safe-area-inset-bottom)+20px)] shadow-paper sm:rounded-[6px]">
             <h2 className="font-display text-xl leading-tight">
               {t('modules.ask.title', { module: t(MODULES[pendingModule].labelKey) })}
             </h2>

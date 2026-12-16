@@ -221,7 +221,7 @@ export function AppsPage({ onNavigate }: { onNavigate: Navigate }) {
   ]
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {!isDemoMode() && (
         <section aria-label={t('apps.modeTitle')}>
           <SectionLabel>{t('apps.modeTitle')}</SectionLabel>
