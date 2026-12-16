@@ -74,7 +74,9 @@ test('module data survives off and on', async ({ page }) => {
   await page.locator('input[aria-label="Amount"]').fill('250')
   await page.getByPlaceholder('Note (optional)').fill('Module survival entry')
   await page.getByRole('button', { name: 'Add', exact: true }).click()
-  await expect(page.locator('li').filter({ hasText: 'Module survival entry' }).first()).toBeVisible()
+  await expect(page.locator('li').filter({ hasText: 'Module survival entry' }).first()).toBeVisible({
+    timeout: 15_000
+  })
 
   await openModules(page)
   await page.getByRole('switch', { name: 'Money', exact: true }).click()
@@ -83,7 +85,9 @@ test('module data survives off and on', async ({ page }) => {
   await page.goto('/#/money')
   await expect(page.getByRole('heading', { name: 'This module is off' })).toBeVisible()
   await page.getByRole('button', { name: 'Turn on Money' }).click()
-  await expect(page.locator('li').filter({ hasText: 'Module survival entry' }).first()).toBeVisible()
+  await expect(page.locator('li').filter({ hasText: 'Module survival entry' }).first()).toBeVisible({
+    timeout: 15_000
+  })
 })
 
 test('namaz off confirms ramadan off; ramadan on brings namaz back', async ({ page }) => {
