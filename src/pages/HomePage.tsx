@@ -209,6 +209,12 @@ export function HomePage({
   const layout = settings.homeLayout
   const visibleBase = layout.order.filter((id) => !layout.hidden.includes(id))
 
+  // Shaam mode (extras 7): from 18:00 Home quiets down — the bottom
+  // week-focus grid steps aside so the evening is just what's left
+  // today, namaz and tomorrow's first class (NowStrip). The contextual
+  // zone, weekly-review banner and desk stay: they carry their own timing.
+  const evening = new Date().getHours() >= 18
+
   function renderBaseCard(id: HomeCardId) {
     switch (id) {
       case 'todaysThree':
@@ -241,20 +247,14 @@ export function HomePage({
 
   return (
     <>
-      <div className="space-y-4">
+      {/* home-calm softens card edges on Home only (extras 5). */}
+      <div className="home-calm space-y-4">
         <HomeBannerSlot onNavigate={onNavigate} />
         <GreetingLine />
         <BrainDump highlight={shareHighlight} />
         <StartGuidanceCard onNavigate={onNavigate} />
 
-        {settings.deskView && (
-          <DeskScene
-            onNavigate={onNavigate}
-            labelsVisible={settings.showDeskLabels}
-            onToggleLabels={() => void updateSettings({ showDeskLabels: !settings.showDeskLabels })}
-          />
-        )}
-
+        {/* What's-now first: Now strip above the desk (extras 1). */}
         <NowStrip onNavigate={onNavigate} />
         <RemindersBanner />
 
@@ -264,14 +264,27 @@ export function HomePage({
           <AajKiClassesCard onNavigate={onNavigate} />
         )}
 
+        {/* The desk moved below the day's work: seen, but not first. */}
+        {settings.deskView && (
+          <DeskScene
+            onNavigate={onNavigate}
+            labelsVisible={settings.showDeskLabels}
+            onToggleLabels={() => void updateSettings({ showDeskLabels: !settings.showDeskLabels })}
+          />
+        )}
+
+        {/* Contextual zone stays in the evening: it carries time-sensitive
+            prompts (e.g. the Sunday weekly-review nudge, max two items). */}
         <ContextualZone onNavigate={onNavigate} />
 
-        <DeferredSection minHeight={180} label={t('home.deferred.weekFocus')}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <WeeklyFocusCard onNavigate={onNavigate} onPick={() => setPickerOpen(true)} />
-            <FocusShortcut onNavigate={onNavigate} />
-          </div>
-        </DeferredSection>
+        {!evening && (
+          <DeferredSection minHeight={180} label={t('home.deferred.weekFocus')}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <WeeklyFocusCard onNavigate={onNavigate} onPick={() => setPickerOpen(true)} />
+              <FocusShortcut onNavigate={onNavigate} />
+            </div>
+          </DeferredSection>
+        )}
         <DeferredSection minHeight={110}>
           <WeeklySummaryBanner onNavigate={onNavigate} />
         </DeferredSection>

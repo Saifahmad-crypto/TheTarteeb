@@ -843,6 +843,10 @@
 }
 
 
+/* Home edges softer than the rest of the app (extras 5): same tokens,
+   just at lower opacity so cards read as quiet surfaces, not boxes. */
+.home-calm .border-line { border-color: rgb(var(--line) / 0.55); }
+
 /* Manual reduce-motion override (extras 11) */
 html[data-motion='reduced'] *,
 html[data-motion='reduced'] *::before,
