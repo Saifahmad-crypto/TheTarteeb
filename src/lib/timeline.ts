@@ -147,10 +147,11 @@ export function freeGaps(
   return gaps
 }
 
-/** Formats a minutes gap as "1h 20m" / "50m". */
+/** Formats a minutes gap as "1h 20m" / "50m" / "0 min". */
 export function formatGap(minutes: number): string {
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
+  if (minutes === 0) return '0 min'
   if (h === 0) return `${m}m`
   if (m === 0) return `${h}h`
   return `${h}h ${m}m`

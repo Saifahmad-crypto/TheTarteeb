@@ -187,12 +187,12 @@ describe('formatting + summary', () => {
   })
 
   it('formats minutes and deltas', () => {
-    expect(formatMinutes(0)).toBe('0m')
+    expect(formatMinutes(0)).toBe('0 min')
     expect(formatMinutes(45)).toBe('45m')
     expect(formatMinutes(130)).toBe('2h 10m')
     expect(formatDelta(130)).toBe('+2h 10m')
     expect(formatDelta(-45)).toBe('-45m')
-    expect(formatDelta(0)).toBe('0m')
+    expect(formatDelta(0)).toBe('0 min')
   })
 
   it('builds a plain Hinglish summary', () => {
