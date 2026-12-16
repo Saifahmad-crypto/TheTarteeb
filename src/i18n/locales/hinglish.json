@@ -2491,6 +2491,11 @@
       "title": "Abhi kuchh nahi hai",
       "body": "Apna pehla note likho — type karte hi save hoga.",
       "action": "Naya note"
+    },
+    "vault": {
+      "title": "Vault khaali hai",
+      "body": "Jo photo, file, link ya awaaz-note save karoge woh yahan rehta hai — sirf isi device par.",
+      "action": "Kholo"
     }
   },
   "demo": {

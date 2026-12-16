@@ -2491,6 +2491,11 @@
       "title": "Nothing here yet",
       "body": "Write your first note — it saves as you type.",
       "action": "New note"
+    },
+    "vault": {
+      "title": "Vault is empty",
+      "body": "Photos, files, links and voice notes you save stay here, on this device only.",
+      "action": "Open"
     }
   },
   "demo": {

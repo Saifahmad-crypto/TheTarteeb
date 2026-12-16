@@ -6,6 +6,7 @@ import { db } from '../db/db'
 import { formatShort, todayKey } from '../lib/dates'
 import { buildZipBlob, type ZipEntry } from '../lib/zip'
 import { backfillVaultMetaIfNeeded, syncVaultMeta } from '../lib/vaultMeta'
+import { EmptyState } from '../components/ui/EmptyState'
 import { storageKey } from '../lib/demo'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
@@ -477,7 +478,7 @@ export function VaultPage() {
 
       {items.length === 0 ? (
         <Card>
-          <p className="px-4 py-8 text-center text-sm text-muted">{t('vault.empty')}</p>
+          <EmptyState kind="vault" />
         </Card>
       ) : viewMode === 'grid' ? (
         <ul className="grid grid-cols-3 gap-2">

@@ -61,7 +61,7 @@ test('vault saves a link and a photo, and deletes', async ({ page }) => {
 
   await page.goto('/#/vault')
   await expect(page.getByRole('heading', { name: 'Vault' }).first()).toBeVisible()
-  await expect(page.getByText(/Nothing saved yet/)).toBeVisible()
+  await expect(page.getByText(/Vault is empty/)).toBeVisible()
 
   // Save a link.
   await page.getByLabel('Save a link').fill('https://example.com/notes-page')
