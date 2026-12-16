@@ -45,7 +45,11 @@ export function FocusShortcut({ onNavigate }: { onNavigate: (page: Page) => void
         <div className="min-w-0 flex-1">
           <p className="label-text font-semibold uppercase tracking-label text-ink">{t('focusShortcut.section')}</p>
           <p className="mt-0.5 label-text text-muted">
-            <span className="font-display text-[0.9375rem] text-ink">{formatMinutes(minutes)}</span> ·{' '}
+            {minutes > 0 && (
+              <>
+                <span className="font-display text-[0.9375rem] text-ink">{formatMinutes(minutes)}</span> ·{' '}
+              </>
+            )}
             {focusRunning ? t('focusShortcut.running') : t('focusShortcut.start')}
           </p>
         </div>
