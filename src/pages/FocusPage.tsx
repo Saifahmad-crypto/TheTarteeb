@@ -285,6 +285,7 @@ export function FocusPage({
             <h2 className="mt-2 font-display text-[1.3125rem] leading-tight">
               {isBreak ? t('focus.breakHeading') : t('focus.focusHeading')}
             </h2>
+            <p className="mt-0.5 label-text text-muted">{t('focus.question')}</p>
           </div>
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[2px] border border-line px-2 py-1 label-text text-label">
             <Timer size={12} /> {t('focus.todayMinutes', { time: formatMinutes(todayMinutes) })}
