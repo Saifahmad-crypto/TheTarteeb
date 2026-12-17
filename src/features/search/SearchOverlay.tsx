@@ -24,6 +24,7 @@ import {
   type SearchGroupResult,
   type SearchResult
 } from './search'
+import { VoiceInputButton } from '../../components/home/VoiceInputButton'
 
 const GROUP_ICON: Record<SearchGroup, typeof CheckSquare> = {
   tasks: CheckSquare,
@@ -193,6 +194,11 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
             autoComplete="off"
             enterKeyHint="search"
             className="h-11 min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-placeholder"
+          />
+          <VoiceInputButton
+            onTranscript={(text) =>
+              setQuery((previous) => (previous ? `${previous} ${text}` : text))
+            }
           />
           <button
             type="button"
