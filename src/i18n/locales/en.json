@@ -1212,7 +1212,8 @@
     "parkedThoughts": "Parked thoughts",
     "parkLater": "Later",
     "parkToday": "Today's 3",
-    "parkProject": "Project"
+    "parkProject": "Project",
+    "sessionNote": "One line: how did it go?"
   },
   "namaz": {
     "section": "Prayer",
