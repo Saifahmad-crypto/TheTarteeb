@@ -1967,7 +1967,8 @@
     "finish": "Finish review",
     "skip": "Skip for today",
     "scheduleOnTimeline": "Schedule on tomorrow’s timeline",
-    "ramadanLine": "Ramadan today is marked on the Ramadan screen."
+    "ramadanLine": "Ramadan today is marked on the Ramadan screen.",
+    "glance": "Today: {{count}} done · {{minutes}} focused"
   },
   "heatmap": {
     "title": "Consistency",
