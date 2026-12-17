@@ -168,7 +168,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
           </p>
         )}
         {candidates.length === 0 ? (
-          <div className="border border-line px-4 py-6 text-center">
+          <div className="rounded-[6px] border border-line px-4 py-6 text-center">
             <p className="text-sm text-muted">{t('home.todayThree.empty')}</p>
             <p className="mt-1 label-text text-muted">{t('home.todayThree.emptyHint')}</p>
           </div>

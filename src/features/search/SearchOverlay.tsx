@@ -203,6 +203,11 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
             <X size={18} />
           </button>
         </div>
+        {query.trim() === '' && (
+          <p className="border-b border-line bg-surface px-4 py-2 label-text text-muted">
+            {t('search.hint')}
+          </p>
+        )}
 
         <div className="min-h-0 flex-1 overflow-y-auto px-2 py-3 sm:px-3">
           {!debounced.trim() && (

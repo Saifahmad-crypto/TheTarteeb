@@ -31,13 +31,15 @@ export function NamazAajCard({ onNavigate }: { onNavigate: (page: Page) => void 
         <div className="min-w-0 flex-1">
           <SectionLabel>{t('home.namazAaj.section')}</SectionLabel>
           {day.next ? (
-            <p className="mt-1 label-text text-ink">
-              {day.next.slot.label}{' '}
-              <span className="text-muted">· {formatPrayerTime(day.next.at, settings.namaz)}</span>
-              <span className="ml-1.5 text-accent-text">
+            <>
+              <p className="mt-1 font-display text-[1.0625rem] leading-tight text-ink">
+                {day.next.slot.label}{' '}
+                <span className="text-muted">{formatPrayerTime(day.next.at, settings.namaz)}</span>
+              </p>
+              <p className="mt-0.5 label-text text-accent-text">
                 {t('home.namazAaj.in', { time: countdownLabel(day.next.inMs) })}
-              </span>
-            </p>
+              </p>
+            </>
           ) : (
             <p className="mt-1 label-text text-muted">{t('home.namazAaj.fallback')}</p>
           )}

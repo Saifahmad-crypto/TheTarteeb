@@ -77,7 +77,9 @@ export function HabitsCard({ onOpenHabit }: { onOpenHabit?: (habitId: number) =>
 
         {habits.length === 0 && !adding ? (
           <div className="px-4 py-8 text-center">
-            <Flame size={22} className="mx-auto text-line" />
+            <span className="mx-auto grid h-10 w-10 place-items-center rounded-full border border-line text-muted">
+              <Flame size={18} />
+            </span>
             <p className="mt-2 text-sm text-muted">{t('home.habits.empty')}</p>
             <p className="mt-0.5 label-text text-muted">{t('home.habits.emptyHint')}</p>
           </div>

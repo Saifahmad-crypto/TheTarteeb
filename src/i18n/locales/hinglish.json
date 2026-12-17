@@ -1368,7 +1368,8 @@
       "guitar": "Guitar",
       "exams": "Exams",
       "vault": "Vault"
-    }
+    },
+    "hint": "Sab kuch dhundo: tasks, notes, classes, saved files, settings."
   },
   "share": {
     "added": "Brain dump me add ho gaya",
