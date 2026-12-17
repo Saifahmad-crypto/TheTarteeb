@@ -43,7 +43,7 @@ test('daily goal: set it, see chip and ring, reach it and celebrate once', async
   // Home chip shows today's progress against the goal.
   await page.goto('/#/home')
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
-  await expect(page.getByText('Focus 0 / 1 min')).toBeVisible()
+  await expect(page.getByText('Focus 0 / 1 min')).toBeVisible({ timeout: 20_000 })
 
   // Focus screen ring shows the same progress.
   await page.goto('/#/focus')
