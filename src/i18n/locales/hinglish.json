@@ -30,7 +30,8 @@
     "off": "Off",
     "showMore": "{{count}} aur dikhao",
     "done": "Ho gaya",
-    "minutesZero": "0 min"
+    "minutesZero": "0 min",
+    "undo": "Wapas lao"
   },
   "pages": {
     "home": "Tarteeb",
@@ -2805,6 +2806,7 @@
     "deleteSelectedConfirm": "{{count}} saved cheezein delete karein? Wapas nahi aayengi.",
     "takePhoto": "Photo lo",
     "recordStart": "Awaaz note karo",
-    "recordStop": "Recording roko"
+    "recordStop": "Recording roko",
+    "deletedCount": "{{count}} delete hui"
   }
 }

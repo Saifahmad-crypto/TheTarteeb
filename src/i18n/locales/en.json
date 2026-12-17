@@ -30,7 +30,8 @@
     "off": "Off",
     "showMore": "Show {{count}} more",
     "done": "Done",
-    "minutesZero": "0 min"
+    "minutesZero": "0 min",
+    "undo": "Undo"
   },
   "pages": {
     "home": "Tarteeb",
@@ -2805,6 +2806,7 @@
     "deleteSelectedConfirm": "Delete {{count}} saved items? This cannot be undone.",
     "takePhoto": "Take photo",
     "recordStart": "Record voice note",
-    "recordStop": "Stop recording"
+    "recordStop": "Stop recording",
+    "deletedCount": "{{count}} deleted"
   }
 }
