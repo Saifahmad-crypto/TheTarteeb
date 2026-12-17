@@ -305,7 +305,8 @@
       "afternoon": "Good afternoon.",
       "evening": "Shaam bakhair.",
       "night": "Shab bakhair."
-    }
+    },
+    "todayLine": "{{tasks}} kaam bache · {{minutes}} focus hua"
   },
   "weeklyFocus": {
     "section": "Is hafte ka focus",

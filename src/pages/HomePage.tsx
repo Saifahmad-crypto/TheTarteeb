@@ -7,7 +7,8 @@ import { getMeta, setMeta } from '../db/actions'
 import { isDemoMode } from '../lib/demo'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
 import { startOfWeek } from '../lib/stats'
-import { todayKey } from '../lib/dates'
+import { isoToDateKey, todayKey } from '../lib/dates'
+import { formatMinutes } from '../lib/stats'
 import { useSettings } from '../hooks/useSettings'
 import type { HomeCardId, Page } from '../types'
 import { BrainDump } from '../components/home/BrainDump'
@@ -61,6 +62,28 @@ function GreetingLine() {
   return (
     <p className="px-1 font-display text-[1.125rem] leading-tight">
       {name ? `${base}, ${name}.` : `${base}.`}
+    </p>
+  )
+}
+
+/** One calm line: what's left today and what was focused. */
+function TodayLine() {
+  const { t } = useTranslation()
+  const today = todayKey()
+  const data = useLiveQuery(async () => {
+    const tasks = (await db.items.where('scheduledFor').equals(today).toArray()).filter(
+      (item) => !item.done
+    ).length
+    const rows = await db.sessions.where('type').equals('focus').toArray()
+    const minutes = rows
+      .filter((session) => isoToDateKey(session.startedAt) === today)
+      .reduce((sum, session) => sum + session.durationMinutes, 0)
+    return { tasks, minutes }
+  }, [today])
+  if (!data || (data.tasks === 0 && data.minutes === 0)) return null
+  return (
+    <p className="px-1 label-text text-muted">
+      {t('home.todayLine', { tasks: data.tasks, minutes: formatMinutes(data.minutes) })}
     </p>
   )
 }
@@ -251,6 +274,7 @@ export function HomePage({
       <div className="home-calm space-y-5">
         <HomeBannerSlot onNavigate={onNavigate} />
         <GreetingLine />
+        <TodayLine />
         <BrainDump highlight={shareHighlight} />
         <StartGuidanceCard onNavigate={onNavigate} />
 

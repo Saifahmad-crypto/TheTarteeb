@@ -305,7 +305,8 @@
       "afternoon": "Good afternoon.",
       "evening": "Good evening.",
       "night": "Good night."
-    }
+    },
+    "todayLine": "{{tasks}} tasks left · {{minutes}} focused"
   },
   "weeklyFocus": {
     "section": "This week's focus",
