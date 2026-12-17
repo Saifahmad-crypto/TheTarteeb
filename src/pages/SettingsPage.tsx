@@ -398,7 +398,7 @@ export function SettingsPage({
       <Card>
         <div className="px-4 py-4">
           <label className="block">
-            <span className="label-text font-semibold uppercase tracking-label text-label">
+            <span className="label-text font-semibold text-label">
               {t('settings.search.label')}
             </span>
             <input
