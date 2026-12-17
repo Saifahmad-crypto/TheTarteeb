@@ -75,7 +75,9 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
   if (ready && settings.onboardingDone) return null
   if (hintDone && !ready) return null
 
-  const total = CARDS.length + 2
+  // Short tour: language, one question, done. The feature cards are no
+  // longer walked through (they were informational and made first run long).
+  const total = 2
   const onLanguageStep = step === 0
   const onModulesStep = step === 1
   const card = CARDS[step - 2]
@@ -291,11 +293,13 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
                       : {})
                   })
                 }
+                if (onModulesStep) return finish()
                 setStep((current) => current + 1)
               }}
               className="min-w-[120px]"
             >
-              {last ? t('onboarding.finish') : t('onboarding.next')} <ArrowRight size={14} />
+              {last || onModulesStep ? t('onboarding.finish') : t('onboarding.next')}{' '}
+              <ArrowRight size={14} />
             </Button>
           )}
         </div>

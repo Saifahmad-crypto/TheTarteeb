@@ -148,6 +148,21 @@ export function VaultPage() {
   const [selecting, setSelecting] = useState(false)
   const [selectedIds, setSelectedIds] = useState<number[]>([])
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false)
+  const [undoDeleted, setUndoDeleted] = useState<VaultItem[] | null>(null)
+  const undoTimer = useRef<number | undefined>(undefined)
+
+  function scheduleUndo(removed: VaultItem[]) {
+    window.clearTimeout(undoTimer.current)
+    setUndoDeleted(removed)
+    undoTimer.current = window.setTimeout(() => setUndoDeleted(null), 8000)
+  }
+
+  async function undoDelete() {
+    if (!undoDeleted) return
+    await db.vaultItems.bulkAdd(undoDeleted)
+    for (const item of undoDeleted) await syncVaultMeta(item)
+    setUndoDeleted(null)
+  }
 
   function toggleSelected(id: number) {
     setSelectedIds((current) =>
@@ -161,6 +176,7 @@ export function VaultPage() {
   }
 
   async function deleteSelectedItems() {
+    const removed = items.filter((item) => item.id != null && selectedIds.includes(item.id))
     for (const id of selectedIds) {
       await db.vaultItems.delete(id)
       await db.vaultMeta.delete(id)
@@ -168,6 +184,7 @@ export function VaultPage() {
     setSelectedIds([])
     setSelecting(false)
     setConfirmBulkDelete(false)
+    if (removed.length > 0) scheduleUndo(removed)
   }
 
   async function downloadAll(sourceItems: VaultItem[] = items) {
@@ -620,6 +637,24 @@ export function VaultPage() {
         confirmLabel={t('vault.delete')}
         tone="danger"
       />
+
+      {undoDeleted && (
+        <div
+          role="status"
+          className="fixed bottom-24 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full border border-line bg-surface px-4 py-1.5 shadow-paper"
+        >
+          <span className="label-text text-ink">
+            {t('vault.deletedCount', { count: undoDeleted.length })}
+          </span>
+          <button
+            type="button"
+            onClick={() => void undoDelete()}
+            className="focus-ring min-h-[44px] label-text font-semibold text-accent-text"
+          >
+            {t('common.undo')}
+          </button>
+        </div>
+      )}
 
       <ConfirmDialog
         open={confirmBulkDelete}
