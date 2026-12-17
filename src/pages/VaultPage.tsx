@@ -311,10 +311,12 @@ export function VaultPage() {
 
   async function deleteSelected() {
     if (!selected?.id) return
+    const removed = selected
     await db.vaultItems.delete(selected.id)
     await db.vaultMeta.delete(selected.id)
     setConfirmDelete(false)
     setSelected(null)
+    scheduleUndo([removed])
   }
 
   async function saveNote(value: string) {
