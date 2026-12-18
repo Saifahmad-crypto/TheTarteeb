@@ -155,6 +155,9 @@ function SettingsSection({
   children: ReactNode
 }) {
   const { t } = useTranslation()
+  // Collapsible sections (idea 1): everything starts open so nothing is
+  // hidden from a first look or from tests; tapping folds a section away.
+  const [open, setOpen] = useState(true)
   if (!visible) return null
   return (
     <section
@@ -172,13 +175,26 @@ function SettingsSection({
           <SectionLabel>{title}</SectionLabel>
           <p className="mt-1.5 text-xs leading-relaxed text-muted">{desc}</p>
         </div>
-        {onReset && (
-          <Button variant="ghost" size="sm" className="min-w-0" onClick={onReset}>
-            {t('settings.reset.button')}
-          </Button>
-        )}
+        <div className="flex items-center gap-1">
+          {onReset && (
+            <Button variant="ghost" size="sm" className="min-w-0" onClick={onReset}>
+              {t('settings.reset.button')}
+            </Button>
+          )}
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={open ? t('settings.foldSection') : t('settings.unfoldSection')}
+            onClick={() => setOpen((value) => !value)}
+            className="focus-ring grid h-11 w-11 place-items-center rounded-full text-muted transition-colors hover:text-ink"
+          >
+            <span aria-hidden="true" className={cn('text-xs transition-transform', !open && '-rotate-90')}>
+              ▾
+            </span>
+          </button>
+        </div>
       </div>
-      {children}
+      {open && children}
     </section>
   )
 }
