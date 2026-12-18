@@ -155,9 +155,10 @@ function SettingsSection({
   children: ReactNode
 }) {
   const { t } = useTranslation()
-  // Collapsible sections (idea 1): everything starts open so nothing is
-  // hidden from a first look or from tests; tapping folds a section away.
-  const [open, setOpen] = useState(true)
+  // Collapsible sections (idea 1): the everyday ones start open so the page
+  // feels short; a section that is highlighted (search hit or deep link)
+  // opens itself and everything can be folded/unfolded by hand.
+  const [open, setOpen] = useState(id === 'general' || id === 'home')
   if (!visible) return null
   return (
     <section
@@ -194,7 +195,7 @@ function SettingsSection({
           </button>
         </div>
       </div>
-      {open && children}
+      {(open || highlighted) && children}
     </section>
   )
 }

@@ -51,6 +51,11 @@ test('settings are grouped in sections; search filters and a change persists', a
   await expect(section(page, 'general').getByRole('button', { name: /Short, calm English/ })).toBeVisible()
   await expect(section(page, 'general').getByLabel('Week start')).toBeVisible()
   await expect(section(page, 'home').getByRole('heading', { name: 'Celebrations' })).toBeVisible()
+  // Everyday sections start open; the rest are folded and can be opened.
+  for (const id of ['focus', 'prayer', 'data', 'privacy', 'about']) {
+    const toggle = section(page, id).getByRole('button', { name: 'Open this section' })
+    if (await toggle.isVisible().catch(() => false)) await toggle.click()
+  }
   await expect(section(page, 'focus').getByRole('spinbutton', { name: 'Focus min' })).toBeVisible()
   await expect(section(page, 'prayer').getByText(/Prayer times|Namaz/i).first()).toBeVisible()
   await expect(section(page, 'data').getByRole('button', { name: /Export/ })).toBeVisible()

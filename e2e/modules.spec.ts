@@ -175,6 +175,11 @@ test('existing profile gets the one-time Tidy card', async ({ page }) => {
 test('modules settings and off screen have no serious axe violations', async ({ page }) => {
   await openApp(page)
   await openModules(page)
+  // The modules section is folded by default now; open it first.
+  const modulesToggle = page
+    .locator('section[data-section="modules"]')
+    .getByRole('button', { name: 'Open this section' })
+  if (await modulesToggle.isVisible().catch(() => false)) await modulesToggle.click()
   await page.waitForTimeout(800)
   const settingsAxe = await new AxeBuilder({ page }).analyze()
   expect(settingsAxe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
