@@ -1108,7 +1108,7 @@
   "about": {
     "section": "About",
     "heading": "What Tarteeb is",
-    "body": "Tarteeb is a local-first daily planner: brain dump, Today's 3, deadlines, habits, focus timer, a weekly summary and a prayer tracker — all in one place, without an account.",
+    "body": "Tarteeb keeps the whole day in one calm place: tasks and projects, focus sessions with sounds, classes and exams, prayer and habits, notes, and a private Vault for the things you want to keep. Everything stays on your device, works offline, and backs up by file whenever you want.",
     "localHeading": "Your data stays with you",
     "localBody": "All data lives in your browser's IndexedDB. No server, no cloud, no login. After the first load, the app works even without internet.",
     "privacySection": "Privacy",

@@ -1108,7 +1108,7 @@
   "about": {
     "section": "About",
     "heading": "Tarteeb kya hai",
-    "body": "Tarteeb ek local-first daily planner hai: brain dump, Aaj ke 3, deadlines, habits, focus timer, hafte ka summary aur namaz tracker — sab ek jagah, bina account ke.",
+    "body": "Tarteeb poora din ek shaant jagah rakhta hai: tasks aur projects, sounds ke saath focus sessions, classes aur exams, namaz aur aadatein, notes, aur jo cheezein rakhni hain unke liye private Vault. Sab kuch tumhari device par rehta hai, offline chalta hai, aur jab chaho file se backup hota hai.",
     "localHeading": "Saara data aapke paas",
     "localBody": "Saara data aapke browser ki IndexedDB me rehta hai. Koi server, koi cloud, koi login nahi. Internet band ho to bhi app pehli load ke baad chalta hai.",
     "privacySection": "Privacy",
