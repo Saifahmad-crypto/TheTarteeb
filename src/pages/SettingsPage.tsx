@@ -184,7 +184,7 @@ function SettingsSection({
           <button
             type="button"
             aria-expanded={open}
-            aria-label={title}
+            aria-label={open ? t('settings.foldSection') : t('settings.unfoldSection')}
             onClick={() => setOpen((value) => !value)}
             className="focus-ring grid h-11 w-11 place-items-center rounded-full text-muted transition-colors hover:text-ink"
           >

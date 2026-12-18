@@ -815,7 +815,9 @@
       "label": "Tumhara naam (optional)",
       "placeholder": "jaise Saif",
       "hint": "Sirf Home ki salaam mein istemal hota hai, isi device par. Kahin nahi jata."
-    }
+    },
+    "foldSection": "Yeh section band karo",
+    "unfoldSection": "Yeh section kholo"
   },
   "lock": {
     "title": "Tarteeb lock hai",
