@@ -899,7 +899,8 @@
     "settingsIcs": "Add weekly reminder to calendar (.ics)",
     "settingsIcsNote": "Only your calendar app can remind you when Tarteeb is closed.",
     "weekGoalsTitle": "This week's goals",
-    "weekGoalsEmpty": "No goals set for this week yet."
+    "weekGoalsEmpty": "No goals set for this week yet.",
+    "question": "How did the week go?"
   },
   "guitar": {
     "title": "Guitar",

@@ -899,7 +899,8 @@
     "settingsIcs": "Hafta reminder calendar mein jodo (.ics)",
     "settingsIcsNote": "Sirf aapka calendar app yaad dila sakta hai jab Tarteeb band ho.",
     "weekGoalsTitle": "Is hafte ke goals",
-    "weekGoalsEmpty": "Is hafte ke liye abhi koi goal nahi."
+    "weekGoalsEmpty": "Is hafte ke liye abhi koi goal nahi.",
+    "question": "Hafta kaisa raha?"
   },
   "guitar": {
     "title": "Guitar",
