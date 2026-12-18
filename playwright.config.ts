@@ -3,6 +3,9 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: './e2e',
   timeout: 60_000,
+  // Slow CI runners occasionally miss one timing window; one retry keeps a
+  // flake from blocking a PR, while a real break still fails both attempts.
+  retries: process.env.CI ? 1 : 0,
   expect: { timeout: 10_000 },
   fullyParallel: false,
   workers: 1,

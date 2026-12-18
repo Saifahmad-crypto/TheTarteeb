@@ -75,9 +75,9 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
   if (ready && settings.onboardingDone) return null
   if (hintDone && !ready) return null
 
-  // Short tour: language, one question, done. The feature cards are no
-  // longer walked through (they were informational and made first run long).
-  const total = 2
+  // Short tour: language, one question, done. The feature cards stay
+  // reachable as optional tips (button on the question step).
+  const total = step >= 2 ? CARDS.length + 2 : 2
   const onLanguageStep = step === 0
   const onModulesStep = step === 1
   const card = CARDS[step - 2]
@@ -243,6 +243,13 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
             </div>
             <p className="mt-3 label-text leading-relaxed text-muted">{t('modules.onboarding.note')}</p>
             <p className="mt-1 label-text leading-relaxed text-muted">{t('modules.onboarding.skipHint')}</p>
+            <button
+              type="button"
+              onClick={() => setStep(2)}
+              className="focus-ring mt-1 min-h-[44px] label-text font-medium text-accent-text"
+            >
+              {t('onboarding.seeTips')}
+            </button>
           </>
         ) : (
           <>
