@@ -12,6 +12,7 @@ import {
   scheduleItemBlock
 } from '../db/actions'
 import { todayKey, addDays } from '../lib/dates'
+import { formatMinutes } from '../lib/stats'
 import { parseTimeToMin } from '../lib/timeline'
 import { suggestTop3 } from '../lib/suggestions'
 import { cn } from '../lib/cn'
@@ -40,6 +41,13 @@ export function EveningReviewPage({ onNavigate }: { onNavigate: (page: Page) => 
       (i: Item) => i.done && i.completedAt != null && i.completedAt!.slice(0, 10) === today
     )
   }, [today]) ?? []
+
+  const focusMinutesToday = useLiveQuery(async () => {
+    const rows = await db.sessions.where('type').equals('focus').toArray()
+    return rows
+      .filter((session) => session.startedAt.slice(0, 10) === today)
+      .reduce((sum, session) => sum + session.durationMinutes, 0)
+  }, [today]) ?? 0
 
   const todayThree = useLiveQuery(async () => {
     return db.items
@@ -204,6 +212,14 @@ export function EveningReviewPage({ onNavigate }: { onNavigate: (page: Page) => 
           <p className="mt-0.5 label-text text-muted">
             {reviewDone ? t('eveningReview.doneToday') : t('eveningReview.notDoneYet')}
           </p>
+          {(doneItems.length > 0 || focusMinutesToday > 0) && (
+            <p className="mt-1 label-text text-muted">
+              {t('eveningReview.glance', {
+                count: doneItems.length,
+                minutes: formatMinutes(focusMinutesToday)
+              })}
+            </p>
+          )}
         </div>
         <button
           type="button"

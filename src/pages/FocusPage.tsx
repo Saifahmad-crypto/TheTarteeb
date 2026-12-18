@@ -81,6 +81,23 @@ export function FocusPage({
   const [logMetricLabel, setLogMetricLabel] = useState('')
   const [logMetricValue, setLogMetricValue] = useState('')
   const [logSaved, setLogSaved] = useState(false)
+  const [sessionNote, setSessionNote] = useState('')
+
+  // One line after a session, kept with the day's notes (idea 6).
+  async function saveSessionNote() {
+    const clean = sessionNote.trim()
+    if (!clean) return
+    const existing = await db.dailyNotes.where('date').equals(today).first()
+    if (existing?.id != null) {
+      await db.dailyNotes.update(existing.id, {
+        note: `${existing.note}\n${clean}`.trim(),
+        updatedAt: new Date().toISOString()
+      })
+    } else {
+      await db.dailyNotes.add({ date: today, note: clean, updatedAt: new Date().toISOString() })
+    }
+    setSessionNote('')
+  }
 
   const todaySessions = useLiveQuery(async () => {
     const rows = await db.sessions.toArray()
@@ -172,6 +189,27 @@ export function FocusPage({
                   })
                 : t('focus.completion.breakBody')}
             </p>
+            {completion.type === 'focus' && (
+              <form
+                className="mt-2 flex items-center gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  void saveSessionNote()
+                }}
+              >
+                <Input
+                  value={sessionNote}
+                  onChange={(event) => setSessionNote(event.target.value)}
+                  placeholder={t('focus.sessionNote')}
+                  aria-label={t('focus.sessionNote')}
+                  maxLength={200}
+                  className="h-11 min-w-0 flex-1"
+                />
+                <Button type="submit" size="sm" disabled={!sessionNote.trim()}>
+                  {t('common.save')}
+                </Button>
+              </form>
+            )}
             {completion.type === 'focus' &&
               guitarOn &&
               completion.category.toLowerCase() === 'guitar' &&
@@ -247,6 +285,7 @@ export function FocusPage({
             <h2 className="mt-2 font-display text-[1.3125rem] leading-tight">
               {isBreak ? t('focus.breakHeading') : t('focus.focusHeading')}
             </h2>
+            <p className="mt-0.5 label-text text-muted">{t('focus.question')}</p>
           </div>
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[2px] border border-line px-2 py-1 label-text text-label">
             <Timer size={12} /> {t('focus.todayMinutes', { time: formatMinutes(todayMinutes) })}

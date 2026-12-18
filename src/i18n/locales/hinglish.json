@@ -305,7 +305,8 @@
       "afternoon": "Good afternoon.",
       "evening": "Shaam bakhair.",
       "night": "Shab bakhair."
-    }
+    },
+    "todayLine": "{{tasks}} kaam bache · {{minutes}} focus hua"
   },
   "weeklyFocus": {
     "section": "Is hafte ka focus",
@@ -1211,7 +1212,9 @@
     "parkedThoughts": "Parked socha",
     "parkLater": "Baad me",
     "parkToday": "Aaj ke 3",
-    "parkProject": "Project"
+    "parkProject": "Project",
+    "sessionNote": "Ek line: kaisa raha?",
+    "question": "Abhi kis par dhyaan hai?"
   },
   "namaz": {
     "section": "Namaz",
@@ -1966,7 +1969,8 @@
     "finish": "Review khatam karo",
     "skip": "Aaj ke liye skip karo",
     "scheduleOnTimeline": "Kal ki timeline par schedule karo",
-    "ramadanLine": "Aaj ka Ramadan Ramadan screen par mark hai."
+    "ramadanLine": "Aaj ka Ramadan Ramadan screen par mark hai.",
+    "glance": "Aaj: {{count}} kaam poore · {{minutes}} focus"
   },
   "heatmap": {
     "title": "निरंतरता",

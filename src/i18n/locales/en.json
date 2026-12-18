@@ -305,7 +305,8 @@
       "afternoon": "Good afternoon.",
       "evening": "Good evening.",
       "night": "Good night."
-    }
+    },
+    "todayLine": "{{tasks}} tasks left · {{minutes}} focused"
   },
   "weeklyFocus": {
     "section": "This week's focus",
@@ -1211,7 +1212,9 @@
     "parkedThoughts": "Parked thoughts",
     "parkLater": "Later",
     "parkToday": "Today's 3",
-    "parkProject": "Project"
+    "parkProject": "Project",
+    "sessionNote": "One line: how did it go?",
+    "question": "What are you focusing on right now?"
   },
   "namaz": {
     "section": "Prayer",
@@ -1966,7 +1969,8 @@
     "finish": "Finish review",
     "skip": "Skip for today",
     "scheduleOnTimeline": "Schedule on tomorrow’s timeline",
-    "ramadanLine": "Ramadan today is marked on the Ramadan screen."
+    "ramadanLine": "Ramadan today is marked on the Ramadan screen.",
+    "glance": "Today: {{count}} done · {{minutes}} focused"
   },
   "heatmap": {
     "title": "Consistency",
