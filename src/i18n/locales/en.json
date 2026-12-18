@@ -1406,7 +1406,8 @@
     "skip": "Skip",
     "finish": "Got it",
     "next": "Next",
-    "indicator": "Tarteeb · {{step}}/{{total}}"
+    "indicator": "Tarteeb · {{step}}/{{total}}",
+    "seeTips": "See the short tips"
   },
   "pwa": {
     "title": "New version available. Update?",

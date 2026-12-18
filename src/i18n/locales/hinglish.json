@@ -1406,7 +1406,8 @@
     "skip": "Skip",
     "finish": "Samajh gaya",
     "next": "Aage",
-    "indicator": "Tarteeb · {{step}}/{{total}}"
+    "indicator": "Tarteeb · {{step}}/{{total}}",
+    "seeTips": "Chhote tips dekho"
   },
   "pwa": {
     "title": "Naya version available. Update?",
