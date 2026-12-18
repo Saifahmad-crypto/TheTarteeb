@@ -274,6 +274,7 @@ export function AppsPage({ onNavigate }: { onNavigate: Navigate }) {
       )}
 
       <section aria-label={t('apps.title')}>
+        <p className="mb-2 label-text text-muted">{t('apps.question')}</p>
         <div className="grid grid-cols-2 gap-2.5">
           {enabledTiles.map((id, index) => {
             const definition = MODULES[id]
