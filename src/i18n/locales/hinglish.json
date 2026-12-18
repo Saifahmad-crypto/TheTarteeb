@@ -2779,7 +2779,8 @@
     "modeTitle": "Simple rakho ya sab kholo?",
     "modeSimple": "Simple — sirf core",
     "modeFull": "Full — saare features",
-    "modeHint": "Simple optional modules chhupa deta hai jab tak zaroorat na ho. Tumhara save kiya data kabhi delete nahi hota — jab chaahe wapas lao."
+    "modeHint": "Simple optional modules chhupa deta hai jab tak zaroorat na ho. Tumhara save kiya data kabhi delete nahi hota — jab chaahe wapas lao.",
+    "question": "Abhi kya chahiye?"
   },
   "vault": {
     "title": "Vault",
