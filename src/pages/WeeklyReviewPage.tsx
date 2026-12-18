@@ -170,6 +170,7 @@ export function WeeklyReviewPage({ onNavigate }: { onNavigate: (page: Page) => v
         <div className="px-4 pb-4 pt-4">
           <SectionLabel>{t('weeklyReview.cardTitle')}</SectionLabel>
           <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('weeklyReview.cardBody')}</h2>
+          <p className="mt-0.5 label-text text-muted">{t('weeklyReview.question')}</p>
           <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={t('weeklyReview.cardTitle')}>
             {STEP_DEFS.map((step, i) => (
               <button
