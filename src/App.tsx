@@ -237,7 +237,7 @@ function ThemeSync() {
       media.removeEventListener('change', sync)
       window.clearInterval(timer)
     }
-  }, [ready, settings.theme, settings.accentColor, settings.fontSize, settings.reduceMotion])
+  }, [ready, settings.theme, settings.accentColor, settings.fontSize, settings.reduceMotion, settings.amoledBlack])
   return null
 }
 
