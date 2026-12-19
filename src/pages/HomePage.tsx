@@ -232,11 +232,7 @@ export function HomePage({
   const layout = settings.homeLayout
   const visibleBase = layout.order.filter((id) => !layout.hidden.includes(id))
 
-  // Shaam mode (extras 7): from 18:00 Home quiets down — the bottom
-  // week-focus grid steps aside so the evening is just what's left
-  // today, namaz and tomorrow's first class (NowStrip). The contextual
-  // zone, weekly-review banner and desk stay: they carry their own timing.
-  const evening = new Date().getHours() >= 18
+
 
   function renderBaseCard(id: HomeCardId) {
     switch (id) {
@@ -301,14 +297,12 @@ export function HomePage({
             prompts (e.g. the Sunday weekly-review nudge, max two items). */}
         <ContextualZone onNavigate={onNavigate} />
 
-        {!evening && (
-          <DeferredSection minHeight={180} label={t('home.deferred.weekFocus')}>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <WeeklyFocusCard onNavigate={onNavigate} onPick={() => setPickerOpen(true)} />
-              <FocusShortcut onNavigate={onNavigate} />
-            </div>
-          </DeferredSection>
-        )}
+        <DeferredSection minHeight={180} label={t('home.deferred.weekFocus')}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <WeeklyFocusCard onNavigate={onNavigate} onPick={() => setPickerOpen(true)} />
+            <FocusShortcut onNavigate={onNavigate} />
+          </div>
+        </DeferredSection>
         <DeferredSection minHeight={110}>
           <WeeklySummaryBanner onNavigate={onNavigate} />
         </DeferredSection>
