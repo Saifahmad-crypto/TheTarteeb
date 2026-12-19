@@ -2827,6 +2827,8 @@
     "recordStop": "Recording roko",
     "deletedCount": "{{count}} delete hui",
     "selectAll": "Sab chuno",
-    "name": "Naam"
+    "name": "Naam",
+    "rotate": "Ghumao",
+    "cropSquare": "Square crop"
   }
 }

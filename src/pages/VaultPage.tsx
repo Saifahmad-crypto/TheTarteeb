@@ -319,6 +319,41 @@ export function VaultPage() {
     scheduleUndo([removed])
   }
 
+  /** Rotate 90° or center-crop to a square, then store the new photo. */
+  async function adjustPhoto(mode: 'rotate' | 'square') {
+    if (!selected?.blob || selected.kind !== 'photo' || selected.id == null) return
+    const bitmap = await createImageBitmap(selected.blob)
+    const canvas = document.createElement('canvas')
+    let sx = 0
+    let sy = 0
+    let sw = bitmap.width
+    let sh = bitmap.height
+    if (mode === 'square') {
+      const side = Math.min(sw, sh)
+      sx = (sw - side) / 2
+      sy = (sh - side) / 2
+      sw = side
+      sh = side
+    }
+    canvas.width = mode === 'rotate' ? bitmap.height : sw
+    canvas.height = mode === 'rotate' ? bitmap.width : sh
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    if (mode === 'rotate') {
+      ctx.translate(canvas.width / 2, canvas.height / 2)
+      ctx.rotate(Math.PI / 2)
+      ctx.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2)
+    } else {
+      ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, sw, sh)
+    }
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.8))
+    if (!blob) return
+    await db.vaultItems.update(selected.id, { blob, size: blob.size, mimeType: blob.type })
+    const next = { ...selected, blob, size: blob.size, mimeType: blob.type }
+    await syncVaultMeta(next)
+    setSelected(next)
+  }
+
   async function saveName(value: string) {
     if (!selected?.id) return
     const clean = value.trim()
@@ -598,7 +633,17 @@ export function VaultPage() {
         {selected && (
           <div className="space-y-3">
             {selected.kind === 'photo' && previewUrl && (
-              <img src={previewUrl} alt={selected.name} className="max-h-[50vh] w-full rounded-[6px] object-contain" />
+              <>
+                <img src={previewUrl} alt={selected.name} className="max-h-[50vh] w-full rounded-[6px] object-contain" />
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="ghost" size="sm" onClick={() => void adjustPhoto('rotate')}>
+                    {t('vault.rotate')}
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={() => void adjustPhoto('square')}>
+                    {t('vault.cropSquare')}
+                  </Button>
+                </div>
+              </>
             )}
             {selected.mimeType.startsWith('audio/') && previewUrl && (
               <audio controls src={previewUrl} className="w-full" aria-label={selected.name} />
