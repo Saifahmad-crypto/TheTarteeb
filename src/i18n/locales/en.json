@@ -492,7 +492,8 @@
     "singleDelete": "\"{{title}}\" will be gone for good. If you have a backup it is safe; otherwise it cannot come back.",
     "stopAndDelete": "Stop repeating + delete",
     "noBack": "No, go back",
-    "yesDelete": "Yes, delete"
+    "yesDelete": "Yes, delete",
+    "focusOnThis": "Focus on this"
   },
   "recurrence": {
     "repeat": "Repeat",

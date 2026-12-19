@@ -492,7 +492,8 @@
     "singleDelete": "“{{title}}” hamesha ke liye chala jayega. Backup hai to theek, warna wapas nahi aayega.",
     "stopAndDelete": "Stop repeating + delete",
     "noBack": "Nahi, wapas",
-    "yesDelete": "Haan, delete"
+    "yesDelete": "Haan, delete",
+    "focusOnThis": "Is par focus karo"
   },
   "recurrence": {
     "repeat": "Repeat",

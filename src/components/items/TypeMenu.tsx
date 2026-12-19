@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { storageKey } from '../../lib/demo'
 import { useTranslation } from 'react-i18next'
+import { useSettings } from '../../hooks/useSettings'
+import { useTimer } from '../../hooks/useTimer'
 import {
   Bell,
   Books,
@@ -89,6 +91,8 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
   // Short undo after a delete: the menu stays open with a restore row.
   const [undoRestore, setUndoRestore] = useState<(() => Promise<void>) | null>(null)
   const undoTimer = useRef<number | undefined>(undefined)
+  const { settings } = useSettings()
+  const { start } = useTimer()
   const [due, setDue] = useState(addDays(todayKey(), 3))
   const [busy, setBusy] = useState(false)
   const [reminderAt, setReminderAt] = useState('')
@@ -460,6 +464,20 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
               </button>
             )}
           </div>
+
+          {item.kind !== 'habit' && !item.done && (
+            <button
+              type="button"
+              onClick={() => {
+                start({ phase: 'focus', category: settings.categories[0] ?? 'Study' })
+                onClose()
+              }}
+              className="flex w-full items-center gap-3 border border-line px-3 py-2.5 text-left text-sm text-ink/90 transition-colors hover:border-accent/40 hover:bg-surface-2 focus-ring"
+            >
+              <PlayCircle size={16} className="text-muted" />
+              {t('items.focusOnThis')}
+            </button>
+          )}
 
           {(projectList.length > 0 || item.projectId != null) && (
             <div>
