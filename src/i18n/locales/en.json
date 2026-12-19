@@ -310,7 +310,12 @@
       "evening": "Good evening.",
       "night": "Good night."
     },
-    "todayLine": "{{tasks}} tasks left · {{minutes}} focused"
+    "todayLine": "{{tasks}} tasks left · {{minutes}} focused",
+    "suggest": {
+      "overdue": "{{count}} things are past their date",
+      "exam": "{{count}} exam(s) in the next 7 days",
+      "go": "Go"
+    }
   },
   "weeklyFocus": {
     "section": "This week's focus",
