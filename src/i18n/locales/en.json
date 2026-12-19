@@ -1220,7 +1220,9 @@
     "parkToday": "Today's 3",
     "parkProject": "Project",
     "sessionNote": "One line: how did it go?",
-    "question": "What are you focusing on right now?"
+    "question": "What are you focusing on right now?",
+    "quickBreak": "Take a short break",
+    "quickDone": "That is enough"
   },
   "namaz": {
     "section": "Prayer",

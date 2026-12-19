@@ -210,6 +210,22 @@ export function FocusPage({
                 </Button>
               </form>
             )}
+            {completion.type === 'focus' && (
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    dismissCompletion()
+                    start({ phase: 'break', category: state.category })
+                  }}
+                >
+                  {t('focus.quickBreak')}
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => dismissCompletion()}>
+                  {t('focus.quickDone')}
+                </Button>
+              </div>
+            )}
             {completion.type === 'focus' &&
               guitarOn &&
               completion.category.toLowerCase() === 'guitar' &&
