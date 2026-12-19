@@ -78,7 +78,9 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
 
         {deadlines.length === 0 && exams.length === 0 ? (
           <div className="px-4 py-8 text-center">
-            <CalendarBlank size={22} className="mx-auto text-line" />
+            <span className="mx-auto grid h-10 w-10 place-items-center rounded-full border border-line text-muted">
+              <CalendarBlank size={18} />
+            </span>
             <p className="mt-2 text-sm text-muted">{t('home.deadlines.empty')}</p>
             <p className="mt-0.5 label-text text-muted">{t('home.deadlines.emptyHint')}</p>
           </div>
