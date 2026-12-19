@@ -338,7 +338,8 @@ async function main() {
     await scan(page, 'dialog Subject', report)
     await page.keyboard.press('Escape')
 
-    await page.goto(`${baseUrl}/#/settings`)
+    // Deep link to the data section: folded sections stay closed otherwise.
+    await page.goto(`${baseUrl}/#/settings/data`)
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.getByRole('button', { name: /Export backup/ }).click()
