@@ -31,7 +31,7 @@ import { db } from '../db/db'
 import { useRamadan } from '../features/ramadan/useRamadan'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber'
-import { setReviewGoalDone } from '../db/weeklyReview'
+import { moveReviewGoal, setReviewGoalDone } from '../db/weeklyReview'
 
 function AnimatedMinutes({ minutes }: { minutes: number }) {
   const animated = useAnimatedNumber(minutes)
@@ -67,6 +67,24 @@ function WeeklyGoalsSection({ weekStart, onNavigate }: { weekStart: string; onNa
                   className="h-5 w-5 shrink-0 accent-[rgb(var(--accent))]"
                 />
                 <span className={goal.done ? 'text-sm text-muted line-through' : 'text-sm text-ink'}>{goal.text}</span>
+                <span className="ml-auto flex shrink-0 items-center">
+                  <button
+                    type="button"
+                    aria-label={t('week.goalMoveUp')}
+                    onClick={() => void moveReviewGoal(weekStart, goal.id, -1)}
+                    className="focus-ring grid h-11 w-9 place-items-center rounded-xs text-muted transition-colors hover:text-ink"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t('week.goalMoveDown')}
+                    onClick={() => void moveReviewGoal(weekStart, goal.id, 1)}
+                    className="focus-ring grid h-11 w-9 place-items-center rounded-xs text-muted transition-colors hover:text-ink"
+                  >
+                    ↓
+                  </button>
+                </span>
               </li>
             ))}
           </ul>
