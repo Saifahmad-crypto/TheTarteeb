@@ -310,7 +310,12 @@
       "evening": "Shaam bakhair.",
       "night": "Shab bakhair."
     },
-    "todayLine": "{{tasks}} kaam bache · {{minutes}} focus hua"
+    "todayLine": "{{tasks}} kaam bache · {{minutes}} focus hua",
+    "suggest": {
+      "overdue": "{{count}} cheezein waqt se pehle baaki hain",
+      "exam": "agle 7 din mein {{count}} exam",
+      "go": "Chalo"
+    }
   },
   "weeklyFocus": {
     "section": "Is hafte ka focus",

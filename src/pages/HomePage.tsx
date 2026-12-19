@@ -7,7 +7,7 @@ import { getMeta, setMeta } from '../db/actions'
 import { isDemoMode } from '../lib/demo'
 import { parseWeeklyFocus } from '../lib/weeklyFocus'
 import { startOfWeek } from '../lib/stats'
-import { isoToDateKey, todayKey } from '../lib/dates'
+import { addDays, isoToDateKey, todayKey } from '../lib/dates'
 import { formatMinutes } from '../lib/stats'
 import { useSettings } from '../hooks/useSettings'
 import type { HomeCardId, Page } from '../types'
@@ -63,6 +63,38 @@ function GreetingLine() {
     <p className="px-1 font-display text-[1.125rem] leading-tight">
       {name ? `${base}, ${name}.` : `${base}.`}
     </p>
+  )
+}
+
+/** One suggestion at a time: the most pressing thing, with a way there. */
+function SuggestionCard({ onNavigate }: { onNavigate: Navigate }) {
+  const { t } = useTranslation()
+  const today = todayKey()
+  const suggestion = useLiveQuery(async () => {
+    const items = await db.items.toArray()
+    const overdue = items.filter((item) => !item.done && item.dueDate && item.dueDate < today).length
+    if (overdue > 0) return { id: 'overdue', count: overdue, page: 'later' as Page }
+    const exams = await db.exams
+      .where('date')
+      .between(today, addDays(today, 7), true, true)
+      .count()
+    if (exams > 0) return { id: 'exam', count: exams, page: 'academics' as Page }
+    return null
+  }, [today])
+  if (!suggestion) return null
+  return (
+    <div className="flex items-center gap-3 rounded-[6px] border border-line bg-surface px-4 py-2">
+      <p className="min-w-0 flex-1 label-text text-muted">
+        {t(`home.suggest.${suggestion.id}`, { count: suggestion.count })}
+      </p>
+      <button
+        type="button"
+        onClick={() => onNavigate(suggestion.page)}
+        className="focus-ring inline-flex min-h-[44px] shrink-0 items-center label-text font-medium text-accent-text"
+      >
+        {t('home.suggest.go')}
+      </button>
+    </div>
   )
 }
 
@@ -276,6 +308,7 @@ export function HomePage({
 
         {/* What's-now first: Now strip above the desk (extras 1). */}
         <NowStrip onNavigate={onNavigate} />
+        <SuggestionCard onNavigate={onNavigate} />
         <RemindersBanner />
 
         {visibleBase.map((id) => renderBaseCard(id))}
