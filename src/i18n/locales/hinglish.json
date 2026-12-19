@@ -262,7 +262,8 @@
       "goal": "Lakshya {{done}}/{{goal}} min",
       "continue": "Aage badho: {{module}}",
       "exam": "Exam {{name}} · {{days}} din",
-      "tomorrowClass": "Kal {{time}} · {{subject}}"
+      "tomorrowClass": "Kal {{time}} · {{subject}}",
+      "timer": "Focus - {{time}} bacha"
     },
     "contextual": {
       "hideToday": "Aaj ke liye chhupao"

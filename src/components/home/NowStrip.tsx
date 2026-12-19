@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Exam, GraduationCap, MoonStars, Target } from '@phosphor-icons/react'
+import { ArrowRight, Exam, GraduationCap, MoonStars, Target, Timer } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { useSettings } from '../../hooks/useSettings'
+import { formatClock, useTimer } from '../../hooks/useTimer'
 import { addDays, todayKey } from '../../lib/dates'
 import { goalMinutesForDate } from '../../lib/focusGoal'
 import { ramadanTimesForDay } from '../../lib/ramadanTimes'
@@ -45,6 +46,7 @@ function Chip({
 export function NowStrip({ onNavigate }: { onNavigate: Navigate }) {
   const { t } = useTranslation()
   const { settings } = useSettings()
+  const { state: timerState } = useTimer()
   const today = todayKey()
 
   const academicsOn = isModuleOn(settings.modules, 'academics')
@@ -188,6 +190,19 @@ export function NowStrip({ onNavigate }: { onNavigate: Navigate }) {
           icon={<Exam size={14} className="shrink-0 text-accent-text" aria-hidden="true" />}
           label={t('home.now.exam', { name: nextExam.name, days: nextExam.days })}
           onClick={() => onNavigate('academics', { category: 'exams' })}
+        />
+      )
+    })
+  }
+
+  if (timerState.status === 'running') {
+    chips.push({
+      id: 'timer',
+      node: (
+        <Chip
+          icon={<Timer size={14} className="shrink-0 text-accent-text" aria-hidden="true" />}
+          label={t('home.now.timer', { time: formatClock(timerState.remainingMs) })}
+          onClick={() => onNavigate('focus')}
         />
       )
     })

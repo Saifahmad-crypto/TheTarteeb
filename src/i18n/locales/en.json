@@ -262,7 +262,8 @@
       "goal": "Goal {{done}}/{{goal}} min",
       "continue": "Continue: {{module}}",
       "exam": "Exam {{name}} · {{days}}d",
-      "tomorrowClass": "Tomorrow {{time}} · {{subject}}"
+      "tomorrowClass": "Tomorrow {{time}} · {{subject}}",
+      "timer": "Focus - {{time}} left"
     },
     "contextual": {
       "hideToday": "Hide for today"
