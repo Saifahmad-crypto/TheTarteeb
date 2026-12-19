@@ -71,3 +71,6 @@ vault.kinds.${selected.kind}
 # HomePage greeting resolves home.greeting.<slot> from a literal hour table;
 # morning/afternoon/evening/night keys exist in both locales.
 greetingKey(...)
+# Home suggestion resolves home.suggest.<id> from a literal id union (overdue/exam);
+# both keys exist in en and hinglish.
+home.suggest.${suggestion.id}
