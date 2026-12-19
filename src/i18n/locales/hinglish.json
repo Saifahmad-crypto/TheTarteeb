@@ -1551,7 +1551,9 @@
     "shareRamadan": "Share card par Ramadan",
     "shareRamadanHint": "Roze aur padhe page shaamil karo. By default band hai.",
     "reviewDone": "Weekly review poora. Badhai ho.",
-    "printTasks": "Poore hue tasks"
+    "printTasks": "Poore hue tasks",
+    "goalMoveUp": "Goal upar karo",
+    "goalMoveDown": "Goal neeche karo"
   },
   "summary": {
     "empty": "Is hafte abhi koi focus ya done kaam nahi. Ek chhota session shuru karo.",

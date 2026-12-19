@@ -59,6 +59,19 @@ export async function setReviewGoalDone(weekStart: string, goalId: string, done:
   await db.weeklyReviews.update(weekStart, { goals })
 }
 
+/** Move a goal one step up (-1) or down (+1) in the week's list. */
+export async function moveReviewGoal(weekStart: string, goalId: string, dir: -1 | 1): Promise<void> {
+  const existing = await db.weeklyReviews.get(weekStart)
+  if (!existing) return
+  const index = existing.goals.findIndex((goal) => goal.id === goalId)
+  const target = index + dir
+  if (index < 0 || target < 0 || target >= existing.goals.length) return
+  const goals = [...existing.goals]
+  const [moved] = goals.splice(index, 1)
+  goals.splice(target, 0, moved)
+  await db.weeklyReviews.update(weekStart, { goals })
+}
+
 export async function updateReviewAnswers(
   weekStart: string,
   answers: WeeklyReview['answers']

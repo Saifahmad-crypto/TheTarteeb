@@ -1551,7 +1551,9 @@
     "shareRamadan": "Ramadan on the share card",
     "shareRamadanHint": "Include fasts and pages read. Off by default.",
     "reviewDone": "Weekly review complete. Nice work.",
-    "printTasks": "Tasks done"
+    "printTasks": "Tasks done",
+    "goalMoveUp": "Move goal up",
+    "goalMoveDown": "Move goal down"
   },
   "summary": {
     "empty": "No focus or finished work this week yet. Start one small session.",
