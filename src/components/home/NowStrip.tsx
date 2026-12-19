@@ -29,10 +29,10 @@ function Chip({
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent-text active:bg-surface-2 focus-ring"
+      className="inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent-text active:bg-surface-2 focus-ring"
     >
       {icon}
-      <span className="whitespace-nowrap">{label}</span>
+      <span className="min-w-0">{label}</span>
     </button>
   )
 }
