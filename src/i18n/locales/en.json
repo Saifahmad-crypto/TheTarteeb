@@ -2827,6 +2827,8 @@
     "recordStop": "Stop recording",
     "deletedCount": "{{count}} deleted",
     "selectAll": "Select all",
-    "name": "Name"
+    "name": "Name",
+    "rotate": "Rotate",
+    "cropSquare": "Crop square"
   }
 }
