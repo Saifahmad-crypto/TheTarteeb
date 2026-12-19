@@ -51,6 +51,8 @@
           root.style.colorScheme = theme
           var meta = document.querySelector('meta[name="theme-color"]')
           if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#FFFFFF')
+          var amoled = localStorage.getItem(demo ? 'demo:tarteeb.amoled' : 'tarteeb.amoled')
+          if (amoled === '1') root.setAttribute('data-amoled', 'true')
           var accent = localStorage.getItem(demo ? 'demo:tarteeb.accent' : 'tarteeb.accent')
           if (demo && !accent) accent = localStorage.getItem('tarteeb.accent')
           if (accent === 'blue' || accent === 'green' || accent === 'violet' || accent === 'amber') {

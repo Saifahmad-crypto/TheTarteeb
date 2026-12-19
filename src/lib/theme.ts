@@ -109,6 +109,20 @@ export function writeStoredAppearance(
   }
 }
 
+export const AMOLED_STORAGE_KEY = 'tarteeb.amoled'
+
+/** Mirror the AMOLED choice so the pre-paint boot script can apply it. */
+export function writeStoredAmoled(
+  on: boolean,
+  storage: Pick<Storage, 'setItem'> = localStorage
+): void {
+  try {
+    storage.setItem(storageKey(AMOLED_STORAGE_KEY), on ? '1' : '0')
+  } catch {
+    // Private mode / quota — boot falls back to the normal dark palette.
+  }
+}
+
 export const MOTION_STORAGE_KEY = 'tarteeb.motion'
 
 export function applyMotion(reduced: boolean, root: HTMLElement = document.documentElement): void {
