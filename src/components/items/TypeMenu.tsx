@@ -21,6 +21,7 @@ import {
   addRecurrence,
   assignToProject,
   deleteItem,
+  deleteItemWithUndo,
   deleteRecurrence,
   getRecurrence,
   setItemKind,
@@ -85,6 +86,9 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
   const { t } = useTranslation()
   const notesOn = useModuleEnabled('notes')
   const [step, setStep] = useState<Step>('types')
+  // Short undo after a delete: the menu stays open with a restore row.
+  const [undoRestore, setUndoRestore] = useState<(() => Promise<void>) | null>(null)
+  const undoTimer = useRef<number | undefined>(undefined)
   const [due, setDue] = useState(addDays(todayKey(), 3))
   const [busy, setBusy] = useState(false)
   const [reminderAt, setReminderAt] = useState('')
@@ -187,13 +191,34 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
     await pending.proceed()
   }
 
+  function offerUndo(restore: (() => Promise<void>) | null) {
+    if (!restore) {
+      onClose()
+      return
+    }
+    setUndoRestore(() => restore)
+    window.clearTimeout(undoTimer.current)
+    undoTimer.current = window.setTimeout(() => {
+      setUndoRestore(null)
+      onClose()
+    }, 7000)
+  }
+
+  async function undoNow() {
+    if (!undoRestore) return
+    window.clearTimeout(undoTimer.current)
+    await undoRestore()
+    setUndoRestore(null)
+    onClose()
+  }
+
   async function remove() {
     if (!item) return
     await guardNotes([item.id], async () => {
       setBusy(true)
-      await deleteItem(item.id)
+      const restore = await deleteItemWithUndo(item.id)
       setBusy(false)
-      onClose()
+      offerUndo(restore)
     })
   }
 
@@ -287,9 +312,9 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
     if (!item) return
     await guardNotes([item.id], async () => {
       setBusy(true)
-      await deleteItem(item.id)
+      const restore = await deleteItemWithUndo(item.id)
       setBusy(false)
-      onClose()
+      offerUndo(restore)
     })
   }
 
@@ -770,6 +795,22 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
               {t('notes.deleteNotesToo')}
             </Button>
           </div>
+        </div>
+      )}
+
+      {undoRestore && (
+        <div
+          role="status"
+          className="mt-3 flex items-center justify-between gap-3 rounded-[6px] border border-line bg-surface-2 px-3 py-1.5"
+        >
+          <span className="label-text text-ink">{t('common.deleted')}</span>
+          <button
+            type="button"
+            onClick={() => void undoNow()}
+            className="focus-ring min-h-[44px] label-text font-semibold text-accent-text"
+          >
+            {t('common.undo')}
+          </button>
         </div>
       )}
     </Modal>

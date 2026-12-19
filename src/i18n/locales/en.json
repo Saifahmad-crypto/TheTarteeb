@@ -32,7 +32,8 @@
     "done": "Done",
     "minutesZero": "0 min",
     "undo": "Undo",
-    "clear": "Clear"
+    "clear": "Clear",
+    "deleted": "Deleted"
   },
   "pages": {
     "home": "Tarteeb",
