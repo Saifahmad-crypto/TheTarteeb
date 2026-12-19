@@ -172,7 +172,11 @@ function SettingsSection({
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-3 px-1">
-        <div className="min-w-0">
+        {/* The whole title block is a comfortable tap target for folding. */}
+        <div
+          className="min-w-0 flex-1 cursor-pointer select-none"
+          onClick={() => setOpen((value) => !value)}
+        >
           <SectionLabel>{title}</SectionLabel>
           <p className="mt-1.5 text-xs leading-relaxed text-muted">{desc}</p>
         </div>
@@ -189,7 +193,10 @@ function SettingsSection({
             onClick={() => setOpen((value) => !value)}
             className="focus-ring grid h-11 w-11 place-items-center rounded-full text-muted transition-colors hover:text-ink"
           >
-            <span aria-hidden="true" className={cn('text-xs transition-transform', !open && '-rotate-90')}>
+            <span
+              aria-hidden="true"
+              className={cn('text-base leading-none transition-transform', !open && '-rotate-90')}
+            >
               ▾
             </span>
           </button>
