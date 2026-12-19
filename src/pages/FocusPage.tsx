@@ -216,7 +216,7 @@ export function FocusPage({
                   size="sm"
                   onClick={() => {
                     dismissCompletion()
-                    start({ phase: 'break', category: state.category })
+                    start({ phase: 'short', category: state.category })
                   }}
                 >
                   {t('focus.quickBreak')}
