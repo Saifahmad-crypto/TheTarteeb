@@ -1388,7 +1388,9 @@
       "exams": "Exams",
       "vault": "Vault"
     },
-    "hint": "Search everything: tasks, notes, classes, saved files, settings."
+    "hint": "Search everything: tasks, notes, classes, saved files, settings.",
+    "filterLabel": "Filter results",
+    "filterAll": "All"
   },
   "share": {
     "added": "Added to brain dump",

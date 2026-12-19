@@ -77,6 +77,8 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
     }
   })
 
+  const [groupFilter, setGroupFilter] = useState<SearchGroup | null>(null)
+
   function remember(value: string) {
     const clean = value.trim()
     if (!clean) return
@@ -146,10 +148,10 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
 
   const visible = useMemo(
     () =>
-      groups.flatMap((entry) =>
+      (groupFilter ? groups.filter((entry) => entry.group === groupFilter) : groups).flatMap((entry) =>
         entry.results.slice(0, expanded.has(entry.group) ? entry.results.length : 10).map((result) => result)
       ),
-    [groups, expanded]
+    [groups, expanded, groupFilter]
   )
 
   const indexByKey = useMemo(() => {
@@ -273,7 +275,34 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
 
           {totals > 0 && (
             <div id={listId} role="listbox" aria-label={t('search.resultsLabel')} className="space-y-3">
-              {groups.map((entry) => {
+              {groups.length > 1 && (
+            <div
+              className="flex flex-wrap gap-1.5 border-b border-line bg-surface px-4 py-1.5"
+              role="group"
+              aria-label={t('search.filterLabel')}
+            >
+              <button
+                type="button"
+                aria-pressed={groupFilter === null}
+                onClick={() => setGroupFilter(null)}
+                className={`focus-ring min-h-[44px] rounded-full border px-3 label-text transition-colors ${groupFilter === null ? 'border-accent bg-accent-soft text-accent-text' : 'border-line text-muted hover:text-ink'}`}
+              >
+                {t('search.filterAll')}
+              </button>
+              {groups.map((entry) => (
+                <button
+                  key={entry.group}
+                  type="button"
+                  aria-pressed={groupFilter === entry.group}
+                  onClick={() => setGroupFilter(entry.group)}
+                  className={`focus-ring min-h-[44px] rounded-full border px-3 label-text transition-colors ${groupFilter === entry.group ? 'border-accent bg-accent-soft text-accent-text' : 'border-line text-muted hover:text-ink'}`}
+                >
+                  {t(`search.groups.${entry.group}`)}
+                </button>
+              ))}
+            </div>
+          )}
+          {groups.map((entry) => {
                 const Icon = GROUP_ICON[entry.group]
                 const isExpanded = expanded.has(entry.group)
                 const shown = entry.results.slice(0, isExpanded ? entry.results.length : 10)

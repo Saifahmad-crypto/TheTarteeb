@@ -1388,7 +1388,9 @@
       "exams": "Exams",
       "vault": "Vault"
     },
-    "hint": "Sab kuch dhundo: tasks, notes, classes, saved files, settings."
+    "hint": "Sab kuch dhundo: tasks, notes, classes, saved files, settings.",
+    "filterLabel": "Results filter karo",
+    "filterAll": "Sab"
   },
   "share": {
     "added": "Brain dump me add ho gaya",
