@@ -1977,7 +1977,8 @@
     "skip": "Aaj ke liye skip karo",
     "scheduleOnTimeline": "Kal ki timeline par schedule karo",
     "ramadanLine": "Aaj ka Ramadan Ramadan screen par mark hai.",
-    "glance": "Aaj: {{count}} kaam poore · {{minutes}} focus"
+    "glance": "Aaj: {{count}} kaam poore · {{minutes}} focus",
+    "carryHint": "{{count}} kaam abhi bache - kal le jayein?"
   },
   "heatmap": {
     "title": "निरंतरता",

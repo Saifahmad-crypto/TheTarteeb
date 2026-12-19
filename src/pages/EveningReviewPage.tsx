@@ -220,6 +220,11 @@ export function EveningReviewPage({ onNavigate }: { onNavigate: (page: Page) => 
               })}
             </p>
           )}
+          {todayThree.length > 0 && (
+            <p className="mt-1 label-text text-muted">
+              {t('eveningReview.carryHint', { count: todayThree.length })}
+            </p>
+          )}
         </div>
         <button
           type="button"

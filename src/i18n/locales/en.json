@@ -1977,7 +1977,8 @@
     "skip": "Skip for today",
     "scheduleOnTimeline": "Schedule on tomorrow’s timeline",
     "ramadanLine": "Ramadan today is marked on the Ramadan screen.",
-    "glance": "Today: {{count}} done · {{minutes}} focused"
+    "glance": "Today: {{count}} done · {{minutes}} focused",
+    "carryHint": "{{count}} still open - carry them to tomorrow?"
   },
   "heatmap": {
     "title": "Consistency",
