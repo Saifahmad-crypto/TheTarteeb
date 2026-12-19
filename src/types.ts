@@ -177,6 +177,8 @@ export interface Settings {
   language: AppLanguage
   /** UI theme. Missing on old settings/backups, normalized to `system`. */
   theme: ThemePreference
+  /** Dark theme uses true blacks (AMOLED-friendly). */
+  amoledBlack: boolean
   /** Academics preferences. */
   academics: AcademicsSettings
   /** Voice typing preferences for brain dump. */

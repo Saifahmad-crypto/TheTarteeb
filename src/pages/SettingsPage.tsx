@@ -558,6 +558,16 @@ export function SettingsPage({
             })}
           </div>
           <p className="mt-2 label-text leading-relaxed text-muted">{t('settings.theme.hint')}</p>
+          <label className="mt-3 flex min-h-[44px] items-center justify-between gap-3">
+            <span className="text-sm text-ink">{t('settings.amoled.label')}</span>
+            <input
+              type="checkbox"
+              checked={settings.amoledBlack}
+              onChange={(event) => void updateSettings({ amoledBlack: event.target.checked })}
+              className="h-5 w-5 accent-[rgb(var(--accent))]"
+            />
+          </label>
+          <p className="mt-1 label-text leading-relaxed text-muted">{t('settings.amoled.hint')}</p>
         </div>
       </Card>
 

@@ -204,6 +204,7 @@ export const DEFAULT_SETTINGS: Settings = {
   onboardingDone: false,
   language: 'en',
   theme: 'system',
+  amoledBlack: false,
   academics: DEFAULT_ACADEMICS_SETTINGS,
   voice: DEFAULT_VOICE_SETTINGS,
   shareCard: DEFAULT_SHARE_CARD_SETTINGS,
@@ -382,6 +383,7 @@ export function normalizeSettings(raw: unknown): Settings {
     onboardingDone: asBoolean(input.onboardingDone, DEFAULT_SETTINGS.onboardingDone),
     language: input.language === 'hinglish' ? 'hinglish' : DEFAULT_SETTINGS.language,
     theme: normalizeTheme(input.theme),
+    amoledBlack: asBoolean(input.amoledBlack, DEFAULT_SETTINGS.amoledBlack),
     academics: {
       defaultAttendanceTarget: clampInt(
         rawAcademics.defaultAttendanceTarget,

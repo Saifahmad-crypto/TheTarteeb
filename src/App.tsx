@@ -37,6 +37,7 @@ import { appVersion } from './lib/version'
 import { undoLast } from './lib/undoService'
 import { runAutoBackupIfDue } from './lib/autoBackup'
 import { warmUpAudio } from './lib/feedback'
+import { writeStoredAmoled } from './lib/theme'
 import { backfillVaultMetaIfNeeded } from './lib/vaultMeta'
 import { useAppBadge } from './hooks/useAppBadge'
 import { useAppLock } from './hooks/useAppLock'
@@ -221,6 +222,8 @@ function ThemeSync() {
       writeStoredTheme(settings.theme)
       applyAppearance(settings.accentColor, settings.fontSize)
       writeStoredAppearance(settings.accentColor, settings.fontSize)
+      document.documentElement.setAttribute('data-amoled', settings.amoledBlack ? 'true' : 'false')
+      writeStoredAmoled(settings.amoledBlack)
       applyMotion(settings.reduceMotion)
       writeStoredMotion(settings.reduceMotion)
     }
@@ -234,7 +237,7 @@ function ThemeSync() {
       media.removeEventListener('change', sync)
       window.clearInterval(timer)
     }
-  }, [ready, settings.theme, settings.accentColor, settings.fontSize, settings.reduceMotion])
+  }, [ready, settings.theme, settings.accentColor, settings.fontSize, settings.reduceMotion, settings.amoledBlack])
   return null
 }
 

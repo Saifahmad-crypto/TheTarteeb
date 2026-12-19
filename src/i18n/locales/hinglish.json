@@ -827,7 +827,11 @@
       "hint": "Sirf Home ki salaam mein istemal hota hai, isi device par. Kahin nahi jata."
     },
     "foldSection": "Yeh section band karo",
-    "unfoldSection": "Yeh section kholo"
+    "unfoldSection": "Yeh section kholo",
+    "amoled": {
+      "label": "AMOLED kala",
+      "hint": "Dark theme mein poora kala rang (OLED screen par battery bachti hai)."
+    }
   },
   "lock": {
     "title": "Tarteeb lock hai",
