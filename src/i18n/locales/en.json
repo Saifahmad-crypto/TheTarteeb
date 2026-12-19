@@ -288,7 +288,8 @@
     },
     "banner": {
       "tipDismiss": "Dismiss tip",
-      "install": "Install app"
+      "install": "Install app",
+      "installIos": "On iPhone: Share, then Add to Home Screen."
     },
     "guidance": {
       "title": "Start here",

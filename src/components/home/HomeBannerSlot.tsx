@@ -8,6 +8,7 @@ import { getMeta, setMeta } from '../../db/actions'
 import { checkDatabase } from '../../db/health'
 import { relativeBackupLabel } from '../../lib/dates'
 import { isDemoMode } from '../../lib/demo'
+import { isIosInstallable } from '../../hooks/useInstallPrompt'
 import { pickBanner } from '../../lib/homeContextual'
 import { Button } from '../ui/Button'
 import { ShareBackupButton } from '../backup/ShareBackupButton'
@@ -169,6 +170,11 @@ export function HomeBannerSlot({ onNavigate }: { onNavigate: Navigate }) {
             >
               <DownloadSimple size={14} /> {t('home.banner.install')}
             </Button>
+          )}
+          {!installPrompt && isIosInstallable() && (
+            <p className="mt-2 label-text leading-relaxed text-ink">
+              {t('home.banner.installIos')}
+            </p>
           )}
         </div>
         <button

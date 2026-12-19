@@ -288,7 +288,8 @@
     },
     "banner": {
       "tipDismiss": "Tip band karo",
-      "install": "App install karo"
+      "install": "App install karo",
+      "installIos": "iPhone par: Share dabao, phir Add to Home Screen."
     },
     "guidance": {
       "title": "Yahan se shuru karo",
