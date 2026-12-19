@@ -31,7 +31,8 @@
     "showMore": "Show {{count}} more",
     "done": "Done",
     "minutesZero": "0 min",
-    "undo": "Undo"
+    "undo": "Undo",
+    "clear": "Clear"
   },
   "pages": {
     "home": "Tarteeb",
@@ -2816,6 +2817,7 @@
     "takePhoto": "Take photo",
     "recordStart": "Record voice note",
     "recordStop": "Stop recording",
-    "deletedCount": "{{count}} deleted"
+    "deletedCount": "{{count}} deleted",
+    "selectAll": "Select all"
   }
 }

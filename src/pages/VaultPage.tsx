@@ -477,9 +477,23 @@ export function VaultPage() {
         </div>
       )}
 
-      {selecting && selectedIds.length > 0 && (
+      {selecting && (
         <div className="flex flex-wrap items-center gap-2" role="status">
           <span className="label-text text-muted">{t('vault.selectedCount', { count: selectedIds.length })}</span>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() =>
+              setSelectedIds(
+                selectedIds.length === items.length
+                  ? []
+                  : items.filter((item) => item.id != null).map((item) => item.id as number)
+              )
+            }
+          >
+            {selectedIds.length === items.length ? t('common.clear') : t('vault.selectAll')}
+          </Button>
+          {selectedIds.length > 0 && (
           <Button
             variant="ghost"
             size="sm"
@@ -492,6 +506,7 @@ export function VaultPage() {
           <Button variant="ghost" size="sm" className="text-danger" onClick={() => setConfirmBulkDelete(true)}>
             <Trash size={14} /> {t('vault.delete')}
           </Button>
+          )}
         </div>
       )}
 
