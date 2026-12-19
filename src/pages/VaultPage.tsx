@@ -494,18 +494,20 @@ export function VaultPage() {
             {selectedIds.length === items.length ? t('common.clear') : t('vault.selectAll')}
           </Button>
           {selectedIds.length > 0 && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() =>
-              void downloadAll(items.filter((item) => item.id != null && selectedIds.includes(item.id)))
-            }
-          >
-            <DownloadSimple size={14} /> {t('vault.downloadAll')}
-          </Button>
-          <Button variant="ghost" size="sm" className="text-danger" onClick={() => setConfirmBulkDelete(true)}>
-            <Trash size={14} /> {t('vault.delete')}
-          </Button>
+            <>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() =>
+                  void downloadAll(items.filter((item) => item.id != null && selectedIds.includes(item.id)))
+                }
+              >
+                <DownloadSimple size={14} /> {t('vault.downloadAll')}
+              </Button>
+              <Button variant="ghost" size="sm" className="text-danger" onClick={() => setConfirmBulkDelete(true)}>
+                <Trash size={14} /> {t('vault.delete')}
+              </Button>
+            </>
           )}
         </div>
       )}
