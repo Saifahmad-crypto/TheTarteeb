@@ -31,7 +31,9 @@
     "showMore": "Show {{count}} more",
     "done": "Done",
     "minutesZero": "0 min",
-    "undo": "Undo"
+    "undo": "Undo",
+    "clear": "Clear",
+    "deleted": "Deleted"
   },
   "pages": {
     "home": "Tarteeb",
@@ -261,7 +263,8 @@
       "goal": "Goal {{done}}/{{goal}} min",
       "continue": "Continue: {{module}}",
       "exam": "Exam {{name}} · {{days}}d",
-      "tomorrowClass": "Tomorrow {{time}} · {{subject}}"
+      "tomorrowClass": "Tomorrow {{time}} · {{subject}}",
+      "timer": "Focus - {{time}} left"
     },
     "contextual": {
       "hideToday": "Hide for today"
@@ -286,7 +289,8 @@
     },
     "banner": {
       "tipDismiss": "Dismiss tip",
-      "install": "Install app"
+      "install": "Install app",
+      "installIos": "On iPhone: Share, then Add to Home Screen."
     },
     "guidance": {
       "title": "Start here",
@@ -1217,7 +1221,9 @@
     "parkToday": "Today's 3",
     "parkProject": "Project",
     "sessionNote": "One line: how did it go?",
-    "question": "What are you focusing on right now?"
+    "question": "What are you focusing on right now?",
+    "quickBreak": "Take a short break",
+    "quickDone": "That is enough"
   },
   "namaz": {
     "section": "Prayer",
@@ -1974,7 +1980,8 @@
     "skip": "Skip for today",
     "scheduleOnTimeline": "Schedule on tomorrow’s timeline",
     "ramadanLine": "Ramadan today is marked on the Ramadan screen.",
-    "glance": "Today: {{count}} done · {{minutes}} focused"
+    "glance": "Today: {{count}} done · {{minutes}} focused",
+    "carryHint": "{{count}} still open - carry them to tomorrow?"
   },
   "heatmap": {
     "title": "Consistency",
@@ -2816,6 +2823,8 @@
     "takePhoto": "Take photo",
     "recordStart": "Record voice note",
     "recordStop": "Stop recording",
-    "deletedCount": "{{count}} deleted"
+    "deletedCount": "{{count}} deleted",
+    "selectAll": "Select all",
+    "name": "Name"
   }
 }

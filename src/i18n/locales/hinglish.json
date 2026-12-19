@@ -31,7 +31,9 @@
     "showMore": "{{count}} aur dikhao",
     "done": "Ho gaya",
     "minutesZero": "0 min",
-    "undo": "Wapas lao"
+    "undo": "Wapas lao",
+    "clear": "Saaf karo",
+    "deleted": "Delete ho gaya"
   },
   "pages": {
     "home": "Tarteeb",
@@ -261,7 +263,8 @@
       "goal": "Lakshya {{done}}/{{goal}} min",
       "continue": "Aage badho: {{module}}",
       "exam": "Exam {{name}} · {{days}} din",
-      "tomorrowClass": "Kal {{time}} · {{subject}}"
+      "tomorrowClass": "Kal {{time}} · {{subject}}",
+      "timer": "Focus - {{time}} bacha"
     },
     "contextual": {
       "hideToday": "Aaj ke liye chhupao"
@@ -286,7 +289,8 @@
     },
     "banner": {
       "tipDismiss": "Tip band karo",
-      "install": "App install karo"
+      "install": "App install karo",
+      "installIos": "iPhone par: Share dabao, phir Add to Home Screen."
     },
     "guidance": {
       "title": "Yahan se shuru karo",
@@ -1217,7 +1221,9 @@
     "parkToday": "Aaj ke 3",
     "parkProject": "Project",
     "sessionNote": "Ek line: kaisa raha?",
-    "question": "Abhi kis par dhyaan hai?"
+    "question": "Abhi kis par dhyaan hai?",
+    "quickBreak": "Chhota break lo",
+    "quickDone": "Bas itna kaafi hai"
   },
   "namaz": {
     "section": "Namaz",
@@ -1974,7 +1980,8 @@
     "skip": "Aaj ke liye skip karo",
     "scheduleOnTimeline": "Kal ki timeline par schedule karo",
     "ramadanLine": "Aaj ka Ramadan Ramadan screen par mark hai.",
-    "glance": "Aaj: {{count}} kaam poore · {{minutes}} focus"
+    "glance": "Aaj: {{count}} kaam poore · {{minutes}} focus",
+    "carryHint": "{{count}} kaam abhi bache - kal le jayein?"
   },
   "heatmap": {
     "title": "निरंतरता",
@@ -2816,6 +2823,8 @@
     "takePhoto": "Photo lo",
     "recordStart": "Awaaz note karo",
     "recordStop": "Recording roko",
-    "deletedCount": "{{count}} delete hui"
+    "deletedCount": "{{count}} delete hui",
+    "selectAll": "Sab chuno",
+    "name": "Naam"
   }
 }

@@ -319,6 +319,14 @@ export function VaultPage() {
     scheduleUndo([removed])
   }
 
+  async function saveName(value: string) {
+    if (!selected?.id) return
+    const clean = value.trim()
+    if (!clean || clean === selected.name) return
+    await db.vaultItems.update(selected.id, { name: clean })
+    await syncVaultMeta({ ...selected, name: clean })
+  }
+
   async function saveNote(value: string) {
     if (!selected?.id) return
     await db.vaultItems.update(selected.id, { note: value })
@@ -477,21 +485,38 @@ export function VaultPage() {
         </div>
       )}
 
-      {selecting && selectedIds.length > 0 && (
+      {selecting && (
         <div className="flex flex-wrap items-center gap-2" role="status">
           <span className="label-text text-muted">{t('vault.selectedCount', { count: selectedIds.length })}</span>
           <Button
             variant="ghost"
             size="sm"
             onClick={() =>
-              void downloadAll(items.filter((item) => item.id != null && selectedIds.includes(item.id)))
+              setSelectedIds(
+                selectedIds.length === items.length
+                  ? []
+                  : items.filter((item) => item.id != null).map((item) => item.id as number)
+              )
             }
           >
-            <DownloadSimple size={14} /> {t('vault.downloadAll')}
+            {selectedIds.length === items.length ? t('common.clear') : t('vault.selectAll')}
           </Button>
-          <Button variant="ghost" size="sm" className="text-danger" onClick={() => setConfirmBulkDelete(true)}>
-            <Trash size={14} /> {t('vault.delete')}
-          </Button>
+          {selectedIds.length > 0 && (
+            <>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() =>
+                  void downloadAll(items.filter((item) => item.id != null && selectedIds.includes(item.id)))
+                }
+              >
+                <DownloadSimple size={14} /> {t('vault.downloadAll')}
+              </Button>
+              <Button variant="ghost" size="sm" className="text-danger" onClick={() => setConfirmBulkDelete(true)}>
+                <Trash size={14} /> {t('vault.delete')}
+              </Button>
+            </>
+          )}
         </div>
       )}
 
@@ -585,6 +610,15 @@ export function VaultPage() {
             {selected.kind === 'link' && selected.url && (
               <p className="truncate text-sm text-accent-text">{selected.url}</p>
             )}
+            <label className="block">
+              <span className="label-text text-ink">{t('vault.name')}</span>
+              <input
+                defaultValue={selected.name}
+                onBlur={(event) => void saveName(event.target.value)}
+                className={inputClass('mt-1.5 h-12')}
+                aria-label={t('vault.name')}
+              />
+            </label>
             <label className="block">
               <span className="label-text text-ink">{t('vault.note')}</span>
               <input

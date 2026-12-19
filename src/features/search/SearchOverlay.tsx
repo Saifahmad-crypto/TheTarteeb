@@ -65,6 +65,31 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
   const inputId = useId()
   const listId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
+  const [recent, setRecent] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('tarteeb.recentSearches')
+      const parsed = raw ? (JSON.parse(raw) as unknown) : []
+      return Array.isArray(parsed)
+        ? parsed.filter((value): value is string => typeof value === 'string').slice(0, 5)
+        : []
+    } catch {
+      return []
+    }
+  })
+
+  function remember(value: string) {
+    const clean = value.trim()
+    if (!clean) return
+    setRecent((current) => {
+      const next = [clean, ...current.filter((entry) => entry !== clean)].slice(0, 5)
+      try {
+        localStorage.setItem('tarteeb.recentSearches', JSON.stringify(next))
+      } catch {
+        // Best effort; the chips just won't persist.
+      }
+      return next
+    })
+  }
   const [query, setQuery] = useState('')
   const [debounced, setDebounced] = useState('')
   const [groups, setGroups] = useState<SearchGroupResult[]>([])
@@ -158,6 +183,7 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
     }
     if (event.key === 'Enter' && visible[active]) {
       event.preventDefault()
+      remember(query)
       choose(visible[active])
     }
   }
@@ -210,9 +236,23 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
           </button>
         </div>
         {query.trim() === '' && (
-          <p className="border-b border-line bg-surface px-4 py-2 label-text text-muted">
-            {t('search.hint')}
-          </p>
+          <div className="border-b border-line bg-surface px-4 py-2">
+            <p className="label-text text-muted">{t('search.hint')}</p>
+            {recent.length > 0 && (
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {recent.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setQuery(value)}
+                    className="focus-ring min-h-[44px] max-w-full truncate rounded-full border border-line px-3 label-text text-muted transition-colors hover:text-ink"
+                  >
+                    {value}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         )}
 
         <div className="min-h-0 flex-1 overflow-y-auto px-2 py-3 sm:px-3">

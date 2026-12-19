@@ -92,6 +92,25 @@ export async function deleteItem(id: number): Promise<void> {
   })
 }
 
+/**
+ * Deletes an item like deleteItem, but returns a restore function so the UI
+ * can offer a short undo (also brings back habit logs and subtasks).
+ */
+export async function deleteItemWithUndo(id: number): Promise<(() => Promise<void>) | null> {
+  const item = await db.items.get(id)
+  if (!item) return null
+  const logs = await db.habitLogs.where('habitId').equals(id).toArray()
+  const subtasks = await db.subtasks.where('itemId').equals(id).toArray()
+  await deleteItem(id)
+  return async () => {
+    await db.transaction('rw', db.items, db.habitLogs, db.subtasks, async () => {
+      await db.items.put(item)
+      if (logs.length > 0) await db.habitLogs.bulkPut(logs)
+      if (subtasks.length > 0) await db.subtasks.bulkPut(subtasks)
+    })
+  }
+}
+
 export async function deleteProject(id: number): Promise<void> {
   await db.transaction('rw', db.items, db.subtasks, async () => {
     await db.items.where('projectId').equals(id).modify({ projectId: null, updatedAt: nowISO() })
