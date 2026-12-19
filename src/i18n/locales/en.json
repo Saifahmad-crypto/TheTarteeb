@@ -2819,6 +2819,7 @@
     "recordStart": "Record voice note",
     "recordStop": "Stop recording",
     "deletedCount": "{{count}} deleted",
-    "selectAll": "Select all"
+    "selectAll": "Select all",
+    "name": "Name"
   }
 }

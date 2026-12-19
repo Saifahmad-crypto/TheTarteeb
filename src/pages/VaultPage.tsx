@@ -319,6 +319,14 @@ export function VaultPage() {
     scheduleUndo([removed])
   }
 
+  async function saveName(value: string) {
+    if (!selected?.id) return
+    const clean = value.trim()
+    if (!clean || clean === selected.name) return
+    await db.vaultItems.update(selected.id, { name: clean })
+    await syncVaultMeta({ ...selected, name: clean })
+  }
+
   async function saveNote(value: string) {
     if (!selected?.id) return
     await db.vaultItems.update(selected.id, { note: value })
@@ -602,6 +610,15 @@ export function VaultPage() {
             {selected.kind === 'link' && selected.url && (
               <p className="truncate text-sm text-accent-text">{selected.url}</p>
             )}
+            <label className="block">
+              <span className="label-text text-ink">{t('vault.name')}</span>
+              <input
+                defaultValue={selected.name}
+                onBlur={(event) => void saveName(event.target.value)}
+                className={inputClass('mt-1.5 h-12')}
+                aria-label={t('vault.name')}
+              />
+            </label>
             <label className="block">
               <span className="label-text text-ink">{t('vault.note')}</span>
               <input

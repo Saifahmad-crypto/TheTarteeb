@@ -2819,6 +2819,7 @@
     "recordStart": "Awaaz note karo",
     "recordStop": "Recording roko",
     "deletedCount": "{{count}} delete hui",
-    "selectAll": "Sab chuno"
+    "selectAll": "Sab chuno",
+    "name": "Naam"
   }
 }
