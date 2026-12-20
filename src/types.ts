@@ -179,6 +179,8 @@ export interface Settings {
   theme: ThemePreference
   /** Dark theme uses true blacks (AMOLED-friendly). */
   amoledBlack: boolean
+  /** How many minutes before a reminder's time to nudge (0 = on time). */
+  reminderLeadMinutes: number
   /** Academics preferences. */
   academics: AcademicsSettings
   /** Voice typing preferences for brain dump. */

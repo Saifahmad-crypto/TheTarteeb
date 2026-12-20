@@ -54,6 +54,7 @@ export function useReminders(): { toasts: ReminderToast[]; dismiss: (key: string
   const semestersRef = useRef(semesters)
   const examsRef = useRef(exams)
   const classMinutesRef = useRef(settings.academics.reminders.classMinutes)
+  const leadRef = useRef(settings.reminderLeadMinutes)
   const academicsOnRef = useRef(isModuleOn(settings.modules, 'academics'))
   itemsRef.current = items
   slotsRef.current = slots
@@ -61,12 +62,13 @@ export function useReminders(): { toasts: ReminderToast[]; dismiss: (key: string
   semestersRef.current = semesters
   examsRef.current = exams
   classMinutesRef.current = settings.academics.reminders.classMinutes
+  leadRef.current = settings.reminderLeadMinutes
   academicsOnRef.current = isModuleOn(settings.modules, 'academics')
 
   const check = useCallback(() => {
     const rows = itemsRef.current
     if (!rows) return
-    const due = dueReminders(rows, firedRef.current)
+    const due = dueReminders(rows, firedRef.current, new Date(), leadRef.current)
     let classDue: ReturnType<typeof dueClassReminders> = []
     if (academicsOnRef.current && slotsRef.current && subjectsRef.current) {
       const current = semestersRef.current?.find((semester) => semester.isCurrent) ?? semestersRef.current?.[0]

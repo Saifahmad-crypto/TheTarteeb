@@ -205,6 +205,7 @@ export const DEFAULT_SETTINGS: Settings = {
   language: 'en',
   theme: 'system',
   amoledBlack: false,
+  reminderLeadMinutes: 0,
   academics: DEFAULT_ACADEMICS_SETTINGS,
   voice: DEFAULT_VOICE_SETTINGS,
   shareCard: DEFAULT_SHARE_CARD_SETTINGS,
@@ -384,6 +385,9 @@ export function normalizeSettings(raw: unknown): Settings {
     language: input.language === 'hinglish' ? 'hinglish' : DEFAULT_SETTINGS.language,
     theme: normalizeTheme(input.theme),
     amoledBlack: asBoolean(input.amoledBlack, DEFAULT_SETTINGS.amoledBlack),
+    reminderLeadMinutes: [0, 5, 10].includes(Number(input.reminderLeadMinutes))
+      ? Number(input.reminderLeadMinutes)
+      : DEFAULT_SETTINGS.reminderLeadMinutes,
     academics: {
       defaultAttendanceTarget: clampInt(
         rawAcademics.defaultAttendanceTarget,
