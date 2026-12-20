@@ -47,7 +47,7 @@ function NumberField({
   }
 
   return (
-    <label className="block">
+    <div className="block">
       <span className="mb-1.5 flex flex-wrap items-center justify-between gap-2 label-text uppercase tracking-label text-label">
         {label}
         {suffix && <span className="normal-case tracking-normal label-text">{suffix}</span>}
@@ -67,6 +67,7 @@ function NumberField({
           min={min}
           max={max}
           value={draft}
+          aria-label={label}
           onChange={(event) => setDraft(event.target.value)}
           onBlur={commit}
           onKeyDown={(event) => {
@@ -86,7 +87,7 @@ function NumberField({
           +
         </button>
       </div>
-    </label>
+    </div>
   )
 }
 
