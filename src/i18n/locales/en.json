@@ -827,7 +827,11 @@
       "hint": "Used only in the Home greeting on this device. Never sent anywhere."
     },
     "foldSection": "Fold this section",
-    "unfoldSection": "Open this section"
+    "unfoldSection": "Open this section",
+    "amoled": {
+      "label": "AMOLED black",
+      "hint": "In dark theme, use true black (saves battery on OLED screens)."
+    }
   },
   "lock": {
     "title": "Tarteeb is locked",

@@ -878,3 +878,10 @@ html[data-motion='reduced'] *::after {
 }
 html[data-motion='reduced'] .desk-scene svg * { animation: none !important; }
 
+
+/* AMOLED option (dark theme only): true blacks for OLED screens. */
+[data-theme='dark'][data-amoled='true'] {
+  --page: 0 0 0;
+  --surface: 0 0 0;
+  --surface-2: 12 12 12;
+}
