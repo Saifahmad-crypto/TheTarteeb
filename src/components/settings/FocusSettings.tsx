@@ -67,7 +67,7 @@ function NumberField({
           min={min}
           max={max}
           value={draft}
-          aria-label={label}
+          aria-label={suffix ? `${label} ${suffix}` : label}
           onChange={(event) => setDraft(event.target.value)}
           onBlur={commit}
           onKeyDown={(event) => {
