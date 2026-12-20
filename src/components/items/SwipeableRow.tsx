@@ -119,7 +119,7 @@ export function SwipeableRow({
       </div>
 
       <div
-        className={cn('relative', !reduceMotion && (dx !== 0 ? '' : 'transition-transform duration-150 ease-out'))}
+        className={cn('relative', !reduceMotion && (dx !== 0 ? '' : 'transition-transform duration-fast ease-out'))}
         style={{ transform: dx !== 0 ? `translateX(${dx}px)` : undefined }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
