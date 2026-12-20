@@ -1058,7 +1058,9 @@
     "addNote": "Add note",
     "attachTo": "Attach to",
     "noParent": "No attachment",
-    "open": "Open note"
+    "open": "Open note",
+    "previewMode": "Preview",
+    "editMode": "Edit"
   },
   "backup": {
     "section": "Backup & move",

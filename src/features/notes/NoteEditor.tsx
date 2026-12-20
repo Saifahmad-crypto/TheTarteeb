@@ -109,6 +109,18 @@ export function NoteEditor({
   const draftRef = useRef<Draft | null>(null)
   const saverRef = useRef(createDebouncedSaver(500))
   const bodyRef = useRef<HTMLTextAreaElement>(null)
+  const [preview, setPreview] = useState(false)
+
+  /** Flip one markdown checkbox line ("- [ ] x" <-> "- [x] x"). */
+  function toggleLine(index: number) {
+    if (!draft) return
+    const lines = draft.body.split('\n')
+    const match = /^- \[( |x)\] (.*)$/.exec(lines[index] ?? '')
+    if (!match) return
+    lines[index] = `- [${match[1] === 'x' ? ' ' : 'x'}] ${match[2]}`
+    change({ body: lines.join('\n') })
+    saverRef.current.flush()
+  }
 
   draftRef.current = draft
 
@@ -315,21 +327,52 @@ export function NoteEditor({
             aria-label={t('notes.titlePlaceholder')}
             className="text-base font-medium"
           />
-          <textarea
-            ref={bodyRef}
-            value={draft.body}
-            onChange={(event) => change({ body: event.target.value })}
-            onBlur={() => saverRef.current.flush()}
-            placeholder={t('notes.bodyPlaceholder')}
-            aria-label={t('notes.bodyPlaceholder')}
-            rows={10}
-            className="min-h-[240px] w-full resize-none overflow-hidden rounded-[6px] border border-field-line bg-field px-3 py-2.5 text-base leading-relaxed text-ink focus-ring"
-          />
+          {preview ? (
+            <div
+              aria-label={t('notes.previewMode')}
+              className="min-h-[240px] w-full rounded-[6px] border border-field-line bg-field px-3 py-2.5"
+            >
+              {draft.body.split('\n').map((line, index) => {
+                const match = /^- \[( |x)\] (.*)$/.exec(line)
+                return match ? (
+                  <label key={index} className="flex min-h-[44px] items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={match[1] === 'x'}
+                      onChange={() => toggleLine(index)}
+                      className="h-5 w-5 shrink-0 accent-[rgb(var(--accent))]"
+                    />
+                    <span className={match[1] === 'x' ? 'text-muted line-through' : 'text-ink'}>
+                      {match[2]}
+                    </span>
+                  </label>
+                ) : (
+                  <p key={index} className="text-sm leading-relaxed text-ink">
+                    {line || '\u00a0'}
+                  </p>
+                )
+              })}
+            </div>
+          ) : (
+            <textarea
+              ref={bodyRef}
+              value={draft.body}
+              onChange={(event) => change({ body: event.target.value })}
+              onBlur={() => saverRef.current.flush()}
+              placeholder={t('notes.bodyPlaceholder')}
+              aria-label={t('notes.bodyPlaceholder')}
+              rows={10}
+              className="min-h-[240px] w-full resize-none overflow-hidden rounded-[6px] border border-field-line bg-field px-3 py-2.5 text-base leading-relaxed text-ink focus-ring"
+            />
+          )}
           <div className="flex items-center justify-between gap-3">
             <p className="label-text tabular-nums text-muted">
               {t('notes.charCount', { count: draft.body.length.toLocaleString() })}
             </p>
             <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" aria-pressed={preview} onClick={() => setPreview((value) => !value)}>
+                {preview ? t('notes.editMode') : t('notes.previewMode')}
+              </Button>
               <Button
                 variant={draft.pinned ? 'primary' : 'ghost'}
                 size="sm"
