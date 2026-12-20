@@ -8,6 +8,8 @@ import { buildZipBlob, type ZipEntry } from '../lib/zip'
 import { backfillVaultMetaIfNeeded, syncVaultMeta } from '../lib/vaultMeta'
 import { EmptyState } from '../components/ui/EmptyState'
 import { storageKey } from '../lib/demo'
+import { createRecognition, type SpeechRecognitionLike } from '../lib/voice'
+import { useSettings } from '../hooks/useSettings'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Modal } from '../components/ui/Modal'
@@ -72,6 +74,9 @@ export function VaultPage() {
   const recorderRef = useRef<MediaRecorder | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const [recording, setRecording] = useState(false)
+  const { settings } = useSettings()
+  const voiceRecognitionRef = useRef<SpeechRecognitionLike | null>(null)
+  const voiceTranscriptRef = useRef('')
   const [linkUrl, setLinkUrl] = useState('')
   const [linkNote, setLinkNote] = useState('')
   const [selected, setSelected] = useState<VaultItem | null>(null)
@@ -240,6 +245,29 @@ export function VaultPage() {
       streamRef.current = stream
       const recorder = new MediaRecorder(stream)
       recorderRef.current = recorder
+      // Live transcript while recording (saved as the item's note).
+      voiceTranscriptRef.current = ''
+      try {
+        if (settings.voice.enabled) {
+          const recognition = createRecognition()
+          if (recognition) {
+            recognition.lang = settings.voice.lang
+            recognition.continuous = true
+            recognition.interimResults = false
+            recognition.onresult = (event) => {
+              for (let i = event.resultIndex; i < event.results.length; i += 1) {
+                if (event.results[i].isFinal) {
+                  voiceTranscriptRef.current += `${event.results[i][0].transcript} `
+                }
+              }
+            }
+            recognition.start()
+            voiceRecognitionRef.current = recognition
+          }
+        }
+      } catch {
+        // Transcription is best-effort; the audio still saves.
+      }
       const chunks: Blob[] = []
       recorder.ondataavailable = (event) => {
         if (event.data.size > 0) chunks.push(event.data)
@@ -248,6 +276,9 @@ export function VaultPage() {
         stream.getTracks().forEach((track) => track.stop())
         streamRef.current = null
         recorderRef.current = null
+        voiceRecognitionRef.current?.stop()
+        voiceRecognitionRef.current = null
+        const transcript = voiceTranscriptRef.current.trim()
         setRecording(false)
         const mimeType = recorder.mimeType || 'audio/webm'
         const blob = new Blob(chunks, { type: mimeType })
@@ -260,10 +291,10 @@ export function VaultPage() {
           blob,
           mimeType,
           size: blob.size,
-          note: '',
+          note: transcript,
           createdAt
         })
-        await syncVaultMeta({ id, kind: 'file', name, mimeType, size: blob.size, note: '', createdAt })
+        await syncVaultMeta({ id, kind: 'file', name, mimeType, size: blob.size, note: transcript, createdAt })
       }
       recorder.start()
       setRecording(true)
