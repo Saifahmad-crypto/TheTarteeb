@@ -360,7 +360,8 @@
     "emptyHint": "Peace.",
     "deadlines": "Deadlines",
     "lectures": "Lectures",
-    "footer": "Habits and projects have their own place. Find them in the bottom bar."
+    "footer": "Habits and projects have their own place. Find them in the bottom bar.",
+    "earlierGroup": "Earlier"
   },
   "projects": {
     "section": "Projects",

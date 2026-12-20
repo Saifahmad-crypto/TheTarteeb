@@ -360,7 +360,8 @@
     "emptyHint": "Sukoon.",
     "deadlines": "Deadlines",
     "lectures": "Lectures",
-    "footer": "Habit aur project apni jagah par hain. Neeche nav se dekho."
+    "footer": "Habit aur project apni jagah par hain. Neeche nav se dekho.",
+    "earlierGroup": "Pehle ke"
   },
   "projects": {
     "section": "Projects",
