@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, CheckSquare, PushPin, Trash } from '@phosphor-icons/react'
+import { ArrowLeft, PushPin, Trash } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { storageKey } from '../../lib/demo'
 import {
@@ -113,6 +113,7 @@ export function NoteEditor({
 
   /** Flip one markdown checkbox line ("- [ ] x" <-> "- [x] x"). */
   function toggleLine(index: number) {
+    if (!draft) return
     const lines = draft.body.split('\n')
     const match = /^- \[( |x)\] (.*)$/.exec(lines[index] ?? '')
     if (!match) return
