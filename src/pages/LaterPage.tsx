@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { db } from '../db/db'
@@ -69,7 +69,12 @@ export function LaterPage({
     }
   }, [today])
 
-  const tasks = data?.tasks ?? []
+  // Today's items lead the list, with a quiet divider before the rest (UX 2).
+  const tasks = [...(data?.tasks ?? [])].sort((a, b) => {
+    const aToday = a.scheduledFor === today ? 0 : 1
+    const bToday = b.scheduledFor === today ? 0 : 1
+    return aToday - bToday
+  })
   const deadlines = data?.deadlines ?? []
   const lectures = data?.lectures ?? []
   const projects = data?.projects ?? []
@@ -94,9 +99,21 @@ export function LaterPage({
           ) : (
             <>
               <ul className="divide-y divide-line">
-                {taskWindow.visible.map((item) => (
-                  <ItemRow key={item.id} item={item} projects={projects} context="later" todayFull={todayFull} />
-                ))}
+                {taskWindow.visible.map((item, index) => {
+                  const previous = taskWindow.visible[index - 1]
+                  const showDivider =
+                    index > 0 && previous?.scheduledFor === today && item.scheduledFor !== today
+                  return (
+                    <Fragment key={item.id}>
+                      {showDivider && (
+                        <li className="bg-surface-2 px-4 py-1.5 label-text font-medium text-muted">
+                          {t('later.earlierGroup')}
+                        </li>
+                      )}
+                      <ItemRow item={item} projects={projects} context="later" todayFull={todayFull} />
+                    </Fragment>
+                  )
+                })}
               </ul>
               {taskWindow.hidden > 0 && (
                 <ShowMore

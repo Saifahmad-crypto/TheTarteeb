@@ -753,7 +753,7 @@ export function VaultPage() {
       {undoDeleted && (
         <div
           role="status"
-          className="fixed bottom-24 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full border border-line bg-surface px-4 py-1.5 shadow-paper"
+          className="ui-chrome fixed bottom-[calc(env(safe-area-inset-bottom)+84px)] left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full border border-line bg-surface px-4 py-1.5 shadow-paper"
         >
           <span className="label-text text-ink">
             {t('vault.deletedCount', { count: undoDeleted.length })}

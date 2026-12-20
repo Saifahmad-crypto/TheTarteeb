@@ -92,7 +92,7 @@ describe('backup export and import', () => {
       lastModifiedAt: string | null
       data: { items: Item[] }
     }
-    expect(payload.schemaVersion).toBe(24)
+    expect(payload.schemaVersion).toBe(25)
     expect(payload.lastModifiedAt).toBe(NOW)
     expect(payload.data.items[0].note).toBe('Keep this note')
 
@@ -211,7 +211,7 @@ describe('backup export and import', () => {
         items: Item[]
       }
     }
-    expect(payload.schemaVersion).toBe(24)
+    expect(payload.schemaVersion).toBe(25)
     expect(payload.data.syllabusUnits).toHaveLength(1)
     expect(payload.data.syllabusChapters).toHaveLength(1)
     expect(payload.data.exams).toHaveLength(1)
@@ -330,7 +330,7 @@ describe('backup export and import', () => {
         eveningReviews: unknown[]
       }
     }
-    expect(payload.schemaVersion).toBe(24)
+    expect(payload.schemaVersion).toBe(25)
     expect(payload.data.tomorrowPlans).toHaveLength(1)
     expect(payload.data.dailyNotes).toHaveLength(1)
     expect(payload.data.eveningReviews).toHaveLength(1)
@@ -424,7 +424,7 @@ describe('backup export and import', () => {
         moneyTemplates: unknown[]
       }
     }
-    expect(payload.schemaVersion).toBe(24)
+    expect(payload.schemaVersion).toBe(25)
     expect(payload.data.moneyEntries).toHaveLength(1)
     expect(payload.data.moneyCategories).toHaveLength(1)
     expect(payload.data.moneyTemplates).toHaveLength(1)
@@ -498,7 +498,7 @@ describe('backup export and import', () => {
       schemaVersion: number
       data: { ramadanSeasons: unknown[]; ramadanDays: unknown[]; ramadanNights: unknown[] }
     }
-    expect(payload.schemaVersion).toBe(24)
+    expect(payload.schemaVersion).toBe(25)
     expect(payload.data.ramadanSeasons).toHaveLength(1)
     expect(payload.data.ramadanDays).toHaveLength(1)
     expect(payload.data.ramadanNights).toHaveLength(1)

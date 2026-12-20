@@ -568,6 +568,16 @@ export function SettingsPage({
             />
           </label>
           <p className="mt-1 label-text leading-relaxed text-muted">{t('settings.amoled.hint')}</p>
+          <label className="mt-3 flex min-h-[44px] items-center justify-between gap-3">
+            <span className="text-sm text-ink">{t('settings.quietMode.label')}</span>
+            <input
+              type="checkbox"
+              checked={settings.quietMode}
+              onChange={(event) => void updateSettings({ quietMode: event.target.checked })}
+              className="h-5 w-5 accent-[rgb(var(--accent))]"
+            />
+          </label>
+          <p className="mt-1 label-text leading-relaxed text-muted">{t('settings.quietMode.hint')}</p>
         </div>
       </Card>
 
@@ -642,6 +652,9 @@ export function SettingsPage({
             })}
           </div>
           <p className="mt-2 label-text leading-relaxed text-muted">{t('settings.fontSize.body')}</p>
+          <p className="mt-3 rounded-[6px] border border-line bg-field px-3 py-2 text-sm leading-relaxed text-ink">
+            {t('settings.fontSize.preview')}
+          </p>
 
           <label className="mt-4 block">
             <span className="label-text font-semibold uppercase tracking-label text-label">

@@ -57,7 +57,7 @@ import {
   isEncryptedBackup
 } from './cryptoBackup'
 
-const SCHEMA_VERSION = 24
+const SCHEMA_VERSION = 25
 const KINDS: ItemKind[] = ['task', 'deadline', 'habit', 'lecture', 'project', 'learning']
 const STATUSES: LearningStatus[] = ['queued', 'active', 'done']
 const SESSION_TYPES: Session['type'][] = ['focus', 'break']

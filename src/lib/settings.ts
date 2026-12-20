@@ -206,6 +206,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   amoledBlack: false,
   reminderLeadMinutes: 0,
+  quietMode: false,
   academics: DEFAULT_ACADEMICS_SETTINGS,
   voice: DEFAULT_VOICE_SETTINGS,
   shareCard: DEFAULT_SHARE_CARD_SETTINGS,
@@ -388,6 +389,7 @@ export function normalizeSettings(raw: unknown): Settings {
     reminderLeadMinutes: [0, 5, 10].includes(Number(input.reminderLeadMinutes))
       ? Number(input.reminderLeadMinutes)
       : DEFAULT_SETTINGS.reminderLeadMinutes,
+    quietMode: asBoolean(input.quietMode, DEFAULT_SETTINGS.quietMode),
     academics: {
       defaultAttendanceTarget: clampInt(
         rawAcademics.defaultAttendanceTarget,

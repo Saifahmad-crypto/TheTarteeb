@@ -649,7 +649,7 @@ function GoalRing({ done, goal, label }: { done: number; goal: number; label: st
           strokeDasharray={CIRCUMFERENCE}
           strokeDashoffset={CIRCUMFERENCE * (1 - progress)}
           transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
-          className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-300"
+          className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-fast"
         />
       </svg>
       <p className="label-text font-medium tabular-nums text-ink">{label}</p>

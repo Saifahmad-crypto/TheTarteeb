@@ -118,7 +118,10 @@ export function ContextualZone({ onNavigate }: { onNavigate: Navigate }) {
     !settings.modules.onboardingChoiceDone &&
     !settings.modules.tidyCardSeen
 
-  const picked = pickContextualCards({
+  // Quiet mode: no contextual nudges at all (only the essentials stay).
+  const picked = settings.quietMode
+    ? []
+    : pickContextualCards({
     eveningDue,
     weeklyVisible,
     examSoon,

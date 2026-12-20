@@ -360,7 +360,8 @@
     "emptyHint": "Sukoon.",
     "deadlines": "Deadlines",
     "lectures": "Lectures",
-    "footer": "Habit aur project apni jagah par hain. Neeche nav se dekho."
+    "footer": "Habit aur project apni jagah par hain. Neeche nav se dekho.",
+    "earlierGroup": "Pehle ke"
   },
   "projects": {
     "section": "Projects",
@@ -815,7 +816,8 @@
       "label": "Text ka size",
       "normal": "Normal",
       "large": "Bada",
-      "xlarge": "Bahut bada"
+      "xlarge": "Bahut bada",
+      "preview": "Aa - text aisa dikhega."
     },
     "motion": {
       "label": "Motion kam karo",
@@ -831,6 +833,10 @@
     "amoled": {
       "label": "AMOLED kala",
       "hint": "Dark theme mein poora kala rang (OLED screen par battery bachti hai)."
+    },
+    "quietMode": {
+      "label": "Quiet mode",
+      "hint": "Home par sirf zaroori cheezein: koi tip, banner ya nudge nahi."
     }
   },
   "lock": {

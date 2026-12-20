@@ -40,29 +40,54 @@ function NumberField({
     if (next !== value) onChange(next)
   }
 
+  const nudge = (direction: -1 | 1) => {
+    const next = clamp((Number(draft) || value) + direction, min, max)
+    setDraft(String(next))
+    if (next !== value) onChange(next)
+  }
+
   return (
-    <label className="block">
+    <div className="block">
       <span className="mb-1.5 flex flex-wrap items-center justify-between gap-2 label-text uppercase tracking-label text-label">
         {label}
         {suffix && <span className="normal-case tracking-normal label-text">{suffix}</span>}
       </span>
-      <input
-        type="number"
-        inputMode="numeric"
-        min={min}
-        max={max}
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={commit}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') {
-            event.preventDefault()
-            event.currentTarget.blur()
-          }
-        }}
-        className={inputClass('h-10 tabular-nums')}
-      />
-    </label>
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          aria-label={`${label} -1`}
+          onClick={() => nudge(-1)}
+          className="focus-ring grid h-10 w-10 shrink-0 place-items-center rounded-xs border border-line text-muted transition-colors hover:text-ink"
+        >
+          −
+        </button>
+        <input
+          type="number"
+          inputMode="numeric"
+          min={min}
+          max={max}
+          value={draft}
+          aria-label={suffix ? `${label} ${suffix}` : label}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={commit}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault()
+              event.currentTarget.blur()
+            }
+          }}
+          className={inputClass('h-10 min-w-0 flex-1 tabular-nums')}
+        />
+        <button
+          type="button"
+          aria-label={`${label} +1`}
+          onClick={() => nudge(1)}
+          className="focus-ring grid h-10 w-10 shrink-0 place-items-center rounded-xs border border-line text-muted transition-colors hover:text-ink"
+        >
+          +
+        </button>
+      </div>
+    </div>
   )
 }
 
