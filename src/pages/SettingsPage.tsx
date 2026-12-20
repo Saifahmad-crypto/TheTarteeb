@@ -642,6 +642,9 @@ export function SettingsPage({
             })}
           </div>
           <p className="mt-2 label-text leading-relaxed text-muted">{t('settings.fontSize.body')}</p>
+          <p className="mt-3 rounded-[6px] border border-line bg-field px-3 py-2 text-sm leading-relaxed text-ink">
+            {t('settings.fontSize.preview')}
+          </p>
 
           <label className="mt-4 block">
             <span className="label-text font-semibold uppercase tracking-label text-label">

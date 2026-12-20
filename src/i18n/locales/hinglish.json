@@ -815,7 +815,8 @@
       "label": "Text ka size",
       "normal": "Normal",
       "large": "Bada",
-      "xlarge": "Bahut bada"
+      "xlarge": "Bahut bada",
+      "preview": "Aa - text aisa dikhega."
     },
     "motion": {
       "label": "Motion kam karo",

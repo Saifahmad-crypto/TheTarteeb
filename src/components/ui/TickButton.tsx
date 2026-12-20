@@ -31,6 +31,12 @@ export function TickButton({ done = false, onToggle, label, className, disabled,
       return
     }
     if (flash) return
+    // A light confirmation buzz on Android; silently ignored elsewhere.
+    try {
+      navigator.vibrate?.(10)
+    } catch {
+      // No haptics available.
+    }
     setFlash(true)
     timer.current = window.setTimeout(() => {
       onToggle()

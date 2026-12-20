@@ -815,7 +815,8 @@
       "label": "Text size",
       "normal": "Normal",
       "large": "Large",
-      "xlarge": "Extra large"
+      "xlarge": "Extra large",
+      "preview": "Aa - this is how text will look."
     },
     "motion": {
       "label": "Reduce motion",
