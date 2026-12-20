@@ -1364,7 +1364,10 @@
     "iosInstall": "iPhone par system notification tabhi milega jab Tarteeb Home Screen par install ho. Share → Add to Home Screen.",
     "icsSummary": "Reminder: {{title}}",
     "icsDescription": "Roz ka habit reminder — Tarteeb",
-    "icsFallback": "Tarteeb reminder"
+    "icsFallback": "Tarteeb reminder",
+    "leadLabel": "Pehle yaad dilaao",
+    "leadOnTime": "Usi waqt",
+    "leadMinutes": "{{count}} min pehle"
   },
   "search": {
     "open": "Search",

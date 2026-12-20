@@ -1364,7 +1364,10 @@
     "iosInstall": "On iPhone, system notifications only work when Tarteeb is installed on the Home Screen. Share → Add to Home Screen.",
     "icsSummary": "Reminder: {{title}}",
     "icsDescription": "Daily habit reminder — Tarteeb",
-    "icsFallback": "Tarteeb reminder"
+    "icsFallback": "Tarteeb reminder",
+    "leadLabel": "Remind me before",
+    "leadOnTime": "On time",
+    "leadMinutes": "{{count}} min early"
   },
   "search": {
     "open": "Search",

@@ -69,9 +69,15 @@ export function reminderBuckets(items: Item[], now: Date = new Date()): Reminder
 }
 
 /** Reminders that are due now and have not been toasted yet. */
-export function dueReminders(items: Item[], fired: Set<string>, now: Date = new Date()): ReminderEntry[] {
+export function dueReminders(
+  items: Item[],
+  fired: Set<string>,
+  now: Date = new Date(),
+  leadMinutes = 0
+): ReminderEntry[] {
+  const leadMs = Math.max(0, leadMinutes) * 60_000
   return reminderEntries(items, now).filter(
-    (entry) => entry.dueAt.getTime() <= now.getTime() && !fired.has(entry.key)
+    (entry) => entry.dueAt.getTime() - leadMs <= now.getTime() && !fired.has(entry.key)
   )
 }
 
