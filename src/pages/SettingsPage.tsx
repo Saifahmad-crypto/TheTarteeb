@@ -568,6 +568,16 @@ export function SettingsPage({
             />
           </label>
           <p className="mt-1 label-text leading-relaxed text-muted">{t('settings.amoled.hint')}</p>
+          <label className="mt-3 flex min-h-[44px] items-center justify-between gap-3">
+            <span className="text-sm text-ink">{t('settings.quietMode.label')}</span>
+            <input
+              type="checkbox"
+              checked={settings.quietMode}
+              onChange={(event) => void updateSettings({ quietMode: event.target.checked })}
+              className="h-5 w-5 accent-[rgb(var(--accent))]"
+            />
+          </label>
+          <p className="mt-1 label-text leading-relaxed text-muted">{t('settings.quietMode.hint')}</p>
         </div>
       </Card>
 

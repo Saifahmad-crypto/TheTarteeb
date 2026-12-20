@@ -833,6 +833,10 @@
     "amoled": {
       "label": "AMOLED black",
       "hint": "In dark theme, use true black (saves battery on OLED screens)."
+    },
+    "quietMode": {
+      "label": "Quiet mode",
+      "hint": "Home keeps only the essentials: no tips, banners or nudges."
     }
   },
   "lock": {

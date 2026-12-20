@@ -181,6 +181,8 @@ export interface Settings {
   amoledBlack: boolean
   /** How many minutes before a reminder's time to nudge (0 = on time). */
   reminderLeadMinutes: number
+  /** Hide Home banners, tips and contextual nudges (only essentials). */
+  quietMode: boolean
   /** Academics preferences. */
   academics: AcademicsSettings
   /** Voice typing preferences for brain dump. */

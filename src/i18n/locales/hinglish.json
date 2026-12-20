@@ -833,6 +833,10 @@
     "amoled": {
       "label": "AMOLED kala",
       "hint": "Dark theme mein poora kala rang (OLED screen par battery bachti hai)."
+    },
+    "quietMode": {
+      "label": "Quiet mode",
+      "hint": "Home par sirf zaroori cheezein: koi tip, banner ya nudge nahi."
     }
   },
   "lock": {

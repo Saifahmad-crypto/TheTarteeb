@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSettings } from '../../hooks/useSettings'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { useRegisterSW } from 'virtual:pwa-register/react'
@@ -55,6 +56,8 @@ export function HomeBannerSlot({ onNavigate }: { onNavigate: Navigate }) {
     updateServiceWorker
   } = useRegisterSW()
 
+  const { settings } = useSettings()
+  const quietMode = settings.quietMode
   const [standalone] = useState(
     () =>
       typeof window !== 'undefined' &&
@@ -76,7 +79,8 @@ export function HomeBannerSlot({ onNavigate }: { onNavigate: Navigate }) {
   }, [])
   // The install tip waits until the user has done something here (at least
   // one item) — a first visit should start with the brain dump, not a tip.
-  const tipVisible = !standalone && !tipDismissedAt && !isDemoMode() && (itemCount ?? 0) > 0
+  const tipVisible =
+    !quietMode && !standalone && !tipDismissedAt && !isDemoMode() && (itemCount ?? 0) > 0
 
   const banner = pickBanner({
     dbError,
