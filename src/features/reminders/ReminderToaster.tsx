@@ -11,7 +11,7 @@ export function ReminderToaster({ hidden = false }: { hidden?: boolean }) {
 
   return (
     <div
-      className="ui-chrome fixed bottom-[calc(env(safe-area-inset-bottom)+72px)] left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 space-y-2"
+      className="ui-chrome fixed bottom-[calc(env(safe-area-inset-bottom)+84px)] left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 space-y-2"
       role="status"
       aria-live="polite"
     >
