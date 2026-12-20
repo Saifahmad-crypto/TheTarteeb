@@ -1058,7 +1058,9 @@
     "addNote": "Note jodo",
     "attachTo": "Attach karo",
     "noParent": "Koi attachment nahi",
-    "open": "Note kholo"
+    "open": "Note kholo",
+    "previewMode": "Dekho",
+    "editMode": "Likho"
   },
   "backup": {
     "section": "Backup & move",
