@@ -9,9 +9,17 @@ import {
   CloudArrowDown,
   Database,
   DownloadSimple,
+  Globe,
+  GraduationCap,
   HardDrives,
+  House,
   Info,
+  Monitor,
+  Palette,
+  Plus,
   ShieldCheck,
+  Star,
+  Sun,
   Trash,
   UploadSimple,
   WarningCircle
@@ -498,7 +506,7 @@ export function SettingsPage({
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>{t('settings.language.section')}</SectionLabel>
+          <SectionLabel icon={<Globe size={16} />}>{t('settings.language.section')}</SectionLabel>
           <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('settings.language.heading')}</h2>
           <p className="mt-2 text-xs leading-relaxed text-muted">{t('settings.language.body')}</p>
         </div>
@@ -528,7 +536,7 @@ export function SettingsPage({
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>{t('settings.theme.section')}</SectionLabel>
+          <SectionLabel icon={<Sun size={16} />}>{t('settings.theme.section')}</SectionLabel>
           <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('settings.theme.heading')}</h2>
           <p className="mt-2 text-xs leading-relaxed text-muted">{t('settings.theme.body')}</p>
         </div>
@@ -583,7 +591,7 @@ export function SettingsPage({
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>{t('settings.accent.section')}</SectionLabel>
+          <SectionLabel icon={<Palette size={16} />}>{t('settings.accent.section')}</SectionLabel>
           <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('settings.accent.heading')}</h2>
           <p className="mt-2 text-xs leading-relaxed text-muted">{t('settings.accent.body')}</p>
         </div>
@@ -684,7 +692,7 @@ export function SettingsPage({
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>{t('settings.quickAdd.section')}</SectionLabel>
+          <SectionLabel icon={<Plus size={16} />}>{t('settings.quickAdd.section')}</SectionLabel>
           <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('settings.quickAdd.heading')}</h2>
         </div>
         <div className="space-y-1 px-4 py-3">
@@ -825,7 +833,7 @@ export function SettingsPage({
 
         <Card>
           <div className="px-4 pt-4">
-            <SectionLabel>{t('home.customize.open')}</SectionLabel>
+            <SectionLabel icon={<House size={16} />}>{t('home.customize.open')}</SectionLabel>
             <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('home.customize.title')}</h2>
           </div>
           <div className="px-4 pb-4 pt-3">
@@ -905,7 +913,7 @@ export function SettingsPage({
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>{t('settings.data.section')}</SectionLabel>
+          <SectionLabel icon={<Database size={16} />}>{t('settings.data.section')}</SectionLabel>
           <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('settings.data.heading')}</h2>
           <p className="mt-2 text-xs leading-relaxed text-muted">{t('settings.data.body')}</p>
         </div>
@@ -931,7 +939,7 @@ export function SettingsPage({
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>{t('settings.backup.section')}</SectionLabel>
+          <SectionLabel icon={<DownloadSimple size={16} />}>{t('settings.backup.section')}</SectionLabel>
           <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('settings.backup.heading')}</h2>
           <p className="mt-1.5 text-xs leading-relaxed text-muted">
             {t('settings.backup.last', { label: relativeBackupLabel(lastBackup ?? null) })}
@@ -986,7 +994,7 @@ export function SettingsPage({
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>{t('settings.storage.section')}</SectionLabel>
+          <SectionLabel icon={<HardDrives size={16} />}>{t('settings.storage.section')}</SectionLabel>
           <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('settings.storage.heading')}</h2>
           <p className="mt-1.5 text-xs leading-relaxed text-muted">
             {info?.persisted ? t('settings.storage.locked') : t('settings.storage.notLocked')}
@@ -1018,7 +1026,7 @@ export function SettingsPage({
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>{t('settings.install.section')}</SectionLabel>
+          <SectionLabel icon={<Monitor size={16} />}>{t('settings.install.section')}</SectionLabel>
           <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('settings.install.heading')}</h2>
           <p className="mt-1.5 text-xs leading-relaxed text-muted">{t('settings.install.body')}</p>
         </div>
@@ -1072,7 +1080,7 @@ export function SettingsPage({
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>{t('whatsNew.title')}</SectionLabel>
+          <SectionLabel icon={<Star size={16} />}>{t('whatsNew.title')}</SectionLabel>
         </div>
         <div className="px-4 py-3">
           <a
@@ -1086,7 +1094,7 @@ export function SettingsPage({
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>{t('settings.tutorial.section')}</SectionLabel>
+          <SectionLabel icon={<GraduationCap size={16} />}>{t('settings.tutorial.section')}</SectionLabel>
           <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('settings.tutorial.heading')}</h2>
           <p className="mt-1.5 text-xs leading-relaxed text-muted">{t('settings.tutorial.body')}</p>
         </div>
@@ -1105,7 +1113,7 @@ export function SettingsPage({
 
       <Card>
         <div className="px-4 pt-4">
-          <SectionLabel>{t('settings.aboutCard.section')}</SectionLabel>
+          <SectionLabel icon={<Info size={16} />}>{t('settings.aboutCard.section')}</SectionLabel>
           <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">Tarteeb</h2>
           <p className="mt-1 text-xs text-muted">{t('common.tagline')}</p>
           <p className="mt-2 flex items-center gap-1.5 label-text text-muted">
