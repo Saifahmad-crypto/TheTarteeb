@@ -140,3 +140,27 @@ test('command palette opens settings sections', async ({ page }) => {
   await expect(page).toHaveURL(/#\/settings\/prayer/)
   await expect(section(page, 'prayer')).toBeVisible()
 })
+
+test('section header pins while its content scrolls past, then releases', async ({ page }) => {
+  await page.goto('/#/settings')
+  await dismissOnboarding(page)
+  await dismissWhatsNew(page)
+
+  const header = section(page, 'general').locator(':scope > div').first()
+  const restTop = await header.evaluate((el) => el.getBoundingClientRect().top)
+  // At rest no hairline: the resting page must stay pixel-identical.
+  await expect(header.locator('span.bg-line')).toHaveCount(0)
+
+  await page.evaluate(() => window.scrollTo(0, 1400))
+  await expect
+    .poll(() => header.evaluate((el) => el.getBoundingClientRect().top))
+    .toBeLessThan(1)
+  // The pinned header paints its hairline so content can't read through it.
+  await expect(header.locator('span.bg-line')).toHaveCount(1)
+
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect
+    .poll(() => header.evaluate((el) => el.getBoundingClientRect().top))
+    .toBeCloseTo(restTop, 0)
+  await expect(header.locator('span.bg-line')).toHaveCount(0)
+})
