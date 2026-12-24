@@ -183,6 +183,8 @@ export interface Settings {
   reminderLeadMinutes: number
   /** Hide Home banners, tips and contextual nudges (only essentials). */
   quietMode: boolean
+  /** When set (ISO datetime), the data summary card has been seen/dismissed. */
+  dataSummarySeenAt: string | null
   /** Academics preferences. */
   academics: AcademicsSettings
   /** Voice typing preferences for brain dump. */

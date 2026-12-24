@@ -2853,5 +2853,11 @@
     "name": "Name",
     "rotate": "Rotate",
     "cropSquare": "Crop square"
+  },
+  "dataSummary": {
+    "open": "How much have I stored?",
+    "items": "{{count}} tasks and projects",
+    "sessions": "{{count}} focus sessions",
+    "vault": "Vault: {{count}} saved files ({{size}})"
   }
 }

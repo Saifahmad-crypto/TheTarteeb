@@ -2853,5 +2853,11 @@
     "name": "Naam",
     "rotate": "Ghumao",
     "cropSquare": "Square crop"
+  },
+  "dataSummary": {
+    "open": "Maine kitna rakha hai?",
+    "items": "{{count}} tasks aur projects",
+    "sessions": "{{count}} focus sessions",
+    "vault": "Vault: {{count}} saved files ({{size}})"
   }
 }
