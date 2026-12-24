@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { EmptyState } from '../components/ui/EmptyState'
+import { ListSkeleton } from '../components/ui/Skeleton'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { CaretDown, Check, Pause, PencilSimple, Play, Plus, PushPin, Trash } from '@phosphor-icons/react'
@@ -257,12 +258,13 @@ export function ProjectsPage() {
   const [saving, setSaving] = useState(false)
   const { settings } = useSettings()
 
-  const projects = useLiveQuery(async () => {
+  const projectsQuery = useLiveQuery(async () => {
     const rows = await db.items.toArray()
     return rows
       .filter((item) => item.kind === 'project' && !item.done)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-  }, []) ?? []
+  }, [])
+  const projects = projectsQuery ?? []
 
   const tasks = useLiveQuery(async () => {
     const rows = await db.items.toArray()
@@ -299,7 +301,11 @@ export function ProjectsPage() {
         </Button>
       </div>
 
-      {projects.length === 0 ? (
+      {projectsQuery === undefined ? (
+        <Card>
+          <ListSkeleton rows={3} />
+        </Card>
+      ) : projects.length === 0 ? (
         <Card>
           <EmptyState kind="projects" />
         </Card>

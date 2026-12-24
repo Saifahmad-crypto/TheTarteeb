@@ -29,6 +29,7 @@ import { NamazPauseBanner } from './features/namaz/NamazPauseBanner'
 import { CompleteItemProvider } from './features/subtasks/CompleteItemProvider'
 import { AmbientBridge } from './features/refresh/AmbientBridge'
 import { UndoToast } from './components/ui/UndoToast'
+import { Skeleton } from './components/ui/Skeleton'
 import { CelebrationHost } from './components/celebrations/CelebrationHost'
 import { GlobalQuickAdd, GlobalQuickAddButton } from './components/home/GlobalQuickAdd'
 import { goShortcutPage, shouldHandleShortcut } from './lib/keyboard'
@@ -193,8 +194,8 @@ function RouteFallback() {
   if (!show) return <div className="min-h-[45vh]" aria-busy="true" aria-label={t('common.loading')} />
   return (
     <div className="min-h-[45vh] space-y-3" aria-busy="true" aria-label={t('common.loading')}>
-      <div className="skeleton-pulse h-24 rounded-[6px] border border-line bg-surface-2/60" />
-      <div className="skeleton-pulse h-16 rounded-[6px] border border-line bg-surface-2/60" />
+      <Skeleton className="h-24" />
+      <Skeleton className="h-16" />
     </div>
   )
 }

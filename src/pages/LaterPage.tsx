@@ -9,6 +9,7 @@ import { TypeMenu } from '../components/items/TypeMenu'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { MonthCalendar } from '../components/calendar/MonthCalendar'
 import { EmptyState } from '../components/ui/EmptyState'
+import { ListSkeleton } from '../components/ui/Skeleton'
 import { ShowMore } from '../components/ui/ShowMore'
 import { useWindowed } from '../hooks/useWindowed'
 import { cn } from '../lib/cn'
@@ -94,7 +95,9 @@ export function LaterPage({
           <span className="label-text tabular-nums text-muted">{tasks.length}</span>
         </div>
         <Card>
-          {tasks.length === 0 ? (
+          {data === undefined ? (
+            <ListSkeleton rows={3} />
+          ) : tasks.length === 0 ? (
             <EmptyState kind="later" onAction={() => onNavigate?.('home')} />
           ) : (
             <>
@@ -142,7 +145,11 @@ export function LaterPage({
           </div>
         </div>
         {deadlineView === 'list' ? (
-          deadlines.length > 0 ? (
+          data === undefined ? (
+            <Card>
+              <ListSkeleton rows={2} />
+            </Card>
+          ) : deadlines.length > 0 ? (
             <Card>
               <>
                 <ul className="divide-y divide-line">
@@ -194,7 +201,7 @@ export function LaterPage({
         </section>
       )}
 
-      {total === 0 && (
+      {data !== undefined && total === 0 && (
         <p className="px-1 label-text leading-relaxed text-muted">{t('later.footer')}</p>
       )}
 
