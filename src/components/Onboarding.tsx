@@ -38,7 +38,12 @@ const LANGUAGE_OPTIONS: Array<{ value: AppLanguage; labelKey: string; hintKey: s
   { value: 'hinglish', labelKey: 'settings.language.hinglish', hintKey: 'settings.language.hinglishHint' }
 ]
 
-export function Onboarding({ onDone }: { onDone?: () => void }) {
+/**
+ * The first-run tour. `preview` renders the same tour from Settings as a
+ * read-only look (polish 4): no language, module or flag is ever written,
+ * and closing it leaves the real tour state untouched.
+ */
+export function Onboarding({ onDone, preview = false }: { onDone?: () => void; preview?: boolean }) {
   const { t } = useTranslation()
   const { settings, updateSettings, ready } = useSettings()
   const [step, setStep] = useState(0)
@@ -69,11 +74,11 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
   }, [ready, settings.onboardingDone])
 
   useEffect(() => {
-    if (ready && settings.onboardingDone) onDone?.()
-  }, [ready, settings.onboardingDone, onDone])
+    if (!preview && ready && settings.onboardingDone) onDone?.()
+  }, [preview, ready, settings.onboardingDone, onDone])
 
-  if (ready && settings.onboardingDone) return null
-  if (hintDone && !ready) return null
+  if (!preview && ready && settings.onboardingDone) return null
+  if (!preview && hintDone && !ready) return null
 
   // Short tour: language, one question, done. The feature cards stay
   // reachable as optional tips (button on the question step).
@@ -83,6 +88,11 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
   const card = CARDS[step - 2]
   const last = step === CARDS.length + 1
   const finish = async () => {
+    // Preview never writes: it only closes itself.
+    if (preview) {
+      onDone?.()
+      return
+    }
     try {
       localStorage.setItem(storageKey('tarteeb.onboardingDone'), '1')
     } catch {
@@ -111,6 +121,12 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
   }
 
   const pickLanguage = (language: AppLanguage) => {
+    // In preview a language tap only advances the tour; the app language
+    // stays exactly as it was.
+    if (preview) {
+      setStep(1)
+      return
+    }
     setLanguage(language)
     void updateSettings({ language })
     setStep(1)
@@ -121,7 +137,7 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
       className="fixed inset-0 z-[60] flex items-end justify-center bg-scrim/45 px-4 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-16 sm:items-center sm:pb-4"
       role="dialog"
       aria-modal="true"
-      aria-label={t('onboarding.dialogLabel')}
+      aria-label={preview ? t('onboarding.previewLabel') : t('onboarding.dialogLabel')}
     >
       <div className="w-full max-w-md rounded-[6px] border border-line bg-surface p-5 shadow-paper">
         <div className="flex items-start justify-between gap-4">
@@ -131,7 +147,7 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
           <button
             type="button"
             onClick={finish}
-            aria-label={t('onboarding.skipAria')}
+            aria-label={preview ? t('common.close') : t('onboarding.skipAria')}
             className="focus-ring -mr-2 -mt-2 grid h-11 w-11 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
           >
             <X size={18} />
@@ -258,7 +274,7 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
             </p>
             <h2 className="mt-4 font-display text-[1.5rem] leading-tight">{t(card.titleKey)}</h2>
             <p className="mt-2 min-h-[72px] text-sm leading-relaxed text-muted">{t(card.bodyKey)}</p>
-            {'demo' in card && card.demo && (
+            {'demo' in card && card.demo && !preview && (
               <Button
                 variant="ghost"
                 className="mt-3 w-full"
@@ -281,13 +297,19 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
 
         <div className="mt-5 flex items-center justify-between gap-3">
           <Button variant="ghost" size="sm" onClick={finish}>
-            {t('onboarding.skip')}
+            {preview ? t('common.close') : t('onboarding.skip')}
           </Button>
           {!onLanguageStep && (
             <Button
               size="sm"
               onClick={async () => {
                 if (last) return finish()
+                // Preview walks the whole tour without saving anything, and
+                // keeps going past the modules step to reach the cards.
+                if (preview) {
+                  setStep((current) => current + 1)
+                  return
+                }
                 if (onModulesStep && !choiceSavedRef.current) {
                   choiceSavedRef.current = true
                   await updateSettings({
@@ -305,7 +327,7 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
               }}
               className="min-w-[120px]"
             >
-              {last || onModulesStep ? t('onboarding.finish') : t('onboarding.next')}{' '}
+              {last || (onModulesStep && !preview) ? t('onboarding.finish') : t('onboarding.next')}{' '}
               <ArrowRight size={14} />
             </Button>
           )}

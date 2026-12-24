@@ -8,6 +8,7 @@ import type { Item, Page } from '../types'
 import { dayHeading, isoToDateKey, timeOf } from '../lib/dates'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
+import { ListSkeleton } from '../components/ui/Skeleton'
 import { KindChip } from '../components/ui/KindChip'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { ShowMore } from '../components/ui/ShowMore'
@@ -17,12 +18,13 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
   const [toDelete, setToDelete] = useState<Item | null>(null)
   const [deleting, setDeleting] = useState(false)
 
-  const done = useLiveQuery(async () => {
+  const doneQuery = useLiveQuery(async () => {
     // completedAt is indexed: finished rows come back newest-first without
     // touching open tasks.
     const rows = await db.items.where('completedAt').above('').reverse().toArray()
     return rows.filter((item) => item.done && item.kind !== 'habit')
-  }, []) ?? []
+  }, [])
+  const done = doneQuery ?? []
   const subtaskCounts = useLiveQuery(async () => {
     const all = await db.subtasks.toArray()
     const counts = new Map<number, { total: number; done: number }>()
@@ -71,11 +73,17 @@ export function DonePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
           >
             <ChartBar size={12} /> {t('done.week')}
           </button>
-          <span className="label-text tabular-nums text-muted">{t('done.count', { count: done.length })}</span>
+          {doneQuery !== undefined && (
+            <span className="label-text tabular-nums text-muted">{t('done.count', { count: done.length })}</span>
+          )}
         </div>
       </div>
 
-      {done.length === 0 ? (
+      {doneQuery === undefined ? (
+        <Card>
+          <ListSkeleton rows={4} />
+        </Card>
+      ) : done.length === 0 ? (
         <Card>
           <EmptyState kind="done" onAction={() => onNavigate('home')} />
         </Card>

@@ -9,6 +9,7 @@ import type { Note, NoteParentType } from '../types'
 import { Button } from '../components/ui/Button'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
+import { ListSkeleton } from '../components/ui/Skeleton'
 import { NoteEditor } from '../features/notes/NoteEditor'
 
 const FILTERS: Array<{ id: NoteFilter; labelKey: string }> = [
@@ -61,7 +62,8 @@ export function NotesPage({
   const [editingNew, setEditingNew] = useState(autoNew)
   const [selectedId, setSelectedId] = useState<number | null>(openNoteId)
 
-  const notes = useLiveQuery(() => db.notes.toArray(), []) ?? []
+  const notesQuery = useLiveQuery(() => db.notes.toArray(), [])
+  const notes = notesQuery ?? []
   const items = useLiveQuery(() => db.items.toArray(), []) ?? []
   const subjects = useLiveQuery(() => db.subjects.toArray(), []) ?? []
   const chapters = useLiveQuery(() => db.syllabusChapters.toArray(), []) ?? []
@@ -160,7 +162,11 @@ export function NotesPage({
         ))}
       </div>
 
-      {windowed.length === 0 ? (
+      {notesQuery === undefined ? (
+        <Card>
+          <ListSkeleton rows={4} />
+        </Card>
+      ) : windowed.length === 0 ? (
         <Card>
           <EmptyState kind="notes" onAction={() => setEditingNew(true)} />
         </Card>

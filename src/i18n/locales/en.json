@@ -623,6 +623,7 @@
       "heading": "The first things, again",
       "body": "See the three short cards about data, backup and install once more.",
       "replay": "Replay tutorial",
+      "preview": "Preview the tour",
       "about": "About / Privacy"
     },
     "aboutCard": {
@@ -1416,6 +1417,7 @@
   },
   "onboarding": {
     "dialogLabel": "Tarteeb tutorial",
+    "previewLabel": "Tutorial preview",
     "skipAria": "Skip the tutorial",
     "language": {
       "title": "Choose a language",

@@ -7,6 +7,7 @@ import { formatShort, todayKey } from '../lib/dates'
 import { buildZipBlob, type ZipEntry } from '../lib/zip'
 import { backfillVaultMetaIfNeeded, syncVaultMeta } from '../lib/vaultMeta'
 import { EmptyState } from '../components/ui/EmptyState'
+import { ListSkeleton } from '../components/ui/Skeleton'
 import { storageKey } from '../lib/demo'
 import { createRecognition, type SpeechRecognitionLike } from '../lib/voice'
 import { useSettings } from '../hooks/useSettings'
@@ -102,7 +103,8 @@ export function VaultPage() {
   }
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
 
-  const items = useLiveQuery(() => db.vaultItems.orderBy('createdAt').reverse().toArray(), []) ?? []
+  const itemsQuery = useLiveQuery(() => db.vaultItems.orderBy('createdAt').reverse().toArray(), [])
+  const items = itemsQuery ?? []
   const filteredItems =
     kindFilter === 'all' ? items : items.filter((item) => item.kind === kindFilter)
   const totalSize = items.reduce((sum, item) => sum + item.size, 0)
@@ -586,7 +588,11 @@ export function VaultPage() {
         </div>
       )}
 
-      {items.length === 0 ? (
+      {itemsQuery === undefined ? (
+        <Card>
+          <ListSkeleton rows={4} />
+        </Card>
+      ) : items.length === 0 ? (
         <Card>
           <EmptyState kind="vault" />
         </Card>

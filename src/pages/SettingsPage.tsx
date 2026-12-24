@@ -9,6 +9,7 @@ import {
   CloudArrowDown,
   Database,
   DownloadSimple,
+  Eye,
   Globe,
   GraduationCap,
   HardDrives,
@@ -59,6 +60,7 @@ import { Card, SectionLabel } from '../components/ui/Card'
 import { isModuleOn, type OptionalModuleId } from '../modules/registry'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
+import { Onboarding } from '../components/Onboarding'
 import { BackupPreviewDialog } from '../components/backup/BackupPreviewDialog'
 import { FocusSettings } from '../components/settings/FocusSettings'
 import { DeskSettingsCard } from '../components/settings/DeskSettingsCard'
@@ -167,6 +169,25 @@ function SettingsSection({
   // feels short; a section that is highlighted (search hit or deep link)
   // opens itself and everything can be folded/unfolded by hand.
   const [open, setOpen] = useState(id === 'general' || id === 'home')
+  // Sticky section header (polish 2): the title pins to the top while its own
+  // content scrolls past. A 1px sentinel rides just above the header; once it
+  // leaves the viewport the header is pinned, and only then is the hairline
+  // painted — so the resting page stays pixel-identical.
+  const pinRef = useRef<HTMLSpanElement>(null)
+  const [stuck, setStuck] = useState(false)
+  useEffect(() => {
+    const sentinel = pinRef.current
+    if (!sentinel || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        if (entry) setStuck(!entry.isIntersecting)
+      },
+      { threshold: 0 }
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [visible])
   if (!visible) return null
   return (
     <section
@@ -179,7 +200,15 @@ function SettingsSection({
         highlighted && 'ring-2 ring-accent ring-offset-2 ring-offset-page'
       )}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 px-1">
+      <div className="sticky top-[env(safe-area-inset-top)] z-20 flex flex-wrap items-start justify-between gap-3 bg-page px-1">
+        <span
+          ref={pinRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-0.5 left-0 h-px w-px"
+        />
+        {stuck && (
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-line" />
+        )}
         {/* The whole title block is a comfortable tap target for folding. */}
         <div
           className="min-w-0 flex-1 cursor-pointer select-none"
@@ -234,6 +263,9 @@ export function SettingsPage({
   const [highlighted, setHighlighted] = useState<string | null>(null)
   const [resetTarget, setResetTarget] = useState<SettingsSectionId | null>(null)
   const [undoResetPatch, setUndoResetPatch] = useState<Partial<Settings> | null>(null)
+  // Read-only tour preview (polish 4): opens the real Onboarding in preview
+  // mode, so nothing about the saved tour state is touched.
+  const [tourPreview, setTourPreview] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const { settings, updateSettings } = useSettings()
   const on = (id: OptionalModuleId) => isModuleOn(settings.modules, id)
@@ -1099,6 +1131,9 @@ export function SettingsPage({
           <p className="mt-1.5 text-xs leading-relaxed text-muted">{t('settings.tutorial.body')}</p>
         </div>
         <div className="flex flex-wrap gap-2 px-4 py-4">
+          <Button variant="ghost" size="sm" onClick={() => setTourPreview(true)}>
+            <Eye size={14} /> {t('settings.tutorial.preview')}
+          </Button>
           <Button variant="ghost" size="sm" onClick={() => void updateSettings({ onboardingDone: false })}>
             <BookOpenText size={14} /> {t('settings.tutorial.replay')}
           </Button>
@@ -1126,6 +1161,8 @@ export function SettingsPage({
       </Card>
 
       </SettingsSection>
+
+      {tourPreview && <Onboarding preview onDone={() => setTourPreview(false)} />}
 
       <BackupPreviewDialog
         preview={preview}
