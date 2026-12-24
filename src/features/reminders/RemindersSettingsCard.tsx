@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '../../db/db'
 import { Bell, DeviceMobile, Info } from '@phosphor-icons/react'
 import { isStandalone } from '../../lib/storage'
 import { useSettings } from '../../hooks/useSettings'
@@ -17,6 +20,7 @@ const LEAD_OPTIONS = [0, 5, 10] as const
 export function RemindersSettingsCard() {
   const { t } = useTranslation()
   const { settings, updateSettings } = useSettings()
+  const [showSummary, setShowSummary] = useState(false)
   return (
     <Card>
       <div className="px-4 pt-4">
@@ -65,7 +69,57 @@ export function RemindersSettingsCard() {
             {t('reminders.iosInstall')}
           </p>
         )}
+        <div className="mt-4 border-t border-line pt-3 pb-4">
+          <button
+            type="button"
+            aria-expanded={showSummary}
+            onClick={() => {
+              const next = !showSummary
+              setShowSummary(next)
+              if (next) void updateSettings({ dataSummarySeenAt: new Date().toISOString() })
+            }}
+            className="focus-ring min-h-[44px] label-text font-medium text-accent-text"
+          >
+            {t('dataSummary.open')}
+          </button>
+          {showSummary && <DataSummary />}
+        </div>
       </div>
     </Card>
+  )
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+function DataSummary() {
+  const { t } = useTranslation()
+  const stats = useLiveQuery(async () => {
+    const [itemCount, sessionCount, vaultCount] = await Promise.all([
+      db.items.count(),
+      db.sessions.count(),
+      db.vaultItems.count()
+    ])
+    const vaultBytes = (await db.vaultItems.toArray()).reduce(
+      (sum, item) => sum + (item.size ?? 0),
+      0
+    )
+    return { itemCount, sessionCount, vaultCount, vaultBytes }
+  }, [])
+  if (!stats) return null
+  return (
+    <ul className="mt-2 space-y-1 label-text text-muted" role="status">
+      <li>{t('dataSummary.items', { count: stats.itemCount })}</li>
+      <li>{t('dataSummary.sessions', { count: stats.sessionCount })}</li>
+      <li>
+        {t('dataSummary.vault', {
+          count: stats.vaultCount,
+          size: formatBytes(stats.vaultBytes)
+        })}
+      </li>
+    </ul>
   )
 }

@@ -207,6 +207,7 @@ export const DEFAULT_SETTINGS: Settings = {
   amoledBlack: false,
   reminderLeadMinutes: 0,
   quietMode: false,
+  dataSummarySeenAt: null,
   academics: DEFAULT_ACADEMICS_SETTINGS,
   voice: DEFAULT_VOICE_SETTINGS,
   shareCard: DEFAULT_SHARE_CARD_SETTINGS,
@@ -390,6 +391,8 @@ export function normalizeSettings(raw: unknown): Settings {
       ? Number(input.reminderLeadMinutes)
       : DEFAULT_SETTINGS.reminderLeadMinutes,
     quietMode: asBoolean(input.quietMode, DEFAULT_SETTINGS.quietMode),
+    dataSummarySeenAt:
+      typeof input.dataSummarySeenAt === 'string' ? input.dataSummarySeenAt : null,
     academics: {
       defaultAttendanceTarget: clampInt(
         rawAcademics.defaultAttendanceTarget,
