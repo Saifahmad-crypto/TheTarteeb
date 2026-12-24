@@ -623,6 +623,7 @@
       "heading": "Pehli baat dobara",
       "body": "Data, backup aur install ke teen chhote cards dobara dekho.",
       "replay": "Tutorial dobara dekho",
+      "preview": "Tour ka preview dekho",
       "about": "About / Privacy"
     },
     "aboutCard": {
@@ -1416,6 +1417,7 @@
   },
   "onboarding": {
     "dialogLabel": "Tarteeb tutorial",
+    "previewLabel": "Tarteeb tutorial preview",
     "skipAria": "Tutorial skip karo",
     "language": {
       "title": "Bhasha chuno",

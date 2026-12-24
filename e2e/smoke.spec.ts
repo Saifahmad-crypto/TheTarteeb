@@ -285,6 +285,39 @@ test('tutorial shows once and can be replayed from Settings', async ({ page }) =
   await expect(dialog).toBeVisible()
 })
 
+test('tutorial preview opens from Settings and leaves the tour untouched', async ({ page }) => {
+  await page.goto('/')
+  const dialog = page.getByRole('dialog', { name: 'Tarteeb tutorial' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Skip', exact: true }).click()
+  await expect(dialog).toBeHidden()
+
+  await page.reload()
+  await expect(dialog).toBeHidden()
+
+  await dismissWeeklyPicker(page)
+  // Deep link: the About section (which holds the tour buttons) folds itself
+  // closed by default, and the highlight unfolds it.
+  await page.goto('/#/settings/about')
+  await page.getByRole('button', { name: 'Preview the tour' }).click()
+  const preview = page.getByRole('dialog', { name: 'Tutorial preview' })
+  await expect(preview).toBeVisible()
+
+  // Walk the tour: the language tap only advances the preview (no write)...
+  await preview.getByRole('button', { name: /English/ }).click()
+  // ...the modules step keeps going to the cards instead of finishing...
+  await preview.getByRole('button', { name: 'Next' }).click()
+  await expect(preview.getByRole('heading', { name: 'Data stays on this device' })).toBeVisible()
+  // ...and closing it changes nothing. (Scope by text: the header X shares
+  // the "Close" accessible name.)
+  await preview.locator('button:has-text("Close")').click()
+  await expect(preview).toBeHidden()
+
+  await page.reload()
+  await expect(dialog).toBeHidden()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+})
+
 test('foreign or corrupt backup is rejected without changing data', async ({ page }, testInfo) => {
   await openApp(page)
   await page.getByLabel('Brain dump').fill('Safe task')

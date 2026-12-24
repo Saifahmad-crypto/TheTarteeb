@@ -9,6 +9,7 @@ import {
   CloudArrowDown,
   Database,
   DownloadSimple,
+  Eye,
   Globe,
   GraduationCap,
   HardDrives,
@@ -59,6 +60,7 @@ import { Card, SectionLabel } from '../components/ui/Card'
 import { isModuleOn, type OptionalModuleId } from '../modules/registry'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
+import { Onboarding } from '../components/Onboarding'
 import { BackupPreviewDialog } from '../components/backup/BackupPreviewDialog'
 import { FocusSettings } from '../components/settings/FocusSettings'
 import { DeskSettingsCard } from '../components/settings/DeskSettingsCard'
@@ -261,6 +263,9 @@ export function SettingsPage({
   const [highlighted, setHighlighted] = useState<string | null>(null)
   const [resetTarget, setResetTarget] = useState<SettingsSectionId | null>(null)
   const [undoResetPatch, setUndoResetPatch] = useState<Partial<Settings> | null>(null)
+  // Read-only tour preview (polish 4): opens the real Onboarding in preview
+  // mode, so nothing about the saved tour state is touched.
+  const [tourPreview, setTourPreview] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const { settings, updateSettings } = useSettings()
   const on = (id: OptionalModuleId) => isModuleOn(settings.modules, id)
@@ -1126,6 +1131,9 @@ export function SettingsPage({
           <p className="mt-1.5 text-xs leading-relaxed text-muted">{t('settings.tutorial.body')}</p>
         </div>
         <div className="flex flex-wrap gap-2 px-4 py-4">
+          <Button variant="ghost" size="sm" onClick={() => setTourPreview(true)}>
+            <Eye size={14} /> {t('settings.tutorial.preview')}
+          </Button>
           <Button variant="ghost" size="sm" onClick={() => void updateSettings({ onboardingDone: false })}>
             <BookOpenText size={14} /> {t('settings.tutorial.replay')}
           </Button>
@@ -1153,6 +1161,8 @@ export function SettingsPage({
       </Card>
 
       </SettingsSection>
+
+      {tourPreview && <Onboarding preview onDone={() => setTourPreview(false)} />}
 
       <BackupPreviewDialog
         preview={preview}
