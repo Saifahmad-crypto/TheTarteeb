@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../../lib/cn'
 import type { ShellSegment } from '../../modules/registry'
@@ -14,12 +14,26 @@ interface SegmentedShellProps {
  * Horizontally scrollable segmented shell (Phase 18b). Segment switches use
  * history replace (handled by the caller) and each segment keeps its own
  * scroll position while the shell stays mounted.
+ *
+ * Tab pill glide: a pill slides from the previously active tab to the newly
+ * active one so segment changes feel continuous instead of abrupt.
  */
 export function SegmentedShell({ segments, activeId, onSelect, children }: SegmentedShellProps) {
   const { t } = useTranslation()
   const scrollBySegment = useRef<Record<string, number>>({})
   const activeRef = useRef(activeId)
   activeRef.current = activeId
+  const listRef = useRef<HTMLDivElement>(null)
+  const [pill, setPill] = useState<{ left: number; width: number } | null>(null)
+
+  const measurePill = () => {
+    if (!listRef.current) return
+    const btn = listRef.current.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+    if (!btn) return
+    const br = btn.getBoundingClientRect()
+    const lr = listRef.current.getBoundingClientRect()
+    setPill({ left: br.left - lr.left, width: br.width })
+  }
 
   useEffect(() => {
     const onScroll = () => {
@@ -37,15 +51,32 @@ export function SegmentedShell({ segments, activeId, onSelect, children }: Segme
       window.scrollTo(0, saved)
     }
     // Only on segment change.
+    measurePill()
   }, [activeId])
+
+  // Measure on mount too so the pill opens in the right place.
+  useEffect(() => {
+    measurePill()
+    // Re-measure when the tab list resizes (e.g. rotation).
+    const ro = new ResizeObserver(measurePill)
+    ro.observe(listRef.current!)
+    return () => ro.disconnect()
+  }, [])
 
   return (
     <div>
       <div
+        ref={listRef}
         role="tablist"
         aria-label={t('nav.mainNavigation')}
-        className="no-scrollbar -mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 pb-1"
+        className="no-scrollbar -mx-4 mb-4 relative flex gap-1.5 overflow-x-auto px-4 pb-1"
       >
+        {pill && (
+          <span
+            className="absolute top-1/2 -translate-y-1/2 h-[34px] rounded-full bg-accent-soft/70 shadow-sm pointer-events-none transition-all duration-300 ease-out"
+            style={{ left: pill.left, width: pill.width }}
+          />
+        )}
         {segments.map((segment) => {
           const active = segment.id === activeId
           return (
@@ -57,7 +88,7 @@ export function SegmentedShell({ segments, activeId, onSelect, children }: Segme
               aria-current={active ? 'page' : undefined}
               onClick={() => onSelect(segment)}
               className={cn(
-                'focus-ring inline-flex min-h-[44px] shrink-0 items-center rounded-full border px-3.5 text-sm transition-colors',
+                'focus-ring inline-flex min-h-[44px] shrink-0 items-center rounded-full border px-3.5 text-sm transition-colors duration-300 ease-out',
                 active
                   ? 'border-accent bg-accent-soft font-semibold text-accent-text'
                   : 'border-line text-muted hover:border-accent/40 hover:text-ink'
