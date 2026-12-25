@@ -33,6 +33,7 @@ export function Button({
   className,
   type = 'button',
   busy = false,
+  disabled = false,
   children,
   ...props
 }: ButtonProps) {
@@ -40,7 +41,7 @@ export function Button({
   return (
     <button
       type={type}
-      disabled={busy || props.disabled}
+      disabled={busy || disabled}
       className={cn(
         'inline-flex items-center justify-center rounded-xs border font-medium transition-[color,background-color,border-color,transform] duration-fast ease-out active:scale-[0.98] focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]',
         VARIANTS[variant],
