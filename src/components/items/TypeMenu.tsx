@@ -33,6 +33,7 @@ import {
 import { RepeatField, type RepeatConfig } from '../../features/recurrence/RepeatField'
 import { askNotificationPermission, notificationPermission } from '../../lib/permissions'
 import { Modal } from '../ui/Modal'
+import { HoldToConfirm } from '../ui/HoldToConfirm'
 import { Button } from '../ui/Button'
 import { Input, inputClass } from '../ui/Input'
 import { cn } from '../../lib/cn'
@@ -790,9 +791,9 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
               <Button variant="ghost" onClick={() => setStep('types')} disabled={busy}>
                 {t('items.noBack')}
               </Button>
-              <Button variant="danger" onClick={remove} disabled={busy}>
-                {busy ? t('common.busy') : t('items.yesDelete')}
-              </Button>
+              <HoldToConfirm onConfirm={remove} disabled={busy}>
+                {t('items.yesDelete')}
+              </HoldToConfirm>
             </div>
           )}
         </div>
