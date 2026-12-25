@@ -879,6 +879,21 @@
 }
 html[data-motion='reduced'] [data-squashed='true'] { animation: none !important; }
 
+/* Button-to-progress: small ring that spins while a button is busy. */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.busy-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+html[data-motion='reduced'] .busy-spinner { animation: none !important; }
+
 /* Manual reduce-motion override (extras 11) */
 html[data-motion='reduced'] *,
 html[data-motion='reduced'] *::before,

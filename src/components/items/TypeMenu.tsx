@@ -620,8 +620,8 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
             <Button variant="ghost" className="flex-1" onClick={() => setStep('types')} disabled={busy}>
               {t('items.deadlineBack')}
             </Button>
-            <Button className="flex-1" onClick={makeDeadline} disabled={busy || !due}>
-              {busy ? t('common.busy') : t('items.deadlineCreate')}
+            <Button className="flex-1" busy={busy} onClick={makeDeadline} disabled={busy || !due}>
+              {t('items.deadlineCreate')}
             </Button>
           </div>
         </div>
@@ -662,10 +662,11 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
           <div className="flex flex-wrap gap-2">
             <Button
               className="flex-1"
+              busy={busy}
               onClick={() => void saveReminder()}
               disabled={busy || (item.kind === 'habit' ? !reminderTime : !reminderAt)}
             >
-              {busy ? t('common.saving') : t('items.reminderSave')}
+              {t('items.reminderSave')}
             </Button>
             {item.kind !== 'habit' && (
               <Button variant="ghost" onClick={addToCalendar} disabled={!reminderAt}>
@@ -725,8 +726,8 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
             <Button variant="ghost" className="flex-1" onClick={() => setStep('types')} disabled={busy}>
               {t('common.back')}
             </Button>
-            <Button className="flex-1" onClick={saveRepeat} disabled={busy || !repeatValue}>
-              {busy ? t('common.saving') : t('items.repeatSave')}
+            <Button className="flex-1" busy={busy} onClick={saveRepeat} disabled={busy || !repeatValue}>
+              {t('items.repeatSave')}
             </Button>
           </div>
         </div>
