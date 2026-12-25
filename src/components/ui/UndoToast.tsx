@@ -11,7 +11,7 @@ export function UndoToast() {
 
   return (
     <div
-      className="fixed inset-x-4 bottom-24 z-[56] mx-auto flex max-w-md items-center gap-3 rounded-sm border border-line bg-surface px-4 py-3 shadow-paper"
+      className="fixed inset-x-4 bottom-24 z-[56] mx-auto flex max-w-md items-center gap-3 rounded-sm border border-line/40 bg-surface/80 backdrop-blur-md px-4 py-3 shadow-soft"
       role="status"
       aria-live="polite"
     >

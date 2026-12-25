@@ -56,14 +56,14 @@ export function OriginPopover({ open, origin, onClose, children }: OriginPopover
       <div
         ref={contentRef}
         className={cn(
-          'pointer-events-auto w-64 max-h-[60vh] overflow-y-auto bg-surface border border-line rounded-[6px] shadow-paper',
+          'pointer-events-auto w-64 max-h-[60vh] overflow-y-auto bg-surface/70 backdrop-blur-md border border-line/40 rounded-[6px] shadow-soft',
           'absolute'
         )}
         style={{ left: pos.x, top: pos.y }}
       >
         {/* Arrow pointing back at the trigger. */}
         <span
-          className="absolute w-3 h-3 bg-surface border-t border-l border-line rotate-45 shadow-sm"
+          className="absolute w-3 h-3 bg-surface/70 border-t border-l border-line/40 rotate-45 shadow-sm"
           style={{
             top: pos.place === 'bottom' ? -6 : 'auto',
             bottom: pos.place === 'top' ? -6 : 'auto',

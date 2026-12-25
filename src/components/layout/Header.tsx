@@ -15,7 +15,7 @@ interface HeaderProps {
 export function Header({ page, onHome, onSettings, onSearch, onPalette }: HeaderProps) {
   const { t } = useTranslation()
   return (
-    <header className="border-b border-line bg-page">
+    <header className="border-b border-line/40 bg-page/80 backdrop-blur-md">
       <div
         className={cn(
           'mx-auto flex max-w-2xl flex-wrap items-end justify-between gap-4 px-5 pb-5 pt-[calc(env(safe-area-inset-top)+24px)]',

@@ -203,8 +203,10 @@ export function SearchOverlay({ open, origin, onClose, onNavigate }: SearchOverl
   return createPortal(
     <div
       className={cn(
-        'fixed inset-0 z-[60] bg-page sm:bg-overlay',
-        collapsed ? 'absolute rounded-full border border-line bg-surface z-[61]' : undefined
+        'fixed inset-0 z-[60] bg-page/60 backdrop-blur-sm',
+        collapsed
+          ? 'absolute rounded-full border border-line/40 bg-surface/60 backdrop-blur-md z-[61]'
+          : undefined
       )}
       data-collapsed={collapsed ? 'true' : undefined}
       style={

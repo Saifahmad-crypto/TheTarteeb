@@ -73,7 +73,7 @@ export function SegmentedShell({ segments, activeId, onSelect, children }: Segme
       >
         {pill && (
           <span
-            className="absolute top-1/2 -translate-y-1/2 h-[34px] rounded-full bg-accent-soft/70 shadow-sm pointer-events-none transition-all duration-300 ease-out"
+            className="absolute top-1/2 -translate-y-1/2 h-[34px] rounded-full bg-surface/50 backdrop-blur-md border border-line/30 shadow-soft pointer-events-none transition-all duration-300 ease-out"
             style={{ left: pill.left, width: pill.width }}
           />
         )}
