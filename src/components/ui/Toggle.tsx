@@ -38,7 +38,6 @@ export function Toggle({ label, description, checked, onChange }: ToggleProps) {
         <span className="mt-0.5 block label-text leading-relaxed text-muted">{description}</span>
       </span>
       <motion.span
-        whileTap={!isReduced ? { scale: 0.96 } : undefined}
         animate={trackStyle}
         data-state={checked ? 'on' : 'off'}
         className={cn(
