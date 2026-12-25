@@ -118,7 +118,7 @@ export function SearchOverlay({ open, origin, onClose, onNavigate }: SearchOverl
       window.clearTimeout(timer)
       document.body.style.overflow = previous
     }
-  }, [open])
+  }, [open, origin])
 
   useEffect(() => {
     if (!open) return
