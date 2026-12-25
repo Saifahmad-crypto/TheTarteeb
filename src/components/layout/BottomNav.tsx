@@ -40,7 +40,7 @@ export function BottomNav({ page, onNavigate }: BottomNavProps) {
         "fixed bottom-0 left-1/2 z-40 w-full max-w-2xl -translate-x-1/2",
         "rounded-full border border-line/50 bg-surface/80 backdrop-blur-md shadow-soft p-1",
         "min-[900px]:left-0 min-[900px]:top-0 min-[900px]:h-full min-[900px]:w-auto min-[900px]:max-w-none min-[900px]:translate-x-0",
-        "min-[900px]:rounded-none min-[900px]:border-t-0 min-[900px]:border-r min-[900px]:border-x-0 min-[900px]:rounded-r-[12px] min-[900px]:p-1"
+        "min-[900px]:rounded-none min-[900px]:border-t-0 min-[900px]:border-r min-[900px]:border-x-0 min-[900px]:rounded-r-[12px] min-[900px]:p-1 min-[900px]:bg-surface/80 min-[900px]:backdrop-blur-md min-[900px]:shadow-soft"
       )}
     >
       <div className="grid grid-cols-5 pb-[env(safe-area-inset-bottom)] min-[900px]:flex min-[900px]:flex-col min-[900px]:pb-0 min-[900px]:pt-4 gap-0.5">
@@ -63,7 +63,7 @@ export function BottomNav({ page, onNavigate }: BottomNavProps) {
             >
               <span
                 className={cn(
-                  'absolute inset-x-0 top-0 mx-auto h-[2px] w-8 bg-accent min-[900px]:inset-y-0 min-[900px]:left-0 min-[900px]:top-auto min-[900px]:mx-0 min-[900px]:h-full min-[900px]:w-[3px]',
+                  'absolute inset-x-0 top-0 mx-auto h-[2px] w-8 bg-accent min-[900px]:inset-y-0 min-[900px]:left-0 min-[900px]:top-auto min-[900px]:mx-0 min-[900px]:h-full min-[900px]:w-[4px] min-[900px]:rounded-r-full',
                   !active && 'opacity-0'
                 )}
                 aria-hidden="true"
