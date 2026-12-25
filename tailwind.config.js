@@ -97,6 +97,15 @@ export default {
       boxShadow: {
         paper: '0 1px 2px rgb(var(--shadow) / 0.04)'
       },
+      backdropBlur: {
+        xs: '2px',
+        sm: '4px',
+        md: '8px',
+        lg: '12px',
+        xl: '16px',
+        '2xl': '24px',
+        '3xl': '32px'
+      },
       transitionTimingFunction: {
         out: 'var(--ease-out)'
       },

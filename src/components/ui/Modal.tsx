@@ -71,7 +71,7 @@ export function Modal({ open, onClose, title, subtitle, children, className }: M
           if (start != null && event.changedTouches[0].clientY - start > 100) onClose()
         }}
         className={cn(
-          'relative z-10 max-h-[88dvh] w-full overflow-y-auto rounded-t-[8px] border border-line bg-surface shadow-paper sm:max-w-md sm:rounded-[6px]',
+          'relative z-10 max-h-[88dvh] w-full overflow-y-auto rounded-t-[8px] border border-line/50 bg-surface/80 backdrop-blur-md shadow-paper sm:max-w-md sm:rounded-[6px]',
           closing && 'modal-closing',
           className
         )}
@@ -79,7 +79,7 @@ export function Modal({ open, onClose, title, subtitle, children, className }: M
         <div className="sticky top-0 z-10 flex justify-center bg-surface pt-2 sm:hidden" aria-hidden="true">
           <span className="h-1 w-10 rounded-full bg-line" />
         </div>
-        <div className="ui-chrome sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-surface px-5 py-4">
+        <div className="ui-chrome sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line/50 bg-surface/80 backdrop-blur-md px-5 py-4">
           <div className="min-w-0">
             <h2 className="font-display text-xl leading-tight">{title}</h2>
             {subtitle && <p className="mt-1 truncate text-xs text-muted">{subtitle}</p>}
