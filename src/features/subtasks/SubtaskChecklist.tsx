@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { CaretDown, Check, CheckSquare, Plus, Trash } from '@phosphor-icons/react'
+import { motion, useReducedMotion } from 'framer-motion'
 import {
   addSubtask,
   deleteSubtask,
@@ -14,6 +15,7 @@ import { Input } from '../../components/ui/Input'
 
 export function SubtaskChecklist({ itemId }: { itemId: number }) {
   const { t } = useTranslation()
+  const isReduced = useReducedMotion()
   const [open, setOpen] = useState(false)
   const [title, setTitle] = useState('')
   const [editingId, setEditingId] = useState<number | null>(null)
@@ -61,9 +63,10 @@ export function SubtaskChecklist({ itemId }: { itemId: number }) {
             <ul className="space-y-1">
               {subtasks.map((subtask) => (
                 <li key={subtask.id} className="flex items-start gap-1">
-                  <button
+                  <motion.button
                     type="button"
                     onClick={() => void updateSubtask(subtask.id!, { done: !subtask.done })}
+                    whileTap={!isReduced ? { scale: 0.85 } : undefined}
                     aria-label={subtask.done ? t('subtasks.markOpen') : t('subtasks.markDone')}
                     className={cn(
                       'grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors focus-ring',
@@ -78,7 +81,7 @@ export function SubtaskChecklist({ itemId }: { itemId: number }) {
                     >
                       {subtask.done && <Check size={12} weight="bold" />}
                     </span>
-                  </button>
+                  </motion.button>
 
                   {editingId === subtask.id ? (
                     <Input
