@@ -95,7 +95,8 @@ export default {
         label: 'var(--label-tracking)'
       },
       boxShadow: {
-        paper: '0 1px 2px rgb(var(--shadow) / 0.04)'
+        paper: '0 1px 2px rgb(var(--shadow) / 0.04)',
+        soft: '0 2px 8px rgb(var(--shadow) / 0.08)'
       },
       backdropBlur: {
         xs: '2px',
