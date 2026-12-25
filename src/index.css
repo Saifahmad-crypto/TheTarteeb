@@ -867,6 +867,18 @@
    documentation; the rule now applies wherever border-line is used. */
 .border-line { border-color: rgb(var(--line) / 0.6); }
 
+/* Toggle squash (micro-interaction): track briefly compresses when the thumb
+   slams into either end, then restores. Silenced under reduced motion. */
+@keyframes toggle-squash {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+[data-squashed='true'] {
+  animation: toggle-squash 150ms ease-out both;
+}
+html[data-motion='reduced'] [data-squashed='true'] { animation: none !important; }
+
 /* Manual reduce-motion override (extras 11) */
 html[data-motion='reduced'] *,
 html[data-motion='reduced'] *::before,
