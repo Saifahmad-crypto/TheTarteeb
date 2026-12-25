@@ -44,6 +44,7 @@ const GROUP_ICON: Record<SearchGroup, typeof CheckSquare> = {
 
 interface SearchOverlayProps {
   open: boolean
+  origin: HTMLElement | null
   onClose: () => void
   onNavigate: (page: Page, options?: { category?: string; edit?: number }) => void
 }
@@ -98,6 +99,8 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
   const [expanded, setExpanded] = useState<Set<SearchGroup>>(new Set())
   const [active, setActive] = useState(0)
   const [searching, setSearching] = useState(false)
+  const [searchExpanded, setSearchExpanded] = useState(false)
+  const originRect = useRef<DOMRect | null>(null)
 
   useEffect(() => {
     if (!open) return
@@ -106,6 +109,8 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
     setGroups([])
     setExpanded(new Set())
     setActive(0)
+    setSearchExpanded(origin === null)
+    originRect.current = (origin as unknown as HTMLElement | null)?.getBoundingClientRect() ?? null
     const timer = window.setTimeout(() => inputRef.current?.focus(), 20)
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -193,6 +198,7 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
   if (!open) return null
 
   const totals = groups.reduce((sum, entry) => sum + entry.results.length, 0)
+  const collapsed = !searchExpanded && originRect.current != null
 
   return createPortal(
     <div
@@ -202,8 +208,30 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
       aria-label={t('search.title')}
       onKeyDown={onKeyDown}
     >
-      <div className="flex h-full flex-col sm:mx-auto sm:mt-[8vh] sm:h-auto sm:max-h-[78vh] sm:w-full sm:max-w-xl sm:overflow-hidden sm:rounded-[6px] sm:border sm:border-line sm:bg-surface sm:shadow-paper">
-        <div className="flex items-center gap-2 border-b border-line bg-surface px-4 pb-3 pt-[calc(env(safe-area-inset-top)+16px)] sm:pt-4">
+      <div
+        className={cn(
+          'flex h-full flex-col transition-all duration-300 ease-out overflow-hidden pointer-events-auto',
+          collapsed
+            ? 'absolute rounded-full border border-line bg-surface z-[61]'
+            : 'sm:mx-auto sm:mt-[8vh] sm:h-auto sm:max-h-[78vh] sm:w-full sm:max-w-xl sm:overflow-hidden sm:rounded-[6px] sm:border sm:border-line sm:bg-surface sm:shadow-paper'
+        )}
+        style={
+          collapsed && originRect.current
+            ? {
+                left: originRect.current.left,
+                top: originRect.current.top,
+                width: originRect.current.width,
+                height: originRect.current.height
+              }
+            : undefined
+        }
+      >
+        <div
+          className={cn(
+            'flex items-center gap-2 border-b border-line bg-surface px-4 pb-3',
+            collapsed ? 'pt-2 sm:pt-2' : 'pt-[calc(env(safe-area-inset-top)+16px)] sm:pt-4'
+          )}
+        >
           <MagnifyingGlass size={18} className="shrink-0 text-muted" aria-hidden="true" />
           <input
             ref={inputRef}
@@ -216,28 +244,33 @@ export function SearchOverlay({ open, onClose, onNavigate }: SearchOverlayProps)
             aria-label={t('search.placeholder')}
             aria-autocomplete="list"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => { setSearchExpanded(true); setQuery(event.target.value) }}
+            onFocus={() => setSearchExpanded(true)}
             onKeyDown={onKeyDown}
             placeholder={t('search.placeholder')}
             autoComplete="off"
             enterKeyHint="search"
             className="h-11 min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-placeholder"
           />
-          <VoiceInputButton
-            onTranscript={(text) =>
-              setQuery((previous) => (previous ? `${previous} ${text}` : text))
-            }
-          />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t('search.close')}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-ring"
-          >
-            <X size={18} />
-          </button>
+          {!collapsed && (
+            <VoiceInputButton
+              onTranscript={(text) =>
+                setQuery((previous) => (previous ? `${previous} ${text}` : text))
+              }
+            />
+          )}
+          {!collapsed && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t('search.close')}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-ring"
+            >
+              <X size={18} />
+            </button>
+          )}
         </div>
-        {query.trim() === '' && (
+        {!collapsed && query.trim() === '' && (
           <div className="border-b border-line bg-surface px-4 py-2">
             <p className="label-text text-muted">{t('search.hint')}</p>
             {recent.length > 0 && (
