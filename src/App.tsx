@@ -44,6 +44,7 @@ import { useAppBadge } from './hooks/useAppBadge'
 import { useAppLock } from './hooks/useAppLock'
 import { rolloverToday, undoRollover } from './db/actions'
 import { ShareToast } from './features/share/ShareToast'
+import { BackgroundAurora } from './components/ui/BackgroundAurora'
 import { useShareTarget } from './features/share/useShareTarget'
 import { HomePage } from './pages/HomePage'
 import { FOCUS_SEGMENTS, PLAN_SEGMENTS, isModuleOn, moduleForPage, reviewSegments, routeGroupForPage, stampUsage } from './modules/registry'
@@ -501,6 +502,7 @@ export default function App() {
         <ThemeSync />
         <LanguageSync />
       <div className="min-h-dvh min-[900px]:pl-[76px]">
+        <BackgroundAurora />
         <ReminderToaster hidden={locked || isDemoMode()} />
         {!demoReady ? (
           <main className="mx-auto w-full max-w-2xl px-4 pt-6">

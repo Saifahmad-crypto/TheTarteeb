@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { CalendarCheck, CalendarBlank, House, SquaresFour, Timer } from '@phosphor-icons/react'
+import { motion, useReducedMotion } from 'framer-motion'
 import type { Page } from '../../types'
 import { cn } from '../../lib/cn'
 import {
@@ -30,6 +31,7 @@ interface BottomNavProps {
  */
 export function BottomNav({ page, onNavigate }: BottomNavProps) {
   const { t } = useTranslation()
+  const isReduced = useReducedMotion()
   const activeGroup = routeGroupForPage(page)
   return (
     <nav
@@ -41,10 +43,11 @@ export function BottomNav({ page, onNavigate }: BottomNavProps) {
           const Icon = GROUP_ICONS[group]
           const active = activeGroup === group
           return (
-            <button
+            <motion.button
               key={group}
               type="button"
               onClick={() => onNavigate(NAV_GROUP_HOME[group])}
+              whileTap={!isReduced ? { scale: 0.9 } : undefined}
               aria-current={active ? 'page' : undefined}
               aria-label={t(NAV_GROUP_LABEL_KEYS[group])}
               className={cn(
@@ -63,7 +66,7 @@ export function BottomNav({ page, onNavigate }: BottomNavProps) {
               <span className={cn('max-w-full truncate text-xs leading-tight', active ? 'font-semibold' : 'font-medium')}>
                 {t(NAV_GROUP_LABEL_KEYS[group])}
               </span>
-            </button>
+            </motion.button>
           )
         })}
       </div>
