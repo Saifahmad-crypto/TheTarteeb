@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
 import { isDemoMode, storageKey } from './lib/demo'
 import { DemoBanner } from './features/demo/DemoBanner'
 import { useTranslation } from 'react-i18next'
@@ -524,7 +525,15 @@ export default function App() {
             page === 'home' ? 'min-[900px]:max-w-[1060px]' : ''
           }`}
         >
-          <Suspense fallback={<RouteFallback />}>
+          <motion.div
+            key={page}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.25, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="pointer-events-auto"
+          >
+            <Suspense fallback={<RouteFallback />}>
             {!introDone ? (
               <div className="min-h-[55vh]" aria-hidden="true" />
             ) : moduleOff && offModule ? (
@@ -598,6 +607,7 @@ export default function App() {
               </>
             )}
           </Suspense>
+          </motion.div>
         </main>
         {share.toast && <ShareToast toast={share.toast} onDismiss={share.dismiss} onUndo={share.undo} />}
         {searchOpen && (
