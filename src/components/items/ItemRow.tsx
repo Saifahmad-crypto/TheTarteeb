@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Bell, CalendarBlank, Check, DotsThreeVertical, FolderSimple, Plus, Repeat, X } from '@phosphor-icons/react'
 import type { Item } from '../../types'
@@ -32,6 +32,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
   const { t } = useTranslation()
   const { requestComplete } = useCompleteItem()
   const [menuOpen, setMenuOpen] = useState(false)
+  const dotsRef = useRef<HTMLButtonElement>(null)
   const project = projects.find((candidate) => candidate.id === item.projectId)
   const scheduledToday = item.scheduledFor === todayKey()
   const actionable = isActionable(item)
@@ -189,6 +190,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
           )}
           <button
             type="button"
+            ref={dotsRef}
             onClick={() => setMenuOpen(true)}
             aria-label={t('items.options')}
             className="grid h-9 w-9 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink active:translate-y-px focus-ring"
@@ -200,7 +202,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
       </SwipeableRow>
       </li>
 
-      <TypeMenu item={item} projects={projects} open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <TypeMenu item={item} projects={projects} open={menuOpen} originRef={dotsRef} onClose={() => setMenuOpen(false)} />
     </>
   )
 }

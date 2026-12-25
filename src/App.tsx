@@ -600,7 +600,7 @@ export default function App() {
         {share.toast && <ShareToast toast={share.toast} onDismiss={share.dismiss} onUndo={share.undo} />}
         {searchOpen && (
           <Suspense fallback={null}>
-            <SearchOverlay open={searchOpen} onClose={closeSearch} onNavigate={navigate} />
+            <SearchOverlay open={searchOpen} origin={document.getElementById('tarteeb-search-trigger')} onClose={closeSearch} onNavigate={navigate} />
           </Suspense>
         )}
         <UpdatePrompt hidden={page === 'home'} />

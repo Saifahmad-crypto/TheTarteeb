@@ -33,6 +33,8 @@ import {
 import { RepeatField, type RepeatConfig } from '../../features/recurrence/RepeatField'
 import { askNotificationPermission, notificationPermission } from '../../lib/permissions'
 import { Modal } from '../ui/Modal'
+import { OriginPopover } from '../ui/OriginPopover'
+import { HoldToConfirm } from '../ui/HoldToConfirm'
 import { Button } from '../ui/Button'
 import { Input, inputClass } from '../ui/Input'
 import { cn } from '../../lib/cn'
@@ -80,11 +82,14 @@ interface TypeMenuProps {
   projects: Item[]
   open: boolean
   onClose: () => void
+  // When the menu is opened from a trigger button (e.g. the row options dot),
+  // anchor the popover to that origin instead of showing a bottom sheet.
+  originRef?: { current: HTMLElement | null } | null
 }
 
 type Step = 'types' | 'deadline' | 'reminder' | 'repeat' | 'repeat-scope' | 'delete' | 'notes-choice'
 
-export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
+export function TypeMenu({ item, projects, open, onClose, originRef }: TypeMenuProps) {
   const { t } = useTranslation()
   const notesOn = useModuleEnabled('notes')
   const [step, setStep] = useState<Step>('types')
@@ -384,27 +389,8 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
   const projectList = projects.filter((project) => !project.done)
   const hasReminder = item.reminderAt != null || item.reminderTime != null
 
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title={
-        step === 'notes-choice'
-          ? t('notes.cascadeTitle')
-          : step === 'delete'
-          ? t('items.deleteTitle')
-          : step === 'reminder'
-            ? item.kind === 'habit'
-              ? t('items.habitReminderTitle')
-              : t('items.reminderTitle')
-            : step === 'repeat'
-              ? t('recurrence.repeat')
-              : step === 'repeat-scope'
-                ? t('recurrence.editScope')
-                : t('items.typeMenuTitle')
-      }
-      subtitle={step === 'delete' || step === 'notes-choice' ? undefined : item.title}
-    >
+  const content = (
+    <>
       {step === 'types' && (
         <div className="space-y-5">
           <div className="grid grid-cols-2 gap-2">
@@ -620,8 +606,8 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
             <Button variant="ghost" className="flex-1" onClick={() => setStep('types')} disabled={busy}>
               {t('items.deadlineBack')}
             </Button>
-            <Button className="flex-1" onClick={makeDeadline} disabled={busy || !due}>
-              {busy ? t('common.busy') : t('items.deadlineCreate')}
+            <Button className="flex-1" busy={busy} onClick={makeDeadline} disabled={busy || !due}>
+              {t('items.deadlineCreate')}
             </Button>
           </div>
         </div>
@@ -662,10 +648,11 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
           <div className="flex flex-wrap gap-2">
             <Button
               className="flex-1"
+              busy={busy}
               onClick={() => void saveReminder()}
               disabled={busy || (item.kind === 'habit' ? !reminderTime : !reminderAt)}
             >
-              {busy ? t('common.saving') : t('items.reminderSave')}
+              {t('items.reminderSave')}
             </Button>
             {item.kind !== 'habit' && (
               <Button variant="ghost" onClick={addToCalendar} disabled={!reminderAt}>
@@ -725,8 +712,8 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
             <Button variant="ghost" className="flex-1" onClick={() => setStep('types')} disabled={busy}>
               {t('common.back')}
             </Button>
-            <Button className="flex-1" onClick={saveRepeat} disabled={busy || !repeatValue}>
-              {busy ? t('common.saving') : t('items.repeatSave')}
+            <Button className="flex-1" busy={busy} onClick={saveRepeat} disabled={busy || !repeatValue}>
+              {t('items.repeatSave')}
             </Button>
           </div>
         </div>
@@ -789,9 +776,9 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
               <Button variant="ghost" onClick={() => setStep('types')} disabled={busy}>
                 {t('items.noBack')}
               </Button>
-              <Button variant="danger" onClick={remove} disabled={busy}>
-                {busy ? t('common.busy') : t('items.yesDelete')}
-              </Button>
+              <HoldToConfirm onConfirm={remove} disabled={busy}>
+                {t('items.yesDelete')}
+              </HoldToConfirm>
             </div>
           )}
         </div>
@@ -831,6 +818,39 @@ export function TypeMenu({ item, projects, open, onClose }: TypeMenuProps) {
           </button>
         </div>
       )}
-    </Modal>
+    </>
+  )
+
+  return (
+    <>
+      {originRef?.current ? (
+        <OriginPopover open={open} origin={originRef?.current ?? null} onClose={onClose}>
+          {content}
+        </OriginPopover>
+      ) : (
+        <Modal
+          open={open}
+          onClose={onClose}
+          title={
+            step === 'notes-choice'
+              ? t('notes.cascadeTitle')
+              : step === 'delete'
+                ? t('items.deleteTitle')
+                : step === 'reminder'
+                  ? item.kind === 'habit'
+                    ? t('items.habitReminderTitle')
+                    : t('items.reminderTitle')
+                  : step === 'repeat'
+                    ? t('recurrence.repeat')
+                    : step === 'repeat-scope'
+                      ? t('recurrence.editScope')
+                      : t('items.typeMenuTitle')
+          }
+          subtitle={step === 'delete' || step === 'notes-choice' ? undefined : item.title}
+        >
+          {content}
+        </Modal>
+      )}
+    </>
   )
 }
