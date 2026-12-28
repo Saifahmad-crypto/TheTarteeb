@@ -254,6 +254,7 @@ export function SettingsPage({
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [confirmUndo, setConfirmUndo] = useState(false)
   const [query, setQuery] = useState('')
+  const [showAdvanced, setShowAdvanced] = useState(false)
   const [highlighted, setHighlighted] = useState<string | null>(null)
   const [resetTarget, setResetTarget] = useState<SettingsSectionId | null>(null)
   const [undoResetPatch, setUndoResetPatch] = useState<Partial<Settings> | null>(null)
@@ -896,6 +897,18 @@ export function SettingsPage({
 
       </SettingsSection>
 
+      <div className="flex justify-center pt-2">
+        <button
+          type="button"
+          onClick={() => setShowAdvanced((v) => !v)}
+          className="inline-flex min-h-[40px] items-center rounded-full border border-line bg-surface px-4 py-1.5 text-xs font-medium text-muted transition hover:text-ink"
+        >
+          {showAdvanced ? 'Hide advanced settings' : 'Show advanced settings'}
+        </button>
+      </div>
+
+      {(showAdvanced || query.trim().length > 0) && (
+        <>
       <SettingsSection
         id="data"
         title={t('settings.sections.data.title')}
@@ -1133,6 +1146,9 @@ export function SettingsPage({
         onConfirm={() => void handleImport()}
       />
 
+        </>
+      )}
+
       <ConfirmDialog
         open={confirmUndo}
         onClose={() => setConfirmUndo(false)}
@@ -1144,6 +1160,9 @@ export function SettingsPage({
         busy={busy === 'undo'}
       />
 
+        </>
+      )}
+
       <ConfirmDialog
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
@@ -1154,6 +1173,9 @@ export function SettingsPage({
         tone="danger"
         busy={busy === 'delete'}
       />
+
+        </>
+      )}
 
       <ConfirmDialog
         open={resetTarget !== null}
