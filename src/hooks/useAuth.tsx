@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut as firebaseSignOut,
@@ -20,6 +21,7 @@ interface AuthContextValue {
   signInWithEmail: (email: string, password: string) => Promise<AuthResult>
   signUpWithEmail: (email: string, password: string) => Promise<AuthResult>
   signInWithGoogle: () => Promise<AuthResult>
+  resetPassword: (email: string) => Promise<AuthResult>
   signOut: () => Promise<void>
 }
 
@@ -74,6 +76,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const resetPassword = useCallback(async (email: string): Promise<AuthResult> => {
+    if (!auth) return { error: 'Firebase is not configured.' }
+    try {
+      await sendPasswordResetEmail(auth, email)
+      return { error: null }
+    } catch (err) {
+      return { error: err instanceof Error ? err.message : 'Could not send reset email.' }
+    }
+  }, [])
+
   const signOut = useCallback(async () => {
     if (!auth) return
     await firebaseSignOut(auth)
@@ -88,6 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signInWithEmail,
         signUpWithEmail,
         signInWithGoogle,
+        resetPassword,
         signOut
       }}
     >

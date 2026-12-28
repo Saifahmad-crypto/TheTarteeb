@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { X, GoogleLogo, EnvelopeSimple, LockKey } from '@phosphor-icons/react'
+import { X, GoogleLogo, EnvelopeSimple, LockKey, Eye, EyeSlash } from '@phosphor-icons/react'
 import { useAuth } from '../../hooks/useAuth'
 
 interface AuthModalProps {
@@ -8,10 +8,11 @@ interface AuthModalProps {
 }
 
 export function AuthModal({ open, onClose }: AuthModalProps) {
-  const { configured, signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth()
+  const { configured, signInWithEmail, signUpWithEmail, signInWithGoogle, resetPassword } = useAuth()
   const [mode, setMode] = useState<'signin' | 'signup'>('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
@@ -129,16 +130,45 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
               <LockKey size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
               <input
                 id="auth-password"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 minLength={6}
                 autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="min-h-[44px] w-full rounded-xl border border-hairline bg-surface-2 pl-10 pr-3 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-hairline bg-surface-2 pl-10 pr-11 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-ink-muted hover:text-ink"
+              >
+                {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
+              </button>
             </div>
+            {mode === 'signin' && (
+              <div className="mt-1.5 flex justify-end">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setError(null)
+                    setInfo(null)
+                    if (!email.trim()) {
+                      setError('Enter your email above first to reset your password.')
+                      return
+                    }
+                    const res = await resetPassword(email.trim())
+                    if (res.error) setError(res.error)
+                    else setInfo('Password reset email sent! Check your inbox.')
+                  }}
+                  className="text-xs font-medium text-accent hover:underline"
+                >
+                  Forgot password?
+                </button>
+              </div>
+            )}
           </div>
 
           <button
