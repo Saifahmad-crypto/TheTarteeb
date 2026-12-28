@@ -6,6 +6,7 @@ import { formatHeaderDate } from '../../lib/dates'
 import { cn } from '../../lib/cn'
 import { useAuth } from '../../hooks/useAuth'
 import { AuthModal } from '../auth/AuthModal'
+import { SyncStatusPill } from '../ui/SyncStatusPill'
 
 interface HeaderProps {
   page: Page
@@ -69,6 +70,7 @@ export function Header({ page, onHome, onSettings, onSearch, onPalette }: Header
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          <SyncStatusPill />
           {onPalette && (
             <button
               type="button"
