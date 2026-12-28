@@ -65,14 +65,15 @@ export function AccountCard() {
           )}
         </div>
 
-        {user && (
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-            <span className="text-[11px] font-medium text-muted">
-              Account ID: <code className="font-mono">{user.uid.slice(0, 8)}…</code>
-            </span>
-            <CopyButton text={user.uid} label="Copy ID" />
-          </div>
-        )}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+          <a
+            href="#/profile"
+            className="inline-flex min-h-[36px] items-center rounded-full bg-accent-soft px-3.5 py-1.5 text-xs font-semibold text-accent-text hover:opacity-90"
+          >
+            Open Full Profile →
+          </a>
+          {user && <CopyButton text={user.uid} label="Copy ID" />}
+        </div>
       </div>
 
       <AuthModal open={modalOpen} onClose={() => setModalOpen(false)} />
