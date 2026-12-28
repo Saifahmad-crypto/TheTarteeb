@@ -201,11 +201,6 @@ export async function countToday(today: string = todayKey()): Promise<number> {
 /** Returns false when Today's 3 are already full. */
 export async function scheduleToday(id: number, today: string = todayKey()): Promise<boolean> {
   return db.transaction('rw', db.items, async () => {
-    const taken = await db.items
-      .where('scheduledFor')
-      .equals(today)
-      .filter((i) => !i.done)
-      .count()
     const item = await db.items.get(id)
     if (!item || item.done) return false
     if (item.scheduledFor === today) return true
