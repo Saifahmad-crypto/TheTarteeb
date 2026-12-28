@@ -19,7 +19,6 @@ import { CopyButton } from '../components/ui/CopyButton'
 import { CountUp } from '../components/ui/CountUp'
 import { HoldToConfirmButton } from '../components/ui/HoldToConfirmButton'
 import { PrivacyCard } from '../components/PrivacyCard'
-import { SquashToggle } from '../components/ui/SquashToggle'
 import type { Page } from '../types'
 
 interface ProfilePageProps {
@@ -241,14 +240,6 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
               </button>
             ))}
           </div>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-ink">AMOLED Pure Black (Dark mode)</span>
-          <SquashToggle
-            checked={Boolean(settings.amoledDark)}
-            onChange={(next) => void updateSettings({ amoledDark: next })}
-            label="Toggle AMOLED mode"
-          />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs font-medium text-ink">Language</span>

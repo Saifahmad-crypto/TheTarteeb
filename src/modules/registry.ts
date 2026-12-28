@@ -531,7 +531,6 @@ export const NAV_GROUP_LABEL_KEYS: Record<NavGroupId, string> = {
 /** Default landing page for each bottom-bar item. */
 export const NAV_GROUP_HOME: Record<NavGroupId, Page> = {
   home: 'home',
-  profile: 'apps',
   plan: 'later',
   focus: 'focus',
   review: 'week',
