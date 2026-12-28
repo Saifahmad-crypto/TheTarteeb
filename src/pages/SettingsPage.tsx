@@ -1160,9 +1160,6 @@ export function SettingsPage({
         busy={busy === 'undo'}
       />
 
-        </>
-      )}
-
       <ConfirmDialog
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
@@ -1174,9 +1171,6 @@ export function SettingsPage({
         busy={busy === 'delete'}
       />
 
-        </>
-      )}
-
       <ConfirmDialog
         open={resetTarget !== null}
         onClose={() => setResetTarget(null)}
@@ -1185,6 +1179,8 @@ export function SettingsPage({
         body={t('settings.reset.body')}
         confirmLabel={t('settings.reset.button')}
       />
+        </>
+      )}
     </div>
   )
 }
