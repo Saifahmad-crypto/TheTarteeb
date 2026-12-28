@@ -19,6 +19,13 @@
 @tailwind utilities;
 
 @layer base {
+  html,
+  body {
+    overflow-x: hidden;
+    min-height: 100svh;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
   /*
    * Pastel Todo theme inspired by Dribbble shot 22456682 (Samia Mithila).
    * Crisp white canvas, soft lavender-tinted cards, royal cobalt blue accent,
