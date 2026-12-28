@@ -1145,9 +1145,6 @@ export function SettingsPage({
         onConfirm={() => void handleImport()}
       />
 
-        </>
-      )}
-
       <ConfirmDialog
         open={confirmUndo}
         onClose={() => setConfirmUndo(false)}
