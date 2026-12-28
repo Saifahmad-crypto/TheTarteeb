@@ -44,8 +44,7 @@ import { userMessage } from '../lib/errors'
 import { formatBytes, isStandalone, requestPersistence, storageInfo, type StorageInfo } from '../lib/storage'
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
 import { useSettings } from '../hooks/useSettings'
-import { setLanguage } from '../i18n'
-import type { AppLanguage, Settings, ThemePreference } from '../types'
+import type { Settings, ThemePreference } from '../types'
 import {
   DEFAULT_ACADEMICS_SETTINGS,
   DEFAULT_NAMAZ_SETTINGS,
@@ -358,11 +357,6 @@ export function SettingsPage({
     setError('')
   }
 
-  function chooseLanguage(language: AppLanguage) {
-    setLanguage(language)
-    void updateSettings({ language })
-  }
-
   function chooseTheme(theme: ThemePreference) {
     void updateSettings({ theme })
   }
@@ -537,36 +531,6 @@ export function SettingsPage({
         desc={t('settings.sections.general.desc')}
         {...sectionProps('general')}
       >
-
-      <Card>
-        <div className="px-4 pt-4">
-          <SectionLabel icon={<Globe size={16} />}>{t('settings.language.section')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[1.25rem] leading-tight">{t('settings.language.heading')}</h2>
-          <p className="mt-2 text-xs leading-relaxed text-muted">{t('settings.language.body')}</p>
-        </div>
-        <div className="mt-4 grid gap-2 px-4 pb-4">
-          {LANGUAGE_OPTIONS.map((option) => {
-            const active = settings.language === option.value
-            return (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => chooseLanguage(option.value)}
-                aria-pressed={active}
-                className={`focus-ring flex items-center justify-between gap-3 rounded-[6px] border px-4 py-3 text-left transition-colors ${
-                  active ? 'border-accent bg-accent-soft/60 text-ink' : 'border-line text-ink hover:border-accent/40'
-                }`}
-              >
-                <span>
-                  <span className="block text-sm font-medium">{t(option.labelKey)}</span>
-                  <span className="mt-0.5 block label-text text-muted">{t(option.hintKey)}</span>
-                </span>
-                {active && <span className="label-text uppercase tracking-label text-accent-text">{t('settings.language.active')}</span>}
-              </button>
-            )
-          })}
-        </div>
-      </Card>
 
       <Card>
         <div className="px-4 pt-4">
