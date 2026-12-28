@@ -40,7 +40,7 @@ export function AccountCard() {
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-xs font-medium text-white hover:opacity-90"
+              className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-xs font-medium text-on-accent hover:opacity-90"
             >
               <SignIn size={16} />
               Sign in
