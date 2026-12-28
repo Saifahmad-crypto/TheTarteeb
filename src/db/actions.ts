@@ -209,7 +209,7 @@ export async function scheduleToday(id: number, today: string = todayKey()): Pro
     const item = await db.items.get(id)
     if (!item || item.done) return false
     if (item.scheduledFor === today) return true
-    if (taken >= 3) return false
+    // Unlimited daily tasks allowed
     await db.items.update(id, { scheduledFor: today, updatedAt: nowISO() })
     return true
   })

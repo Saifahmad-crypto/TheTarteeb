@@ -48,13 +48,13 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   }, [pickerOpen, today]) ?? []
 
-  const openSlots = Math.max(0, 3 - items.length)
+  const openSlots = 1
 
   const doneToday = useLiveQuery(async () => {
     const rows = await db.items.where('scheduledFor').equals(today).toArray()
     return rows.filter((i) => i.done && i.kind !== 'habit' && i.kind !== 'project').length
   }, [today]) ?? 0
-  const allDone = items.length === 0 && doneToday >= 3
+  const allDone = items.length === 0 && doneToday > 0
 
   async function pick(item: Item) {
     const ok = await scheduleToday(item.id)
@@ -62,7 +62,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
       setFullNotice(true)
       return
     }
-    if (items.length + 1 >= 3) setPickerOpen(false)
+    setPickerOpen(false)
   }
 
   function openPicker() {
@@ -81,7 +81,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
           </div>
           <span className="shrink-0 font-display text-[1.625rem] font-semibold leading-none tabular-nums text-accent-text">
             {items.length}
-            <span className="text-sm font-medium text-muted">/3</span>
+            <span className="text-sm font-medium text-muted"> tasks</span>
           </span>
         </div>
 
@@ -178,7 +178,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
               <li key={item.id}>
                 <button
                   type="button"
-                  disabled={items.length >= 3}
+                  disabled={false}
                   onClick={() => void pick(item)}
                   className="flex w-full items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-surface-2 focus-ring disabled:opacity-40"
                 >
