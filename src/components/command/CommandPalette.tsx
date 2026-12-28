@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Books, CalendarBlank, CheckSquare, FolderSimple, Guitar, MagnifyingGlass, MoonStars, NotePencil, Robot, SquaresFour, X , LockSimple, } from '@phosphor-icons/react'
@@ -88,6 +89,8 @@ export function CommandPalette({
 }) {
   const { t } = useTranslation()
   const { settings, updateSettings } = useSettings()
+  const systemReducedMotion = useReducedMotion()
+  const reduceMotion = systemReducedMotion || settings.reduceMotion
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [debounced, setDebounced] = useState('')
@@ -303,8 +306,6 @@ export function CommandPalette({
     }
   }
 
-  if (!open) return null
-
   const GROUP_ICON: Record<SearchGroup, typeof CheckSquare> = {
     tasks: CheckSquare,
     deadlines: CalendarBlank,
@@ -322,8 +323,22 @@ export function CommandPalette({
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[70] bg-overlay" onClick={close}>
-      <div
+    <AnimatePresence>
+      {open && (
+      <motion.div
+        key="command-palette"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: reduceMotion ? 0 : 0.15 }}
+        className="fixed inset-0 z-[70] bg-overlay"
+        onClick={close}
+      >
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 20 }}
+        transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
         className="mx-auto mt-[10vh] w-[min(92vw,560px)] overflow-hidden rounded-sm border border-line bg-surface shadow-paper"
         role="dialog"
         aria-modal="true"
@@ -420,8 +435,10 @@ export function CommandPalette({
             <p className="px-3 py-6 text-center text-sm text-muted">{t('palette.noResults', { query: debounced.trim() })}</p>
           )}
         </div>
-      </div>
-    </div>,
+      </motion.div>
+      </motion.div>
+      )}
+    </AnimatePresence>,
     document.body
   )
 }

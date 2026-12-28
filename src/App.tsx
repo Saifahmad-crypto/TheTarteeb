@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { isDemoMode, storageKey } from './lib/demo'
 import { DemoBanner } from './features/demo/DemoBanner'
 import { useTranslation } from 'react-i18next'
@@ -263,6 +264,8 @@ export default function App() {
   const [helpOpen, setHelpOpen] = useState(false)
   const [whatsNewOpen, setWhatsNewOpen] = useState(false)
   const { settings, updateSettings, ready: settingsReady } = useSettings()
+  const systemReducedMotion = useReducedMotion()
+  const reduceRouteMotion = systemReducedMotion || settings.reduceMotion
   useAppBadge(settings.appBadge)
   const { locked, unlock } = useAppLock()
   const gChordRef = useRef<number | null>(null)
@@ -501,8 +504,8 @@ export default function App() {
         <AmbientBridge />
         <ThemeSync />
         <LanguageSync />
-      <div className="min-h-dvh min-[900px]:pl-[76px]">
-        <BackgroundAurora />
+      <div className="min-h-dvh min-[900px]:pl-[104px]">
+        <BackgroundAurora reduceMotion={reduceRouteMotion} />
         <ReminderToaster hidden={locked || isDemoMode()} />
         {!demoReady ? (
           <main className="mx-auto w-full max-w-2xl px-4 pt-6">
@@ -519,12 +522,20 @@ export default function App() {
         {database && !database.available && <DbWarning message={t('errors.dbUnavailable')} />}
         <NamazPauseBanner />
         <main
-          key={routeGroupForPage(page)}
-          className={`mx-auto w-full max-w-2xl animate-rise px-4 pt-5 ${isDemoMode() ? 'pb-48' : 'pb-28'} ${
+          className={`mx-auto w-full max-w-2xl px-4 pt-5 ${isDemoMode() ? 'pb-48' : 'pb-28'} ${
             page === 'home' ? 'min-[900px]:max-w-[1060px]' : ''
           }`}
         >
-          <Suspense fallback={<RouteFallback />}>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={page}
+              initial={reduceRouteMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceRouteMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+              transition={{ duration: reduceRouteMotion ? 0 : 0.25, ease: [0.25, 0.46, 0.45, 0.94] }}
+              className="pointer-events-auto"
+            >
+            <Suspense fallback={<RouteFallback />}>
             {!introDone ? (
               <div className="min-h-[55vh]" aria-hidden="true" />
             ) : moduleOff && offModule ? (
@@ -598,6 +609,8 @@ export default function App() {
               </>
             )}
           </Suspense>
+            </motion.div>
+          </AnimatePresence>
         </main>
         {share.toast && <ShareToast toast={share.toast} onDismiss={share.dismiss} onUndo={share.undo} />}
         {searchOpen && (
@@ -607,7 +620,7 @@ export default function App() {
         )}
         <UpdatePrompt hidden={page === 'home'} />
         {isDemoMode() && demoReady && <DemoBanner />}
-        <BottomNav page={page} onNavigate={navigate} />
+        <BottomNav page={page} onNavigate={navigate} reduceMotion={reduceRouteMotion} />
         {(!introDone || (settingsReady && !settings.onboardingDone)) && (
           <Suspense fallback={null}>
             <Onboarding onDone={finishIntro} />
@@ -643,7 +656,7 @@ export default function App() {
 
       {!locked && <GlobalQuickAddButton onOpen={() => setQuickAddOpen(true)} hidden={hasBrainDump} />}
       <GlobalQuickAdd open={quickAddOpen && !locked} onClose={() => setQuickAddOpen(false)} />
-      {!locked && paletteOpen && (
+      {!locked && (
         <Suspense fallback={null}>
           <CommandPalette
             open={paletteOpen}
