@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
+import { AccountCard } from '../components/auth/AccountCard'
 import {
   ArrowCounterClockwise,
   ArrowRight,
@@ -458,6 +459,7 @@ export function SettingsPage({
 
   return (
     <div className="space-y-5">
+      <AccountCard />
 
       <Card>
         <div className="px-4 py-4">
