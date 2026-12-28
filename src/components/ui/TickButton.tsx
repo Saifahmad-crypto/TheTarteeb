@@ -63,7 +63,7 @@ export function TickButton({ done = false, onToggle, label, className, disabled,
     >
       <motion.span
         animate={{
-          scale: checked ? 1 : 0,
+          scale: checked ? 1.05 : 1,
           transition: isReduced ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 25 },
         }}
         className={cn(
@@ -74,8 +74,8 @@ export function TickButton({ done = false, onToggle, label, className, disabled,
               ? 'border-success bg-success text-on-accent'
               : 'border-accent bg-accent text-on-accent'
             : tone === 'success'
-              ? 'border-muted/80 text-muted hover:border-success hover:text-success'
-              : 'border-muted/80 text-muted hover:border-accent hover:text-accent-text'
+              ? 'border-success/75 text-success hover:border-success hover:bg-success/10'
+              : 'border-accent text-accent-text hover:bg-accent-soft'
         )}
       >
         {checked && <Check weight="bold" size={14} className={cn('origin-[50%_50%]', checked && 'animate-tick')} />}

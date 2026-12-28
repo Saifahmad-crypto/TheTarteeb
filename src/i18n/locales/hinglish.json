@@ -311,6 +311,14 @@
       "night": "Shab bakhair."
     },
     "todayLine": "{{tasks}} kaam bache · {{minutes}} focus hua",
+    "summaryGrid": {
+      "aria": "Kaam ka overview",
+      "today": "Aaj",
+      "scheduled": "Scheduled",
+      "all": "Saare",
+      "overdue": "Overdue",
+      "tileAria": "{{label}}: {{count}}"
+    },
     "suggest": {
       "overdue": "{{count}} cheezein waqt se pehle baaki hain",
       "exam": "agle 7 din mein {{count}} exam",
@@ -401,7 +409,13 @@
     "nextStepPlaceholder2": "Sabse chhota agla kadam…",
     "creating": "Ban raha hai…",
     "create": "Project banao",
-    "badge": "Is hafte ka focus"
+    "badge": "Is hafte ka focus",
+    "deck": {
+      "aria": "Projects deck",
+      "completed": "{{count}} Completed",
+      "tasks_one": "{{count}} Kaam",
+      "tasks_other": "{{count}} Kaam"
+    }
   },
   "learning": {
     "activeSection": "Abhi chal raha",

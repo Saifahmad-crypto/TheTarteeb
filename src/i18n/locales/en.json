@@ -311,6 +311,14 @@
       "night": "Good night."
     },
     "todayLine": "{{tasks}} tasks left · {{minutes}} focused",
+    "summaryGrid": {
+      "aria": "Task overview",
+      "today": "Today",
+      "scheduled": "Scheduled",
+      "all": "All",
+      "overdue": "Overdue",
+      "tileAria": "{{label}}: {{count}}"
+    },
     "suggest": {
       "overdue": "{{count}} things are past their date",
       "exam": "{{count}} exam(s) in the next 7 days",
@@ -401,7 +409,13 @@
     "nextStepPlaceholder2": "The smallest next move…",
     "creating": "Creating…",
     "create": "Create project",
-    "badge": "This week's focus"
+    "badge": "This week's focus",
+    "deck": {
+      "aria": "Projects deck",
+      "completed": "{{count}} Completed",
+      "tasks_one": "{{count}} Task",
+      "tasks_other": "{{count}} Tasks"
+    }
   },
   "learning": {
     "activeSection": "In progress",

@@ -3,7 +3,7 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { ListSkeleton } from '../components/ui/Skeleton'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { CaretDown, Check, Pause, PencilSimple, Play, Plus, PushPin, Trash } from '@phosphor-icons/react'
+import { ArrowUpRight, CaretDown, Check, Pause, PencilSimple, Play, Plus, PushPin, Trash } from '@phosphor-icons/react'
 import { db } from '../db/db'
 import { addItem, deleteProject, getMeta, setNextStep, updateItem } from '../db/actions'
 import { useCompleteItem } from '../features/subtasks/CompleteItemProvider'
@@ -250,6 +250,15 @@ function ProjectCard({
   )
 }
 
+const PROJECT_DECK_TILES = [
+  'pastel-tile-blush',
+  'pastel-tile-blue',
+  'pastel-tile-yellow',
+  'pastel-tile-emerald',
+  'pastel-tile-pink',
+  'pastel-tile-mint'
+] as const
+
 export function ProjectsPage() {
   const { t } = useTranslation()
   const [addOpen, setAddOpen] = useState(false)
@@ -266,12 +275,14 @@ export function ProjectsPage() {
   }, [])
   const projects = projectsQuery ?? []
 
-  const tasks = useLiveQuery(async () => {
+  const projectTasks = useLiveQuery(async () => {
     const rows = await db.items.toArray()
     return rows
-      .filter((item) => item.projectId != null && !item.done && item.kind !== 'project' && item.kind !== 'habit')
+      .filter((item) => item.projectId != null && item.kind !== 'project' && item.kind !== 'habit')
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
   }, []) ?? []
+
+  const tasks = projectTasks.filter((item) => !item.done)
 
   const focusRaw = useLiveQuery(() => getMeta('weeklyFocus'), [])
   const weekStart = startOfWeek(todayKey(), settings.weekStartsOn)
@@ -311,15 +322,60 @@ export function ProjectsPage() {
         </Card>
       ) : (
         <>
+          {activeProjects.length > 0 && (
+            <section aria-label={t('projects.deck.aria')} className="overflow-hidden rounded-lg">
+              {activeProjects.map((project, index) => {
+                const openCount = tasks.filter((task) => task.projectId === project.id).length
+                const completedCount = projectTasks.filter(
+                  (task) => task.projectId === project.id && task.done
+                ).length
+                const totalCount = openCount + completedCount
+                const isLast = index === activeProjects.length - 1
+                return (
+                  <button
+                    key={project.id}
+                    type="button"
+                    onClick={() => {
+                      const target = document.getElementById(`project-card-${project.id}`)
+                      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    }}
+                    className={cn(
+                      'relative flex w-full flex-col justify-between gap-3 px-5 pt-5 text-left transition-transform hover:-translate-y-0.5 focus-ring',
+                      PROJECT_DECK_TILES[index % PROJECT_DECK_TILES.length],
+                      index === 0 ? 'rounded-t-lg' : '-mt-5 rounded-t-lg',
+                      isLast ? 'rounded-b-lg pb-5' : 'pb-10'
+                    )}
+                  >
+                    <div className="flex w-full items-start justify-between gap-3">
+                      <span className="selectable min-w-0 truncate font-display text-[1.1875rem] font-semibold leading-tight">
+                        {project.title}
+                      </span>
+                      <span className="tile-pill shrink-0 rounded-full px-3 py-1 label-text font-medium tabular-nums">
+                        {t('projects.deck.completed', { count: completedCount })}
+                      </span>
+                    </div>
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <span className="text-sm font-medium opacity-85 tabular-nums">
+                        {t('projects.deck.tasks', { count: totalCount })}
+                      </span>
+                      <ArrowUpRight size={18} weight="bold" className="shrink-0 opacity-85" aria-hidden="true" />
+                    </div>
+                  </button>
+                )
+              })}
+            </section>
+          )}
+
           {activeProjects.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              projects={projects}
-              highlighted={project.id === focusId}
-              badge={project.id === focusId ? t('projects.badge') : undefined}
-              tasks={tasks.filter((task) => task.projectId === project.id)}
-            />
+            <div key={project.id} id={`project-card-${project.id}`} className="scroll-mt-4">
+              <ProjectCard
+                project={project}
+                projects={projects}
+                highlighted={project.id === focusId}
+                badge={project.id === focusId ? t('projects.badge') : undefined}
+                tasks={tasks.filter((task) => task.projectId === project.id)}
+              />
+            </div>
           ))}
 
           {activeProjects.length === 0 && (
@@ -327,7 +383,7 @@ export function ProjectsPage() {
           )}
 
           {pausedProjects.length > 0 && (
-            <details className="group rounded-sm border border-line bg-surface">
+            <details className="group rounded-lg border border-line/60 bg-surface">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 focus-ring">
                 <span className="inline-flex items-center gap-2 label-text font-semibold uppercase tracking-label text-muted">
                   <Pause size={12} /> {t('projects.paused', { count: pausedProjects.length })}

@@ -41,20 +41,20 @@ export function SubtaskChecklist({ itemId }: { itemId: number }) {
   }
 
   return (
-    <div className="mt-1.5">
+    <div className="mt-2">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className="-my-1 inline-flex min-h-[44px] items-center gap-1.5 rounded-xs px-1 label-text font-medium text-muted transition-colors hover:text-accent-text focus-ring"
+        className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full bg-accent-soft px-3.5 py-1 label-text font-medium text-accent-text transition-colors hover:bg-accent/15 focus-ring"
       >
-        <CheckSquare size={14} />
-        {subtasks.length > 0 ? t('subtasks.count', { done, total: subtasks.length }) : t('subtasks.addShort')}
-        <CaretDown size={12} className={cn('transition-transform', open && 'rotate-180')} />
+        <CheckSquare size={14} weight="bold" className="shrink-0" />
+        <span>{subtasks.length > 0 ? t('subtasks.count', { done, total: subtasks.length }) : t('subtasks.addShort')}</span>
+        <CaretDown size={12} className={cn('shrink-0 transition-transform', open && 'rotate-180')} />
       </button>
 
       {open && (
-        <div className="mt-1 rounded-[2px] border border-line bg-field/60 px-2 py-2">
+        <div className="mt-2 rounded-sm border border-line/60 bg-page/70 px-2.5 py-2">
           {full && (
             <p className="px-1 pb-1 label-text text-muted">{t('subtasks.limit', { count: MAX_SUBTASKS })}</p>
           )}
@@ -75,8 +75,8 @@ export function SubtaskChecklist({ itemId }: { itemId: number }) {
                   >
                     <span
                       className={cn(
-                        'grid h-5 w-5 place-items-center rounded-xs border',
-                        subtask.done ? 'border-success bg-success/10' : 'border-line'
+                        'grid h-[18px] w-[18px] place-items-center rounded-[5px] border',
+                        subtask.done ? 'border-success bg-success/15' : 'border-muted/60'
                       )}
                     >
                       {subtask.done && <Check size={12} weight="bold" />}

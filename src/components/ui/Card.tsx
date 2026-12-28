@@ -29,7 +29,7 @@ export function Card({
       }
       whileTap={!isReduced && hover ? { scale: 0.98 } : undefined}
       className={cn(
-        'relative rounded-sm border border-line/40 bg-surface/80 backdrop-blur-md shadow-soft transition-all duration-200',
+        'relative rounded-lg border border-line/60 bg-surface shadow-paper transition-all duration-200',
         className
       )}
     >
@@ -45,7 +45,7 @@ export function CardTilt({
   className,
   maxTilt = 8
 }: {
-  children: ReactNode
+  children: React.ReactNode
   className?: string
   maxTilt?: number
 }) {
@@ -81,7 +81,7 @@ export function CardTilt({
       onMouseLeave={handleMouseLeave}
       style={style}
       className={cn(
-        'relative rounded-sm border border-line/40 bg-surface/80 backdrop-blur-md shadow-soft transform-style-3d',
+        'relative rounded-lg border border-line/60 bg-surface shadow-paper transform-style-3d',
         className
       )}
     >
@@ -93,7 +93,7 @@ export function CardTilt({
 export function SectionLabel({ children, className, icon }: { children: ReactNode; className?: string; icon?: ReactNode }) {
   return (
     <div className={cn('ui-chrome flex items-center gap-2 label-text font-semibold text-ink', className)}>
-      {icon ?? <span className="h-1.5 w-1.5 shrink-0 bg-accent" aria-hidden="true" />}
+      {icon ?? <span className="h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />}
       {children}
     </div>
   )

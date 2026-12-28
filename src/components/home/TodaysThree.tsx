@@ -73,19 +73,19 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
   return (
     <>
       <div id="todays-three-card">
-        <Card className="rounded-xs">
+        <Card className="overflow-hidden">
         <div className="flex items-start justify-between gap-4 px-4 pt-4">
           <div>
             <SectionLabel>{t('home.todayThree.section')}</SectionLabel>
-            <h2 className="mt-2 font-display text-[1.3125rem] leading-tight">{t('home.todayThree.heading')}</h2>
+            <h2 className="mt-2 font-display text-[1.25rem] font-semibold leading-tight">{t('home.todayThree.heading')}</h2>
           </div>
-          <span className="shrink-0 font-display text-[1.625rem] leading-none text-accent-text">
+          <span className="shrink-0 font-display text-[1.625rem] font-semibold leading-none tabular-nums text-accent-text">
             {items.length}
-            <span className="text-sm text-muted">/3</span>
+            <span className="text-sm font-medium text-muted">/3</span>
           </span>
         </div>
 
-        <ul className="mt-3 divide-y divide-line border-t border-line">
+        <ul className="mt-3 space-y-2 px-3 pb-3">
           {items.map((item) => (
             <ItemRow key={item.id} item={item} projects={projects} context="today" />
           ))}
@@ -94,12 +94,12 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
               <button
                 type="button"
                 onClick={openPicker}
-                className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface-2/50 focus-ring"
+                className="flex w-full items-center gap-3 rounded-md border border-dashed border-line bg-page/70 px-4 py-3.5 text-left transition-colors hover:border-accent/50 hover:bg-accent-soft/40 focus-ring"
               >
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-dashed border-line text-muted">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-dashed border-accent/60 text-accent-text">
                   <Plus size={15} />
                 </span>
-                <span className="text-sm text-muted">{t('home.todayThree.pick')}</span>
+                <span className="text-sm font-medium text-muted">{t('home.todayThree.pick')}</span>
                 <span className="ml-auto label-text uppercase tracking-label text-label">{t('home.todayThree.fromLater')}</span>
               </button>
             </li>

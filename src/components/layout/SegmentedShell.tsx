@@ -73,7 +73,8 @@ export function SegmentedShell({ segments, activeId, onSelect, children }: Segme
       >
         {pill && (
           <span
-            className="absolute top-1/2 -translate-y-1/2 h-[34px] rounded-full bg-surface/50 backdrop-blur-md border border-line/30 shadow-soft pointer-events-none transition-all duration-300 ease-out"
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 z-0 h-[44px] -translate-y-1/2 rounded-full bg-accent-soft transition-all duration-300 ease-out"
             style={{ left: pill.left, width: pill.width }}
           />
         )}
@@ -88,7 +89,7 @@ export function SegmentedShell({ segments, activeId, onSelect, children }: Segme
               aria-current={active ? 'page' : undefined}
               onClick={() => onSelect(segment)}
               className={cn(
-                'focus-ring inline-flex min-h-[44px] shrink-0 items-center rounded-full border px-3.5 text-sm transition-colors duration-300 ease-out',
+                'relative z-10 focus-ring inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 text-sm transition-colors duration-300 ease-out',
                 active
                   ? 'border-accent bg-accent-soft font-semibold text-accent-text'
                   : 'border-line text-muted hover:border-accent/40 hover:text-ink'

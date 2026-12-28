@@ -20,50 +20,66 @@
 
 @layer base {
   /*
-   * Clean white editorial theme (default).
-   * Every color lives here as an RGB triplet so Tailwind opacity
-   * modifiers (bg-accent/20 etc.) keep working. To add a dark theme
-   * later, override these variables under [data-theme='dark'] and
-   * toggle that attribute on <html>.
+   * Pastel Todo theme inspired by Dribbble shot 22456682 (Samia Mithila).
+   * Crisp white canvas, soft lavender-tinted cards, royal cobalt blue accent,
+   * and pastel bento/folder deck tokens. Every color lives here as an RGB
+   * triplet so Tailwind opacity modifiers keep working.
    */
   :root {
     color-scheme: light;
 
-    --bg: 255 255 255; /* #FFFFFF page */
-    --surface: 255 255 255; /* #FFFFFF cards */
-    --surface-2: 247 247 247; /* #F7F7F7 subtle rows/hover */
-    --field: 255 255 255; /* #FFFFFF inputs */
-    --field-line: 234 234 234; /* #EAEAEA input border */
-    --text: 17 17 17; /* #111111 primary text */
-    --muted: 107 107 107; /* #6B6B6B muted text */
-    --accent: 214 40 57; /* #D62839 bold red */
-    --accent-hover: 185 31 47; /* #B91F2F */
-    --accent-pressed: 160 25 38; /* #A01926 */
-    --accent-soft: 253 236 238; /* #FDECEE selected/active tint */
-    --accent-text: 196 30 47; /* #C41E2F AA text on accent-soft and white (Phase 17a) */
-    --success: 24 122 67; /* #187A43 AA text on white/surface-2 (Phase 17a) */
-    --warning: 245 158 11; /* #F59E0B attendance warning */
-    --line: 237 237 237; /* #EDEDED dividers */
-    --danger: 214 40 57; /* #D62839 */
-    --chart-bar: 222 222 222; /* muted @ 22% over white, kept identical */
-    --scrim: 17 17 17;
-    --overlay: rgba(17, 17, 17, 0.4);
-    --shadow: 0 0 0;
+    --bg: 255 255 255; /* #FFFFFF pure white canvas */
+    --surface: 245 248 254; /* #F5F8FE soft cool task cards */
+    --surface-2: 235 241 252; /* #EBF1FC subtle hover / nested fills */
+    --field: 245 248 254; /* #F5F8FE inputs */
+    --field-line: 226 232 244; /* #E2E8F4 soft input border */
+    --text: 17 24 39; /* #111827 crisp charcoal ink */
+    --muted: 91 100 114; /* #5B6472 cool muted gray (AA on #FFFFFF & #F5F8FE) */
+    --accent: 37 99 235; /* #2563EB royal cobalt blue (AA 5.17:1 with white) */
+    --accent-hover: 29 78 216; /* #1D4ED8 */
+    --accent-pressed: 30 64 175; /* #1E40AF */
+    --accent-soft: 233 240 255; /* #E9F0FF ice blue pill fill */
+    --accent-text: 29 78 216; /* #1D4ED8 AA on accent-soft and surface */
+    --success: 24 122 67; /* #187A43 AA text on white/surface */
+    --warning: 180 83 9; /* #B45309 AA attendance warning */
+    --line: 229 234 244; /* #E5EAF4 subtle cool dividers */
+    --danger: 198 40 40; /* #C62828 AA overdue/danger */
+    --chart-bar: 214 222 238; /* cool muted chart bar */
+    --scrim: 17 24 39;
+    --overlay: rgba(17, 24, 39, 0.42);
+    --shadow: 37 56 105; /* soft indigo-tinted shadow */
     --on-accent: 255 255 255;
-    --ring: 214 40 57;
-    --scene-line: 234 234 234;
-    --scene-bg: 255 255 255;
+    --ring: 37 99 235;
+    --scene-line: 226 232 244;
+    --scene-bg: 245 248 254;
     --scene-filter: none;
-    --placeholder: 107 107 107;
-    --disabled-ink: 107 107 107;
-    --label: 74 74 74; /* #4A4A4A readable labels, ~8.9:1 on white */
-    --chip-bg: 253 236 238;
-    --chip-line: 214 40 57;
-    --tag-bg: 247 247 247;
-    --tag-ink: 74 74 74; /* same readable ink as labels */
+    --placeholder: 91 100 114;
+    --disabled-ink: 91 100 114;
+    --label: 55 65 81; /* #374151 crisp readable labels */
+    --chip-bg: 233 240 255;
+    --chip-line: 37 99 235;
+    --tag-bg: 235 241 252;
+    --tag-ink: 55 65 81;
     --button-disabled-opacity: 0.55;
     --scene-max-height: 52dvh;
     --scene-max-width: 520px;
+
+    /* Dribbble pastel bento & stacked folder deck tokens. */
+    --tile-blue-bg: 182 195 254; /* #B6C3FE periwinkle blue */
+    --tile-blue-ink: 17 24 39;
+    --tile-yellow-bg: 255 245 128; /* #FFF580 pastel lemon yellow */
+    --tile-yellow-ink: 17 24 39;
+    --tile-mint-bg: 207 242 233; /* #CFF2E9 soft mint green */
+    --tile-mint-ink: 17 24 39;
+    --tile-pink-bg: 255 192 245; /* #FFC0F5 pastel pink/orchid */
+    --tile-pink-ink: 17 24 39;
+    --tile-blush-bg: 249 222 254; /* #F9DEFE soft blush lavender */
+    --tile-blush-ink: 17 24 39;
+    --tile-emerald-bg: 43 122 82; /* #2B7A52 deep emerald (AA 5.24:1 w/ white) */
+    --tile-emerald-ink: 255 255 255;
+    --tile-badge: 255 255 255;
+    --tile-pill-bg: 255 255 255 / 0.55;
+    --tile-emerald-pill-bg: 17 24 39 / 0.22;
 
     /* Type scale. rem keeps Android/Chrome font scaling working to 130%. */
     --text-xs: 0.75rem;
@@ -72,7 +88,7 @@
     --text-lg: 1.125rem;
     --text-xl: 1.25rem;
     --label-size: 0.8125rem;
-    --label-tracking: 0.06em;
+    --label-tracking: 0.04em;
     --label-weight: 600;
 
     /* Spacing scale (kept in variables so themes can retune rhythm). */
@@ -112,77 +128,117 @@
     --space-80: 20rem;
     --space-96: 24rem;
 
-    /* Radius and motion tokens. */
-    --radius-xs: 2px;
-    --radius-sm: 3px;
-    --radius-md: 5px;
-    --radius-lg: 6px;
+    /* Generous soft-rounded radius and motion tokens matching Dribbble shot. */
+    --radius-xs: 8px;
+    --radius-sm: 14px;
+    --radius-md: 18px;
+    --radius-lg: 24px;
     --radius-pill: 9999px;
     --dur-fast: 140ms;
     --ease-out: cubic-bezier(0.2, 0.8, 0.3, 1);
   }
 
-  /* Dark theme: true black, strictly neutral grey (no warm tint). */
+  /* Dark theme: deep slate-navy with luminous royal cobalt & rich pastel tiles. */
   [data-theme='dark'] {
     color-scheme: dark;
 
-    --bg: 0 0 0; /* #000000 page */
-    --surface: 14 14 14; /* #0E0E0E cards */
-    --surface-2: 26 26 26; /* #1A1A1A subtle rows/hover */
-    --field: 14 14 14; /* #0E0E0E inputs */
-    --field-line: 46 46 46; /* #2E2E2E input border */
-    --text: 237 237 237; /* #EDEDED primary text */
-    --muted: 154 154 154; /* #9A9A9A muted text */
-    --accent: 229 35 46; /* #E5232E buttons and fills */
-    --accent-hover: 205 31 41; /* #CD1F29 */
-    --accent-pressed: 180 27 36; /* #B41B24 */
-    --accent-soft: 48 17 19; /* ~16% #E5232E over #0E0E0E */
-    --accent-text: 255 77 87; /* #FF4D57 links, icons, active nav */
-    --success: 76 195 138; /* #4CC38A success / done */
-    --warning: 245 158 11; /* #F59E0B attendance warning */
-    --line: 36 36 36; /* #242424 dividers */
-    --danger: 255 77 87; /* #FF4D57 text: AA on #0E0E0E */
-    --chart-bar: 111 111 111; /* #6F6F6F non-best chart bars on black */
+    --bg: 11 15 26; /* #0B0F1A deep slate-navy page */
+    --surface: 19 25 41; /* #131929 soft elevated cards */
+    --surface-2: 28 36 56; /* #1C2438 subtle rows/hover */
+    --field: 19 25 41; /* #131929 inputs */
+    --field-line: 43 54 80; /* #2B3650 input border */
+    --text: 237 242 251; /* #EDF2FB primary text */
+    --muted: 154 166 189; /* #9AA6BD muted text */
+    --accent: 96 165 250; /* #60A5FA luminous cobalt */
+    --accent-hover: 59 130 246; /* #3B82F6 */
+    --accent-pressed: 37 99 235; /* #2563EB */
+    --accent-soft: 24 41 74; /* #18294A ice-blue tint on dark */
+    --accent-text: 147 197 253; /* #93C5FD AA on #131929 and #18294A */
+    --success: 93 212 155; /* #5DD49B success / done */
+    --warning: 251 191 36; /* #FBBF24 attendance warning */
+    --line: 38 48 72; /* #263048 dividers */
+    --danger: 255 122 133; /* #FF7A85 AA on #131929 */
+    --chart-bar: 98 112 140;
     --scrim: 0 0 0;
-    --overlay: rgba(0, 0, 0, 0.7);
+    --overlay: rgba(5, 8, 16, 0.72);
     --shadow: 0 0 0;
-    --on-accent: 255 255 255;
-    --ring: 255 77 87; /* #FF4D57 focus outline */
-    --scene-line: 38 38 38; /* #262626 scene frame */
-    --scene-bg: 14 14 14; /* #0E0E0E scene frame */
+    --on-accent: 11 18 32; /* #0B1220 AA 7.36:1 on #60A5FA */
+    --ring: 96 165 250;
+    --scene-line: 38 48 72;
+    --scene-bg: 19 25 41;
     --scene-filter: brightness(0.9);
-    --placeholder: 154 154 154; /* #9A9A9A */
-    --disabled-ink: 138 138 138; /* #8A8A8A */
-    --label: 199 199 199; /* #C7C7C7 readable labels, ~12:1 on #0E0E0E */
-    --chip-bg: 48 17 19;
-    --chip-line: 255 77 87;
-    --tag-bg: 26 26 26;
-    --tag-ink: 199 199 199;
+    --placeholder: 154 166 189;
+    --disabled-ink: 138 148 168;
+    --label: 205 214 232;
+    --chip-bg: 24 41 74;
+    --chip-line: 96 165 250;
+    --tag-bg: 28 36 56;
+    --tag-ink: 205 214 232;
+
+    /* Dark-mode pastel bento & stacked folder deck tokens (all AA > 9:1). */
+    --tile-blue-bg: 30 40 77;
+    --tile-blue-ink: 214 224 255;
+    --tile-yellow-bg: 58 53 22;
+    --tile-yellow-ink: 255 246 168;
+    --tile-mint-bg: 20 51 44;
+    --tile-mint-ink: 196 245 231;
+    --tile-pink-bg: 61 31 57;
+    --tile-pink-ink: 255 204 246;
+    --tile-blush-bg: 54 34 61;
+    --tile-blush-ink: 249 220 254;
+    --tile-emerald-bg: 23 61 43;
+    --tile-emerald-ink: 181 240 208;
+    --tile-badge: 11 15 26;
+    --tile-pill-bg: 255 255 255 / 0.12;
+    --tile-emerald-pill-bg: 255 255 255 / 0.14;
 
     /* Native checkbox/radio/range tint in dark only; light keeps OS default. */
     accent-color: rgb(var(--accent));
   }
 
-  /* Accent presets (Phase 18b extras 3). Crimson is the default above. */
+  /* Accent presets. Royal cobalt blue is the default above. */
+  [data-accent='crimson'] {
+    --accent: 214 40 57;
+    --accent-hover: 185 31 47;
+    --accent-pressed: 160 25 38;
+    --accent-soft: 253 236 238;
+    --accent-text: 196 30 47;
+    --on-accent: 255 255 255;
+    --ring: 214 40 57;
+    --chip-bg: 253 236 238;
+    --chip-line: 214 40 57;
+  }
+  [data-theme='dark'][data-accent='crimson'] {
+    --accent: 229 35 46;
+    --accent-hover: 205 31 41;
+    --accent-pressed: 180 27 36;
+    --accent-soft: 48 17 19;
+    --accent-text: 255 77 87;
+    --on-accent: 255 255 255;
+    --ring: 255 77 87;
+    --chip-bg: 48 17 19;
+    --chip-line: 255 77 87;
+  }
   [data-accent='blue'] {
-    --accent: 29 78 216;
-    --accent-hover: 30 64 175;
-    --accent-pressed: 30 58 138;
-    --accent-soft: 219 234 254;
+    --accent: 37 99 235;
+    --accent-hover: 29 78 216;
+    --accent-pressed: 30 64 175;
+    --accent-soft: 233 240 255;
     --accent-text: 29 78 216;
-    --ring: 29 78 216;
-    --chip-bg: 219 234 254;
-    --chip-line: 29 78 216;
+    --on-accent: 255 255 255;
+    --ring: 37 99 235;
+    --chip-bg: 233 240 255;
+    --chip-line: 37 99 235;
   }
   [data-theme='dark'][data-accent='blue'] {
     --accent: 96 165 250;
     --accent-hover: 59 130 246;
     --accent-pressed: 37 99 235;
-    --accent-soft: 23 41 84;
+    --accent-soft: 24 41 74;
     --accent-text: 147 197 253;
-    --on-accent: 23 41 84;
+    --on-accent: 11 18 32;
     --ring: 96 165 250;
-    --chip-bg: 23 41 84;
+    --chip-bg: 24 41 74;
     --chip-line: 96 165 250;
   }
   [data-accent='green'] {
@@ -442,9 +498,45 @@
     outline-offset: 2px;
   }
 
-  /* Flat white card — 1px border + very soft shadow, no gradients. */
+  /* Soft lavender-tinted card matching the Dribbble Todo List App theme. */
   .paper {
     background-color: rgb(var(--surface));
+  }
+
+  /* Pastel bento tiles (Home 2x2 summary) & stacked folder deck (Projects). */
+  .pastel-tile-blue {
+    background-color: rgb(var(--tile-blue-bg));
+    color: rgb(var(--tile-blue-ink));
+  }
+  .pastel-tile-yellow {
+    background-color: rgb(var(--tile-yellow-bg));
+    color: rgb(var(--tile-yellow-ink));
+  }
+  .pastel-tile-mint {
+    background-color: rgb(var(--tile-mint-bg));
+    color: rgb(var(--tile-mint-ink));
+  }
+  .pastel-tile-pink {
+    background-color: rgb(var(--tile-pink-bg));
+    color: rgb(var(--tile-pink-ink));
+  }
+  .pastel-tile-blush {
+    background-color: rgb(var(--tile-blush-bg));
+    color: rgb(var(--tile-blush-ink));
+  }
+  .pastel-tile-emerald {
+    background-color: rgb(var(--tile-emerald-bg));
+    color: rgb(var(--tile-emerald-ink));
+  }
+  .tile-badge {
+    background-color: rgb(var(--tile-badge));
+    color: rgb(var(--text));
+  }
+  .tile-pill {
+    background-color: rgb(var(--tile-pill-bg));
+  }
+  .pastel-tile-emerald .tile-pill {
+    background-color: rgb(var(--tile-emerald-pill-bg));
   }
 
   /*
@@ -752,36 +844,36 @@
     color-scheme: light;
 
     --bg: 255 255 255;
-    --surface: 255 255 255;
-    --surface-2: 247 247 247;
-    --field: 255 255 255;
-    --field-line: 234 234 234;
-    --text: 17 17 17;
-    --muted: 107 107 107;
-    --accent: 214 40 57;
-    --accent-hover: 185 31 47;
-    --accent-pressed: 160 25 38;
-    --accent-soft: 253 236 238;
-    --accent-text: 196 30 47;
+    --surface: 245 248 254;
+    --surface-2: 235 241 252;
+    --field: 245 248 254;
+    --field-line: 226 232 244;
+    --text: 17 24 39;
+    --muted: 91 100 114;
+    --accent: 37 99 235;
+    --accent-hover: 29 78 216;
+    --accent-pressed: 30 64 175;
+    --accent-soft: 233 240 255;
+    --accent-text: 29 78 216;
     --success: 24 122 67;
-    --warning: 245 158 11;
-    --line: 237 237 237;
-    --danger: 214 40 57;
-    --chart-bar: 222 222 222;
-    --scrim: 17 17 17;
-    --overlay: rgba(17, 17, 17, 0.4);
-    --shadow: 0 0 0;
+    --warning: 180 83 9;
+    --line: 229 234 244;
+    --danger: 198 40 40;
+    --chart-bar: 214 222 238;
+    --scrim: 17 24 39;
+    --overlay: rgba(17, 24, 39, 0.42);
+    --shadow: 37 56 105;
     --on-accent: 255 255 255;
-    --ring: 214 40 57;
-    --scene-line: 234 234 234;
-    --scene-bg: 255 255 255;
+    --ring: 37 99 235;
+    --scene-line: 226 232 244;
+    --scene-bg: 245 248 254;
     --scene-filter: none;
-    --placeholder: 107 107 107;
-    --disabled-ink: 107 107 107;
-    --chip-bg: 253 236 238;
-    --chip-line: 214 40 57;
-    --tag-bg: 247 247 247;
-    --tag-ink: 107 107 107;
+    --placeholder: 91 100 114;
+    --disabled-ink: 91 100 114;
+    --chip-bg: 233 240 255;
+    --chip-line: 37 99 235;
+    --tag-bg: 235 241 252;
+    --tag-ink: 55 65 81;
   }
 
   body {
@@ -908,6 +1000,7 @@ html[data-motion='reduced'] .desk-scene svg * { animation: none !important; }
 
 /* AMOLED option (dark theme only): true blacks for OLED screens. */
 [data-theme='dark'][data-amoled='true'] {
+  --bg: 0 0 0;
   --page: 0 0 0;
   --surface: 0 0 0;
   --surface-2: 12 12 12;

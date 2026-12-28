@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { AuthProvider } from './hooks/useAuth'
 import { initAnalytics } from './lib/analytics'
 import { captureShareTarget } from './features/share/share'
 import { startLastModifiedTracker } from './db/lastModified'
@@ -25,7 +26,9 @@ if (import.meta.env.DEV || import.meta.env.MODE === 'audit') {
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </ErrorBoundary>
   </React.StrictMode>
 )

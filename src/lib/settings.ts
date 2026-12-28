@@ -232,7 +232,7 @@ export const DEFAULT_SETTINGS: Settings = {
   appBadge: false,
   weeklyReview: DEFAULT_WEEKLY_REVIEW,
   homeLayout: DEFAULT_HOME_LAYOUT,
-  accentColor: 'crimson',
+  accentColor: 'blue',
   fontSize: 'normal',
   autoBackupEnabled: false,
   reduceMotion: false,
@@ -447,9 +447,9 @@ export function normalizeSettings(raw: unknown): Settings {
     modules: normalizeModulesSettings(input.modules),
     homeLayout: normalizeHomeLayout(input.homeLayout),
     accentColor:
-      input.accentColor === 'blue' || input.accentColor === 'green' || input.accentColor === 'violet' || input.accentColor === 'amber'
+      input.accentColor === 'crimson' || input.accentColor === 'blue' || input.accentColor === 'green' || input.accentColor === 'violet' || input.accentColor === 'amber'
         ? input.accentColor
-        : 'crimson',
+        : 'blue',
     fontSize:
       input.fontSize === 'large' || input.fontSize === 'xlarge' ? input.fontSize : 'normal',
     autoBackupEnabled: asBoolean(input.autoBackupEnabled, false),

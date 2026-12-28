@@ -76,7 +76,7 @@ export function Button({
       whileTap={!isReduced && !busy && !disabled ? { scale: 0.96 } : undefined}
       whileHover={!isReduced && !busy && !disabled ? { scale: 1.02 } : undefined}
       className={cn(
-        'inline-flex items-center justify-center rounded-xs border font-medium focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]',
+        'inline-flex items-center justify-center rounded-full border font-medium focus-ring disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)]',
         VARIANTS[variant],
         SIZES[size],
         busy && 'cursor-wait',

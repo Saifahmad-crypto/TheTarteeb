@@ -27,6 +27,7 @@ import { NowStrip } from '../components/home/NowStrip'
 import { ContextualZone } from '../components/home/ContextualZone'
 import { HomeBannerSlot } from '../components/home/HomeBannerSlot'
 import { HomeLayoutEditor } from '../components/home/HomeLayoutEditor'
+import { TaskSummaryGrid } from '../components/home/TaskSummaryGrid'
 import { DeferredSection } from '../components/ui/DeferredSection'
 import { isModuleOn } from '../modules/registry'
 
@@ -83,7 +84,7 @@ function SuggestionCard({ onNavigate }: { onNavigate: Navigate }) {
   }, [today])
   if (!suggestion) return null
   return (
-    <div className="flex items-center gap-3 rounded-[6px] border border-line bg-surface px-4 py-2">
+    <div className="flex items-center gap-3 rounded-lg border border-line/60 bg-surface px-4 py-2">
       <p className="min-w-0 flex-1 label-text text-muted">
         {t(`home.suggest.${suggestion.id}`, { count: suggestion.count })}
       </p>
@@ -156,7 +157,7 @@ function StartGuidanceCard({ onNavigate }: { onNavigate: Navigate }) {
 
   if ((itemCount ?? 0) > 0) {
     return (
-      <div className="rounded-[6px] border border-line bg-surface px-4 py-4" role="status">
+      <div className="rounded-lg border border-line/60 bg-surface px-4 py-4" role="status">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-[1.125rem] leading-tight">{t('home.checklist.title')}</h2>
@@ -191,7 +192,7 @@ function StartGuidanceCard({ onNavigate }: { onNavigate: Navigate }) {
   if ((projectCount ?? 1) > 0) return null
 
   return (
-    <div className="rounded-[6px] border border-line bg-surface px-4 py-4" role="status">
+    <div className="rounded-lg border border-line/60 bg-surface px-4 py-4" role="status">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-[1.125rem] leading-tight">{t('home.guidance.title')}</h2>
@@ -303,6 +304,7 @@ export function HomePage({
         <HomeBannerSlot onNavigate={onNavigate} />
         <GreetingLine />
         <TodayLine />
+        <TaskSummaryGrid onNavigate={onNavigate} />
         <BrainDump highlight={shareHighlight} />
         <StartGuidanceCard onNavigate={onNavigate} />
 
@@ -351,7 +353,7 @@ export function HomePage({
             {t('home.customize.open')}
           </button>
           {customizing && (
-            <div className="mt-3 rounded-[6px] border border-line bg-surface px-4 py-4">
+            <div className="mt-3 rounded-lg border border-line/60 bg-surface px-4 py-4">
               <h2 className="font-display text-[1.125rem] leading-tight">{t('home.customize.title')}</h2>
               <div className="mt-3">
                 <HomeLayoutEditor />

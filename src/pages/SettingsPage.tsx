@@ -631,8 +631,8 @@ export function SettingsPage({
           <div role="group" aria-label={t('settings.accent.label')} className="flex flex-wrap gap-1.5">
             {(
               [
-                ['crimson', 'accent-swatch-crimson'],
                 ['blue', 'accent-swatch-blue'],
+                ['crimson', 'accent-swatch-crimson'],
                 ['green', 'accent-swatch-green'],
                 ['violet', 'accent-swatch-violet'],
                 ['amber', 'accent-swatch-amber']

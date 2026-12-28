@@ -60,17 +60,17 @@ export function DeadlinesCard({ onNavigate }: DeadlinesCardProps) {
 
   return (
     <>
-      <Card className="flex h-full flex-col rounded-[2px]">
+      <Card className="flex h-full flex-col">
         <div className="flex items-start justify-between gap-3 px-4 pt-4">
           <div>
             <SectionLabel>{t('home.deadlines.section')}</SectionLabel>
-            <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('home.deadlines.heading')}</h2>
+            <h2 className="mt-2 font-display text-[1.1875rem] font-semibold leading-tight">{t('home.deadlines.heading')}</h2>
           </div>
           <button
             type="button"
             onClick={() => setAddOpen(true)}
             aria-label={t('home.deadlines.addAria')}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] border border-line text-muted transition-colors hover:border-accent/50 hover:text-accent-text focus-ring"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line/70 bg-page/70 text-muted transition-colors hover:border-accent/50 hover:bg-accent-soft hover:text-accent-text focus-ring"
           >
             <Plus size={15} weight="bold" />
           </button>

@@ -57,12 +57,12 @@ export function BottomNav({ page, onNavigate }: BottomNavProps) {
             >
               <span
                 className={cn(
-                  'absolute inset-x-0 top-0 mx-auto h-[2px] w-8 bg-accent min-[900px]:inset-y-0 min-[900px]:left-0 min-[900px]:top-auto min-[900px]:mx-0 min-[900px]:h-full min-[900px]:w-[3px]',
-                  !active && 'opacity-0'
+                  'grid h-7 w-12 place-items-center rounded-full transition-colors',
+                  active ? 'bg-accent-soft' : 'bg-transparent'
                 )}
-                aria-hidden="true"
-              />
-              <Icon size={20} weight={active ? 'fill' : 'regular'} aria-hidden="true" />
+              >
+                <Icon size={20} weight={active ? 'fill' : 'regular'} aria-hidden="true" />
+              </span>
               <span className={cn('max-w-full truncate text-xs leading-tight', active ? 'font-semibold' : 'font-medium')}>
                 {t(NAV_GROUP_LABEL_KEYS[group])}
               </span>

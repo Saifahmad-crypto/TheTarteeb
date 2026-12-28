@@ -59,7 +59,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
       <li
         className={cn(
           'row-enter',
-          context === 'today' && 'border-l-2 !border-l-accent bg-field'
+          context === 'today' && 'overflow-hidden rounded-md border border-line/60 bg-page/80'
         )}
       >
       <SwipeableRow
@@ -193,7 +193,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
             ref={dotsRef}
             onClick={() => setMenuOpen(true)}
             aria-label={t('items.options')}
-            className="grid h-9 w-9 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink active:translate-y-px focus-ring"
+            className="grid h-9 w-9 place-items-center rounded-full bg-surface-2/80 text-muted transition-colors hover:bg-accent-soft hover:text-accent-text active:translate-y-px focus-ring"
           >
             <DotsThreeVertical size={18} weight="bold" />
           </button>
