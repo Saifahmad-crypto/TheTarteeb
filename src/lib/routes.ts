@@ -10,6 +10,7 @@ export const PAGES: Page[] = [
   'learning',
   'done',
   'settings',
+  'profile',
   'backup',
   'namaz',
   'accounts',
