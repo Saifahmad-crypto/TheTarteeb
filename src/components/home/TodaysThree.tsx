@@ -77,7 +77,7 @@ export function TodaysThree({ onNavigate }: TodaysThreeProps) {
         <div className="flex items-start justify-between gap-4 px-4 pt-4">
           <div>
             <SectionLabel>{t('home.todayThree.section')}</SectionLabel>
-            <h2 className="mt-2 font-display text-[1.25rem] font-semibold leading-tight">{t('home.todayThree.heading')}</h2>
+            <h2 className="mt-2 font-display text-[1.25rem] font-semibold leading-tight">Today&apos;s Tasks</h2>
           </div>
           <span className="shrink-0 font-display text-[1.625rem] font-semibold leading-none tabular-nums text-accent-text">
             {items.length}

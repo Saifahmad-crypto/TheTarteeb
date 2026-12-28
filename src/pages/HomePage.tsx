@@ -13,6 +13,7 @@ import { useSettings } from '../hooks/useSettings'
 import type { HomeCardId, Page } from '../types'
 import { BrainDump } from '../components/home/BrainDump'
 import { TodaysThree } from '../components/home/TodaysThree'
+import { TaskHeatmap } from '../components/home/TaskHeatmap'
 import { DeadlinesCard } from '../components/home/DeadlinesCard'
 import { HabitsCard } from '../components/home/HabitsCard'
 import { FocusShortcut } from '../components/home/FocusShortcut'
@@ -273,6 +274,7 @@ export function HomePage({
         return (
           <div id="todays-three" key={id}>
             <TodaysThree onNavigate={onNavigate} />
+            <TaskHeatmap />
           </div>
         )
       case 'deadlines':

@@ -1,0 +1,58 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '../../db/db'
+
+function toDayKey(d: Date): string {
+  return d.toISOString().slice(0, 10)
+}
+
+export function TaskHeatmap() {
+  const counts = useLiveQuery(async () => {
+    const doneItems = await db.items.filter((i) => i.done).toArray()
+    const map = new Map<string, number>()
+    for (const item of doneItems) {
+      const day = (item.completedAt || item.scheduledFor || item.createdAt || '').slice(0, 10)
+      if (!day) continue
+      map.set(day, (map.get(day) ?? 0) + 1)
+    }
+    return map
+  }, [])
+
+  const days: { key: string; count: number }[] = []
+  const today = new Date()
+  for (let i = 83; i >= 0; i--) {
+    const d = new Date(today)
+    d.setDate(today.getDate() - i)
+    const key = toDayKey(d)
+    days.push({ key, count: counts?.get(key) ?? 0 })
+  }
+
+  const totalDone = days.reduce((s, d) => s + d.count, 0)
+
+  return (
+    <section className="paper rounded-2xl border border-line p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <h3 className="text-sm font-bold text-ink">Task Activity</h3>
+        <span className="text-xs font-medium text-muted tabular-nums">{totalDone} done (12w)</span>
+      </div>
+      <div className="grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto pb-1">
+        {days.map(({ key, count }) => {
+          const level =
+            count === 0
+              ? 'bg-surface-2'
+              : count === 1
+                ? 'bg-accent/30'
+                : count <= 3
+                  ? 'bg-accent/60'
+                  : 'bg-accent'
+          return (
+            <div
+              key={key}
+              title={`${key}: ${count} task(s) done`}
+              className={`h-3.5 w-3.5 rounded-[3px] ${level}`}
+            />
+          )
+        })}
+      </div>
+    </section>
+  )
+}
