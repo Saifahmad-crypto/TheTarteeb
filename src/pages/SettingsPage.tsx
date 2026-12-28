@@ -907,8 +907,7 @@ export function SettingsPage({
         </button>
       </div>
 
-      {(showAdvanced || query.trim().length > 0) && (
-        <>
+      <div className={showAdvanced || query.trim().length > 0 ? 'space-y-5' : 'hidden'}>
       <SettingsSection
         id="data"
         title={t('settings.sections.data.title')}
@@ -1179,8 +1178,7 @@ export function SettingsPage({
         body={t('settings.reset.body')}
         confirmLabel={t('settings.reset.button')}
       />
-        </>
-      )}
+      </div>
     </div>
   )
 }
