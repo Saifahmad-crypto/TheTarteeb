@@ -51,7 +51,7 @@ export default defineConfig({
         display: 'standalone',
         orientation: 'portrait-primary',
         background_color: '#FFFFFF',
-        theme_color: '#E5232E',
+        theme_color: '#FFFFFF',
         categories: ['productivity', 'lifestyle'],
         share_target: {
           action: '/share',
