@@ -580,6 +580,7 @@ export interface Account {
 
 export type Page =
   | 'home'
+  | 'profile'
   | 'focus'
   | 'week'
   | 'later'
