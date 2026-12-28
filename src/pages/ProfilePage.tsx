@@ -245,8 +245,8 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-ink">AMOLED Pure Black (Dark mode)</span>
           <SquashToggle
-            checked={Boolean(settings.amoled)}
-            onChange={(next) => void updateSettings({ amoled: next })}
+            checked={Boolean(settings.amoledDark)}
+            onChange={(next) => void updateSettings({ amoledDark: next })}
             label="Toggle AMOLED mode"
           />
         </div>
