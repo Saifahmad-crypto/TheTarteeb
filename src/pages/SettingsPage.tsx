@@ -11,7 +11,6 @@ import {
   Database,
   DownloadSimple,
   Eye,
-  Globe,
   GraduationCap,
   HardDrives,
   House,
@@ -81,11 +80,6 @@ import { RamadanSettingsCard } from '../components/settings/RamadanSettingsCard'
 import { CelebrationsSettingsCard } from '../components/settings/CelebrationsSettingsCard'
 
 type Busy = 'export' | 'import' | 'preview' | 'persist' | 'delete' | 'undo' | null
-
-const LANGUAGE_OPTIONS: Array<{ value: AppLanguage; labelKey: string; hintKey: string }> = [
-  { value: 'en', labelKey: 'settings.language.english', hintKey: 'settings.language.englishHint' },
-  { value: 'hinglish', labelKey: 'settings.language.hinglish', hintKey: 'settings.language.hinglishHint' }
-]
 
 const THEME_OPTIONS: Array<{ value: ThemePreference; labelKey: string }> = [
   { value: 'light', labelKey: 'settings.theme.light' },
