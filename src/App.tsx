@@ -24,6 +24,7 @@ import { BottomNav } from './components/layout/BottomNav'
 import { DbWarning } from './components/DbWarning'
 import { StatusBanners } from './components/StatusBanners'
 import { UpdatePrompt } from './components/UpdatePrompt'
+import { InstallPrompt } from './components/InstallPrompt'
 import { ReminderToaster } from './features/reminders/ReminderToaster'
 import { NamazPauseBanner } from './features/namaz/NamazPauseBanner'
 import { CompleteItemProvider } from './features/subtasks/CompleteItemProvider'
@@ -606,6 +607,7 @@ export default function App() {
           </Suspense>
         )}
         <UpdatePrompt hidden={page === 'home'} />
+        <InstallPrompt />
         {isDemoMode() && demoReady && <DemoBanner />}
         <BottomNav page={page} onNavigate={navigate} />
         {(!introDone || (settingsReady && !settings.onboardingDone)) && (
