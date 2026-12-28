@@ -250,6 +250,7 @@ export function HomePage({
   const focusRaw = useLiveQuery(() => getMeta('weeklyFocus'), [])
   const skippedWeek = useLiveQuery(() => getMeta('weeklyFocusSkipped'), [])
   const [pickerOpen, setPickerOpen] = useState(false)
+  const [showMore, setShowMore] = useState(false)
   const [customizing, setCustomizing] = useState(false)
   const pickerDismissedRef = useRef(false)
 
@@ -321,28 +322,42 @@ export function HomePage({
           <AajKiClassesCard onNavigate={onNavigate} />
         )}
 
-        {/* The desk moved below the day's work: seen, but not first. */}
-        {settings.deskView && (
-          <DeskScene
-            onNavigate={onNavigate}
-            labelsVisible={settings.showDeskLabels}
-            onToggleLabels={() => void updateSettings({ showDeskLabels: !settings.showDeskLabels })}
-          />
+        <div className="flex justify-center pt-1">
+          <button
+            type="button"
+            onClick={() => setShowMore((v) => !v)}
+            className="inline-flex min-h-[40px] items-center rounded-full border border-line bg-surface px-4 py-1.5 text-xs font-medium text-muted transition hover:text-ink"
+          >
+            {showMore ? 'Show less' : 'Show more (Desk & Weekly)'}
+          </button>
+        </div>
+
+        {showMore && (
+          <>
+            {/* The desk moved below the day's work: seen, but not first. */}
+            {settings.deskView && (
+              <DeskScene
+                onNavigate={onNavigate}
+                labelsVisible={settings.showDeskLabels}
+                onToggleLabels={() => void updateSettings({ showDeskLabels: !settings.showDeskLabels })}
+              />
+            )}
+
+            {/* Contextual zone stays in the evening: it carries time-sensitive
+                prompts (e.g. the Sunday weekly-review nudge, max two items). */}
+            <ContextualZone onNavigate={onNavigate} />
+
+            <DeferredSection minHeight={180} label={t('home.deferred.weekFocus')}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <WeeklyFocusCard onNavigate={onNavigate} onPick={() => setPickerOpen(true)} />
+                <FocusShortcut onNavigate={onNavigate} />
+              </div>
+            </DeferredSection>
+            <DeferredSection minHeight={110}>
+              <WeeklySummaryBanner onNavigate={onNavigate} />
+            </DeferredSection>
+          </>
         )}
-
-        {/* Contextual zone stays in the evening: it carries time-sensitive
-            prompts (e.g. the Sunday weekly-review nudge, max two items). */}
-        <ContextualZone onNavigate={onNavigate} />
-
-        <DeferredSection minHeight={180} label={t('home.deferred.weekFocus')}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <WeeklyFocusCard onNavigate={onNavigate} onPick={() => setPickerOpen(true)} />
-            <FocusShortcut onNavigate={onNavigate} />
-          </div>
-        </DeferredSection>
-        <DeferredSection minHeight={110}>
-          <WeeklySummaryBanner onNavigate={onNavigate} />
-        </DeferredSection>
 
         <div>
           <button
