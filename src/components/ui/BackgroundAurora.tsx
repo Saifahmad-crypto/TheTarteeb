@@ -9,8 +9,9 @@ import { cn } from '../../lib/cn'
  * accent glow, and a secondary accent accent. Opacities stay low so the
  * glass surfaces remain readable in both light and dark modes.
  */
-export function BackgroundAurora() {
-  const isReduced = useReducedMotion()
+export function BackgroundAurora({ reduceMotion = false }: { reduceMotion?: boolean }) {
+  const systemReducedMotion = useReducedMotion()
+  const isReduced = systemReducedMotion || reduceMotion
 
   return (
     <motion.div
@@ -56,12 +57,10 @@ export function BackgroundAurora() {
       {/* Soft crimson radial vignette at center — adds depth without saturation */}
       <div
         className={cn(
-          'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[40vw] h-[40vw] rounded-full',
-          'bg-radial-gradient from-accent/3 via-transparent to-transparent',
-          'animate-pulse',
-          isReduced ? '' : 'animate-pulse',
-          'opacity-40'
+          'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[40vw] h-[40vw] rounded-full opacity-40',
+          isReduced ? '' : 'animate-pulse'
         )}
+        style={{ background: 'radial-gradient(circle, rgb(var(--accent) / 0.08) 0%, transparent 70%)' }}
       />
     </motion.div>
   )
