@@ -17,9 +17,11 @@ import {
   Camera,
   Check,
   Copy,
+  DownloadSimple,
   MagnifyingGlass,
   PaperPlaneRight,
   Plus,
+  PushPin,
   Trash,
   UserPlus,
   X
@@ -76,6 +78,8 @@ export function ChatView() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [replyTo, setReplyTo] = useState<string | null>(null)
+  const [pinnedText, setPinnedText] = useState<string | null>(null)
+  const [tintedBg, setTintedBg] = useState(false)
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
 
   const [selfMsgs, setSelfMsgs] = useState<LocalMsg[]>(() => {
@@ -253,6 +257,17 @@ export function ChatView() {
     await updateDoc(doc(firestore, 'chats', roomId, 'messages', id), { reaction: emoji })
   }
 
+  const exportSelfChat = () => {
+    const content = selfMsgs.map((m) => `[${m.time}] ${m.text || '(photo)'}`).join('\n')
+    const blob = new Blob([content], { type: 'text/plain' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'tarteeb-chat.txt'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   const incomingPending = requests.filter((r) => user && r.toUid === user.uid && r.status === 'pending')
   const qLower = searchQuery.trim().toLowerCase()
   const filteredSelf = qLower ? selfMsgs.filter((m) => m.text.toLowerCase().includes(qLower)) : selfMsgs
@@ -288,18 +303,49 @@ export function ChatView() {
           </div>
         )}
 
-        <button
-          type="button"
-          onClick={() => {
-            setSearchOpen((v) => !v)
-            setSearchQuery('')
-          }}
-          aria-label="Search messages"
-          className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
-        >
-          <MagnifyingGlass size={16} />
-        </button>
+        <div className="flex items-center gap-1">
+          {tab === 'self' && selfMsgs.length > 0 && (
+            <button
+              type="button"
+              onClick={exportSelfChat}
+              aria-label="Export chat"
+              title="Export chat (.txt)"
+              className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
+            >
+              <DownloadSimple size={16} />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setTintedBg((v) => !v)}
+            aria-label="Toggle chat wallpaper"
+            title="Toggle wallpaper"
+            className="rounded-full border border-line px-2 py-1 text-xs font-medium text-muted hover:text-ink"
+          >
+            BG
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchOpen((v) => !v)
+              setSearchQuery('')
+            }}
+            aria-label="Search messages"
+            className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
+          >
+            <MagnifyingGlass size={16} />
+          </button>
+        </div>
       </div>
+
+      {pinnedText && (
+        <div className="flex items-center justify-between border-b border-line bg-accent-soft/60 px-4 py-1.5 text-xs text-ink">
+          <span className="truncate font-medium">📌 {pinnedText}</span>
+          <button type="button" onClick={() => setPinnedText(null)} aria-label="Unpin">
+            <X size={13} />
+          </button>
+        </div>
+      )}
 
       {searchOpen && (
         <div className="border-b border-line bg-surface-2/60 px-4 py-2">
@@ -320,7 +366,7 @@ export function ChatView() {
       )}
 
       {/* Body */}
-      <div className="flex-1 space-y-3 overflow-y-auto p-4">
+      <div className={`flex-1 space-y-3 overflow-y-auto p-4 ${tintedBg ? 'bg-surface-2/50' : ''}`}>
         {tab === 'self' ? (
           filteredSelf.length === 0 ? (
             <p className="py-10 text-center text-xs text-muted">
@@ -359,6 +405,16 @@ export function ChatView() {
                       className="hover:text-ink"
                     >
                       <ArrowBendUpLeft size={12} />
+                    </button>
+                  )}
+                  {m.text && (
+                    <button
+                      type="button"
+                      onClick={() => setPinnedText(m.text)}
+                      aria-label="Pin"
+                      className="hover:text-ink"
+                    >
+                      <PushPin size={12} />
                     </button>
                   )}
                   {m.text && (
