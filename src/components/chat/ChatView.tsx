@@ -13,6 +13,7 @@ import {
 } from 'firebase/firestore'
 import {
   ArrowBendUpLeft,
+  ArrowDown,
   ArrowLeft,
   Camera,
   Check,
@@ -20,8 +21,10 @@ import {
   DownloadSimple,
   MagnifyingGlass,
   PaperPlaneRight,
+  PencilSimple,
   Plus,
   PushPin,
+  Smiley,
   Trash,
   UserPlus,
   X
@@ -33,6 +36,7 @@ import { db } from '../../db/db'
 import { todayKey } from '../../lib/dates'
 import { compressImageFile } from '../../lib/taskPhotos'
 import { PhotoLightbox } from '../ui/PhotoLightbox'
+import { HoldToConfirmButton } from '../ui/HoldToConfirmButton'
 
 interface LocalMsg {
   id: string
@@ -102,6 +106,9 @@ export function ChatView() {
   const [replyTo, setReplyTo] = useState<string | null>(null)
   const [pinnedText, setPinnedText] = useState<string | null>(null)
   const [tintedBg, setTintedBg] = useState(false)
+  const [emojiOpen, setEmojiOpen] = useState(false)
+  const [compact, setCompact] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
 
   const [selfMsgs, setSelfMsgs] = useState<LocalMsg[]>(() => {
@@ -217,6 +224,11 @@ export function ChatView() {
     playUiSound({ size: photoDataUrl ? 'large' : text.length < 12 ? 'small' : 'large', side: 'right' })
 
     if (tab === 'self') {
+      if (editingId) {
+        setSelfMsgs((prev) => prev.map((m) => (m.id === editingId ? { ...m, text } : m)))
+        setEditingId(null)
+        return
+      }
       setSelfMsgs((prev) => [
         ...prev,
         {
@@ -335,6 +347,22 @@ export function ChatView() {
 
         <div className="flex items-center gap-1">
           {tab === 'self' && selfMsgs.length > 0 && (
+            <HoldToConfirmButton
+              label="Clear"
+              holdingLabel="Clearing…"
+              onConfirm={() => setSelfMsgs([])}
+              className="px-2.5 py-1 text-xs"
+            />
+          )}
+          <button
+            type="button"
+            onClick={() => setCompact((v) => !v)}
+            title="Toggle compact/cozy"
+            className="rounded-full border border-line px-2 py-1 text-xs font-medium text-muted hover:text-ink"
+          >
+            {compact ? 'Cozy' : 'Compact'}
+          </button>
+          {tab === 'self' && selfMsgs.length > 0 && (
             <button
               type="button"
               onClick={exportSelfChat}
@@ -396,7 +424,7 @@ export function ChatView() {
       )}
 
       {/* Body */}
-      <div className={`flex-1 space-y-3 overflow-y-auto p-4 ${tintedBg ? 'bg-surface-2/50' : ''}`}>
+      <div className={`relative flex-1 overflow-y-auto p-4 ${compact ? 'space-y-1.5' : 'space-y-3'} ${tintedBg ? 'bg-surface-2/50' : ''}`}>
         {tab === 'self' ? (
           filteredSelf.length === 0 ? (
             <p className="py-10 text-center text-xs text-muted">
@@ -455,6 +483,19 @@ export function ChatView() {
                       className="hover:text-ink"
                     >
                       <Copy size={12} />
+                    </button>
+                  )}
+                  {m.text && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingId(m.id)
+                        setInput(m.text)
+                      }}
+                      aria-label="Edit"
+                      className="hover:text-ink"
+                    >
+                      <PencilSimple size={12} />
                     </button>
                   )}
                   <button
@@ -601,7 +642,30 @@ export function ChatView() {
           })
         )}
         <div ref={bottomRef} />
+        <button
+          type="button"
+          onClick={() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' })}
+          aria-label="Scroll to bottom"
+          className="sticky bottom-2 left-full grid h-8 w-8 place-items-center rounded-full border border-line bg-surface text-muted shadow-sm hover:text-ink"
+        >
+          <ArrowDown size={14} />
+        </button>
       </div>
+
+      {emojiOpen && (
+        <div className="flex items-center gap-2 border-t border-line bg-surface-2 px-4 py-1.5">
+          {['😊', '🔥', '✅', '💡', '🎯', '❤️', '👍'].map((em) => (
+            <button
+              key={em}
+              type="button"
+              onClick={() => setInput((v) => `${v}${em}`)}
+              className="text-base transition-transform hover:scale-125"
+            >
+              {em}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Reply preview */}
       {replyTo && (
@@ -616,6 +680,14 @@ export function ChatView() {
       {/* Input */}
       {(tab === 'self' || activePeer) && (
         <form onSubmit={(e) => void sendMessage(e)} className="flex items-center gap-2 border-t border-line p-3">
+          <button
+            type="button"
+            onClick={() => setEmojiOpen((v) => !v)}
+            aria-label="Emoji picker"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-surface-2 text-muted hover:text-ink"
+          >
+            <Smiley size={18} />
+          </button>
           <label
             aria-label="Attach photo"
             className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border border-line bg-surface-2 text-muted hover:text-ink"
