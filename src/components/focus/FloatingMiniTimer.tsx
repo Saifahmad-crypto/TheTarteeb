@@ -1,5 +1,5 @@
 import { Pause, Play, Timer } from '@phosphor-icons/react'
-import { formatRemaining, useTimer } from '../../hooks/useTimer'
+import { useTimer } from '../../hooks/useTimer'
 import type { Page } from '../../types'
 
 interface FloatingMiniTimerProps {
@@ -13,6 +13,9 @@ export function FloatingMiniTimer({ currentPage, onNavigate }: FloatingMiniTimer
   if (currentPage === 'focus' || state.status === 'idle') return null
 
   const running = state.status === 'running'
+  const totalSecs = Math.max(0, Math.ceil(state.remainingMs / 1000))
+  const mm = String(Math.floor(totalSecs / 60)).padStart(2, '0')
+  const ss = String(totalSecs % 60).padStart(2, '0')
 
   return (
     <div className="fixed bottom-24 left-4 z-30 flex items-center gap-2 rounded-full border border-line bg-surface/95 px-3 py-1.5 shadow-lg backdrop-blur-md">
@@ -22,7 +25,7 @@ export function FloatingMiniTimer({ currentPage, onNavigate }: FloatingMiniTimer
         className="flex items-center gap-1.5 text-xs font-semibold text-ink tabular-nums"
       >
         <Timer size={15} weight="fill" className="text-accent-text" />
-        <span>{formatRemaining(state.remainingMs)}</span>
+        <span>{mm}:{ss}</span>
       </button>
       <button
         type="button"
