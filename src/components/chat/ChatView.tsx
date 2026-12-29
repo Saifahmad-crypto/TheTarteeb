@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
   onSnapshot,
   orderBy,
@@ -10,16 +11,33 @@ import {
   setDoc,
   updateDoc
 } from 'firebase/firestore'
-import { ArrowLeft, Check, PaperPlaneRight, Plus, UserPlus, X } from '@phosphor-icons/react'
+import {
+  ArrowBendUpLeft,
+  ArrowLeft,
+  Camera,
+  Check,
+  Copy,
+  MagnifyingGlass,
+  PaperPlaneRight,
+  Plus,
+  Trash,
+  UserPlus,
+  X
+} from '@phosphor-icons/react'
 import { useAuth } from '../../hooks/useAuth'
 import { firestore } from '../../lib/firebase'
 import { playUiSound } from '../../lib/uiSound'
 import { db } from '../../db/db'
 import { todayKey } from '../../lib/dates'
+import { compressImageFile } from '../../lib/taskPhotos'
+import { PhotoLightbox } from '../ui/PhotoLightbox'
 
 interface LocalMsg {
   id: string
   text: string
+  photo?: string
+  replyTo?: string
+  reaction?: string
   time: string
   addedAsTask?: boolean
 }
@@ -27,6 +45,9 @@ interface LocalMsg {
 interface CloudMsg {
   id: string
   text: string
+  photo?: string
+  replyTo?: string
+  reaction?: string
   senderUid: string
   senderName: string
 }
@@ -46,11 +67,17 @@ interface ChatRequest {
 }
 
 const SELF_CHAT_KEY = 'tarteeb.selfChat'
+const REACTIONS = ['❤️', '👍', '😂'] as const
 
 export function ChatView() {
   const { user } = useAuth()
   const [tab, setTab] = useState<'self' | 'direct'>('self')
   const [input, setInput] = useState('')
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [replyTo, setReplyTo] = useState<string | null>(null)
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
+
   const [selfMsgs, setSelfMsgs] = useState<LocalMsg[]>(() => {
     try {
       const raw = localStorage.getItem(SELF_CHAT_KEY)
@@ -65,6 +92,7 @@ export function ChatView() {
   const [activePeer, setActivePeer] = useState<UserProfile | null>(null)
   const [cloudMsgs, setCloudMsgs] = useState<CloudMsg[]>([])
   const [chatError, setChatError] = useState<string | null>(null)
+  const bottomRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     try {
@@ -74,7 +102,10 @@ export function ChatView() {
     }
   }, [selfMsgs])
 
-  // Load directory + chat requests when in Direct Chat
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [selfMsgs.length, cloudMsgs.length, tab, activePeer])
+
   useEffect(() => {
     if (tab !== 'direct' || !firestore || !user) return
     const unsubProfiles = onSnapshot(
@@ -106,7 +137,6 @@ export function ChatView() {
     }
   }, [tab, user])
 
-  // Load 1-to-1 private messages with activePeer
   useEffect(() => {
     if (tab !== 'direct' || !firestore || !user || !activePeer) return
     const roomId = [user.uid, activePeer.uid].sort().join('_')
@@ -143,23 +173,33 @@ export function ChatView() {
     await updateDoc(doc(firestore, 'chatRequests', reqId), { status })
   }
 
-  const sendMessage = async (e: FormEvent) => {
-    e.preventDefault()
+  const sendMessage = async (e?: FormEvent, photoDataUrl?: string) => {
+    e?.preventDefault()
     const text = input.trim()
-    if (!text) return
+    if (!text && !photoDataUrl) return
     setInput('')
-    playUiSound({ size: text.length < 12 ? 'small' : 'large', side: 'right' })
+    const currentReply = replyTo
+    setReplyTo(null)
+    playUiSound({ size: photoDataUrl ? 'large' : text.length < 12 ? 'small' : 'large', side: 'right' })
 
     if (tab === 'self') {
       setSelfMsgs((prev) => [
         ...prev,
-        { id: String(Date.now()), text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }
+        {
+          id: String(Date.now()),
+          text,
+          photo: photoDataUrl,
+          replyTo: currentReply ?? undefined,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }
       ])
     } else if (firestore && user && activePeer) {
       const roomId = [user.uid, activePeer.uid].sort().join('_')
       try {
         await addDoc(collection(firestore, 'chats', roomId, 'messages'), {
           text,
+          ...(photoDataUrl ? { photo: photoDataUrl } : {}),
+          ...(currentReply ? { replyTo: currentReply } : {}),
           senderUid: user.uid,
           senderName: user.displayName || user.email?.split('@')[0] || 'User',
           createdAt: serverTimestamp()
@@ -170,7 +210,19 @@ export function ChatView() {
     }
   }
 
+  const handlePhotoPick = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    try {
+      const compressed = await compressImageFile(file, 900)
+      await sendMessage(undefined, compressed)
+    } catch {
+      // Ignore invalid image
+    }
+  }
+
   const makeTask = async (msg: LocalMsg) => {
+    if (!msg.text) return
     await db.items.add({
       title: msg.text,
       kind: 'task',
@@ -181,12 +233,35 @@ export function ChatView() {
     setSelfMsgs((prev) => prev.map((m) => (m.id === msg.id ? { ...m, addedAsTask: true } : m)))
   }
 
+  const deleteSelfMsg = (id: string) => {
+    setSelfMsgs((prev) => prev.filter((m) => m.id !== id))
+  }
+
+  const deleteCloudMsg = async (id: string) => {
+    if (!firestore || !user || !activePeer) return
+    const roomId = [user.uid, activePeer.uid].sort().join('_')
+    await deleteDoc(doc(firestore, 'chats', roomId, 'messages', id))
+  }
+
+  const reactSelfMsg = (id: string, emoji: string) => {
+    setSelfMsgs((prev) => prev.map((m) => (m.id === id ? { ...m, reaction: m.reaction === emoji ? undefined : emoji } : m)))
+  }
+
+  const reactCloudMsg = async (id: string, emoji: string) => {
+    if (!firestore || !user || !activePeer) return
+    const roomId = [user.uid, activePeer.uid].sort().join('_')
+    await updateDoc(doc(firestore, 'chats', roomId, 'messages', id), { reaction: emoji })
+  }
+
   const incomingPending = requests.filter((r) => user && r.toUid === user.uid && r.status === 'pending')
+  const qLower = searchQuery.trim().toLowerCase()
+  const filteredSelf = qLower ? selfMsgs.filter((m) => m.text.toLowerCase().includes(qLower)) : selfMsgs
+  const filteredCloud = qLower ? cloudMsgs.filter((m) => m.text.toLowerCase().includes(qLower)) : cloudMsgs
 
   return (
     <div className="paper flex h-[calc(100svh-11rem)] flex-col overflow-hidden rounded-2xl border border-line">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+      <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
         {tab === 'direct' && activePeer ? (
           <button
             type="button"
@@ -212,7 +287,31 @@ export function ChatView() {
             ))}
           </div>
         )}
+
+        <button
+          type="button"
+          onClick={() => {
+            setSearchOpen((v) => !v)
+            setSearchQuery('')
+          }}
+          aria-label="Search messages"
+          className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
+        >
+          <MagnifyingGlass size={16} />
+        </button>
       </div>
+
+      {searchOpen && (
+        <div className="border-b border-line bg-surface-2/60 px-4 py-2">
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search messages…"
+            className="min-h-[34px] w-full rounded-full border border-line bg-surface px-3 text-xs text-ink outline-none"
+          />
+        </div>
+      )}
 
       {chatError && (
         <div className="border-b border-danger/30 bg-danger/10 px-4 py-2 text-xs text-danger">
@@ -221,29 +320,76 @@ export function ChatView() {
       )}
 
       {/* Body */}
-      <div className="flex-1 space-y-2.5 overflow-y-auto p-4">
+      <div className="flex-1 space-y-3 overflow-y-auto p-4">
         {tab === 'self' ? (
-          selfMsgs.length === 0 ? (
+          filteredSelf.length === 0 ? (
             <p className="py-10 text-center text-xs text-muted">
-              Send yourself a quick note, idea, or reminder.
+              Send yourself a quick note, photo, or reminder.
             </p>
           ) : (
-            selfMsgs.map((m) => (
+            filteredSelf.map((m) => (
               <div key={m.id} className="ml-auto flex max-w-[85%] flex-col items-end gap-1">
                 <div className="rounded-2xl rounded-br-sm bg-accent px-3.5 py-2 text-xs font-medium text-on-accent">
-                  {m.text}
+                  {m.replyTo && (
+                    <p className="mb-1 border-l-2 border-on-accent/50 pl-2 text-xs opacity-80">{m.replyTo}</p>
+                  )}
+                  {m.photo && (
+                    <img
+                      src={m.photo}
+                      alt="Attachment"
+                      onClick={() => setLightboxSrc(m.photo!)}
+                      className="mb-1.5 max-h-40 cursor-pointer rounded-xl object-cover"
+                    />
+                  )}
+                  {m.text && <p>{m.text}</p>}
+                  {m.reaction && <span className="mt-1 inline-block text-xs">{m.reaction}</span>}
                 </div>
-                <div className="flex items-center gap-2 text-xs text-muted">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                   <span>{m.time}</span>
+                  {REACTIONS.map((em) => (
+                    <button key={em} type="button" onClick={() => reactSelfMsg(m.id, em)} className="hover:scale-110">
+                      {em}
+                    </button>
+                  ))}
+                  {m.text && (
+                    <button
+                      type="button"
+                      onClick={() => setReplyTo(m.text)}
+                      aria-label="Reply"
+                      className="hover:text-ink"
+                    >
+                      <ArrowBendUpLeft size={12} />
+                    </button>
+                  )}
+                  {m.text && (
+                    <button
+                      type="button"
+                      onClick={() => void navigator.clipboard.writeText(m.text)}
+                      aria-label="Copy"
+                      className="hover:text-ink"
+                    >
+                      <Copy size={12} />
+                    </button>
+                  )}
                   <button
                     type="button"
-                    disabled={m.addedAsTask}
-                    onClick={() => void makeTask(m)}
-                    className="inline-flex items-center gap-0.5 font-semibold text-accent-text disabled:opacity-60"
+                    onClick={() => deleteSelfMsg(m.id)}
+                    aria-label="Delete"
+                    className="hover:text-danger"
                   >
-                    {m.addedAsTask ? <Check size={12} weight="bold" /> : <Plus size={12} weight="bold" />}
-                    {m.addedAsTask ? 'Task added' : 'Make Task'}
+                    <Trash size={12} />
                   </button>
+                  {m.text && (
+                    <button
+                      type="button"
+                      disabled={m.addedAsTask}
+                      onClick={() => void makeTask(m)}
+                      className="inline-flex items-center gap-0.5 font-semibold text-accent-text disabled:opacity-60"
+                    >
+                      {m.addedAsTask ? <Check size={12} weight="bold" /> : <Plus size={12} weight="bold" />}
+                      {m.addedAsTask ? 'Task added' : 'Make Task'}
+                    </button>
+                  )}
                 </div>
               </div>
             ))
@@ -324,26 +470,73 @@ export function ChatView() {
             </div>
           </div>
         ) : (
-          cloudMsgs.map((m) => {
+          filteredCloud.map((m) => {
             const mine = m.senderUid === user.uid
             return (
-              <div key={m.id} className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
+              <div key={m.id} className={`flex flex-col gap-1 ${mine ? 'items-end' : 'items-start'}`}>
                 <div
                   className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-xs font-medium ${
                     mine ? 'rounded-br-sm bg-accent text-on-accent' : 'rounded-bl-sm bg-surface-2 text-ink'
                   }`}
                 >
-                  {m.text}
+                  {m.replyTo && (
+                    <p className="mb-1 border-l-2 border-current/40 pl-2 text-xs opacity-80">{m.replyTo}</p>
+                  )}
+                  {m.photo && (
+                    <img
+                      src={m.photo}
+                      alt="Attachment"
+                      onClick={() => setLightboxSrc(m.photo!)}
+                      className="mb-1.5 max-h-40 cursor-pointer rounded-xl object-cover"
+                    />
+                  )}
+                  {m.text && <p>{m.text}</p>}
+                  {m.reaction && <span className="mt-1 inline-block text-xs">{m.reaction}</span>}
+                </div>
+                <div className="flex items-center gap-2 text-xs text-muted">
+                  {REACTIONS.map((em) => (
+                    <button key={em} type="button" onClick={() => void reactCloudMsg(m.id, em)} className="hover:scale-110">
+                      {em}
+                    </button>
+                  ))}
+                  {m.text && (
+                    <button type="button" onClick={() => setReplyTo(m.text)} aria-label="Reply" className="hover:text-ink">
+                      <ArrowBendUpLeft size={12} />
+                    </button>
+                  )}
+                  {mine && (
+                    <button type="button" onClick={() => void deleteCloudMsg(m.id)} aria-label="Delete" className="hover:text-danger">
+                      <Trash size={12} />
+                    </button>
+                  )}
                 </div>
               </div>
             )
           })
         )}
+        <div ref={bottomRef} />
       </div>
+
+      {/* Reply preview */}
+      {replyTo && (
+        <div className="flex items-center justify-between border-t border-line bg-surface-2 px-4 py-1.5 text-xs text-muted">
+          <span className="truncate">Replying to: {replyTo}</span>
+          <button type="button" onClick={() => setReplyTo(null)} aria-label="Cancel reply">
+            <X size={14} />
+          </button>
+        </div>
+      )}
 
       {/* Input */}
       {(tab === 'self' || activePeer) && (
-        <form onSubmit={sendMessage} className="flex items-center gap-2 border-t border-line p-3">
+        <form onSubmit={(e) => void sendMessage(e)} className="flex items-center gap-2 border-t border-line p-3">
+          <label
+            aria-label="Attach photo"
+            className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border border-line bg-surface-2 text-muted hover:text-ink"
+          >
+            <Camera size={18} />
+            <input type="file" accept="image/*" onChange={handlePhotoPick} className="hidden" />
+          </label>
           <input
             type="text"
             value={input}
@@ -360,6 +553,8 @@ export function ChatView() {
           </button>
         </form>
       )}
+
+      <PhotoLightbox src={lightboxSrc} title="Chat Photo" onClose={() => setLightboxSrc(null)} />
     </div>
   )
 }
