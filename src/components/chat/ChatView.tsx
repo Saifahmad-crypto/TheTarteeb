@@ -107,6 +107,7 @@ export function ChatView() {
   const [replyTo, setReplyTo] = useState<string | null>(null)
   const [pinnedText, setPinnedText] = useState<string | null>(null)
   const [tintedBg, setTintedBg] = useState(false)
+  const [wallpaper, setWallpaper] = useState<string | null>(() => localStorage.getItem('tarteeb.chatWallpaper'))
   const [emojiOpen, setEmojiOpen] = useState(false)
   const [compact, setCompact] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -419,15 +420,42 @@ export function ChatView() {
               <DownloadSimple size={16} />
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setTintedBg((v) => !v)}
-            aria-label="Toggle chat wallpaper"
-            title="Toggle wallpaper"
-            className="rounded-full border border-line px-2 py-1 text-xs font-medium text-muted hover:text-ink"
+          <label
+            aria-label="Set chat wallpaper"
+            title="Set chat wallpaper"
+            className="cursor-pointer rounded-full border border-line px-2.5 py-1 text-xs font-medium text-muted hover:text-ink"
           >
-            BG
-          </button>
+            Wallpaper
+            <input
+              type="file"
+              accept="image/*"
+              onChange={async (e) => {
+                const f = e.target.files?.[0]
+                if (!f) return
+                try {
+                  const url = await compressImageFile(f, 1080)
+                  setWallpaper(url)
+                  localStorage.setItem('tarteeb.chatWallpaper', url)
+                } catch {
+                  // Ignore
+                }
+              }}
+              className="hidden"
+            />
+          </label>
+          {wallpaper && (
+            <button
+              type="button"
+              onClick={() => {
+                setWallpaper(null)
+                localStorage.removeItem('tarteeb.chatWallpaper')
+              }}
+              aria-label="Remove wallpaper"
+              className="rounded-full border border-line px-2 py-1 text-xs text-muted hover:text-danger"
+            >
+              ×
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -470,7 +498,14 @@ export function ChatView() {
       )}
 
       {/* Body */}
-      <div className={`relative flex-1 overflow-y-auto p-4 ${compact ? 'space-y-1.5' : 'space-y-3'} ${tintedBg ? 'bg-surface-2/50' : ''}`}>
+      <div
+        className={`relative flex-1 overflow-y-auto p-4 ${compact ? 'space-y-1.5' : 'space-y-3'} ${tintedBg ? 'bg-surface-2/50' : ''}`}
+        style={
+          wallpaper
+            ? { backgroundImage: `url(${wallpaper})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+            : undefined
+        }
+      >
         {(tab === 'self' ? filteredSelf.length > 0 : Boolean(activePeer && filteredCloud.length > 0)) && (
           <div className="flex justify-center">
             <span className="rounded-full bg-surface-2 px-3 py-0.5 text-xs font-medium text-muted">Today</span>
