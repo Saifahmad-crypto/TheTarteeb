@@ -401,14 +401,14 @@ export function TypeMenu({ item, projects, open, onClose, originRef }: TypeMenuP
                 disabled={busy}
                 onClick={() => moveTo(kind)}
                 className={cn(
-                  'flex items-center gap-2.5 rounded-[2px] border px-3 py-2.5 text-left text-sm transition-colors focus-ring disabled:opacity-50',
+                  'flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-2.5 text-left text-xs font-medium transition-colors focus-ring disabled:opacity-50',
                   item.kind === kind
                     ? 'border-accent/40 bg-accent-soft text-ink'
                     : 'border-line text-ink/90 hover:border-accent/40 hover:bg-surface-2'
                 )}
               >
-                <Icon size={18} className={item.kind === kind ? 'text-accent-text' : 'text-muted'} />
-                {t(`items.kinds.${kind}`)}
+                <Icon size={16} className={cn('shrink-0', item.kind === kind ? 'text-accent-text' : 'text-muted')} />
+                <span className="truncate">{t(`items.kinds.${kind}`)}</span>
               </button>
             ))}
           </div>
