@@ -111,7 +111,7 @@ export function BrainDump({
           enterKeyHint="done"
           placeholder={t('home.brainDump.placeholder')}
           aria-label={t('home.brainDump.aria')}
-          className="h-14 min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-placeholder"
+          className="h-14 min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none focus:outline-none focus:ring-0 placeholder:text-placeholder"
         />
         <VoiceInputButton
           onTranscript={(transcript) => setValue((prev) => (prev + ' ' + transcript).trim())}
