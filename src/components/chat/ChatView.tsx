@@ -519,11 +519,15 @@ export function ChatView() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                   <span>{m.time}</span>
-                  {activeMsgId === m.id && REACTIONS.map((em) => (
-                    <button key={em} type="button" onClick={() => reactSelfMsg(m.id, em)} className="hover:scale-110">
-                      {em}
-                    </button>
-                  ))}
+                  {activeMsgId === m.id && (
+                    <>
+                      {REACTIONS.map((em) => (
+                        <button key={em} type="button" onClick={() => reactSelfMsg(m.id, em)} className="hover:scale-110">
+                          {em}
+                        </button>
+                      ))}
+                    </>
+                  )}
                   {m.text && (
                     <button
                       type="button"
