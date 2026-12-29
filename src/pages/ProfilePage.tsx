@@ -19,6 +19,7 @@ import { CopyButton } from '../components/ui/CopyButton'
 import { CountUp } from '../components/ui/CountUp'
 import { HoldToConfirmButton } from '../components/ui/HoldToConfirmButton'
 import { PrivacyCard } from '../components/PrivacyCard'
+import { syncToCloud, restoreFromCloud } from '../lib/cloudSync'
 import type { Page } from '../types'
 
 interface ProfilePageProps {
@@ -291,14 +292,40 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
       {/* 6. Data Management & Privacy */}
       <PrivacyCard />
       <section className="paper flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line p-5">
-        <button
-          type="button"
-          onClick={() => onNavigate('backup')}
-          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-line bg-surface-2 px-4 py-2 text-xs font-semibold text-ink"
-        >
-          <Database size={16} />
-          Export / Backup Data
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onNavigate('backup')}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-line bg-surface-2 px-4 py-2 text-xs font-semibold text-ink"
+          >
+            <Database size={16} />
+            Export / Backup Data
+          </button>
+          {user && (
+            <>
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = await syncToCloud(user.uid)
+                  setStatus(res.message)
+                }}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-on-accent"
+              >
+                Sync to Cloud
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = await restoreFromCloud(user.uid)
+                  setStatus(res.message)
+                }}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-line bg-surface-2 px-4 py-2 text-xs font-semibold text-ink"
+              >
+                Restore from Cloud
+              </button>
+            </>
+          )}
+        </div>
 
         <div className="flex items-center gap-2">
           <Trash size={16} className="text-danger" />
