@@ -37,7 +37,7 @@ export function TaskHeatmap() {
         <h3 className="text-sm font-bold text-ink">Task Activity</h3>
         <span className="text-xs font-medium text-muted tabular-nums">{totalDone} done (12w)</span>
       </div>
-      <div className="grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto pb-1">
+      <div className="grid grid-flow-col grid-rows-7 gap-1">
         {days.map(({ key, count }) => {
           const level =
             count === 0
@@ -55,7 +55,7 @@ export function TaskHeatmap() {
               onClick={() => setSelected({ key, count })}
               onMouseEnter={() => setSelected({ key, count })}
               aria-label={`${key}: ${count} task(s) done`}
-              className={`h-3.5 w-3.5 rounded-[3px] transition-transform active:scale-125 ${level} ${
+              className={`aspect-square w-full rounded-[3px] transition-transform active:scale-125 ${level} ${
                 isSelected ? 'ring-2 ring-ink ring-offset-1 ring-offset-surface' : ''
               }`}
             />
