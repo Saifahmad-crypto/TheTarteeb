@@ -7,6 +7,19 @@ export interface WhatsNewEntry {
 
 export const WHATS_NEW: Array<{ version: string; en: string[]; hinglish: string[] }> = [
   {
+    version: '7.14.0',
+    en: [
+      'Firebase Auth (Email/Password + Google) & Firestore Cloud Sync / Restore.',
+      'Dedicated Profile & Account Center (#/profile) with avatar, bio, stats, and data management.',
+      'Unlimited daily tasks, 12-week Task Activity Heatmap, Liquid Glass bottom nav, and Dark Mode circle wipe.'
+    ],
+    hinglish: [
+      'Firebase Auth (Email/Password + Google) aur Firestore Cloud Sync / Restore.',
+      'Naya Profile & Account Center (#/profile) — avatar, bio, live stats aur data control ke saath.',
+      'Unlimited daily tasks, 12-week Task Activity Heatmap, Liquid Glass bottom nav aur Dark Mode circle wipe.'
+    ]
+  },
+  {
     version: '6.1.0',
     en: [
       'Backup & share: share a backup by file, compare the other device before importing.',
