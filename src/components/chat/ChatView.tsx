@@ -106,7 +106,6 @@ export function ChatView() {
   const [searchQuery, setSearchQuery] = useState('')
   const [replyTo, setReplyTo] = useState<string | null>(null)
   const [pinnedText, setPinnedText] = useState<string | null>(null)
-  const [tintedBg, setTintedBg] = useState(false)
   const [wallpaper, setWallpaper] = useState<string | null>(() => localStorage.getItem('tarteeb.chatWallpaper'))
   const [emojiOpen, setEmojiOpen] = useState(false)
   const [compact, setCompact] = useState(false)
@@ -499,7 +498,7 @@ export function ChatView() {
 
       {/* Body */}
       <div
-        className={`relative flex-1 overflow-y-auto p-4 ${compact ? 'space-y-1.5' : 'space-y-3'} ${tintedBg ? 'bg-surface-2/50' : ''}`}
+        className={`relative flex-1 overflow-y-auto p-4 ${compact ? 'space-y-1.5' : 'space-y-3'}`}
         style={
           wallpaper
             ? { backgroundImage: `url(${wallpaper})`, backgroundSize: 'cover', backgroundPosition: 'center' }
