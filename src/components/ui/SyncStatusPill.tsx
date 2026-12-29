@@ -17,7 +17,7 @@ export function SyncStatusPill() {
 
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-muted"
+      className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-muted"
       title={online ? 'Saved locally & ready' : 'Offline — saved on device'}
     >
       {online ? <CloudCheck size={14} className="text-accent-text" /> : <WifiSlash size={14} className="text-danger" />}
