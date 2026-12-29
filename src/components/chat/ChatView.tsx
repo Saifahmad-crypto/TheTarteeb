@@ -38,6 +38,7 @@ export function ChatView() {
 
   const [roomId, setRoomId] = useState('general')
   const [cloudMsgs, setCloudMsgs] = useState<CloudMsg[]>([])
+  const [chatError, setChatError] = useState<string | null>(null)
 
   useEffect(() => {
     try {
@@ -50,14 +51,19 @@ export function ChatView() {
   useEffect(() => {
     if (tab !== 'direct' || !firestore || !user) return
     const q = query(collection(firestore, 'chats', roomId, 'messages'), orderBy('createdAt', 'asc'))
-    const unsub = onSnapshot(q, (snap) => {
-      setCloudMsgs(
-        snap.docs.map((d) => ({
-          id: d.id,
-          ...(d.data() as Omit<CloudMsg, 'id'>)
-        }))
-      )
-    })
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        setChatError(null)
+        setCloudMsgs(
+          snap.docs.map((d) => ({
+            id: d.id,
+            ...(d.data() as Omit<CloudMsg, 'id'>)
+          }))
+        )
+      },
+      (err) => setChatError(err.message)
+    )
     return () => unsub()
   }, [tab, roomId, user])
 
@@ -74,12 +80,16 @@ export function ChatView() {
         { id: String(Date.now()), text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }
       ])
     } else if (firestore && user) {
-      await addDoc(collection(firestore, 'chats', roomId, 'messages'), {
-        text,
-        senderUid: user.uid,
-        senderName: user.displayName || user.email?.split('@')[0] || 'User',
-        createdAt: serverTimestamp()
-      })
+      try {
+        await addDoc(collection(firestore, 'chats', roomId, 'messages'), {
+          text,
+          senderUid: user.uid,
+          senderName: user.displayName || user.email?.split('@')[0] || 'User',
+          createdAt: serverTimestamp()
+        })
+      } catch (err) {
+        setChatError(err instanceof Error ? err.message : 'Could not send message.')
+      }
     }
   }
 
@@ -124,6 +134,11 @@ export function ChatView() {
       </div>
 
       {/* Messages */}
+      {chatError && (
+        <div className="border-b border-danger/30 bg-danger/10 px-4 py-2 text-xs text-danger">
+          {chatError}
+        </div>
+      )}
       <div className="flex-1 space-y-2.5 overflow-y-auto p-4">
         {tab === 'self' ? (
           selfMsgs.length === 0 ? (
