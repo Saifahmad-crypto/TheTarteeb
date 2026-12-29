@@ -22,7 +22,7 @@ export function TaskHeatmap() {
 
   const days: { key: string; count: number }[] = []
   const today = new Date()
-  for (let i = 83; i >= 0; i--) {
+  for (let i = 181; i >= 0; i--) {
     const d = new Date(today)
     d.setDate(today.getDate() - i)
     const key = toDayKey(d)
@@ -35,9 +35,9 @@ export function TaskHeatmap() {
     <section className="paper rounded-2xl border border-line p-4">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-bold text-ink">Task Activity</h3>
-        <span className="text-xs font-medium text-muted tabular-nums">{totalDone} done (12w)</span>
+        <span className="text-xs font-medium text-muted tabular-nums">{totalDone} done (26w)</span>
       </div>
-      <div className="grid grid-flow-col grid-rows-7 gap-1">
+      <div className="grid grid-flow-col grid-rows-7 gap-[3px]">
         {days.map(({ key, count }) => {
           const level =
             count === 0
