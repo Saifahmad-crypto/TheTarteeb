@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
 
@@ -6,6 +7,8 @@ function toDayKey(d: Date): string {
 }
 
 export function TaskHeatmap() {
+  const [selected, setSelected] = useState<{ key: string; count: number } | null>(null)
+
   const counts = useLiveQuery(async () => {
     const doneItems = await db.items.filter((i) => i.done).toArray()
     const map = new Map<string, number>()
@@ -44,15 +47,26 @@ export function TaskHeatmap() {
                 : count <= 3
                   ? 'bg-accent/60'
                   : 'bg-accent'
+          const isSelected = selected?.key === key
           return (
-            <div
+            <button
               key={key}
-              title={`${key}: ${count} task(s) done`}
-              className={`h-3.5 w-3.5 rounded-[3px] ${level}`}
+              type="button"
+              onClick={() => setSelected({ key, count })}
+              onMouseEnter={() => setSelected({ key, count })}
+              aria-label={`${key}: ${count} task(s) done`}
+              className={`h-3.5 w-3.5 rounded-[3px] transition-transform active:scale-125 ${level} ${
+                isSelected ? 'ring-2 ring-ink ring-offset-1 ring-offset-surface' : ''
+              }`}
             />
           )
         })}
       </div>
+      <p className="mt-2 text-xs text-muted tabular-nums">
+        {selected
+          ? `${selected.key}: ${selected.count} ${selected.count === 1 ? 'task' : 'tasks'} done`
+          : 'Tap any square to see that day’s count'}
+      </p>
     </section>
   )
 }
