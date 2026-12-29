@@ -401,3 +401,9 @@ Clean white editorial theme: background `#FFFFFF`, cards `#FFFFFF` with `#EAEAEA
 ### Theme tokens
 
 Every color is a CSS variable in `src/index.css` (`--bg`, `--surface`, `--text`, `--accent`, …) and Tailwind maps to them via `rgb(var(--token) / <alpha-value>)`. A dark palette already lives under `[data-theme='dark']`; adding a toggle later only means setting that attribute on `<html>` (plus remembering the user's choice). No component color changes needed.
+
+## What's New in v7.14.0
+
+- **Firebase Auth & Cloud Sync**: Email/Password & Google Sign-In, plus Firestore Cloud Sync & Restore (`users/{uid}/tarteeb/snapshot`).
+- **Profile & Account Center (`#/profile`)**: Avatar upload, bio, live IndexedDB activity stats, theme & language controls, password reset, and local data wipe.
+- **UI & UX Polish**: Unlimited daily tasks, 12-week Task Activity Heatmap, Liquid Glass bottom navigation, Dark Mode circular wipe, and micro-interactions.
