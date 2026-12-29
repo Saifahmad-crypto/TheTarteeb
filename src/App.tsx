@@ -651,7 +651,7 @@ export default function App() {
         </div>
       )}
 
-      {!locked && <GlobalQuickAddButton onOpen={() => setQuickAddOpen(true)} hidden={hasBrainDump} />}
+      {!locked && <GlobalQuickAddButton onOpen={() => setQuickAddOpen(true)} hidden={hasBrainDump || page === 'chat'} />}
       <GlobalQuickAdd open={quickAddOpen && !locked} onClose={() => setQuickAddOpen(false)} />
       {!locked && paletteOpen && (
         <Suspense fallback={null}>

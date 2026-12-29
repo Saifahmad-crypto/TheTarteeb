@@ -184,7 +184,7 @@ export function ChatView() {
   const incomingPending = requests.filter((r) => user && r.toUid === user.uid && r.status === 'pending')
 
   return (
-    <div className="paper flex h-[70svh] flex-col overflow-hidden rounded-2xl border border-line">
+    <div className="paper flex h-[calc(100svh-11rem)] flex-col overflow-hidden rounded-2xl border border-line">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
         {tab === 'direct' && activePeer ? (
