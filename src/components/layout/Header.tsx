@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { GearSix, MagnifyingGlass, SignIn, UserCircle } from '@phosphor-icons/react'
+import { GearSix, MagnifyingGlass, Moon, SignIn, Sun, UserCircle } from '@phosphor-icons/react'
 import type { Page } from '../../types'
 import { formatHeaderDate } from '../../lib/dates'
 import { cn } from '../../lib/cn'
 import { useAuth } from '../../hooks/useAuth'
+import { useSettings } from '../../hooks/useSettings'
 import { AuthModal } from '../auth/AuthModal'
 import { SyncStatusPill } from '../ui/SyncStatusPill'
 
@@ -19,7 +20,13 @@ interface HeaderProps {
 export function Header({ page, onHome, onSettings, onSearch, onPalette }: HeaderProps) {
   const { t } = useTranslation()
   const { user } = useAuth()
+  const { settings, updateSettings } = useSettings()
   const [authOpen, setAuthOpen] = useState(false)
+  const isDark =
+    settings.theme === 'dark' ||
+    (settings.theme === 'system' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches)
   return (
     <>
     <header className="border-b border-line/50 bg-page/90 backdrop-blur-md">
@@ -81,6 +88,14 @@ export function Header({ page, onHome, onSettings, onSearch, onPalette }: Header
               Ctrl K
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => void updateSettings({ theme: isDark ? 'light' : 'dark' })}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line/70 bg-surface text-muted transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent-text focus-ring"
+          >
+            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
           <button
             type="button"
             id="tarteeb-search-trigger"
