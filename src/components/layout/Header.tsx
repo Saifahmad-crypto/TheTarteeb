@@ -107,8 +107,14 @@ export function Header({ page, onHome, onSettings, onSearch, onPalette }: Header
           </button>
           <button
             type="button"
-            onClick={() => setAuthOpen(true)}
-            aria-label={user ? 'Account' : 'Sign in'}
+            onClick={() => {
+              if (user) {
+                window.location.hash = '#/profile'
+              } else {
+                setAuthOpen(true)
+              }
+            }}
+            aria-label={user ? 'Open Profile' : 'Sign in'}
             className={cn(
               'flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors focus-ring',
               user
