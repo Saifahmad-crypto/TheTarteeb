@@ -8,7 +8,8 @@ import {
   signOut as firebaseSignOut,
   type User
 } from 'firebase/auth'
-import { auth, googleProvider, isFirebaseConfigured } from '../lib/firebase'
+import { doc, setDoc } from 'firebase/firestore'
+import { auth, firestore, googleProvider, isFirebaseConfigured } from '../lib/firebase'
 
 interface AuthResult {
   error: string | null
@@ -41,6 +42,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser)
       setLoading(false)
+      if (nextUser && firestore) {
+        void setDoc(
+          doc(firestore, 'profiles', nextUser.uid),
+          {
+            uid: nextUser.uid,
+            displayName: nextUser.displayName || nextUser.email?.split('@')[0] || 'User',
+            email: nextUser.email || '',
+            photoURL: nextUser.photoURL || ''
+          },
+          { merge: true }
+        ).catch(() => undefined)
+      }
     })
 
     return () => unsubscribe()
