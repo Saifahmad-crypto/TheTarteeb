@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import creatorImg from '../assets/creator.jpg'
 import { Check, DeviceMobile, DownloadSimple, LockSimple, ShareNetwork, ShieldCheck } from '@phosphor-icons/react'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { analyticsEnabled } from '../lib/analytics'
@@ -115,19 +116,37 @@ export function AboutPage() {
 
       <Card>
         <div className="px-4 py-4">
-          <SectionLabel>Creator &amp; Source</SectionLabel>
-          <p className="mt-2 text-xs leading-relaxed text-muted">
-            Built by Saif Ahmad. Source code and updates are available on{' '}
-            <a
-              href="https://github.com/Saifahmad-crypto/TheTarteeb"
-              target="_blank"
-              rel="noreferrer"
-              className="font-semibold text-accent-text underline"
-            >
-              GitHub
-            </a>
-            .
-          </p>
+          <SectionLabel>Creator &amp; Links</SectionLabel>
+          <div className="mt-3 flex items-center gap-3">
+            <img
+              src={creatorImg}
+              alt="Saif Ahmad"
+              className="h-12 w-12 shrink-0 rounded-full border border-line object-cover"
+            />
+            <div>
+              <p className="text-sm font-bold text-ink">Saif Ahmad</p>
+              <p className="text-xs text-muted">Creator of Tarteeb</p>
+            </div>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[
+              { label: 'Portfolio', href: 'https://saifahmad-portfolio.vercel.app/' },
+              { label: 'GitHub', href: 'https://github.com/Saifahmad-crypto/TheTarteeb' },
+              { label: 'LinkedIn', href: 'https://www.linkedin.com/in/saif-ahmad-tech?utm_source=share_via&utm_content=profile&utm_medium=member_android' },
+              { label: 'X', href: 'https://x.com/Saif4hmad' },
+              { label: 'Instagram', href: 'https://www.instagram.com/saif_4hmad?utm_source=qr&bqrl=dDJ5emFpNGRwY2V2' }
+            ].map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-[36px] items-center rounded-full border border-line bg-surface-2 px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/50 hover:text-accent-text"
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
         </div>
       </Card>
 
