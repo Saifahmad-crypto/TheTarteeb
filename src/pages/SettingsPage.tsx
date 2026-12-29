@@ -222,11 +222,11 @@ function SettingsSection({
             aria-expanded={open}
             aria-label={open ? t('settings.foldSection') : t('settings.unfoldSection')}
             onClick={() => setOpen((value) => !value)}
-            className="focus-ring grid h-11 w-11 place-items-center rounded-full text-muted transition-colors hover:text-ink"
+            className="focus-ring grid h-11 w-11 place-items-center rounded-full bg-surface-2 text-ink transition-colors hover:bg-accent-soft hover:text-accent-text"
           >
             <span
               aria-hidden="true"
-              className={cn('text-base leading-none transition-transform', !open && '-rotate-90')}
+              className={cn('text-2xl leading-none transition-transform', !open && '-rotate-90')}
             >
               ▾
             </span>
