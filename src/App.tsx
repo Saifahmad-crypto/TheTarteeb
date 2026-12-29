@@ -25,6 +25,7 @@ import { DbWarning } from './components/DbWarning'
 import { StatusBanners } from './components/StatusBanners'
 import { UpdatePrompt } from './components/UpdatePrompt'
 import { InstallPrompt } from './components/InstallPrompt'
+import { ScrollToTopButton } from './components/ui/ScrollToTopButton'
 import { ReminderToaster } from './features/reminders/ReminderToaster'
 import { NamazPauseBanner } from './features/namaz/NamazPauseBanner'
 import { CompleteItemProvider } from './features/subtasks/CompleteItemProvider'
@@ -610,6 +611,7 @@ export default function App() {
         )}
         <UpdatePrompt hidden={page === 'home'} />
         <InstallPrompt />
+        <ScrollToTopButton />
         {isDemoMode() && demoReady && <DemoBanner />}
         <BottomNav page={page} onNavigate={navigate} />
         {(!introDone || (settingsReady && !settings.onboardingDone)) && (
