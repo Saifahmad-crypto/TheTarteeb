@@ -110,6 +110,8 @@ export function ChatView() {
   const [emojiOpen, setEmojiOpen] = useState(false)
   const [compact, setCompact] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [fontSize, setFontSize] = useState<'xs' | 'sm' | 'base'>('xs')
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({})
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
 
   const [selfMsgs, setSelfMsgs] = useState<LocalMsg[]>(() => {
@@ -380,6 +382,14 @@ export function ChatView() {
           )}
           <button
             type="button"
+            onClick={() => setFontSize((s) => (s === 'xs' ? 'sm' : s === 'sm' ? 'base' : 'xs'))}
+            title="Cycle font size"
+            className="rounded-full border border-line px-2 py-1 text-xs font-semibold text-muted hover:text-ink"
+          >
+            A{fontSize === 'xs' ? '-' : fontSize === 'base' ? '+' : ''}
+          </button>
+          <button
+            type="button"
             onClick={() => setCompact((v) => !v)}
             title="Toggle compact/cozy"
             className="rounded-full border border-line px-2 py-1 text-xs font-medium text-muted hover:text-ink"
@@ -460,6 +470,11 @@ export function ChatView() {
 
       {/* Body */}
       <div className={`relative flex-1 overflow-y-auto p-4 ${compact ? 'space-y-1.5' : 'space-y-3'} ${tintedBg ? 'bg-surface-2/50' : ''}`}>
+        {(tab === 'self' ? filteredSelf.length > 0 : Boolean(activePeer && filteredCloud.length > 0)) && (
+          <div className="flex justify-center">
+            <span className="rounded-full bg-surface-2 px-3 py-0.5 text-xs font-medium text-muted">Today</span>
+          </div>
+        )}
         {tab === 'self' ? (
           filteredSelf.length === 0 ? (
             <p className="py-10 text-center text-xs text-muted">
@@ -468,7 +483,7 @@ export function ChatView() {
           ) : (
             filteredSelf.map((m) => (
               <div key={m.id} className="ml-auto flex max-w-[85%] flex-col items-end gap-1">
-                <div className="rounded-2xl rounded-br-sm bg-accent px-3.5 py-2 text-xs font-medium text-on-accent">
+                <div className={`rounded-2xl rounded-br-sm bg-accent px-3.5 py-2 font-medium text-on-accent text-${fontSize}`}>
                   {m.replyTo && (
                     <p className="mb-1 border-l-2 border-on-accent/50 pl-2 text-xs opacity-80">{m.replyTo}</p>
                   )}
@@ -480,7 +495,22 @@ export function ChatView() {
                       className="mb-1.5 max-h-40 cursor-pointer rounded-xl object-cover"
                     />
                   )}
-                  {m.text && <p>{renderFormattedText(m.text)}</p>}
+                  {m.text && (
+                    <p>
+                      {m.text.length > 240 && !expandedIds[m.id]
+                        ? `${m.text.slice(0, 240)}…`
+                        : renderFormattedText(m.text)}
+                      {m.text.length > 240 && (
+                        <button
+                          type="button"
+                          onClick={() => setExpandedIds((prev) => ({ ...prev, [m.id]: !prev[m.id] }))}
+                          className="ml-1.5 underline opacity-90"
+                        >
+                          {expandedIds[m.id] ? 'Show less' : 'Read more'}
+                        </button>
+                      )}
+                    </p>
+                  )}
                   {m.reaction && <span className="mt-1 inline-block text-xs">{m.reaction}</span>}
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
