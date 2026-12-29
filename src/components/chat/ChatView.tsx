@@ -110,6 +110,7 @@ export function ChatView() {
   const [emojiOpen, setEmojiOpen] = useState(false)
   const [compact, setCompact] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [activeMsgId, setActiveMsgId] = useState<string | null>(null)
   const [fontSize, setFontSize] = useState<'xs' | 'sm' | 'base'>('xs')
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({})
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
@@ -483,7 +484,10 @@ export function ChatView() {
           ) : (
             filteredSelf.map((m) => (
               <div key={m.id} className="ml-auto flex max-w-[85%] flex-col items-end gap-1">
-                <div className={`rounded-2xl rounded-br-sm bg-accent px-3.5 py-2 font-medium text-on-accent text-${fontSize}`}>
+                <div
+                  onClick={() => setActiveMsgId((cur) => (cur === m.id ? null : m.id))}
+                  className={`cursor-pointer rounded-2xl rounded-br-sm bg-accent px-3.5 py-2 font-medium text-on-accent text-${fontSize}`}
+                >
                   {m.replyTo && (
                     <p className="mb-1 border-l-2 border-on-accent/50 pl-2 text-xs opacity-80">{m.replyTo}</p>
                   )}
@@ -515,7 +519,7 @@ export function ChatView() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                   <span>{m.time}</span>
-                  {REACTIONS.map((em) => (
+                  {activeMsgId === m.id && REACTIONS.map((em) => (
                     <button key={em} type="button" onClick={() => reactSelfMsg(m.id, em)} className="hover:scale-110">
                       {em}
                     </button>
