@@ -709,7 +709,8 @@ export function ChatView() {
             return (
               <div key={m.id} className={`flex flex-col gap-1 ${mine ? 'items-end' : 'items-start'}`}>
                 <div
-                  className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-xs font-medium ${
+                  onClick={() => setActiveMsgId((cur) => (cur === m.id ? null : m.id))}
+                  className={`cursor-pointer max-w-[80%] rounded-2xl px-3.5 py-2 text-xs font-medium ${
                     mine ? 'rounded-br-sm bg-accent text-on-accent' : 'rounded-bl-sm bg-surface-2 text-ink'
                   }`}
                 >
@@ -727,23 +728,25 @@ export function ChatView() {
                   {m.text && <p>{renderFormattedText(m.text)}</p>}
                   {m.reaction && <span className="mt-1 inline-block text-xs">{m.reaction}</span>}
                 </div>
-                <div className="flex items-center gap-2 text-xs text-muted">
-                  {REACTIONS.map((em) => (
-                    <button key={em} type="button" onClick={() => void reactCloudMsg(m.id, em)} className="hover:scale-110">
-                      {em}
-                    </button>
-                  ))}
-                  {m.text && (
-                    <button type="button" onClick={() => setReplyTo(m.text)} aria-label="Reply" className="hover:text-ink">
-                      <ArrowBendUpLeft size={12} />
-                    </button>
-                  )}
-                  {mine && (
-                    <button type="button" onClick={() => void deleteCloudMsg(m.id)} aria-label="Delete" className="hover:text-danger">
-                      <Trash size={12} />
-                    </button>
-                  )}
-                </div>
+                {activeMsgId === m.id && (
+                  <div className="flex items-center gap-2 text-xs text-muted">
+                    {REACTIONS.map((em) => (
+                      <button key={em} type="button" onClick={() => { void reactCloudMsg(m.id, em); setActiveMsgId(null) }} className="hover:scale-110">
+                        {em}
+                      </button>
+                    ))}
+                    {m.text && (
+                      <button type="button" onClick={() => { setReplyTo(m.text); setActiveMsgId(null) }} aria-label="Reply" className="hover:text-ink">
+                        <ArrowBendUpLeft size={12} />
+                      </button>
+                    )}
+                    {mine && (
+                      <button type="button" onClick={() => { void deleteCloudMsg(m.id); setActiveMsgId(null) }} aria-label="Delete" className="hover:text-danger">
+                        <Trash size={12} />
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             )
           })
