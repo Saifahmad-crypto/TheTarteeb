@@ -33,6 +33,9 @@ export function SmartToast({ toasts, onDismiss }: SmartToastProps) {
     <div
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onTouchStart={() => setHovered(true)}
+      onTouchEnd={() => setHovered(false)}
+      onClick={() => setHovered((v) => !v)}
       className="fixed bottom-24 right-4 z-50 flex w-72 flex-col gap-2"
     >
       {toasts.map((t, idx) => (
