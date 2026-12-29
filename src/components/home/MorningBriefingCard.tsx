@@ -20,7 +20,7 @@ export function MorningBriefingCard() {
         <SunHorizon size={22} className="shrink-0 text-accent-text" />
         <div>
           <p className="text-xs font-semibold text-ink">Today&apos;s Briefing</p>
-          <p className="text-[11px] text-muted">
+          <p className="text-xs text-muted">
             {summary.tasks} task(s) &middot; {summary.habits} habit(s) lined up
           </p>
         </div>

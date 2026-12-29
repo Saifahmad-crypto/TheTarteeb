@@ -72,7 +72,7 @@ export function FileUploadZone({ onFiles }: { onFiles?: (files: File[]) => void 
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="truncate text-xs font-semibold text-ink">{item.name}</p>
-                  <p className="text-[11px] text-muted">
+                  <p className="text-xs text-muted">
                     {item.sizeKb} KB &middot; {item.progress}% &middot; {item.done ? 'Uploaded' : 'Uploading…'}
                   </p>
                 </div>

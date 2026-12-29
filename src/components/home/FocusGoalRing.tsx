@@ -41,7 +41,7 @@ export function FocusGoalRing({ goalMinutes = 60 }: FocusGoalRingProps) {
         <p className="text-xs font-semibold text-ink tabular-nums">
           {current} / {goalMinutes} min
         </p>
-        <p className="text-[11px] text-muted">Daily focus goal</p>
+        <p className="text-xs text-muted">Daily focus goal</p>
       </div>
     </div>
   )

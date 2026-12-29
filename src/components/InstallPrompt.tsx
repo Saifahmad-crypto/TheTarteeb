@@ -33,7 +33,7 @@ export function InstallPrompt() {
     <div className="fixed bottom-24 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 shadow-lg">
       <div className="min-w-0">
         <p className="text-xs font-semibold text-ink">Install Tarteeb</p>
-        <p className="truncate text-[11px] text-muted">Use offline like a native app</p>
+        <p className="truncate text-xs text-muted">Use offline like a native app</p>
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
         <button

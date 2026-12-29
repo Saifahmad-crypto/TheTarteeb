@@ -121,7 +121,7 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
               <h2 className="text-lg font-bold text-ink">{displayName}</h2>
               <p className="text-xs text-muted">{user?.email || 'Local-only mode'}</p>
               {user?.metadata?.creationTime && (
-                <p className="mt-0.5 text-[11px] text-muted">
+                <p className="mt-0.5 text-xs text-muted">
                   Member since {new Date(user.metadata.creationTime).toLocaleDateString()}
                 </p>
               )}
@@ -163,7 +163,7 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
           { label: 'Focus Minutes', value: stats?.focusMinutes ?? 0 }
         ].map((stat) => (
           <div key={stat.label} className="paper rounded-2xl border border-line p-4">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-muted">{stat.label}</p>
+            <p className="text-xs font-medium uppercase tracking-wider text-muted">{stat.label}</p>
             <CountUp value={stat.value} className="mt-1 block text-2xl font-bold text-ink" />
           </div>
         ))}
