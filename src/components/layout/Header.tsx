@@ -90,7 +90,27 @@ export function Header({ page, onHome, onSettings, onSearch, onPalette }: Header
           )}
           <button
             type="button"
-            onClick={() => void updateSettings({ theme: isDark ? 'light' : 'dark' })}
+            onClick={(e) => {
+              const nextTheme = isDark ? 'light' : 'dark'
+              const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } }
+              if (!doc.startViewTransition) {
+                void updateSettings({ theme: nextTheme })
+                return
+              }
+              const rect = e.currentTarget.getBoundingClientRect()
+              const x = rect.left + rect.width / 2
+              const y = rect.top + rect.height / 2
+              const endRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+              const transition = doc.startViewTransition(() => {
+                void updateSettings({ theme: nextTheme })
+              })
+              void transition.ready.then(() => {
+                document.documentElement.animate(
+                  { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`] },
+                  { duration: 360, easing: 'ease-out', pseudoElement: '::view-transition-new(root)' }
+                )
+              })
+            }}
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
             className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line/70 bg-surface text-muted transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent-text focus-ring"
           >
