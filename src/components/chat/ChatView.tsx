@@ -69,12 +69,34 @@ interface ChatRequest {
 }
 
 const SELF_CHAT_KEY = 'tarteeb.selfChat'
+const DRAFT_KEY = 'tarteeb.chatDraft'
 const REACTIONS = ['❤️', '👍', '😂'] as const
+
+function renderFormattedText(text: string) {
+  const parts = text.split(/(https?:\/\/[^\s]+|`[^`]+`)/g)
+  return parts.map((part, i) => {
+    if (/^https?:\/\//.test(part)) {
+      return (
+        <a key={i} href={part} target="_blank" rel="noreferrer" className="underline">
+          {part}
+        </a>
+      )
+    }
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+      return (
+        <code key={i} className="rounded bg-black/20 px-1 py-0.5 font-mono text-[11px]">
+          {part.slice(1, -1)}
+        </code>
+      )
+    }
+    return <span key={i}>{part}</span>
+  })
+}
 
 export function ChatView() {
   const { user } = useAuth()
   const [tab, setTab] = useState<'self' | 'direct'>('self')
-  const [input, setInput] = useState('')
+  const [input, setInput] = useState(() => localStorage.getItem(DRAFT_KEY) || '')
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [replyTo, setReplyTo] = useState<string | null>(null)
@@ -97,6 +119,14 @@ export function ChatView() {
   const [cloudMsgs, setCloudMsgs] = useState<CloudMsg[]>([])
   const [chatError, setChatError] = useState<string | null>(null)
   const bottomRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(DRAFT_KEY, input)
+    } catch {
+      // Ignore quota
+    }
+  }, [input])
 
   useEffect(() => {
     try {
@@ -387,7 +417,7 @@ export function ChatView() {
                       className="mb-1.5 max-h-40 cursor-pointer rounded-xl object-cover"
                     />
                   )}
-                  {m.text && <p>{m.text}</p>}
+                  {m.text && <p>{renderFormattedText(m.text)}</p>}
                   {m.reaction && <span className="mt-1 inline-block text-xs">{m.reaction}</span>}
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
@@ -546,7 +576,7 @@ export function ChatView() {
                       className="mb-1.5 max-h-40 cursor-pointer rounded-xl object-cover"
                     />
                   )}
-                  {m.text && <p>{m.text}</p>}
+                  {m.text && <p>{renderFormattedText(m.text)}</p>}
                   {m.reaction && <span className="mt-1 inline-block text-xs">{m.reaction}</span>}
                 </div>
                 <div className="flex items-center gap-2 text-xs text-muted">
