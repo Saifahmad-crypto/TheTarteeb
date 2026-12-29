@@ -544,6 +544,7 @@ export const NAV_GROUP_HOME: Record<NavGroupId, Page> = {
 export const ROUTE_GROUPS: Record<Page, NavGroupId> = {
   home: 'home',
   profile: 'apps',
+  chat: 'apps',
   later: 'plan',
   projects: 'plan',
   learning: 'plan',
