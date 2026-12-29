@@ -88,7 +88,9 @@ export default defineConfig({
         manualChunks: {
           react: ['react', 'react-dom'],
           dexie: ['dexie', 'dexie-react-hooks'],
-          adhan: ['adhan']
+          adhan: ['adhan'],
+          firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
+          motion: ['framer-motion']
         }
       }
     }
