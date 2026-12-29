@@ -113,6 +113,24 @@ export function AboutPage() {
         </div>
       </Card>
 
+      <Card>
+        <div className="px-4 py-4">
+          <SectionLabel>Creator &amp; Source</SectionLabel>
+          <p className="mt-2 text-xs leading-relaxed text-muted">
+            Built by Saif Ahmad. Source code and updates are available on{' '}
+            <a
+              href="https://github.com/Saifahmad-crypto/TheTarteeb"
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-accent-text underline"
+            >
+              GitHub
+            </a>
+            .
+          </p>
+        </div>
+      </Card>
+
       <p className="px-1 text-center label-text uppercase tracking-label text-label">
         {t('about.footer')} · {versionLabel()}
       </p>
