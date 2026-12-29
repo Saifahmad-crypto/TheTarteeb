@@ -15,6 +15,7 @@ import {
   ArrowBendUpLeft,
   ArrowDown,
   ArrowLeft,
+  Bell,
   Camera,
   Check,
   Copy,
@@ -186,12 +187,24 @@ export function ChatView() {
       q,
       (snap) => {
         setChatError(null)
-        setCloudMsgs(
-          snap.docs.map((d) => ({
-            id: d.id,
-            ...(d.data() as Omit<CloudMsg, 'id'>)
-          }))
-        )
+        const nextMsgs = snap.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<CloudMsg, 'id'>)
+        }))
+        setCloudMsgs((prev) => {
+          if (
+            prev.length > 0 &&
+            nextMsgs.length > prev.length &&
+            typeof Notification !== 'undefined' &&
+            Notification.permission === 'granted'
+          ) {
+            const latest = nextMsgs[nextMsgs.length - 1]
+            if (latest && latest.senderUid !== user.uid) {
+              new Notification(latest.senderName || 'New message', { body: latest.text || 'Sent a photo' })
+            }
+          }
+          return nextMsgs
+        })
       },
       (err) => setChatError(err.message)
     )
@@ -346,6 +359,17 @@ export function ChatView() {
         )}
 
         <div className="flex items-center gap-1">
+          {typeof Notification !== 'undefined' && Notification.permission !== 'granted' && (
+            <button
+              type="button"
+              onClick={() => void Notification.requestPermission()}
+              aria-label="Enable notifications"
+              title="Enable notifications"
+              className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
+            >
+              <Bell size={16} />
+            </button>
+          )}
           {tab === 'self' && selfMsgs.length > 0 && (
             <HoldToConfirmButton
               label="Clear"
@@ -362,6 +386,17 @@ export function ChatView() {
           >
             {compact ? 'Cozy' : 'Compact'}
           </button>
+          {typeof Notification !== 'undefined' && Notification.permission !== 'granted' && (
+            <button
+              type="button"
+              onClick={() => void Notification.requestPermission()}
+              aria-label="Enable notifications"
+              title="Enable notifications"
+              className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
+            >
+              <Bell size={16} />
+            </button>
+          )}
           {tab === 'self' && selfMsgs.length > 0 && (
             <button
               type="button"
