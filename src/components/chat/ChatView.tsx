@@ -19,6 +19,7 @@ import {
   Camera,
   Check,
   Copy,
+  DotsThreeVertical,
   DownloadSimple,
   MagnifyingGlass,
   PaperPlaneRight,
@@ -113,6 +114,14 @@ export function ChatView() {
   const [replyTo, setReplyTo] = useState<string | null>(null)
   const [pinnedText, setPinnedText] = useState<string | null>(null)
   const [emojiOpen, setEmojiOpen] = useState(false)
+  const [dmMenuOpen, setDmMenuOpen] = useState(false)
+  const [dmWallpaper, setDmWallpaper] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('tarteeb.dmWallpaper')
+    } catch {
+      return null
+    }
+  })
   const [editingId, setEditingId] = useState<string | null>(null)
   const [activeMsgId, setActiveMsgId] = useState<string | null>(null)
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({})
@@ -417,6 +426,59 @@ export function ChatView() {
           >
             <MagnifyingGlass size={16} />
           </button>
+          {tab === 'direct' && activePeer && (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setDmMenuOpen((v) => !v)}
+                aria-label="Chat options"
+                className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
+              >
+                <DotsThreeVertical size={18} weight="bold" />
+              </button>
+              {dmMenuOpen && (
+                <div className="absolute right-0 top-10 z-20 w-44 rounded-xl border border-line bg-surface p-1.5 shadow-lg">
+                  <label className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-ink hover:bg-surface-2">
+                    Change wallpaper
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0]
+                        setDmMenuOpen(false)
+                        if (!f) return
+                        try {
+                          const url = await compressImageFile(f, 1080)
+                          setDmWallpaper(url)
+                          localStorage.setItem('tarteeb.dmWallpaper', url)
+                        } catch {
+                          // Ignore
+                        }
+                      }}
+                      className="hidden"
+                    />
+                  </label>
+                  {dmWallpaper && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDmWallpaper(null)
+                        setDmMenuOpen(false)
+                        try {
+                          localStorage.removeItem('tarteeb.dmWallpaper')
+                        } catch {
+                          // Ignore
+                        }
+                      }}
+                      className="flex w-full items-center rounded-lg px-3 py-2 text-left text-xs font-medium text-danger hover:bg-surface-2"
+                    >
+                      Remove wallpaper
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -448,7 +510,14 @@ export function ChatView() {
       )}
 
       {/* Body */}
-      <div className="relative flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">
+      <div
+        className="relative flex-1 space-y-3 overflow-y-auto overscroll-contain p-4"
+        style={
+          tab === 'direct' && activePeer && dmWallpaper
+            ? { backgroundImage: `url(${dmWallpaper})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+            : undefined
+        }
+      >
         {(tab === 'self' ? filteredSelf.length > 0 : Boolean(activePeer && filteredCloud.length > 0)) && (
           <div className="flex justify-center">
             <span className="rounded-full bg-surface-2 px-3 py-0.5 text-xs font-medium text-muted">Today</span>
