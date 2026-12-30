@@ -156,6 +156,20 @@ export function FocusPage({
   const isGuitar = state.category?.toLowerCase() === 'guitar'
   const guitarOn = isModuleOn(settings.modules, 'guitar')
 
+  useEffect(() => {
+    if (state.status !== 'running') {
+      document.title = 'Tarteeb'
+      return
+    }
+    const totalSec = Math.max(0, Math.ceil(state.remainingMs / 1000))
+    const mm = String(Math.floor(totalSec / 60)).padStart(2, '0')
+    const ss = String(totalSec % 60).padStart(2, '0')
+    document.title = `${mm}:${ss} · Tarteeb`
+    return () => {
+      document.title = 'Tarteeb'
+    }
+  }, [state.status, state.remainingMs])
+
   // Remembered guitar item preselects when the Guitar category is chosen.
   useEffect(() => {
     if (!guitarOn || !isGuitar || !idle || state.guitarItemId != null) return

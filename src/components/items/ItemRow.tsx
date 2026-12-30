@@ -92,6 +92,7 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
               onClick={() => {
                 const order: Array<typeof item.priority> = [undefined, 'high', 'medium', 'low']
                 const next = order[(order.indexOf(item.priority) + 1) % order.length]
+                navigator.vibrate?.(10)
                 void updateItem(item.id, { priority: next })
               }}
               aria-label={`Priority: ${item.priority ?? 'none'}`}
