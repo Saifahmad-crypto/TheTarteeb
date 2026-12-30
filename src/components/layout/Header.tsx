@@ -157,7 +157,20 @@ export function Header({ page, onHome, onSettings, onSearch, onPalette }: Header
                 : 'border-line/70 bg-surface text-muted hover:border-accent/40 hover:bg-accent-soft hover:text-accent-text'
             )}
           >
-            {user ? <UserCircle size={18} weight="fill" /> : <SignIn size={18} />}
+            {user ? (
+              user.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="h-6 w-6 rounded-full object-cover"
+                />
+              ) : (
+                <UserCircle size={18} weight="fill" />
+              )
+            ) : (
+              <SignIn size={18} />
+            )}
             <span className="hidden sm:inline">{user ? (user.email?.split('@')[0] ?? 'Account') : 'Sign in'}</span>
           </button>
           <button
