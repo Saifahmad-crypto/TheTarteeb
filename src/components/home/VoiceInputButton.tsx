@@ -67,7 +67,7 @@ export function VoiceInputButton({ onTranscript, disabled = false }: VoiceInputB
         if (event.results[i].isFinal) final += transcript
         else interim += transcript
       }
-      setTranscript((prev) => prev + interim)
+      setTranscript(interim)
       if (final) {
         onTranscript(final)
         setTranscript('')

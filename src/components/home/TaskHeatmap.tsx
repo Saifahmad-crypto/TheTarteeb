@@ -75,7 +75,9 @@ export function TaskHeatmap() {
             {weeks.map((week, wi) => {
               const first = week[0].date
               const prevFirst = wi > 0 ? weeks[wi - 1][0].date : null
-              const showMonth = wi === 0 || (prevFirst && first.getMonth() !== prevFirst.getMonth())
+              const isNewMonth = prevFirst ? first.getMonth() !== prevFirst.getMonth() : false
+              const showFirst = wi === 0 && weeks.slice(1, 3).every((w) => w[0].date.getMonth() === first.getMonth())
+              const showMonth = showFirst || isNewMonth
               return (
                 <div key={wi} style={{ width: 10, minWidth: 10 }} className="overflow-visible whitespace-nowrap">
                   {showMonth ? MONTHS[first.getMonth()] : ''}
