@@ -598,7 +598,6 @@ export const PLAN_SEGMENTS: ShellSegment[] = [
 /** Focus shell segments; Sounds/Breaks/Metronome open Refresh tabs. */
 export const FOCUS_SEGMENTS: ShellSegment[] = [
   { id: 'timer', labelKey: 'nav.timer', page: 'focus' },
-  { id: 'sounds', labelKey: 'refresh.tabSounds', page: 'refresh', category: 'sounds' },
   { id: 'breaks', labelKey: 'refresh.tabBreaks', page: 'refresh', category: 'breaks' },
   { id: 'metronome', labelKey: 'refresh.tabMetronome', page: 'refresh', category: 'metronome' }
 ]

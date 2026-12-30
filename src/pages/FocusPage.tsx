@@ -301,7 +301,6 @@ export function FocusPage({
             <h2 className="mt-2 font-display text-[1.3125rem] leading-tight">
               {isBreak ? t('focus.breakHeading') : t('focus.focusHeading')}
             </h2>
-            <p className="mt-0.5 label-text text-muted">{t('focus.question')}</p>
           </div>
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[2px] border border-line px-2 py-1 label-text text-label">
             <Timer size={12} /> {t('focus.todayMinutes', { time: formatMinutes(todayMinutes) })}
@@ -337,29 +336,6 @@ export function FocusPage({
         </div>
 
         <div className="px-4 pt-5">
-          <div className="flex flex-wrap gap-2" role="group" aria-label={t('focus.categoryGroup')}>
-            {categories.map((category) => {
-              const selected = state.category === category
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  disabled={!idle}
-                  onClick={() => setCategory(category)}
-                  aria-pressed={selected}
-                  className={cn(
-                    'h-8 rounded-[2px] border px-2.5 text-xs transition-colors focus-ring disabled:opacity-50',
-                    selected
-                      ? 'border-accent bg-accent-soft text-accent-text'
-                      : 'border-line text-muted hover:border-accent/40 hover:text-ink'
-                  )}
-                >
-                  {category}
-                </button>
-              )
-            })}
-          </div>
-
           {guitarOn && isGuitar && guitarItems.length > 0 && (
             <label className="mt-3 block">
               <span className="mb-1.5 flex items-center gap-1.5 label-text uppercase tracking-label text-label">
