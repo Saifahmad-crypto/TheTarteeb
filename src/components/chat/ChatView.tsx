@@ -126,6 +126,7 @@ export function ChatView() {
   const [activeMsgId, setActiveMsgId] = useState<string | null>(null)
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({})
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
+  const [showScrollDown, setShowScrollDown] = useState(false)
 
   const [selfMsgs, setSelfMsgs] = useState<LocalMsg[]>(() => {
     try {
@@ -512,6 +513,10 @@ export function ChatView() {
       {/* Body */}
       <div
         className="relative flex-1 space-y-3 overflow-y-auto overscroll-contain p-4"
+        onScroll={(e) => {
+          const el = e.currentTarget
+          setShowScrollDown(el.scrollHeight - el.scrollTop - el.clientHeight > 80)
+        }}
         style={
           tab === 'direct' && activePeer && dmWallpaper
             ? { backgroundImage: `url(${dmWallpaper})`, backgroundSize: 'cover', backgroundPosition: 'center' }
@@ -764,14 +769,16 @@ export function ChatView() {
           })
         )}
         <div ref={bottomRef} />
-        <button
-          type="button"
-          onClick={() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' })}
-          aria-label="Scroll to bottom"
-          className="sticky bottom-2 left-full grid h-8 w-8 place-items-center rounded-full border border-line bg-surface text-muted shadow-sm hover:text-ink"
-        >
-          <ArrowDown size={14} />
-        </button>
+        {showScrollDown && (tab === 'self' || activePeer) && (
+          <button
+            type="button"
+            onClick={() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' })}
+            aria-label="Scroll to bottom"
+            className="sticky bottom-2 left-full grid h-8 w-8 place-items-center rounded-full border border-line bg-surface text-muted shadow-sm hover:text-ink"
+          >
+            <ArrowDown size={14} />
+          </button>
+        )}
       </div>
 
       {emojiOpen && (
