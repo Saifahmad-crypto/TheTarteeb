@@ -595,9 +595,16 @@ export const PLAN_SEGMENTS: ShellSegment[] = [
 /** Focus shell segments; Sounds/Breaks/Metronome open Refresh tabs. */
 export const FOCUS_SEGMENTS: ShellSegment[] = [
   { id: 'timer', labelKey: 'nav.timer', page: 'focus' },
-  { id: 'breaks', labelKey: 'refresh.tabBreaks', page: 'refresh', category: 'breaks' },
-  { id: 'metronome', labelKey: 'refresh.tabMetronome', page: 'refresh', category: 'metronome' }
+  { id: 'breaks', labelKey: 'refresh.tabBreaks', page: 'refresh', category: 'breaks' }
 ]
+
+export function focusSegments(modules: { enabled?: Record<string, boolean> } | null | undefined): ShellSegment[] {
+  const segments: ShellSegment[] = [...FOCUS_SEGMENTS]
+  if (isModuleOn(modules, 'guitar')) {
+    segments.push({ id: 'metronome', labelKey: 'refresh.tabMetronome', page: 'refresh', category: 'metronome' })
+  }
+  return segments
+}
 
 export function reviewSegments(_modules?: { enabled?: Record<string, boolean> } | null): ShellSegment[] {
   return [

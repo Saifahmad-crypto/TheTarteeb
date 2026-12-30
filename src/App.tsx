@@ -50,7 +50,7 @@ import { ShareToast } from './features/share/ShareToast'
 import { BackgroundAurora } from './components/ui/BackgroundAurora'
 import { useShareTarget } from './features/share/useShareTarget'
 import { HomePage } from './pages/HomePage'
-import { FOCUS_SEGMENTS, PLAN_SEGMENTS, isModuleOn, moduleForPage, reviewSegments, routeGroupForPage, stampUsage } from './modules/registry'
+import { PLAN_SEGMENTS, focusSegments, isModuleOn, moduleForPage, reviewSegments, routeGroupForPage, stampUsage } from './modules/registry'
 import { SegmentedShell, segmentIdForPage } from './components/layout/SegmentedShell'
 import { ModuleOffPage } from './modules/ModuleOffPage'
 
@@ -544,7 +544,7 @@ export default function App() {
               <>
                 {page === 'home' && <HomePage onNavigate={navigate} shareHighlight={share.highlight} />}
                 {inFocus && (
-                  <SegmentedShell segments={FOCUS_SEGMENTS} activeId={segmentIdForPage(FOCUS_SEGMENTS, page, route.category)} onSelect={(seg) => navigate(seg.page, { category: seg.category, replace: true })}>
+                  <SegmentedShell segments={focusSegments(settings.modules)} activeId={segmentIdForPage(focusSegments(settings.modules), page, route.category)} onSelect={(seg) => navigate(seg.page, { category: seg.category, replace: true })}>
                     {page === 'focus' && <FocusPage presetCategory={route.category} onNavigate={navigate} />}
                     {page === 'refresh' && <RefreshPage onNavigate={navigate} initialTab={route.category} hideTabs />}
                   </SegmentedShell>
