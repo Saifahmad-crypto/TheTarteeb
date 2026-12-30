@@ -223,6 +223,7 @@ function ThemeSync() {
   const { settings, ready } = useSettings()
   useEffect(() => {
     if (!ready) return
+    if (!ready) return
     const media = window.matchMedia('(prefers-color-scheme: dark)')
     const sync = () => {
       applyTheme(settings.theme, media.matches)
