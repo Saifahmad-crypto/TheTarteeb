@@ -56,7 +56,8 @@ export function TaskHeatmap() {
               onClick={() => setSelected({ key, count })}
               onMouseEnter={() => setSelected({ key, count })}
               aria-label={`${key}: ${count} task(s) done`}
-              className={`h-2.5 w-2.5 rounded-[2px] transition-transform active:scale-125 ${level} ${
+              style={{ width: 10, height: 10, minWidth: 10, minHeight: 10, padding: 0 }}
+              className={`rounded-[2px] transition-transform active:scale-125 ${level} ${
                 isSelected ? 'ring-2 ring-ink ring-offset-1 ring-offset-surface' : ''
               }`}
             />
