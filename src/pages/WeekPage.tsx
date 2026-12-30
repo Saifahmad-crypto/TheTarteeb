@@ -137,6 +137,13 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
   const { t } = useTranslation()
   const { settings } = useSettings()
   const [offset, setOffset] = useState(0)
+  const [freezeWeek, setFreezeWeek] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('tarteeb.streakFreezeWeek')
+    } catch {
+      return null
+    }
+  })
   const base = startOfWeek(todayKey(), settings.weekStartsOn)
   const weekStart = addDays(base, offset * 7)
   const stats = useWeeklyStats(weekStart, settings)
@@ -400,6 +407,37 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
             ))}
           </div>
         )}
+      </Card>
+
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+          <div className="min-w-0 flex-1">
+            <SectionLabel>Weekly Digest</SectionLabel>
+            <p className="mt-1 text-xs text-ink">
+              Best day: <span className="font-semibold">{stats.bestIndex !== null && stats.bestIndex >= 0 ? stats.daily[stats.bestIndex]?.label : '—'}</span>
+              {' · '}
+              {formatMinutes(stats.currentMinutes)} focused
+              {' · '}
+              {stats.delta >= 0 ? `+${formatMinutes(stats.delta)}` : `-${formatMinutes(Math.abs(stats.delta))}`} vs last week
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const wk = stats.range.start
+              setFreezeWeek(wk)
+              try {
+                localStorage.setItem('tarteeb.streakFreezeWeek', wk)
+              } catch {
+                // ignore
+              }
+            }}
+            disabled={freezeWeek === stats.range.start}
+            className="rounded-full border border-accent/40 bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent-text disabled:opacity-60"
+          >
+            {freezeWeek === stats.range.start ? 'Streak Frozen ✓' : 'Use Streak Freeze (1/wk)'}
+          </button>
+        </div>
       </Card>
 
       <WeeklyShareCard onNavigate={(page) => onNavigate?.(page as Page)} />

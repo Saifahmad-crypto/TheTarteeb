@@ -17,6 +17,7 @@ import {
   ArrowLeft,
   Bell,
   Camera,
+  ChartBar,
   Check,
   Copy,
   DotsThreeVertical,
@@ -862,6 +863,24 @@ export function ChatView() {
             <Camera size={18} />
             <input type="file" accept="image/*" onChange={handlePhotoPick} className="hidden" />
           </label>
+          <button
+            type="button"
+            onClick={async () => {
+              const today = todayKey()
+              const [items, sessions] = await Promise.all([db.items.toArray(), db.sessions.toArray()])
+              const doneCount = items.filter((i) => i.done && i.completedAt?.slice(0, 10) === today).length
+              const focusMin = sessions
+                .filter((s) => s.type === 'focus' && s.startedAt.slice(0, 10) === today)
+                .reduce((sum, s) => sum + s.durationMinutes, 0)
+              setInput(`Today's Progress: ${doneCount} tasks done · ${focusMin}m focused ✓`)
+              inputRef.current?.focus()
+            }}
+            aria-label="Share today's progress"
+            title="Share today's progress"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-surface-2 text-muted hover:text-ink"
+          >
+            <ChartBar size={18} />
+          </button>
           <input
             ref={inputRef}
             type="text"
