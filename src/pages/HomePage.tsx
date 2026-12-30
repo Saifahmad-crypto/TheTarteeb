@@ -316,11 +316,7 @@ export function HomePage({
         <SuggestionCard onNavigate={onNavigate} />
         <RemindersBanner />
 
-        {visibleBase.map((id) => renderBaseCard(id))}
-
-        {isModuleOn(settings.modules, 'academics') && (
-          <AajKiClassesCard onNavigate={onNavigate} />
-        )}
+        {visibleBase.filter((id) => id === 'todaysThree').map((id) => renderBaseCard(id))}
 
         <div className="flex justify-center pt-1">
           <button
@@ -328,12 +324,17 @@ export function HomePage({
             onClick={() => setShowMore((v) => !v)}
             className="inline-flex min-h-[40px] items-center rounded-full border border-line bg-surface px-4 py-1.5 text-xs font-medium text-muted transition hover:text-ink"
           >
-            {showMore ? 'Show less' : 'Show more (Desk & Weekly)'}
+            {showMore ? 'Show less' : 'Show more (Habits, Desk & Weekly)'}
           </button>
         </div>
 
         {showMore && (
           <>
+            {visibleBase.filter((id) => id !== 'todaysThree').map((id) => renderBaseCard(id))}
+
+            {isModuleOn(settings.modules, 'academics') && (
+              <AajKiClassesCard onNavigate={onNavigate} />
+            )}
             {/* The desk moved below the day's work: seen, but not first. */}
             {settings.deskView && (
               <DeskScene
