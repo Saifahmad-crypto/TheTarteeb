@@ -25,6 +25,7 @@ import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { TimerRing } from '../components/focus/TimerRing'
+import { useSettings } from '../hooks/useSettings'
 import { BreakSuggestionCard } from '../features/refresh/BreakSuggestionCard'
 import { isModuleOn } from '../modules/registry'
 
@@ -36,6 +37,7 @@ export function FocusPage({
   onNavigate?: (page: 'refresh', options?: { category?: string }) => void
 }) {
   const { t } = useTranslation()
+  const { updateSettings } = useSettings()
   const appliedPreset = useRef<string | null>(null)
   const [parked, setParked] = useState<Array<{ id: number; title: string }>>([])
   const [parkText, setParkText] = useState('')
@@ -333,6 +335,29 @@ export function FocusPage({
             targetMs={state.targetMs}
             category={state.category}
           />
+          {idle && (
+            <div className="mt-4 flex justify-center gap-2">
+              {[25, 45, 60].map((mins) => {
+                const active = settings.focusMinutes === mins
+                return (
+                  <button
+                    key={mins}
+                    type="button"
+                    onClick={() => void updateSettings({ focusMinutes: mins })}
+                    aria-pressed={active}
+                    className={cn(
+                      'rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-ring',
+                      active
+                        ? 'border-accent bg-accent-soft text-accent-text'
+                        : 'border-line text-muted hover:border-accent/40 hover:text-ink'
+                    )}
+                  >
+                    {mins}m
+                  </button>
+                )
+              })}
+            </div>
+          )}
         </div>
 
         <div className="px-4 pt-5">
