@@ -363,7 +363,7 @@ export function ChatView() {
   const filteredCloud = qLower ? cloudMsgs.filter((m) => m.text.toLowerCase().includes(qLower)) : cloudMsgs
 
   return (
-    <div className="paper flex h-[calc(100svh-11rem)] flex-col overflow-hidden rounded-2xl border border-line">
+    <div className="paper flex h-[calc(100svh-13rem)] flex-col overflow-hidden rounded-2xl border border-line sm:h-[calc(100svh-11rem)]">
       {/* Header */}
       <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
         {tab === 'direct' && activePeer ? (
