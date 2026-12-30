@@ -10,6 +10,7 @@ import { pushUndo, snapshotItem } from '../../lib/undoService'
 import { deadlineLabel, deadlineUrgency, todayKey } from '../../lib/dates'
 import { formatReminderWhen } from '../../features/reminders/reminders'
 import { cn } from '../../lib/cn'
+import { updateItem } from '../../db/actions'
 import { KindChip } from '../ui/KindChip'
 import { TickButton } from '../ui/TickButton'
 import { TypeMenu } from './TypeMenu'
@@ -85,7 +86,33 @@ export function ItemRow({ item, projects = [], context = 'default', todayFull = 
         )}
 
         <div className="min-w-0 flex-1">
-          <p className="selectable text-sm leading-snug text-ink">{item.title}</p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const order: Array<typeof item.priority> = [undefined, 'high', 'medium', 'low']
+                const next = order[(order.indexOf(item.priority) + 1) % order.length]
+                void updateItem(item.id, { priority: next })
+              }}
+              aria-label={`Priority: ${item.priority ?? 'none'}`}
+              title={`Priority: ${item.priority ?? 'none'} (tap to cycle)`}
+              className="grid h-5 w-5 shrink-0 place-items-center rounded-full hover:bg-surface-2"
+            >
+              <span
+                className={cn(
+                  'h-2 w-2 rounded-full',
+                  item.priority === 'high'
+                    ? 'bg-danger'
+                    : item.priority === 'medium'
+                      ? 'bg-amber-500'
+                      : item.priority === 'low'
+                        ? 'bg-accent'
+                        : 'bg-line'
+                )}
+              />
+            </button>
+            <p className="selectable text-sm leading-snug text-ink">{item.title}</p>
+          </div>
           {hasMeta && (
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
               {showKind && (

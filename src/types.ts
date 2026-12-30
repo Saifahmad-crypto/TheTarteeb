@@ -19,6 +19,8 @@ export interface Item {
   /** YYYY-MM-DD when picked for Today's 3 */
   scheduledFor: string | null
   done: boolean
+  /** Optional priority level */
+  priority?: 'low' | 'medium' | 'high'
   /** ISO timestamp */
   completedAt: string | null
   /** Pinned next step, projects only */
@@ -639,6 +641,8 @@ export interface GuitarChecklistRow {
   id: string
   text: string
   done: boolean
+  /** Optional priority level */
+  priority?: 'low' | 'medium' | 'high'
 }
 
 export interface GuitarModule {
@@ -648,6 +652,8 @@ export interface GuitarModule {
   title: string
   order: number
   done: boolean
+  /** Optional priority level */
+  priority?: 'low' | 'medium' | 'high'
   checklist: GuitarChecklistRow[]
   note: string
 }
@@ -697,6 +703,8 @@ export interface WeeklyReviewGoal {
   id: string
   text: string
   done: boolean
+  /** Optional priority level */
+  priority?: 'low' | 'medium' | 'high'
 }
 
 export interface WeeklyReviewSnapshot {
@@ -848,6 +856,8 @@ export interface Subtask {
   itemId: number
   title: string
   done: boolean
+  /** Optional priority level */
+  priority?: 'low' | 'medium' | 'high'
   order: number
   createdAt: string
   updatedAt: string
@@ -879,6 +889,8 @@ export interface EveningReview {
   /** YYYY-MM-DD */
   date: string
   done: boolean
+  /** Optional priority level */
+  priority?: 'low' | 'medium' | 'high'
   updatedAt: string
 }
 

@@ -50,6 +50,10 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait-primary',
+        shortcuts: [
+          { name: 'Add Task', short_name: 'Add Task', url: '/#/later' },
+          { name: 'Start Focus', short_name: 'Focus', url: '/#/focus' }
+        ],
         background_color: '#FFFFFF',
         theme_color: '#FFFFFF',
         categories: ['productivity', 'lifestyle'],
