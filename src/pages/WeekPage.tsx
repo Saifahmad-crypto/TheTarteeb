@@ -139,6 +139,7 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
   const { t } = useTranslation()
   const { settings } = useSettings()
   const [offset, setOffset] = useState(0)
+  const [showDetails, setShowDetails] = useState(false)
   const base = startOfWeek(todayKey(), settings.weekStartsOn)
   const weekStart = addDays(base, offset * 7)
   const stats = useWeeklyStats(weekStart, settings)
@@ -277,6 +278,18 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
         )}
       </Card>
 
+      <div className="flex justify-center">
+        <button
+          type="button"
+          onClick={() => setShowDetails((v) => !v)}
+          className="inline-flex min-h-[40px] items-center rounded-full border border-line bg-surface px-4 py-1.5 text-xs font-medium text-muted transition hover:text-ink"
+        >
+          {showDetails ? 'Hide daily breakdown' : 'Show daily breakdown & details'}
+        </button>
+      </div>
+
+      {showDetails && (
+        <>
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('week.dailySection')}</SectionLabel>
@@ -497,6 +510,9 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
       </Card>
 
       {isModuleOn(settings.modules, 'reviews') && <WeeklyGoalsSection weekStart={stats.range.start} onNavigate={onNavigate} />}
+
+        </>
+      )}
 
       {/* Print-only weekly summary (extras 9-adjacent): clean page for paper. */}
       <div id="week-print" className="hidden print:block" aria-hidden="true">
