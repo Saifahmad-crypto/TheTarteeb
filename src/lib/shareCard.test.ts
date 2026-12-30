@@ -41,23 +41,24 @@ describe('buildShareCardLayout', () => {
 
   it('includes brand line', () => {
     const draw = buildShareCardLayout(baseOptions)
-    const brandText = draw.find((d) => d.type === 'text' && d.y === 100)
-    expect(brandText?.text).toBe('Tarteeb-e-Sukoon')
+    const brandText = draw.find((d) => d.type === 'text' && d.text === 'tarteeb.')
+    expect(brandText?.text).toBe('tarteeb.')
     expect(brandText?.font).toContain('Fraunces')
   })
 
   it('includes week range', () => {
     const draw = buildShareCardLayout(baseOptions)
-    const weekText = draw.find((d) => d.type === 'text' && d.y === 150)
+    const weekText = draw.find((d) => d.type === 'text' && d.text?.includes('2026-12-06'))
     expect(weekText?.text).toContain('2026-12-06')
     expect(weekText?.text).toContain('2026-12-12')
   })
 
   it('includes total focus time', () => {
     const draw = buildShareCardLayout(baseOptions)
-    const focusText = draw.find((d) => d.type === 'text' && d.y === 245)
+    const focusText = draw.find((d) => d.type === 'text' && d.text === '4h 0m')
     expect(focusText?.text).toContain('4h')
-    expect(focusText?.text).toContain('+15%')
+    const changeText = draw.find((d) => d.type === 'text' && d.text === '+15%')
+    expect(changeText?.text).toContain('+15%')
   })
 
   it('includes best day', () => {
@@ -132,8 +133,8 @@ describe('buildShareCardLayout', () => {
       .filter((d) => d.type === 'text')
       .map((d) => d.text)
       .join(' ')
-    expect(allText).toContain('Week:')
-    expect(allText).toContain('Total Focus Time')
+    expect(allText).toContain('Your Week in Tarteeb.')
+    expect(allText).toContain('Focus Time')
   })
 })
 

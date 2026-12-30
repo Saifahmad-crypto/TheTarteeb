@@ -54,7 +54,9 @@ export const CORE_PAGES = [
   'habit',
   'apps',
   'deadlines',
-  'vault'
+  'vault',
+  'profile',
+  'chat'
 ] as const satisfies readonly Page[]
 
 export type CorePage = (typeof CORE_PAGES)[number]
