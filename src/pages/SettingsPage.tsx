@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { AccountCard } from '../components/auth/AccountCard'
 import {
   ArrowCounterClockwise,
   ArrowRight,
@@ -448,8 +447,6 @@ export function SettingsPage({
 
   return (
     <div className="space-y-5">
-      <AccountCard />
-
       <Card>
         <div className="px-4 py-4">
           <label className="block">
@@ -653,30 +650,6 @@ export function SettingsPage({
           <p className="mt-3 rounded-[6px] border border-line bg-field px-3 py-2 text-sm leading-relaxed text-ink">
             {t('settings.fontSize.preview')}
           </p>
-
-          <label className="mt-4 block">
-            <span className="label-text font-semibold uppercase tracking-label text-label">
-              {t('settings.displayName.label')}
-            </span>
-            <input
-              key={settings.displayName}
-              defaultValue={settings.displayName}
-              maxLength={40}
-              placeholder={t('settings.displayName.placeholder')}
-              aria-label={t('settings.displayName.label')}
-              className="focus-ring mt-2 h-12 w-full rounded-[2px] border border-field-line bg-field px-3 text-sm text-ink"
-              onBlur={(event) => {
-                const value = event.target.value.trim()
-                if (value !== settings.displayName) void updateSettings({ displayName: value })
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') event.currentTarget.blur()
-              }}
-            />
-            <span className="mt-1.5 block label-text leading-relaxed text-muted">
-              {t('settings.displayName.hint')}
-            </span>
-          </label>
         </div>
       </Card>
 
