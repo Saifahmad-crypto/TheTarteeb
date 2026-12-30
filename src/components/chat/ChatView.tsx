@@ -32,6 +32,7 @@ import {
   X
 } from '@phosphor-icons/react'
 import { useAuth } from '../../hooks/useAuth'
+import { useOnlineStatus } from '../../hooks/useOnlineStatus'
 import { firestore } from '../../lib/firebase'
 import { playUiSound } from '../../lib/uiSound'
 import { db } from '../../db/db'
@@ -115,13 +116,10 @@ export function ChatView() {
   const [pinnedText, setPinnedText] = useState<string | null>(null)
   const [emojiOpen, setEmojiOpen] = useState(false)
   const [dmMenuOpen, setDmMenuOpen] = useState(false)
-  const [dmWallpaper, setDmWallpaper] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem('tarteeb.dmWallpaper')
-    } catch {
-      return null
-    }
-  })
+  const [dmWallpaper, setDmWallpaper] = useState<string | null>(null)
+  const [lastDeleted, setLastDeleted] = useState<(typeof selfMsgs)[number] | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const online = useOnlineStatus()
   const [editingId, setEditingId] = useState<string | null>(null)
   const [activeMsgId, setActiveMsgId] = useState<string | null>(null)
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({})
@@ -248,6 +246,7 @@ export function ChatView() {
     const text = input.trim()
     if (!text && !photoDataUrl) return
     setInput('')
+    inputRef.current?.focus()
     const currentReply = replyTo
     setReplyTo(null)
     playUiSound({ size: photoDataUrl ? 'large' : text.length < 12 ? 'small' : 'large', side: 'right' })
@@ -308,8 +307,27 @@ export function ChatView() {
     setSelfMsgs((prev) => prev.map((m) => (m.id === msg.id ? { ...m, addedAsTask: true } : m)))
   }
 
+  useEffect(() => {
+    if (!activePeer) {
+      setDmWallpaper(null)
+      return
+    }
+    try {
+      setDmWallpaper(localStorage.getItem(`tarteeb.dmWallpaper.${activePeer.uid}`))
+    } catch {
+      setDmWallpaper(null)
+    }
+  }, [activePeer])
+
   const deleteSelfMsg = (id: string) => {
+    const target = selfMsgs.find((m) => m.id === id)
     setSelfMsgs((prev) => prev.filter((m) => m.id !== id))
+    if (target) {
+      setLastDeleted(target)
+      window.setTimeout(() => {
+        setLastDeleted((cur) => (cur?.id === id ? null : cur))
+      }, 3000)
+    }
   }
 
   const deleteCloudMsg = async (id: string) => {
@@ -451,7 +469,7 @@ export function ChatView() {
                         try {
                           const url = await compressImageFile(f, 1080)
                           setDmWallpaper(url)
-                          localStorage.setItem('tarteeb.dmWallpaper', url)
+                          localStorage.setItem(`tarteeb.dmWallpaper.${activePeer.uid}`, url)
                         } catch {
                           // Ignore
                         }
@@ -466,7 +484,7 @@ export function ChatView() {
                         setDmWallpaper(null)
                         setDmMenuOpen(false)
                         try {
-                          localStorage.removeItem('tarteeb.dmWallpaper')
+                          localStorage.removeItem(`tarteeb.dmWallpaper.${activePeer.uid}`)
                         } catch {
                           // Ignore
                         }
@@ -483,6 +501,26 @@ export function ChatView() {
         </div>
       </div>
 
+      {!online && tab === 'direct' && (
+        <div className="border-b border-line bg-amber-500/10 px-4 py-1.5 text-center text-xs font-medium text-amber-600 dark:text-amber-400">
+          You&apos;re offline — Direct Chat needs internet
+        </div>
+      )}
+      {lastDeleted && (
+        <div className="flex items-center justify-between border-b border-line bg-surface-2 px-4 py-1.5 text-xs text-ink">
+          <span>Message deleted</span>
+          <button
+            type="button"
+            onClick={() => {
+              setSelfMsgs((prev) => [...prev, lastDeleted])
+              setLastDeleted(null)
+            }}
+            className="font-semibold text-accent-text hover:underline"
+          >
+            Undo
+          </button>
+        </div>
+      )}
       {pinnedText && (
         <div className="flex items-center justify-between border-b border-line bg-accent-soft/60 px-4 py-1.5 text-xs text-ink">
           <span className="truncate font-medium">📌 {pinnedText}</span>
@@ -825,6 +863,7 @@ export function ChatView() {
             <input type="file" accept="image/*" onChange={handlePhotoPick} className="hidden" />
           </label>
           <input
+            ref={inputRef}
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
