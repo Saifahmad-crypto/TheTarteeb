@@ -3,7 +3,6 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { db } from '../db/db'
 import { todayKey } from '../lib/dates'
-import { BrainDump } from '../components/home/BrainDump'
 import { ItemRow } from '../components/items/ItemRow'
 import { TypeMenu } from '../components/items/TypeMenu'
 import { Card, SectionLabel } from '../components/ui/Card'
@@ -87,7 +86,6 @@ export function LaterPage({
 
   return (
     <div className="space-y-5">
-      <BrainDump />
 
       <section>
         <div className="mb-2 flex items-center justify-between gap-3">
