@@ -589,10 +589,7 @@ export interface ShellSegment {
 /** Plan shell segments, in bar order. */
 export const PLAN_SEGMENTS: ShellSegment[] = [
   { id: 'later', labelKey: 'nav.later', page: 'later' },
-  { id: 'projects', labelKey: 'nav.projects', page: 'projects' },
-  { id: 'learning', labelKey: 'nav.learning', page: 'learning' },
-  { id: 'deadlines', labelKey: 'later.deadlines', page: 'deadlines' },
-  { id: 'timeline', labelKey: 'nav.timeline', page: 'timeline' }
+  { id: 'projects', labelKey: 'nav.projects', page: 'projects' }
 ]
 
 /** Focus shell segments; Sounds/Breaks/Metronome open Refresh tabs. */
