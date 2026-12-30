@@ -614,7 +614,7 @@ export default function App() {
           </Suspense>
         )}
         <UpdatePrompt hidden={page === 'home'} />
-        <InstallPrompt />
+        {page !== 'chat' && <InstallPrompt />}
         <ScrollToTopButton />
         <FloatingMiniTimer currentPage={page} onNavigate={navigate} />
         {isDemoMode() && demoReady && <DemoBanner />}
