@@ -76,58 +76,75 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
   }
 
   // Brand line
-  const brandText = 'Tarteeb-e-Sukoon'
+  const brandText = 'tarteeb.'
   draw.push({
     type: 'text',
     x: 80,
-    y: 100,
+    y: 96,
     text: brandText,
-    font: 'bold 32px Fraunces',
+    font: 'bold 34px Fraunces',
     fill: palette.brand
   })
-
-  // Week range
-  const weekText = `Week: ${weekStart} to ${weekEnd}`
   draw.push({
     type: 'text',
     x: 80,
-    y: 150,
+    y: 126,
+    text: 'Tarteeb-e-Sukoon',
+    font: '16px DM Sans',
+    fill: palette.footer
+  })
+
+  // Week range pill (top right)
+  const weekText = `${weekStart} – ${weekEnd}`
+  draw.push({
+    type: 'rect',
+    x: 720,
+    y: 68,
+    width: 280,
+    height: 54,
+    fill: isDark ? '#1e293b' : '#f3ece4'
+  })
+  draw.push({
+    type: 'text',
+    x: 744,
+    y: 102,
     text: weekText,
-    font: '18px DM Sans',
+    font: 'bold 16px DM Sans',
     fill: palette.body
   })
 
-  // Total focus time
-  const focusLabel = 'Total Focus Time'
+  // Hero headline (Light: Editorial "Your Week in Tarteeb.", Dark: Bold "Focused & Consistent!")
   draw.push({
     type: 'text',
     x: 80,
-    y: 210,
-    text: focusLabel,
-    font: 'bold 20px DM Sans',
-    fill: palette.body
+    y: 205,
+    text: isDark ? 'Focused & Consistent!' : 'Your Week in Tarteeb.',
+    font: 'bold 46px Fraunces',
+    fill: palette.heading
   })
+
+  // Stat pills row (Focus, Change, Best Day)
   const focusValue = `${Math.floor(totalFocusMinutes / 60)}h ${totalFocusMinutes % 60}m`
   const focusChange = focusChangePercent >= 0 ? `+${focusChangePercent}%` : `${focusChangePercent}%`
+  const pillBg = isDark ? '#1e293b' : '#f8f4ef'
+
+  draw.push({ type: 'rect', x: 80, y: 240, width: 290, height: 96, fill: pillBg })
+  draw.push({ type: 'text', x: 104, y: 274, text: 'Focus Time', font: 'bold 15px DM Sans', fill: palette.footer })
+  draw.push({ type: 'text', x: 104, y: 314, text: focusValue, font: 'bold 28px DM Sans', fill: palette.heading })
+
+  draw.push({ type: 'rect', x: 395, y: 240, width: 290, height: 96, fill: pillBg })
+  draw.push({ type: 'text', x: 419, y: 274, text: 'vs Last Week', font: 'bold 15px DM Sans', fill: palette.footer })
   draw.push({
     type: 'text',
-    x: 80,
-    y: 245,
-    text: `${focusValue}  ${focusChange}`,
-    font: '28px DM Sans',
+    x: 419,
+    y: 314,
+    text: focusChange,
+    font: 'bold 28px DM Sans',
     fill: focusChangePercent >= 0 ? palette.positive : palette.negative
   })
 
-  // Best day
-  const bestDayLabel = 'Best Day'
-  draw.push({
-    type: 'text',
-    x: 80,
-    y: 295,
-    text: bestDayLabel,
-    font: 'bold 20px DM Sans',
-    fill: palette.body
-  })
+  draw.push({ type: 'rect', x: 710, y: 240, width: 290, height: 96, fill: pillBg })
+  draw.push({ type: 'text', x: 734, y: 274, text: 'Best Day', font: 'bold 15px DM Sans', fill: palette.footer })
   const bestDayText = bestDay ? `${bestDay} (${bestDayValue}m)` : 'No data'
   draw.push({
     type: 'text',
