@@ -55,7 +55,7 @@
           if (amoled === '1') root.setAttribute('data-amoled', 'true')
           var accent = localStorage.getItem(demo ? 'demo:tarteeb.accent' : 'tarteeb.accent')
           if (demo && !accent) accent = localStorage.getItem('tarteeb.accent')
-          if (accent === 'blue' || accent === 'green' || accent === 'violet' || accent === 'amber') {
+          if (accent) {
             root.setAttribute('data-accent', accent)
           }
           var fontsize = localStorage.getItem(demo ? 'demo:tarteeb.fontsize' : 'tarteeb.fontsize')
