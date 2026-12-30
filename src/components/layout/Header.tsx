@@ -52,9 +52,7 @@ export function Header({ page, onHome, onSettings, onSearch, onPalette }: Header
                   Tarteeb
                 </h1>
               </a>
-              <p className="mt-1.5 label-text text-muted">
-                {t('common.tagline')} <span className="mx-1.5 text-line">/</span> {formatHeaderDate()}
-              </p>
+              <p className="mt-1.5 label-text text-muted">{formatHeaderDate()}</p>
             </>
           ) : (
             <>
