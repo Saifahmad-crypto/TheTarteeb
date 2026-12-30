@@ -51,7 +51,7 @@ export function VoiceInputButton({ onTranscript, disabled = false }: VoiceInputB
     }
     recognition.lang = settings.voice.lang
     recognition.interimResults = true
-    recognition.continuous = true
+    recognition.continuous = false
 
     recognition.onstart = () => {
       listeningRef.current = true
@@ -59,6 +59,7 @@ export function VoiceInputButton({ onTranscript, disabled = false }: VoiceInputB
       setErrorMessage('')
     }
 
+    let lastFinal = ''
     recognition.onresult = (event) => {
       let final = ''
       let interim = ''
@@ -68,8 +69,10 @@ export function VoiceInputButton({ onTranscript, disabled = false }: VoiceInputB
         else interim += transcript
       }
       setTranscript(interim)
-      if (final) {
-        onTranscript(final)
+      const cleanFinal = final.trim()
+      if (cleanFinal && cleanFinal !== lastFinal) {
+        lastFinal = cleanFinal
+        onTranscript(cleanFinal)
         setTranscript('')
       }
     }
