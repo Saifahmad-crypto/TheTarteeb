@@ -101,7 +101,13 @@ function renderFormattedText(text: string) {
 export function ChatView() {
   const { user } = useAuth()
   const [tab, setTab] = useState<'self' | 'direct'>('self')
-  const [input, setInput] = useState(() => localStorage.getItem(DRAFT_KEY) || '')
+  const [input, setInput] = useState(() => {
+    try {
+      return localStorage.getItem(DRAFT_KEY) || ''
+    } catch {
+      return ''
+    }
+  })
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [replyTo, setReplyTo] = useState<string | null>(null)
@@ -442,7 +448,7 @@ export function ChatView() {
       )}
 
       {/* Body */}
-      <div className="relative flex-1 space-y-3 overflow-y-auto p-4">
+      <div className="relative flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">
         {(tab === 'self' ? filteredSelf.length > 0 : Boolean(activePeer && filteredCloud.length > 0)) && (
           <div className="flex justify-center">
             <span className="rounded-full bg-surface-2 px-3 py-0.5 text-xs font-medium text-muted">Today</span>
