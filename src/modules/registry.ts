@@ -602,20 +602,11 @@ export const FOCUS_SEGMENTS: ShellSegment[] = [
   { id: 'metronome', labelKey: 'refresh.tabMetronome', page: 'refresh', category: 'metronome' }
 ]
 
-export function reviewSegments(modules: { enabled?: Record<string, boolean> } | null | undefined): ShellSegment[] {
-  const segments: ShellSegment[] = [
+export function reviewSegments(_modules?: { enabled?: Record<string, boolean> } | null): ShellSegment[] {
+  return [
     { id: 'week', labelKey: 'nav.week', page: 'week' },
     { id: 'done', labelKey: 'nav.done', page: 'done' }
   ]
-  if (isModuleOn(modules, 'insights')) {
-    segments.push({ id: 'insights', labelKey: 'nav.insights', page: 'insights' })
-    segments.push({ id: 'consistency', labelKey: 'more.consistency', page: 'consistency' })
-  }
-  if (isModuleOn(modules, 'reviews')) {
-    segments.push({ id: 'weeklyReview', labelKey: 'more.weeklyReview', page: 'weeklyReview' })
-    segments.push({ id: 'eveningReview', labelKey: 'eveningReview.title', page: 'eveningReview' })
-  }
-  return segments
 }
 
 export function stampUsage(
