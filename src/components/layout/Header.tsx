@@ -124,12 +124,24 @@ export function Header({ page, onHome, onSettings, onSearch, onPalette }: Header
           <button
             type="button"
             onClick={() => {
+              try {
+                localStorage.removeItem('tarteeb.chatUnread')
+              } catch {
+                // ignore
+              }
               window.location.hash = '#/chat'
             }}
             aria-label="Open Chat"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line/70 bg-surface text-muted transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent-text focus-ring"
+            className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line/70 bg-surface text-muted transition-colors hover:border-accent/40 hover:bg-accent-soft hover:text-accent-text focus-ring"
           >
             <ChatCircleDots size={18} />
+            {(() => {
+              try {
+                return localStorage.getItem('tarteeb.chatUnread') === '1'
+              } catch {
+                return false
+              }
+            })() && <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-accent" aria-hidden="true" />}
           </button>
           <button
             type="button"
