@@ -558,7 +558,6 @@ export function SettingsPage({
               )
             })}
           </div>
-          <p className="mt-2 label-text leading-relaxed text-muted">{t('settings.theme.hint')}</p>
           <label className="mt-3 flex min-h-[44px] items-center justify-between gap-3">
             <span className="text-sm text-ink">{t('settings.amoled.label')}</span>
             <input
@@ -568,7 +567,6 @@ export function SettingsPage({
               className="h-5 w-5 accent-[rgb(var(--accent))]"
             />
           </label>
-          <p className="mt-1 label-text leading-relaxed text-muted">{t('settings.amoled.hint')}</p>
           <label className="mt-3 flex min-h-[44px] items-center justify-between gap-3">
             <span className="text-sm text-ink">{t('settings.quietMode.label')}</span>
             <input
@@ -578,7 +576,6 @@ export function SettingsPage({
               className="h-5 w-5 accent-[rgb(var(--accent))]"
             />
           </label>
-          <p className="mt-1 label-text leading-relaxed text-muted">{t('settings.quietMode.hint')}</p>
         </div>
       </Card>
 
