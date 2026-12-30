@@ -71,7 +71,7 @@ export function TaskHeatmap() {
       <div className="overflow-x-auto pb-1">
         <div className="inline-flex flex-col gap-1">
           {/* Month labels */}
-          <div className="flex gap-[3px] pl-8 text-[10px] leading-none text-muted">
+          <div className="flex gap-[3px] pl-8 text-xs leading-none text-muted">
             {weeks.map((week, wi) => {
               const first = week[0].date
               const prevFirst = wi > 0 ? weeks[wi - 1][0].date : null
@@ -88,7 +88,7 @@ export function TaskHeatmap() {
 
           <div className="flex gap-2">
             {/* Day-of-week labels (Mon, Wed, Fri) */}
-            <div className="grid grid-rows-7 gap-[3px] text-[10px] leading-[10px] text-muted">
+            <div className="grid grid-rows-7 gap-[3px] text-xs leading-[10px] text-muted">
               <span style={{ height: 10 }} />
               <span style={{ height: 10 }}>Mon</span>
               <span style={{ height: 10 }} />
@@ -128,7 +128,7 @@ export function TaskHeatmap() {
         </div>
       </div>
 
-      <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-muted">
+      <div className="mt-2.5 flex items-center justify-between gap-2 text-xs text-muted">
         <span className="tabular-nums">
           {selected
             ? `${selected.key}: ${selected.count} ${selected.count === 1 ? 'task' : 'tasks'} done`
