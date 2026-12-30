@@ -12,7 +12,6 @@ import {
   WarningCircle
 } from '@phosphor-icons/react'
 import { useSettings } from '../hooks/useSettings'
-import { isModuleOn } from '../modules/registry'
 import { useWeeklyStats } from '../hooks/useWeeklyStats'
 import { addDays, formatShort, todayKey } from '../lib/dates'
 import {
@@ -38,7 +37,7 @@ function AnimatedMinutes({ minutes }: { minutes: number }) {
 }
 import type { Page } from '../types'
 
-function WeeklyGoalsSection({ weekStart, onNavigate }: { weekStart: string; onNavigate?: (page: Page) => void }) {
+export function WeeklyGoalsSection({ weekStart, onNavigate }: { weekStart: string; onNavigate?: (page: Page) => void }) {
   const { t } = useTranslation()
   const review = useLiveQuery(() => db.weeklyReviews.get(weekStart), [weekStart])
   const goals = review?.goals ?? []
@@ -100,7 +99,7 @@ function WeeklyGoalsSection({ weekStart, onNavigate }: { weekStart: string; onNa
   )
 }
 
-function RamadanWeekLine({ weekStart, weekEnd }: { weekStart: string; weekEnd: string }) {
+export function RamadanWeekLine({ weekStart, weekEnd }: { weekStart: string; weekEnd: string }) {
   const { t } = useTranslation()
   const { settings } = useSettings()
   const ramadanActive = useRamadan().active
@@ -118,7 +117,7 @@ function RamadanWeekLine({ weekStart, weekEnd }: { weekStart: string; weekEnd: s
   )
 }
 
-function ScheduledLine({ weekStart, weekEnd }: { weekStart: string; weekEnd: string }) {
+export function ScheduledLine({ weekStart, weekEnd }: { weekStart: string; weekEnd: string }) {
   const { t } = useTranslation()
   const items = useLiveQuery(() => db.items.toArray(), []) ?? []
   const inWeek = items.filter((item) => {
@@ -418,14 +417,12 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
         </button>
       )}
 
-      <Card>
-        <div className="px-4 pt-4">
-          <SectionLabel>{t('week.habitsSection')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('week.habitsHeading')}</h2>
-        </div>
-        {stats.habits.length === 0 ? (
-          <div className="px-4 py-8 text-center text-sm text-muted">{t('week.habitsEmpty')}</div>
-        ) : (
+      {stats.habits.length > 0 && (
+        <Card>
+          <div className="px-4 pt-4">
+            <SectionLabel>{t('week.habitsSection')}</SectionLabel>
+            <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('week.habitsHeading')}</h2>
+          </div>
           <ul className="mt-4 divide-y divide-line border-t border-line">
             {stats.habits.map((habit) => (
               <li key={habit.id} className="px-4 py-3">
@@ -452,21 +449,15 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
               </li>
             ))}
           </ul>
-        )}
-      </Card>
+        </Card>
+      )}
 
-      <Card>
-        <div className="px-4 pt-4">
-          <SectionLabel>{t('week.stuckSection')}</SectionLabel>
-          <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('week.stuckHeading')}</h2>
-        </div>
-        {stats.stuck.length === 0 ? (
-          <div className="px-4 py-7 text-center">
-            <p className="flex items-center justify-center gap-1.5 text-xs text-success">
-              <CheckCircle size={15} weight="fill" /> {t('week.stuckEmpty')}
-            </p>
+      {stats.stuck.length > 0 && (
+        <Card>
+          <div className="px-4 pt-4">
+            <SectionLabel>{t('week.stuckSection')}</SectionLabel>
+            <h2 className="mt-2 font-display text-[1.1875rem] leading-tight">{t('week.stuckHeading')}</h2>
           </div>
-        ) : (
           <ul className="mt-4 divide-y divide-line border-t border-line">
             {stats.stuck.map((project) => (
               <li key={project.id} className="flex items-center gap-2.5 px-4 py-3">
@@ -476,24 +467,8 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
               </li>
             ))}
           </ul>
-        )}
-      </Card>
-
-      <Card className="border-accent/25 bg-accent-soft/60">
-        <div className="px-4 py-4">
-          <SectionLabel>{t('week.summarySection')}</SectionLabel>
-          <p className="mt-2 label-text leading-relaxed text-ink">{stats.summary}</p>
-          <ScheduledLine weekStart={stats.range.start} weekEnd={stats.range.end} />
-          {isModuleOn(settings.modules, 'ramadan') && <RamadanWeekLine weekStart={stats.range.start} weekEnd={stats.range.end} />}
-          <p className="mt-2 label-text uppercase tracking-label text-label">
-            {t('week.summaryFooter', {
-              day: settings.weekStartsOn === 1 ? t('week.monday') : t('week.sunday')
-            })}
-          </p>
-        </div>
-      </Card>
-
-      {isModuleOn(settings.modules, 'reviews') && <WeeklyGoalsSection weekStart={stats.range.start} onNavigate={onNavigate} />}
+        </Card>
+      )}
 
       {/* Print-only weekly summary (extras 9-adjacent): clean page for paper. */}
       <div id="week-print" className="hidden print:block" aria-hidden="true">
