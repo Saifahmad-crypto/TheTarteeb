@@ -3,6 +3,7 @@ import { CalendarCheck, CalendarBlank, House, SquaresFour, Timer } from '@phosph
 import { motion, useReducedMotion } from 'framer-motion'
 import type { Page } from '../../types'
 import { cn } from '../../lib/cn'
+import { useTimer } from '../../hooks/useTimer'
 import {
   NAV_GROUP_IDS,
   NAV_GROUP_HOME,
@@ -31,8 +32,10 @@ interface BottomNavProps {
  */
 export function BottomNav({ page, onNavigate }: BottomNavProps) {
   const { t } = useTranslation()
+  const { state: timerState } = useTimer()
   const isReduced = useReducedMotion()
   const activeGroup = routeGroupForPage(page)
+  if (page === 'focus' && timerState.status === 'running') return null
   return (
     <nav
       aria-label={t('nav.mainNavigation')}

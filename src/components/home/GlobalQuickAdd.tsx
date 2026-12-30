@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useTimer } from '../../hooks/useTimer'
 import { NotePencil, Plus } from '@phosphor-icons/react'
 import { db } from '../../db/db'
 import { addItem, addRecurrence } from '../../db/actions'
@@ -124,7 +125,8 @@ export function GlobalQuickAdd({
 
 export function GlobalQuickAddButton({ onOpen, hidden }: { onOpen: () => void; hidden: boolean }) {
   const { t } = useTranslation()
-  if (hidden) return null
+  const { state: timerState } = useTimer()
+  if (hidden || (timerState.status === 'running' && window.location.hash.startsWith('#/focus'))) return null
   return (
     <button
       type="button"
