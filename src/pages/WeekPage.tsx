@@ -25,7 +25,6 @@ import {
 import { plural } from '../lib/intl'
 import { cn } from '../lib/cn'
 import { Card, SectionLabel } from '../components/ui/Card'
-import { NamazWeekSection } from '../features/namaz/NamazWeekSection'
 import { WeeklyShareCard } from '../features/week/WeeklyShareCard'
 import { db } from '../db/db'
 import { useRamadan } from '../features/ramadan/useRamadan'
@@ -139,7 +138,6 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
   const { t } = useTranslation()
   const { settings } = useSettings()
   const [offset, setOffset] = useState(0)
-  const [showDetails, setShowDetails] = useState(false)
   const base = startOfWeek(todayKey(), settings.weekStartsOn)
   const weekStart = addDays(base, offset * 7)
   const stats = useWeeklyStats(weekStart, settings)
@@ -278,18 +276,6 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
         )}
       </Card>
 
-      <div className="flex justify-center">
-        <button
-          type="button"
-          onClick={() => setShowDetails((v) => !v)}
-          className="inline-flex min-h-[40px] items-center rounded-full border border-accent/40 bg-accent-soft px-4 py-1.5 text-xs font-semibold text-accent-text transition hover:bg-accent/15 focus-ring"
-        >
-          {showDetails ? 'Hide daily breakdown' : 'Show daily breakdown & details'}
-        </button>
-      </div>
-
-      {showDetails && (
-        <>
       <Card>
         <div className="px-4 pt-4">
           <SectionLabel>{t('week.dailySection')}</SectionLabel>
@@ -417,8 +403,6 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
         )}
       </Card>
 
-      {isModuleOn(settings.modules, 'namaz') && <NamazWeekSection days={stats.range.days} today={todayKey()} />}
-
       <WeeklyShareCard onNavigate={(page) => onNavigate?.(page as Page)} />
 
       {onNavigate && (
@@ -510,9 +494,6 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
       </Card>
 
       {isModuleOn(settings.modules, 'reviews') && <WeeklyGoalsSection weekStart={stats.range.start} onNavigate={onNavigate} />}
-
-        </>
-      )}
 
       {/* Print-only weekly summary (extras 9-adjacent): clean page for paper. */}
       <div id="week-print" className="hidden print:block" aria-hidden="true">
