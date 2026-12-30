@@ -131,10 +131,11 @@ export function BrainDump({
         </div>
       )}
       {!dismissed && <QuickAddChip text={value} enabled={settings.quickAdd.smartParsing} onDismiss={() => setDismissed(true)} />}
-      <p className="px-1 label-text leading-relaxed text-muted">
-        {t('home.brainDump.hint')}
-        {inboxCount > 0 && <span className="ml-1 text-muted">{t('home.brainDump.inbox', { count: inboxCount })}</span>}
-      </p>
+      {inboxCount > 0 && (
+        <p className="px-1 label-text leading-relaxed text-muted">
+          {t('home.brainDump.inbox', { count: inboxCount })}
+        </p>
+      )}
     </form>
   )
 }
