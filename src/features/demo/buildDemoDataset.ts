@@ -400,7 +400,7 @@ export function buildDemoDataset(now: Date, locale: DemoLocale, seed = 17): Demo
   const sessions: Session[] = []
   {
     const categories = ['Study', 'Skills', 'Web', 'Guitar']
-    for (let back = 83; back >= 0; back--) {
+    for (let back = 27; back >= 0; back--) {
       const date = day(-back)
       const weekday = new Date(atTime(date, 12)).getDay()
       if (weekday === 0) continue // Sundays off
