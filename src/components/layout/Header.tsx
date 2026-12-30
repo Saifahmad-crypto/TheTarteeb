@@ -112,7 +112,7 @@ export function Header({ page, onHome, onSettings, onSearch, onPalette }: Header
               void transition.ready.then(() => {
                 document.documentElement.animate(
                   { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`] },
-                  { duration: 360, easing: 'ease-out', pseudoElement: '::view-transition-new(root)' }
+                  { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
                 )
               })
             }}
