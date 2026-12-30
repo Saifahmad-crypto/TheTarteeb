@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChatCircleDots, GearSix, MagnifyingGlass, Moon, SignIn, Sun, UserCircle } from '@phosphor-icons/react'
+import { routeGroupForPage } from '../../modules/registry'
 import type { Page } from '../../types'
 import { formatHeaderDate } from '../../lib/dates'
 import { cn } from '../../lib/cn'
@@ -69,7 +70,13 @@ export function Header({ page, onHome, onSettings, onSearch, onPalette }: Header
                   Tarteeb
                 </span>
               </a>
-              <h1 className="font-display text-[1.75rem] font-bold leading-none tracking-[-0.025em] [overflow-wrap:anywhere]">{t(`pages.${page}`)}</h1>
+              <h1 className="font-display text-[1.75rem] font-bold leading-none tracking-[-0.025em] [overflow-wrap:anywhere]">
+                {routeGroupForPage(page) === 'plan'
+                  ? t('nav.plan')
+                  : routeGroupForPage(page) === 'review'
+                    ? t('nav.review')
+                    : t(`pages.${page}`)}
+              </h1>
             </>
           )}
         </div>
