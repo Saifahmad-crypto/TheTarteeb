@@ -396,6 +396,8 @@ export interface ShareCardSettings {
   guitarMinutes: boolean
   /** Card colour scheme. */
   cardTheme: 'light' | 'dark'
+  /** Visual style preset for the share card. */
+  cardStyle?: 'classic' | 'minimal' | 'bold' | 'editorial'
 }
 
 export interface MoneySettings {

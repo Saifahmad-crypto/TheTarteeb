@@ -14,6 +14,7 @@ export function ShareCardCanvas({ options, onClose }: ShareCardCanvasProps) {
   const startedRef = useRef(false)
 
   const cardTheme = settings.shareCard.cardTheme
+  const cardStyle = settings.shareCard.cardStyle ?? 'classic'
   // The share card is an outward-facing artifact: it always uses the
   // caller's language (English), never the app's UI language.
   const language = options.language
@@ -39,7 +40,7 @@ export function ShareCardCanvas({ options, onClose }: ShareCardCanvasProps) {
     if (document.fonts) await document.fonts.ready
 
     ctx.clearRect(0, 0, canvas.width, canvas.height)
-    for (const draw of buildShareCardLayout({ ...options, cardTheme, language })) {
+    for (const draw of buildShareCardLayout({ ...options, cardTheme, cardStyle, language })) {
       if (draw.type === 'rect') {
         ctx.fillStyle = draw.fill ?? 'transparent'
         ctx.fillRect(draw.x, draw.y, draw.width ?? 0, draw.height ?? 0)
@@ -70,7 +71,7 @@ export function ShareCardCanvas({ options, onClose }: ShareCardCanvasProps) {
       }
     }
     onClose()
-  }, [options, cardTheme, language, downloadFile, onClose])
+  }, [options, cardTheme, cardStyle, language, downloadFile, onClose])
 
   useEffect(() => {
     if (startedRef.current) return

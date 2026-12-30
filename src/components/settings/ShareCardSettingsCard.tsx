@@ -7,6 +7,12 @@ import { cn } from '../../lib/cn'
 import { isModuleOn } from '../../modules/registry'
 
 const THEMES: ShareCardSettings['cardTheme'][] = ['light', 'dark']
+const STYLES: Array<{ id: NonNullable<ShareCardSettings['cardStyle']>; label: string }> = [
+  { id: 'classic', label: 'Classic' },
+  { id: 'minimal', label: 'Minimal' },
+  { id: 'bold', label: 'Bold' },
+  { id: 'editorial', label: 'Editorial' }
+]
 
 export function ShareCardSettingsCard() {
   const { t } = useTranslation()
@@ -45,6 +51,31 @@ export function ShareCardSettingsCard() {
                 {t(`settings.shareCard.cardThemes.${theme}`)}
               </button>
             ))}
+          </div>
+        </div>
+
+        <div>
+          <p className="mb-1.5 label-text uppercase tracking-label text-label">Card style</p>
+          <div className="flex flex-wrap gap-2">
+            {STYLES.map((st) => {
+              const active = (share.cardStyle ?? 'classic') === st.id
+              return (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => patch({ cardStyle: st.id })}
+                  aria-pressed={active}
+                  className={cn(
+                    'min-h-[40px] rounded-full border px-3 label-text font-medium transition-colors focus-ring',
+                    active
+                      ? 'border-accent bg-accent-soft text-accent-text'
+                      : 'border-line text-muted hover:border-accent/50 hover:text-accent-text'
+                  )}
+                >
+                  {st.label}
+                </button>
+              )
+            })}
           </div>
         </div>
 

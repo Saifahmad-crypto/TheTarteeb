@@ -15,6 +15,7 @@ export interface ShareCardOptions {
   showTaskTitles: boolean
   taskTitles: string[]
   cardTheme: 'light' | 'dark'
+  cardStyle?: 'classic' | 'minimal' | 'bold' | 'editorial'
   language: 'en' | 'hinglish'
   /** Phase 15: only when the user explicitly turns it on. Default off. */
   showRamadan?: boolean
@@ -43,6 +44,7 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
     showTaskTitles,
     taskTitles,
     cardTheme,
+    cardStyle = 'classic',
     showRamadan,
     ramadanFasts,
     ramadanPages,
@@ -63,6 +65,15 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
     height: 1350,
     fill: palette.background
   })
+  if (cardStyle === 'bold') {
+    draw.push({ type: 'rect', x: 0, y: 0, width: 1080, height: 18, fill: palette.brand })
+  } else if (cardStyle === 'editorial') {
+    draw.push({ type: 'rect', x: 36, y: 36, width: 1008, height: 2, fill: palette.brand })
+    draw.push({ type: 'rect', x: 36, y: 1312, width: 1008, height: 2, fill: palette.brand })
+  } else if (cardStyle === 'classic') {
+    draw.push({ type: 'rect', x: 24, y: 24, width: 1032, height: 1, fill: palette.footer })
+    draw.push({ type: 'rect', x: 24, y: 1325, width: 1032, height: 1, fill: palette.footer })
+  }
 
   // Brand line
   const brandText = 'Tarteeb-e-Sukoon'
