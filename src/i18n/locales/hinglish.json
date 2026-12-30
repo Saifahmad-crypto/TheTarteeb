@@ -37,6 +37,8 @@
   },
   "pages": {
     "home": "Tarteeb",
+    "chat": "Chat",
+    "profile": "Profile",
     "focus": "Focus",
     "week": "Hafta",
     "later": "Baad me",
