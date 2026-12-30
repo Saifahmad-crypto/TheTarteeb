@@ -282,7 +282,7 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
         <button
           type="button"
           onClick={() => setShowDetails((v) => !v)}
-          className="inline-flex min-h-[40px] items-center rounded-full border border-line bg-surface px-4 py-1.5 text-xs font-medium text-muted transition hover:text-ink"
+          className="inline-flex min-h-[40px] items-center rounded-full border border-accent/40 bg-accent-soft px-4 py-1.5 text-xs font-semibold text-accent-text transition hover:bg-accent/15 focus-ring"
         >
           {showDetails ? 'Hide daily breakdown' : 'Show daily breakdown & details'}
         </button>
