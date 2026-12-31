@@ -586,6 +586,7 @@ export type Page =
   | 'home'
   | 'chat'
   | 'profile'
+  | 'shared'
   | 'focus'
   | 'week'
   | 'later'

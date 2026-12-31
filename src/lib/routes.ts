@@ -12,6 +12,7 @@ export const PAGES: Page[] = [
   'settings',
   'profile',
   'chat',
+  'shared',
   'backup',
   'namaz',
   'accounts',

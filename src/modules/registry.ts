@@ -56,7 +56,8 @@ export const CORE_PAGES = [
   'deadlines',
   'vault',
   'profile',
-  'chat'
+  'chat',
+  'shared'
 ] as const satisfies readonly Page[]
 
 export type CorePage = (typeof CORE_PAGES)[number]
@@ -547,6 +548,7 @@ export const ROUTE_GROUPS: Record<Page, NavGroupId> = {
   home: 'home',
   profile: 'apps',
   chat: 'apps',
+  shared: 'apps',
   later: 'plan',
   projects: 'plan',
   learning: 'plan',
