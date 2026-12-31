@@ -92,7 +92,7 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
     y: 68,
     width: 280,
     height: 54,
-    fill: isDark ? '#1e293b' : '#f3ece4'
+    fill: palette.background
   })
   draw.push({
     type: 'text',
@@ -116,7 +116,7 @@ export function buildShareCardLayout(options: ShareCardOptions): ShareCardDraw[]
   // Stat pills row (Focus, Change, Best Day)
   const focusValue = `${Math.floor(totalFocusMinutes / 60)}h ${totalFocusMinutes % 60}m`
   const focusChange = focusChangePercent >= 0 ? `+${focusChangePercent}%` : `${focusChangePercent}%`
-  const pillBg = isDark ? '#1e293b' : '#f8f4ef'
+  const pillBg = palette.background
 
   draw.push({ type: 'rect', x: 80, y: 240, width: 290, height: 96, fill: pillBg })
   draw.push({ type: 'text', x: 104, y: 274, text: 'Focus Time', font: 'bold 15px DM Sans', fill: palette.footer })

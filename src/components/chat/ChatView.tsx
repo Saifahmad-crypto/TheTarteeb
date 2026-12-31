@@ -92,7 +92,7 @@ function renderFormattedText(text: string) {
     }
     if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
       return (
-        <code key={i} className="rounded bg-black/20 px-1 py-0.5 font-mono text-xs">
+        <code key={i} className="rounded bg-surface-2 px-1 py-0.5 font-mono text-xs">
           {part.slice(1, -1)}
         </code>
       )
