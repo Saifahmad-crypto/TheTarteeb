@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Check, Copy, Plus, SignOut, Trash, Users } from '@phosphor-icons/react'
+import { useEffect, useState } from 'react'
+import { Check, Copy, Plus, SignOut, Timer, Trash, Users } from '@phosphor-icons/react'
 import { useAuth } from '../hooks/useAuth'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
@@ -35,6 +35,24 @@ export function SharedPage() {
   const [tasks, setTasks] = useState<SharedTask[]>([])
   const [taskTitle, setTaskTitle] = useState('')
   const [taskAssignee, setTaskAssignee] = useState('')
+  const [focusMins, setFocusMins] = useState<25 | 45 | 60>(25)
+  const [focusEndAt, setFocusEndAt] = useState<number | null>(null)
+  const [focusRemainingSec, setFocusRemainingSec] = useState(0)
+
+  useEffect(() => {
+    if (!focusEndAt) {
+      setFocusRemainingSec(0)
+      return
+    }
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((focusEndAt - Date.now()) / 1000))
+      setFocusRemainingSec(left)
+      if (left === 0) setFocusEndAt(null)
+    }
+    tick()
+    const id = window.setInterval(tick, 1000)
+    return () => window.clearInterval(id)
+  }, [focusEndAt])
 
   if (loading) {
     return (
@@ -272,9 +290,47 @@ export function SharedPage() {
             )}
           </div>
         )}
-        {tab !== 'tasks' && (
+        {tab === 'focus' && (
+          <div className="space-y-4 p-4 text-center">
+            <Timer size={28} className="mx-auto text-accent-text" />
+            {focusEndAt ? (
+              <>
+                <p className="font-display text-4xl font-bold tabular-nums text-ink">
+                  {String(Math.floor(focusRemainingSec / 60)).padStart(2, '0')}:
+                  {String(focusRemainingSec % 60).padStart(2, '0')}
+                </p>
+                <p className="text-xs text-muted">
+                  Active Co-Focus · {space.members.length} participant(s)
+                </p>
+                <Button type="button" onClick={() => setFocusEndAt(null)}>
+                  Finish / Leave
+                </Button>
+              </>
+            ) : (
+              <>
+                <div className="flex justify-center gap-2">
+                  {([25, 45, 60] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setFocusMins(m)}
+                      className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                        focusMins === m ? 'border-accent bg-accent-soft text-accent-text' : 'border-line text-muted'
+                      }`}
+                    >
+                      {m}m
+                    </button>
+                  ))}
+                </div>
+                <Button type="button" onClick={() => setFocusEndAt(Date.now() + focusMins * 60_000)}>
+                  Start {focusMins}m Co-Focus
+                </Button>
+              </>
+            )}
+          </div>
+        )}
+        {tab !== 'tasks' && tab !== 'focus' && (
           <div className="p-6 text-center text-xs text-muted">
-            {tab === 'focus' && 'Co-Focus Room — ready for Phase 3.'}
             {tab === 'habits' && 'Shared Habits — ready for Phase 4.'}
             {tab === 'activity' && 'Activity Timeline — ready for Phase 5.'}
           </div>
