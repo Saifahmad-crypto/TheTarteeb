@@ -15,6 +15,18 @@ interface SharedTask {
   assignee?: string
 }
 
+interface SharedHabit {
+  id: string
+  title: string
+  checkins: Record<string, string[]> // localDate -> uid[]
+}
+
+interface ActivityEvent {
+  id: string
+  text: string
+  at: string
+}
+
 interface SharedSpace {
   id: string
   name: string
@@ -38,6 +50,16 @@ export function SharedPage() {
   const [focusMins, setFocusMins] = useState<25 | 45 | 60>(25)
   const [focusEndAt, setFocusEndAt] = useState<number | null>(null)
   const [focusRemainingSec, setFocusRemainingSec] = useState(0)
+  const [habits, setHabits] = useState<SharedHabit[]>([])
+  const [habitTitle, setHabitTitle] = useState('')
+  const [activity, setActivity] = useState<ActivityEvent[]>([])
+
+  const logActivity = (text: string) => {
+    setActivity((prev) => [
+      { id: crypto.randomUUID(), text, at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
+      ...prev.slice(0, 49)
+    ])
+  }
 
   useEffect(() => {
     if (!focusEndAt) {
@@ -329,10 +351,94 @@ export function SharedPage() {
             )}
           </div>
         )}
-        {tab !== 'tasks' && tab !== 'focus' && (
-          <div className="p-6 text-center text-xs text-muted">
-            {tab === 'habits' && 'Shared Habits — ready for Phase 4.'}
-            {tab === 'activity' && 'Activity Timeline — ready for Phase 5.'}
+        {tab === 'habits' && (
+          <div className="space-y-3 p-4">
+            <div className="flex gap-2">
+              <Input
+                value={habitTitle}
+                onChange={(e) => setHabitTitle(e.target.value)}
+                placeholder="Add a shared habit…"
+                maxLength={100}
+                className="flex-1"
+              />
+              <Button
+                type="button"
+                disabled={!habitTitle.trim()}
+                onClick={() => {
+                  const title = habitTitle.trim()
+                  if (!title) return
+                  setHabits((prev) => [{ id: crypto.randomUUID(), title, checkins: {} }, ...prev])
+                  logActivity(`Added habit "${title}"`)
+                  setHabitTitle('')
+                }}
+              >
+                <Plus size={16} /> Add
+              </Button>
+            </div>
+            {habits.length === 0 ? (
+              <p className="py-6 text-center text-xs text-muted">No shared habits yet.</p>
+            ) : (
+              <ul className="divide-y divide-line border-t border-line">
+                {habits.map((h) => {
+                  const today = new Date().toISOString().slice(0, 10)
+                  const todayUids = h.checkins[today] ?? []
+                  const checkedToday = todayUids.includes(user.uid)
+                  return (
+                    <li key={h.id} className="flex items-center justify-between gap-3 py-2.5">
+                      <div>
+                        <p className="text-xs font-medium text-ink">{h.title}</p>
+                        <p className="text-xs text-muted">
+                          {todayUids.length}/{space.members.length} checked in today
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={checkedToday}
+                        onClick={() => {
+                          setHabits((prev) =>
+                            prev.map((item) =>
+                              item.id === h.id
+                                ? {
+                                    ...item,
+                                    checkins: {
+                                      ...item.checkins,
+                                      [today]: [...(item.checkins[today] ?? []), user.uid]
+                                    }
+                                  }
+                                : item
+                            )
+                          )
+                          logActivity(`Checked in "${h.title}"`)
+                        }}
+                        className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                          checkedToday
+                            ? 'border-accent bg-accent text-on-accent'
+                            : 'border-line text-ink hover:border-accent/40'
+                        }`}
+                      >
+                        {checkedToday ? 'Done ✓' : 'Check in'}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+        )}
+        {tab === 'activity' && (
+          <div className="p-4">
+            {activity.length === 0 ? (
+              <p className="py-6 text-center text-xs text-muted">No activity yet.</p>
+            ) : (
+              <ul className="divide-y divide-line">
+                {activity.map((ev) => (
+                  <li key={ev.id} className="flex items-center justify-between gap-3 py-2 text-xs">
+                    <span className="text-ink">{ev.text}</span>
+                    <span className="shrink-0 tabular-nums text-muted">{ev.at}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
       </Card>
