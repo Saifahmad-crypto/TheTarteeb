@@ -420,6 +420,13 @@ export function WeekPage({ onNavigate }: { onNavigate?: (page: Page) => void }) 
               {' · '}
               {stats.delta >= 0 ? `+${formatMinutes(stats.delta)}` : `-${formatMinutes(Math.abs(stats.delta))}`} vs last week
             </p>
+            <p className="mt-1 text-xs text-muted">
+              {stats.currentMinutes === 0
+                ? 'Insight: Start with one 25m focus session to build momentum.'
+                : stats.delta > 0
+                  ? 'Insight: Great momentum — you focused more than last week!'
+                  : 'Insight: Keep Today’s 3 small and finish one task early.'}
+            </p>
           </div>
           <button
             type="button"
