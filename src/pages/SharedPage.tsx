@@ -1,9 +1,19 @@
 import { useState } from 'react'
-import { Copy, Plus, SignOut, Users } from '@phosphor-icons/react'
+import { Check, Copy, Plus, SignOut, Trash, Users } from '@phosphor-icons/react'
 import { useAuth } from '../hooks/useAuth'
 import { Card, SectionLabel } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
+
+interface SharedTask {
+  id: string
+  title: string
+  done: boolean
+  createdBy: string
+  completedBy?: string
+  completedAt?: string
+  assignee?: string
+}
 
 interface SharedSpace {
   id: string
@@ -22,6 +32,9 @@ export function SharedPage() {
   const [description, setDescription] = useState('')
   const [joinCode, setJoinCode] = useState('')
   const [copied, setCopied] = useState(false)
+  const [tasks, setTasks] = useState<SharedTask[]>([])
+  const [taskTitle, setTaskTitle] = useState('')
+  const [taskAssignee, setTaskAssignee] = useState('')
 
   if (loading) {
     return (
@@ -160,12 +173,112 @@ export function SharedPage() {
       </div>
 
       <Card>
-        <div className="p-6 text-center text-xs text-muted">
-          {tab === 'tasks' && 'Shared List — ready for Phase 2.'}
-          {tab === 'focus' && 'Co-Focus Room — ready for Phase 3.'}
-          {tab === 'habits' && 'Shared Habits — ready for Phase 4.'}
-          {tab === 'activity' && 'Activity Timeline — ready for Phase 5.'}
-        </div>
+        {tab === 'tasks' && (
+          <div className="space-y-3 p-4">
+            <div className="flex flex-wrap gap-2">
+              <Input
+                value={taskTitle}
+                onChange={(e) => setTaskTitle(e.target.value)}
+                placeholder="Add a shared task…"
+                maxLength={200}
+                className="flex-1"
+              />
+              <Input
+                value={taskAssignee}
+                onChange={(e) => setTaskAssignee(e.target.value)}
+                placeholder="Assignee (optional)"
+                maxLength={40}
+                className="w-36"
+              />
+              <Button
+                type="button"
+                disabled={!taskTitle.trim()}
+                onClick={() => {
+                  const title = taskTitle.trim()
+                  if (!title) return
+                  const author = user.displayName || user.email?.split('@')[0] || 'You'
+                  setTasks((prev) => [
+                    {
+                      id: crypto.randomUUID(),
+                      title,
+                      done: false,
+                      createdBy: author,
+                      assignee: taskAssignee.trim() || undefined
+                    },
+                    ...prev
+                  ])
+                  setTaskTitle('')
+                  setTaskAssignee('')
+                }}
+              >
+                <Plus size={16} /> Add
+              </Button>
+            </div>
+
+            {tasks.length === 0 ? (
+              <p className="py-6 text-center text-xs text-muted">No shared tasks yet. Add one above.</p>
+            ) : (
+              <ul className="divide-y divide-line border-t border-line">
+                {tasks.map((task) => (
+                  <li key={task.id} className="flex items-center justify-between gap-3 py-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const actor = user.displayName || user.email?.split('@')[0] || 'You'
+                        setTasks((prev) =>
+                          prev.map((t) =>
+                            t.id === task.id
+                              ? {
+                                  ...t,
+                                  done: !t.done,
+                                  completedBy: !t.done ? actor : undefined,
+                                  completedAt: !t.done ? new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : undefined
+                                }
+                              : t
+                          )
+                        )
+                      }}
+                      className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                    >
+                      <span
+                        className={`grid h-5 w-5 shrink-0 place-items-center rounded border ${
+                          task.done ? 'border-accent bg-accent text-on-accent' : 'border-line'
+                        }`}
+                      >
+                        {task.done && <Check size={12} weight="bold" />}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className={`truncate text-xs font-medium ${task.done ? 'text-muted line-through' : 'text-ink'}`}>
+                          {task.title}
+                        </p>
+                        <p className="text-xs text-muted">
+                          By {task.createdBy}
+                          {task.assignee ? ` · For ${task.assignee}` : ''}
+                          {task.done && task.completedBy ? ` · Done by ${task.completedBy} (${task.completedAt})` : ''}
+                        </p>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTasks((prev) => prev.filter((t) => t.id !== task.id))}
+                      aria-label="Delete task"
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-danger"
+                    >
+                      <Trash size={14} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+        {tab !== 'tasks' && (
+          <div className="p-6 text-center text-xs text-muted">
+            {tab === 'focus' && 'Co-Focus Room — ready for Phase 3.'}
+            {tab === 'habits' && 'Shared Habits — ready for Phase 4.'}
+            {tab === 'activity' && 'Activity Timeline — ready for Phase 5.'}
+          </div>
+        )}
       </Card>
     </div>
   )
